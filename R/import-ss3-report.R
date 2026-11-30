@@ -5,6 +5,8 @@
 #'   `r4ss::SS_output` list or `RepList` object
 #' @param parallel Logical; whether to use parallel processing (default FALSE)
 #' @param silent Logical; suppress progress messages (default FALSE)
+#' @param r4ssMessages Logical; show messages issued by `r4ss::SS_output`
+#'   while reading the output (default FALSE)
 #' @param ... Additional arguments passed to `r4ss::SS_output`
 #'
 #' @return A named `RepList` object: a list of parsed `r4ss::SS_output` lists,
@@ -12,7 +14,7 @@
 #'
 #' @seealso [ImportSS()], [SetupParallel()], [DisableParallel()]
 #' @export
-ImportSSReport <- function(SSDir, parallel=FALSE, silent=FALSE, ...) {
+ImportSSReport <- function(SSDir, parallel=FALSE, silent=FALSE, r4ssMessages=FALSE, ...) {
   .OnExit()
   CheckPackage("r4ss", '1.52.1', "pak::pkg_install('r4ss/r4ss')")
   
@@ -45,7 +47,7 @@ ImportSSReport <- function(SSDir, parallel=FALSE, silent=FALSE, ...) {
   
   ## single directory
   if (length(SSDir) == 1L) {
-    RepList        <- list(.GetSSRepList(SSDir, silent = silent, ...))
+    RepList        <- list(.GetSSRepList(SSDir, silent = silent, r4ssMessages = r4ssMessages, ...))
     names(RepList) <- "1"
     class(RepList) <- 'RepList'
     return(RepList)
@@ -77,6 +79,7 @@ ImportSSReport <- function(SSDir, parallel=FALSE, silent=FALSE, ...) {
       SSDir,
       .GetSSRepList,
       silent = silent,
+      r4ssMessages = r4ssMessages,
       ...,
       .progress = list(
         caller = environment(),
@@ -95,6 +98,7 @@ ImportSSReport <- function(SSDir, parallel=FALSE, silent=FALSE, ...) {
       SSDir,
       .GetSSRepList,
       silent = silent,
+      r4ssMessages = r4ssMessages,
       ...,
       .options = furrr::furrr_options(
         scheduling = Inf,
@@ -128,7 +132,7 @@ ImportSSReport <- function(SSDir, parallel=FALSE, silent=FALSE, ...) {
   getExportedValue("r4ss", "SS_output")
 }
 
-.GetSSRepList <- function(SSDir, silent = FALSE, ...) {
+.GetSSRepList <- function(SSDir, silent = FALSE, r4ssMessages = FALSE, ...) {
   
   dots            <- list(dir = SSDir, ...)
   dots$covar      <- dots$covar       %||NA% FALSE
@@ -142,7 +146,11 @@ ImportSSReport <- function(SSDir, parallel=FALSE, silent=FALSE, ...) {
       "Importing SS3 output from {.val {basename(SSDir)}}"
       )
 
-  replist <- try(do.call(.GetSSOutputFn(), dots), silent = TRUE)
+  replist <- if (r4ssMessages) {
+    try(do.call(.GetSSOutputFn(), dots), silent = TRUE)
+  } else {
+    suppressMessages(try(do.call(.GetSSOutputFn(), dots), silent = TRUE))
+  }
 
   if (is.character(replist)) {
     cli::cli_abort(
