@@ -231,8 +231,10 @@ test_that("Populate() converts FracAtLength to Frac with the From stock's ALK", 
 test_that("Simulate() runs with a length-based Herm transition", {
   skip_on_cran()
   x    <- .HermFracAtLengthOM()
-  # no plus-group warning for length-based transitions
-  expect_no_warning(hist <- Simulate(x$om, silent = TRUE))
+  # no plus-group warning for length-based transitions (Simulate() records warnings in the Log)
+  hist <- Simulate(x$om, silent = TRUE)
+  Warnings <- vapply(hist@Log$warning, \(e) e$message, character(1))
+  expect_false(any(grepl("plus group", Warnings)))
 
   expect_s4_class(hist, "hist")
   expect_true(all(is.finite(Biomass(hist)$Value)))

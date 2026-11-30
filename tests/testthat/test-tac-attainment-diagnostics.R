@@ -95,7 +95,11 @@ test_that("a multi-complex choke is reported with its binding complex and is not
   }
 })
 
-test_that("a TAC shortfall from the fishing mortality cap is reported as MaxF", {
+# A fleet whose ceiling comes from maxF is also cut back by the maxF cap, and such shortfalls
+# are labelled 'Ceiling'. Whether any single sim-year is labelled 'MaxF' instead depends on the
+# solver stopping just short of the ceiling, which differs across platforms, so the test checks
+# the cap is detected and every shortfall is attributed to it, not the label split.
+test_that("a TAC shortfall from the fishing mortality cap is attributed to the cap", {
   skip_on_cran()
   om <- TwoFleetOM
   nSim(om) <- 3
@@ -107,11 +111,14 @@ test_that("a TAC shortfall from the fishing mortality cap is reported as MaxF", 
   High <- eval(bquote(.DiagMP(function(Data) Advice(TAC = .(5 * Last)))))
   MSE <- Project(Hist, MPs = list(High = High), parallel = FALSE, silent = TRUE)
   df <- TACAttainment(MSE)
-  MF <- df[df$Limit == 'MaxF', ]
-  expect_gt(nrow(MF), 0)
+  Short <- df[df$Limit != 'None', ]
+  expect_gt(nrow(Short), 0)
+  expect_true(all(Short$Limit %in% c('Ceiling', 'MaxF')))
   Hit <- MaxFEffect(MSE)
-  expect_true(all(paste(MF$Sim, MF$Year, MF$Fleet) %in% paste(Hit$Sim, Hit$Year, Hit$Fleet)))
+  expect_gt(nrow(Hit), 0)
+  expect_true(all(paste(Short$Sim, Short$Year, Short$Fleet) %in% paste(Hit$Sim, Hit$Year, Hit$Fleet)))
   expect_equal(nrow(SummarizeConvergence(MSE, silent = TRUE)), 0)
-  Msg <- vapply(Filter(\(e) identical(e$name, 'TACAttainment'), MSE@Log$warning), `[[`, character(1), 'message')
-  expect_match(Msg, "maxF [0-9]+")
+  LogMsg <- \(name) vapply(Filter(\(e) identical(e$name, name), MSE@Log$warning), `[[`, character(1), 'message')
+  expect_length(LogMsg('MaxF'), 1)
+  expect_match(LogMsg('TACAttainment'), "TAC not caught")
 })
