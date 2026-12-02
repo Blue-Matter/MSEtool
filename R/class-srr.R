@@ -7,7 +7,8 @@
 #'
 #' @slot Pars `list`. Named list containing the parameters for the
 #'   chosen SRR model. For `BevertonHolt`: `list(h = ...)`. For `Ricker`:
-#'   `list(hR = ...)`. For `HockeyStick`: `list(Shinge = ...)`. For
+#'   `list(hR = ...)`. For `HockeyStick`: `list(Shinge = ...)`, optionally with
+#'   `gamma` (smoothing, default 0). For
 #'   `SurvivalSRR`: `list(zfrac = ..., Beta = ...)`. `R0` is never
 #'   placed in `Pars`; it has its own dedicated slot. `BevertonHolt` and
 #'   `Ricker` also accept `list(alpha = ..., beta = ...)` with `R0 = NULL`;

@@ -9,7 +9,9 @@
 #' @param Pars Named list of parameters required by a specific SRR model.
 #' @param h Beverton–Holt steepness. A named argument in `Pars`. 0.2 < h < 1
 #' @param hR Ricker steepness. A named argument in `Pars`. 
-#' @param Shinge Hockey-stick hinge point **relative to `S0`**. A named argument in `Pars`.0 < Shinge <= 1
+#' @param Shinge Hockey-stick hinge point **relative to `S0`**. A named argument in `Pars`. 0 < Shinge <= 1
+#' @param gamma Hockey-stick smoothing parameter **relative to `S0`**. A named
+#'   argument in `Pars`. gamma >= 0. Default 0 (no smoothing).
 #' @param zfrac Survival-based SRR: reduction in the log-scale pre-recruit
 #'   mortality at very low spawning production, as a fraction of the unfished
 #'   value. A named argument in `Pars`. 0 <= zfrac <= 1
@@ -67,15 +69,26 @@
 #'
 #' ## Hockey Stick
 #'
-#' * `HockeyStick()` evaluates recruitment assuming linear increase up to a hinge
-#' point followed by saturation at `R0`:
+#' * `HockeyStick()` evaluates the smooth hockey-stick relationship of
+#' Mesnil and Rochet (2010), with the plateau (the recruitment at high
+#' spawning production) equal to `R0`:
+#' \deqn{R = \frac{R_0}{S_h + c}\left(S + c - \sqrt{(S - S_h)^2 + G^2/4}\right),
+#' \quad c = \sqrt{S_h^2 + G^2/4}}
+#' where \eqn{S_h = Shinge \, S_0} is the hinge and \eqn{G = gamma \, S_0}
+#' controls the curvature around it. With `gamma = 0` (default), recruitment
+#' increases linearly up to the hinge and is `R0` above it:
 #' \deqn{R = \begin{cases}
-#' \frac{R0}{Shinge} S, & S < Shinge \\
-#' R0, & S \ge Shinge
+#' \frac{R_0}{S_h} S, & S < S_h \\
+#' R_0, & S \ge S_h
 #' \end{cases}}
+#' With `gamma > 0`, recruitment is below `R0` at all `S`, including at `S0`.
 #'
 #' * `HockeyStick_RelRec()` evaluates relative equilibrium recruitment as a
-#' function of SPR.
+#' function of SPR, the solution of \eqn{R = f(R \cdot SPR)}:
+#' \deqn{R/R_0 = \frac{2(SPR - c')}{2 SPR - Shinge - c'}, \quad
+#' c' = \sqrt{Shinge^2 + gamma^2/4}}
+#' for \eqn{SPR > c'}, and 0 otherwise (with `gamma = 0`: 1 for
+#' \eqn{SPR \ge Shinge}).
 #'
 #' ## SurvivalSRR
 #'
@@ -101,6 +114,10 @@
 #' and 0 when the term in brackets is not positive.
 #'
 #' @references
+#' Mesnil, B., Rochet, M.-J. 2010. A continuous hockey stick
+#' stock-recruit model for estimating MSY reference points. ICES Journal of
+#' Marine Science 67: 1780-1784.
+#'
 #' Taylor, I.G., Gertseva, V., Methot, R.D., Maunder, M.N. 2013. A
 #' stock-recruitment relationship based on pre-recruit survival, illustrated
 #' with application to spiny dogfish shark. Fisheries Research 142: 15-21.
@@ -195,22 +212,22 @@ Ricker_RelRec <- function(Pars, SPR) {
 # ---- Hockey Stick ----
 #' @rdname SRRModels
 #' @export
-HockeyStick <- function(S, S0, R0, Shinge) {
+HockeyStick <- function(S, S0, R0, Shinge, gamma = 0) {
   .CheckSArg(S)
   .IsScalarNumeric(S0, 'S0')
   .IsScalarNumeric(R0, 'R0')
   .IsScalarNumeric(Shinge, 'Shinge')
+  .IsScalarNumeric(gamma, 'gamma')
   
   if (Shinge <= 0 || Shinge > 1) {
     cli::cli_abort(c("x"="{.val Shinge} must be in (0, 1]",
                      "i"="Currently: {.val {Shinge}}"
     ))
   }
+  if (gamma < 0)
+    cli::cli_abort(c("x" = "{.val gamma} must be >= 0", "i" = "Currently: {.val {gamma}}"))
   
-  # S_hinge <- S0 * Shinge
-  # expR <- (R0/(2*S_hinge)) * ((S+S_hinge) - abs((S-S_hinge)))
-  # pmax(expR, 0)
-  HockeyStick_cpp(S, S0, R0, Shinge)
+  HockeyStick_cpp(S, S0, R0, Shinge, gamma)
 }
 
 class(HockeyStick) <- "SRR-Model"
@@ -220,7 +237,13 @@ class(HockeyStick) <- "SRR-Model"
 HockeyStick_RelRec <- function(Pars, SPR) {
   .CheckParsScalarNumeric(Pars, c("Shinge"))
   .IsScalarNumeric(SPR, "SPR")
-  ifelse(SPR >= Pars$Shinge, 1, 0)
+  gamma <- if (is.null(Pars$gamma)) 0 else Pars$gamma
+  if (gamma == 0)
+    return(ifelse(SPR >= Pars$Shinge, 1, 0))
+  c <- sqrt(Pars$Shinge^2 + gamma^2 / 4)
+  if (SPR <= c)
+    return(0)
+  2 * (SPR - c) / (2 * SPR - Pars$Shinge - c)
 }
 
 # ---- SurvivalSRR (Taylor et al. 2013) ----
