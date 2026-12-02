@@ -6,9 +6,8 @@
 #' solve for - fleet effort is instead fixed by the MP's `Effort` advice - but
 #' a fleet fishing several complexes still has to decide how to point that
 #' fixed effort across them. This function solves for the targeting weights
-#' `delta_{c,f}` (one per fleet-complex pair - fleets don't target the
-#' individual stocks *within* a complex, e.g. the sexes of a 2-sex stock; that
-#' split is left to each stock's own catchability/selectivity) that maximise a
+#' `delta_{c,f}` (one per fleet-complex pair; the stocks within a complex keep
+#' their relative weights from the previous time step) that maximise a
 #' concave transform of total catch (an interim stand-in for catch *value*,
 #' pending complex-specific bio-economic prices - see Details), subject to a
 #' soft ridge penalty on year-to-year targeting change. Both paths share
@@ -51,10 +50,9 @@
 #' @return A named list with elements:
 #' \describe{
 #'   \item{`Delta`}{Numeric matrix `[nFleet x nStock]`. Final targeting
-#'     weights, broadcast from the underlying `[nFleet x nComplex]` solution
-#'     so every stock in a complex shares the same weight (see
-#'     `.ExpandComplexDelta()`). Fleets/complexes not actively re-optimised
-#'     retain their previous value.}
+#'     weights: the `[nFleet x nComplex]` solution multiplied by each stock's
+#'     previous share of its complex weight (see `.ExpandComplexDelta()`).
+#'     Fleets/complexes not actively re-optimised retain their previous value.}
 #'   \item{`converged`}{Logical. `TRUE` if the BFGS or Nelder-Mead optimiser
 #'     reported convergence.}
 #'   \item{`ActiveComplex`}{Logical matrix `[nFleet x nComplex]`. Which
@@ -101,7 +99,7 @@
   # No fleet has any active-complex history - nothing to (re)optimise
   if (length(state$active_fleets) == 0L)
     return(list(
-      Delta       = .ExpandComplexDelta(state$Delta_prev, Complexes, StockNames),
+      Delta       = .ExpandComplexDelta(state$Delta_prev, Complexes, StockNames, state$Within),
       converged   = TRUE,
       ActiveComplex = state$active_complex
     ))
@@ -119,7 +117,9 @@
     active_complex_list = state$active_complex_list,
     Complexes           = Complexes,
     StockNames          = StockNames,
-    log_delta_cap       = state$log_delta_cap
+    log_delta_cap       = state$log_delta_cap,
+    log_delta_centre    = state$log_delta_centre,
+    Within              = state$Within
   )
 
   params_init <- .PackDelta(state$Delta_prev, state$active_fleets, state$active_complex_list)
@@ -129,9 +129,9 @@
   result <- .OptEffortMsSolver(obj_fn = obj1, params_init, maxEval, tol)
 
   DeltaComplex_final <- .UnpackDelta(result$params, state$active_fleets, state$active_complex_list,
-                                     state$Delta_prev, state$log_delta_cap)
+                                     state$Delta_prev, state$log_delta_cap, state$log_delta_centre)
 
-  list(Delta         = .ExpandComplexDelta(DeltaComplex_final, Complexes, StockNames),
+  list(Delta         = .ExpandComplexDelta(DeltaComplex_final, Complexes, StockNames, state$Within),
        converged     = result$converged,
        ActiveComplex = state$active_complex)
 }
