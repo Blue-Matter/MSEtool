@@ -58,8 +58,9 @@ relationship (e.g., Beverton–Holt, Ricker) and associated parameters.}
 \item{\code{Spatial}}{An object of class \link[=spatial-class]{spatial} defining the spatial structure
 of the population, including movement and area allocation.}
 
-\item{\code{Depletion}}{An object of class \link[=depletion-class]{depletion} specifying the initial
-depletion level relative to unfished biomass.}
+\item{\code{Depletion}}{An object of class \link[=depletion-class]{depletion} holding the
+depletion in the final historical year (\code{Final}) and its reference
+(\code{Reference}).}
 
 \item{\code{Misc}}{A named list for any additional life-history metadata.}
 }}

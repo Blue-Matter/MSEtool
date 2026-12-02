@@ -82,10 +82,10 @@ stock then fleet. Each stock must have the same number of fleets.
 See \code{\link[=Fleet]{Fleet()}}.}
 
 \item{\code{Obs}}{A hierarchical named list of \link[=obs-class]{obs} objects indexed by stock
-and fleet. See \code{\link[=Obs]{Obs()}}.}
+complex, then by fleet or index. See \code{\link[=Obs]{Obs()}}.}
 
 \item{\code{Imp}}{A hierarchical named list of \link[=imp-class]{imp} objects indexed by stock
-and fleet. See \code{\link[=Imp]{Imp()}}.}
+complex, then by fleet. See \code{\link[=Imp]{Imp()}}.}
 
 \item{\code{Data}}{A \link[=data-class]{data} object, or a list of \link[=data-class]{data} objects with
 one per stock complex, named by complex. See \code{\link[=Data]{Data()}}.}
@@ -106,9 +106,9 @@ Effort times Catchability in the final historical year. See
 }}
 
 \item{\code{FleetAllocation}}{List. Named list of length 0 or the number of stock
-complexes. Each element is an \code{nSim} by \code{nFleet} matrix, with rows
-summing to 1, controlling how the TAC is split among fleets during
-projection. If unspecified it falls back to \code{Allocation} (retained for
+complexes. Each element is an \code{nSim} (or 1, recycled) by \code{nFleet}
+matrix, with rows summing to 1, controlling how the TAC is split among
+fleets during projection. If unspecified it falls back to \code{Allocation} (retained for
 backwards compatibility - see below), then \code{CatchFrac}, then the mean of
 removals over the last five historical years. See \code{\link[=FleetAllocation]{FleetAllocation()}}.}
 
@@ -163,11 +163,12 @@ the OM is populated.}
 
 \item{\code{Interval}}{Numeric scalar or named numeric vector. Management update
 interval in years (regardless of \code{Seasons} - e.g. \code{Interval = 1} always
-means "once a year"), optionally per-MP via
-names. MPs that need to be called at every timestep of a
-seasonal OM (e.g. because they return a season-specific value derived
-directly from history) should declare \code{attr(mp, 'EverySeason') <- TRUE}
-instead of relying on a small \code{Interval} value.}
+means "once a year"), optionally per-MP via names. An MP's \code{Interval}
+attribute is used for MPs not named. MPs that need to be called at every
+timestep of a seasonal OM (e.g. because they return a season-specific
+value derived directly from history) should declare
+\code{attr(mp, 'EverySeason') <- TRUE} instead of relying on a small
+\code{Interval} value. See \code{\link[=Interval]{Interval()}} for the order in which these apply.}
 
 \item{\code{MPStartYear}}{Numeric or \code{NULL}. First calendar year in which MPs are
 applied. Projection years before \code{MPStartYear} are "interim" years -

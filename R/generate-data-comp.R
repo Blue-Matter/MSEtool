@@ -37,10 +37,14 @@
 #'
 #' ## Sampling
 #'
-#' For each year with a `SampleSize`, a Dirichlet-multinomial sample of size
-#' `SampleSize` is drawn with concentration
-#' \eqn{\alpha_b = \mathrm{ESS} \cdot \Theta \cdot q_b \cdot \exp(\mathrm{Shift}_b)},
-#' where \eqn{q} is the true composition normalised to proportions. A fleet or
+#' For each year with a `SampleSize` \eqn{n}, a sample of \eqn{n} fish is
+#' drawn with expected proportions \eqn{w_b \propto q_b \exp(\mathrm{Shift}_b)},
+#' where \eqn{q} is the true composition normalised to proportions, and the
+#' variance of a multinomial sample of \eqn{E = \Theta \cdot \mathrm{ESS}}
+#' fish (`.SampleComp()`): a multinomial draw when \eqn{E \ge n}, a
+#' Dirichlet-multinomial draw with concentration
+#' \eqn{n (E - 1) / (n - E) \cdot w} when \eqn{1 < E < n}, and all \eqn{n}
+#' fish in one class when \eqn{E \le 1}. A fleet or
 #' survey whose [compobs-class] objects are `Joint` in several stock elements
 #' is drawn as one sample over the classes of all those elements, with the
 #' `SampleSize`, `ESS`, and `Theta` of the first.
@@ -228,13 +232,32 @@ NULL
 # Dirichlet-multinomial draw of one composition; NULL when nothing is sampled
 .SampleComp <- function(True, SampleSize, ESS, Theta, Shift, SeedKey = NULL) {
   if (is.na(SampleSize) || SampleSize == 0) return(NULL)
-  Total <- sum(True, na.rm = TRUE)
-  if (is.na(Total) || Total == 0) return(NULL)
-  alpha <- ESS * Theta * True / Total * exp(Shift)
-  if (any(is.na(alpha)) || sum(alpha) == 0) return(NULL)
+  if (is.na(ESS) || is.na(Theta)) return(NULL)
+  Weight <- True * exp(Shift)
+  if (any(is.na(Weight))) return(NULL)
+  Total <- sum(Weight)
+  if (Total == 0) return(NULL)
+  n <- round(SampleSize)
+  A <- .CompConcentration(n, ESS * Theta)
   if (is.null(SeedKey))
-    return(rDirichletMultinomial(n = round(SampleSize), alpha = alpha))
-  .SeededDirichletMultinomial(SeedKey, n = round(SampleSize), alpha = alpha)
+    return(.CompDraw(n, A, Weight / Total))
+  .WithSeedKey(SeedKey, .CompDraw(n, A, Weight / Total))
+}
+
+# total Dirichlet concentration giving a Dirichlet-multinomial of n draws the effective sample size ESS
+.CompConcentration <- function(n, ESS) {
+  if (ESS >= n) return(Inf)
+  if (ESS <= 1) return(0)
+  n * (ESS - 1) / (n - ESS)
+}
+
+# Inf concentration is a multinomial draw; 0 puts all n in one class
+.CompDraw <- function(n, A, p) {
+  if (is.infinite(A))
+    return(as.integer(stats::rmultinom(1, size = n, prob = p)))
+  if (A == 0)
+    return(as.integer(stats::rmultinom(1, size = 1, prob = p)) * as.integer(n))
+  rDirichletMultinomial(n = n, alpha = A * p)
 }
 
 # sampling units of one fleet or survey: each element alone, or the Joint stock elements together

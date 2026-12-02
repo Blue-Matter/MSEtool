@@ -27,7 +27,7 @@
 #'   selectivity- and retention-weighted. Used to convert landed numbers-at-age
 #'   to landed biomass. If `NA`, computed from selectivity, retention, and the
 #'   stock's weight-at-length during [PopulateFleet()]. Exposed via the
-#'   `WeightFleet()`/`` `WeightFleet<-`() `` accessors. See [Fleet()].
+#'   [WeightFleetRetained()] accessor. See [Fleet()].
 #' @slot WeightFleetSelected `numeric` array or `NULL`. Mean weight-at-age of
 #'   fish *selected* (encountered/caught, before retention) by this fleet
 #'   (`Sim x Age x Year`) -- selectivity-weighted only, not retention-weighted.

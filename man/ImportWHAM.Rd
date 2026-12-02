@@ -7,16 +7,17 @@
 ImportWHAM(obj, ...)
 }
 \arguments{
-\item{obj}{A fitted WHAM/TMB model object (\code{wham::fit_wham()}'s return
-value). Not currently supported.}
+\item{obj}{A fitted WHAM model (the object returned by \code{wham::fit_wham()}).}
 
-\item{...}{Not currently used.}
+\item{...}{Not used.}
 }
 \value{
-Errors; see Details.
+No value; importing WHAM models is not currently supported.
 }
 \description{
-\code{ImportWHAM()} is not yet implemented.
+Importing WHAM models into an \link[=om-class]{om} object is not currently
+supported. The legacy \code{\link[=WHAM2OM]{WHAM2OM()}} supports single-fleet WHAM models with a
+limited set of recruitment models.
 }
 \seealso{
 \code{\link[=ImportSS]{ImportSS()}}, \code{\link[=ImportBAM]{ImportBAM()}}, \code{\link[=WHAM2OM]{WHAM2OM()}} (legacy, single-fleet

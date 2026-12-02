@@ -10,8 +10,9 @@
 #' | JJM R report file (`*_R.rep`) or the list returned by [ReadJJM()] | Joint Jack Mackerel model | [ImportJJM()] |
 #' | Fitted `frasam` object, a list of them, or an `.rda`/`.RData`/`.rds` file containing one | frasam | [ImportFRASAM()] |
 #' | Name of a stock in the `bamExtras` package, the object returned by [GetBAMOutput()], or a list with elements `rdat` and `dat` | Beaufort Assessment Model (BAM) | [ImportBAM()] |
-#' | Directory of iSCAM output files | iSCAM | [ImportiSCAM()] |
-#' | Fitted WHAM model | WHAM | [ImportWHAM()] |
+#' | Directory of iSCAM output files (containing `iscam.dat`) | iSCAM | [ImportiSCAM()] |
+#'
+#' Importing WHAM models is not currently supported (see [ImportWHAM()]).
 #'
 #' @param x The assessment output; see the table.
 #' @param ... Arguments passed to the importer, e.g., `nSim`, `pYear`, `Name`.

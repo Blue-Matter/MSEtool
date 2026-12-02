@@ -11,13 +11,11 @@
 #' @param Hist Operating model history object
 #' @param silent Logical; if `TRUE`, suppress progress bars and status messages
 #' @param EstimateBeta Logical. Estimate the index hyperstability/
-#'   hyperdepletion parameter `Beta` by regression? If `FALSE`, `Beta` is
-#'   fixed at `1` for indices without a user-supplied `Beta`. Default `TRUE`
-#'   for this internal function; callers normally pass through
-#'   `SimControl()`'s own default of `FALSE`.
+#'   hyperdepletion parameter `Beta` by regression? If `FALSE` (default),
+#'   `Beta` is fixed at `1` for indices without a user-supplied `Beta`.
 #'
 #' @keywords internal
-.ConditionObs <- function(Hist, silent=FALSE, EstimateBeta=TRUE) {
+.ConditionObs <- function(Hist, silent=FALSE, EstimateBeta=FALSE) {
 
   HistYears <- Years(Hist,'H')
   ProjYears <- Years(Hist,'P')

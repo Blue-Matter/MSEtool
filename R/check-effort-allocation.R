@@ -25,7 +25,8 @@
     if (is.null(EffortAllocationFleet)) {
 
       if (nFleet == 1) {
-        EffortAllocationFleet <- matrix(1, nSim, nFleet)
+        EffortAllocation[[cx]] <- matrix(1, nSim, nFleet,
+                                         dimnames = list(Sim = seq_len(nSim), Fleet = FleetNames(Hist@OM)))
         next
       }
 

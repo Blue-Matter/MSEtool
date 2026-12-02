@@ -41,7 +41,7 @@ survey where observed composition data are available.
 \description{
 Internal function to condition \link[=compobs-class]{compobs} observation error parameters
 from observed age or size composition data. Populates \code{Shift} (per-bin
-log-concentration residual), \code{ESS} (effective sample size), and
+log-proportion residual), \code{ESS} (effective sample size), and
 \code{SampleSize} for each fleet or survey where observed composition data are
 available.
 }

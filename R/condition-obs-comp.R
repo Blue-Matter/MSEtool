@@ -2,7 +2,7 @@
 #'
 #' Internal function to condition [compobs-class] observation error parameters
 #' from observed age or size composition data. Populates `Shift` (per-bin
-#' log-concentration residual), `ESS` (effective sample size), and
+#' log-proportion residual), `ESS` (effective sample size), and
 #' `SampleSize` for each fleet or survey where observed composition data are
 #' available.
 #'

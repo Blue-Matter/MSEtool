@@ -16,8 +16,8 @@ Stores biological and management reference points by extending
 \link[=refpointsMSY-class]{refpointsMSY}. Used in the \code{Reference} slot of a \link[=data-class]{data} object.
 }
 \details{
-This class inherits all slots from \link[=refpointsMSY-class]{refpointsMSY} (e.g., MSY, FMSY,
-BMSY) and appends a \code{Misc} slot for any additional reference point data not
+This class inherits all slots from \link[=refpointsMSY-class]{refpointsMSY} (e.g., \code{FMSY},
+\code{BMSY}, \code{MSYLandings}) and appends a \code{Misc} slot for any additional reference point data not
 covered by the parent class.
 }
 \section{Slots}{

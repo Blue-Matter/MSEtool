@@ -13,8 +13,10 @@
 #'
 #' * Multiple simulation replicates are supported when multiple SS3 runs are detected.
 #' * Optional metadata describing authorship, region, and stock identity are stored in the resulting OM.
-#' * By default, the OM is fully populated using `PopulateOM()`.
+#' * By default, the OM is fully populated using `PopulateOM()`. If
+#'   population fails, the unpopulated OM is returned with a warning.
 #' * Set `Populate = FALSE` to return the partially constructed OM.
+#' * SS3 movement between areas is not imported.
 #' * All stochastic values (e.g., projection recruitment deviations,
 #'   observation and implementation error) are generated from `Seed`, so OMs
 #'   imported with the same `Seed` share the same random draws. Performance
@@ -133,7 +135,8 @@
 #'   catch in biomass (e.g. [SurplusProduction()]).
 #' @param AllocationYears Integer specifying the number of most recent
 #'   historical years used to calculate `OM@FleetAllocation`: each fleet's share of
-#'   total removals biomass (landings + discards), used to split an aggregate
+#'   total dead catch biomass (landings + dead discards, SS3 `kill_bio`) in the
+#'   first SS3 run, used to split an aggregate
 #'   TAC across fleets under multi-fleet TAC-based MPs. Averaged over this
 #'   many years ending at the last historical year. Default `3`.
 #' @param Seed Integer. Random number seed for the OM (`OM@Seed`), used for all
@@ -146,6 +149,8 @@
 #' @param silent Logical; if `TRUE`, suppress informational output during import.
 #' @param Populate Logical; if `TRUE` (default), populate the OM using
 #'   `PopulateOM()`. If `FALSE`, return the partially constructed OM.
+#' @param populate Logical or `NULL`. Same as `Populate`, and used in its
+#'   place when not `NULL`. Default `NULL`.
 #' @param KeepAssessment Logical. Store the SS3 numbers-at-age, recruitment,
 #'   biomass, landings and discards in `OM@Misc$Assessment`, for
 #'   [CompareImport()]? Default `TRUE`.
@@ -197,12 +202,14 @@ ImportSS <- function(SSDir,
                      AllocationYears = 3,
                      silent = FALSE,
                      Populate = TRUE,
+                     populate = NULL,
                      Seed = 101,
                      KeepAssessment = TRUE,
                      ...) {
 
   .OnExit()
   CatchUnits <- match.arg(CatchUnits)
+  Populate <- populate %||% Populate
   RepList   <- ImportSSReport(SSDir, silent = silent, ...)
   nStock    <- RepList[[1]]$nsexes
   YearsList <- .GetSSYears(RepList[[1]], pYear)

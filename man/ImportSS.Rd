@@ -31,6 +31,7 @@ ImportSS(
   AllocationYears = 3,
   silent = FALSE,
   Populate = TRUE,
+  populate = NULL,
   Seed = 101,
   KeepAssessment = TRUE,
   ...
@@ -111,7 +112,8 @@ catch in biomass (e.g. \code{\link[=SurplusProduction]{SurplusProduction()}}).}
 
 \item{AllocationYears}{Integer specifying the number of most recent
 historical years used to calculate \code{OM@FleetAllocation}: each fleet's share of
-total removals biomass (landings + discards), used to split an aggregate
+total dead catch biomass (landings + dead discards, SS3 \code{kill_bio}) in the
+first SS3 run, used to split an aggregate
 TAC across fleets under multi-fleet TAC-based MPs. Averaged over this
 many years ending at the last historical year. Default \code{3}.}
 
@@ -119,6 +121,9 @@ many years ending at the last historical year. Default \code{3}.}
 
 \item{Populate}{Logical; if \code{TRUE} (default), populate the OM using
 \code{PopulateOM()}. If \code{FALSE}, return the partially constructed OM.}
+
+\item{populate}{Logical or \code{NULL}. Same as \code{Populate}, and used in its
+place when not \code{NULL}. Default \code{NULL}.}
 
 \item{Seed}{Integer. Random number seed for the OM (\code{OM@Seed}), used for all
 stochastic values generated when the OM is populated (e.g., recruitment
@@ -153,8 +158,10 @@ corresponding OM slots.
 \itemize{
 \item Multiple simulation replicates are supported when multiple SS3 runs are detected.
 \item Optional metadata describing authorship, region, and stock identity are stored in the resulting OM.
-\item By default, the OM is fully populated using \code{PopulateOM()}.
+\item By default, the OM is fully populated using \code{PopulateOM()}. If
+population fails, the unpopulated OM is returned with a warning.
 \item Set \code{Populate = FALSE} to return the partially constructed OM.
+\item SS3 movement between areas is not imported.
 \item All stochastic values (e.g., projection recruitment deviations,
 observation and implementation error) are generated from \code{Seed}, so OMs
 imported with the same \code{Seed} share the same random draws. Performance

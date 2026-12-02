@@ -12,10 +12,8 @@
 #' @param i Integer index of observed data set
 #' @param type Character, either `CPUE` or `Survey`
 #' @param EstimateBeta Logical. Estimate the hyperstability/hyperdepletion
-#'   parameter `Beta` by regression? If `FALSE`, `Beta` is fixed at `1` unless
-#'   the user has already supplied a value on the `Obs` object. Default `TRUE`
-#'   for this function; [Simulate()] passes `SimControl(EstimateBeta)`, which
-#'   defaults to `FALSE`.
+#'   parameter `Beta` by regression? If `FALSE` (default), `Beta` is fixed at
+#'   `1` unless the user has already supplied a value on the `Obs` object.
 #' @param silent Logical. Suppress the console message for indices skipped
 #'   because of unsupported `Units`? The skip is always recorded in the log.
 #'
@@ -27,7 +25,7 @@
                                stocks,    # stocks in this complex
                                i,         # observe data set number
                                type=c('CPUE', 'Survey'),
-                               EstimateBeta=TRUE,
+                               EstimateBeta=FALSE,
                                silent=FALSE) {
   
   type <- match.arg(type, c('CPUE', 'Survey'))

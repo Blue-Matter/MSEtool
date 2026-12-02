@@ -1,18 +1,19 @@
 #' Import a WHAM Model into an Operating Model
 #'
-#' `ImportWHAM()` is not yet implemented.
-#' 
-#' @param obj A fitted WHAM/TMB model object (`wham::fit_wham()`'s return
-#'   value). Not currently supported.
-#' @param ... Not currently used.
+#' Importing WHAM models into an [om-class] object is not currently
+#' supported. The legacy [WHAM2OM()] supports single-fleet WHAM models with a
+#' limited set of recruitment models.
 #'
-#' @return Errors; see Details.
+#' @param obj A fitted WHAM model (the object returned by `wham::fit_wham()`).
+#' @param ... Not used.
+#'
+#' @return No value; importing WHAM models is not currently supported.
 #' @seealso [ImportSS()], [ImportBAM()], [WHAM2OM()] (legacy, single-fleet
 #'   only)
 #' @export
 ImportWHAM <- function(obj, ...) {
   cli::cli_abort(c(
-    "x" = "`.ImportWHAM()` is not yet implemented.",
+    "x" = "Importing WHAM models is not currently supported.",
     "i" = "The legacy {.fn WHAM2OM} (single-fleet only, limited recruitment models) may work for your case."
   ), call = NULL)
 }

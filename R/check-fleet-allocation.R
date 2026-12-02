@@ -9,7 +9,7 @@
 #' @param Hist A `hist` object containing operating model data.
 #'
 #' @return The input `hist` object with `hist@OM@FleetAllocation` populated
-#'   and validated for all stocks.
+#'   and validated for all complexes.
 #'
 #' For each complex, allocation is resolved in this order:
 #'
@@ -23,7 +23,7 @@
 #'
 #' After resolution, each allocation matrix is validated:
 #'
-#' - Dimensions must be `nSim` × `nFleet`.
+#' - Dimensions must be `nSim` (or 1) × `nFleet`.
 #' - All values must be finite and non-negative.
 #' - Each row must sum to 1 (within a tolerance of `sqrt(.Machine$double.eps)`).
 #'
@@ -55,7 +55,8 @@
     if (is.null(AllocationFleet)) {
 
       if (nFleet == 1) {
-        AllocationFleet <- matrix(1, nSim, nFleet)
+        Allocation[[cx]] <- matrix(1, nSim, nFleet,
+                                   dimnames = list(Sim = seq_len(nSim), Fleet = FleetNames(Hist@OM)))
         next
       }
 
