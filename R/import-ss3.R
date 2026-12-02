@@ -64,10 +64,12 @@
 #'   `OM@Herm`, with `Frac` the SS3 cumulative fraction remaining in the
 #'   original sex (`Herma_Cum`). When SS3 includes males in the spawning
 #'   biomass (`Hermaphro_maleSPB = 1`), the males are given the female
-#'   fecundity-at-age and the sex that receives the recruits recruits from the
-#'   combined female and male spawning production (`SRR@SPFrom`). The other
-#'   sex recruits its SS3 share of recruitment (e.g. `1 - FracFemale`) from its
-#'   own spawning production.
+#'   fecundity-at-age and both sexes recruit from the combined female and male
+#'   spawning production (`SRR@SPFrom = c(Female = 1, Male = 1)`), which is
+#'   the SS3 spawning biomass. Otherwise both sexes recruit from the female
+#'   spawning production. Each sex receives its SS3 share of recruitment
+#'   (`SRR@R0`) and the two share the stock-recruitment parameters and
+#'   recruitment deviations (`SRR@ShareSPFrom`).
 #' * Index and composition observations after the last historical year (SS3
 #'   observations in forecast years) are kept in `OM@Data`, and are used in
 #'   place of simulated data in the projection.
@@ -248,10 +250,20 @@ ImportSS <- function(SSDir,
   Herm <- .SS2Herm(x, RepList, silent = silent)
   x <- Herm$x
 
-  OM <- ImportAssess(x, Name = Name, CommonName = CommonName, Species = Species,
-                     nSim = nSim, pYear = YearsList$pYear, Interval = Interval,
-                     MPStartYear = MPStartYear, InterimAdvice = InterimAdvice,
-                     KeepAssessment = FALSE, Seed = Seed, populate = FALSE, silent = TRUE)
+  OM <- ImportAssess(x, 
+                     Name = Name,
+                     CommonName = CommonName, 
+                     Species = Species,
+                     nSim = nSim, 
+                     pYear = YearsList$pYear,
+                     Interval = Interval,
+                     MPStartYear = MPStartYear, 
+                     InterimAdvice = InterimAdvice,
+                     KeepAssessment = FALSE, 
+                     Seed = Seed, 
+                     populate = FALSE, 
+                     silent = TRUE)
+  
   OM@Agency    <- Agency
   OM@Author    <- Author
   OM@Email     <- Email
@@ -435,16 +447,15 @@ ImportSS <- function(SSDir,
   if (MaleSPB) {
     # SS3 adds male numbers-at-age weighted by female fecundity to the spawning biomass
     x$Fecundity[[2]] <- x$Fecundity[[1]]
-    # equal weights: recruitment depends on (SP_F + SP_M) / (SP0_F + SP0_M)
-    SPFrom <- stats::setNames(c(0.5, 0.5), StockNames)
+    SPFrom <- stats::setNames(c(1, 1), StockNames)
   } else {
     SPFrom <- StockNames[1]
   }
-  # recruits enter the `From` sex; the `To` sex recruits only its (negligible)
-  # SS3 share of recruitment from its own spawning production
-  x$SRR[[FromSex]]['SPFrom'] <- list(if (identical(SPFrom, StockNames[FromSex])) NULL else SPFrom)
-  x$SRR[[ToSex]]['SPFrom'] <- list(NULL)
-  x$SRR[[ToSex]]$ShareSPFrom <- FALSE
+  # both sexes recruit from the SS3 spawning output, with shared deviations
+  for (s in 1:2) {
+    x$SRR[[s]]['SPFrom'] <- list(if (identical(SPFrom, StockNames[s])) NULL else SPFrom)
+    x$SRR[[s]]$ShareSPFrom <- TRUE
+  }
 
   out$Log <- c(out$Log, cli::format_inline(
     "SS3 hermaphroditism: {.val {StockNames[FromSex]}} change to {.val {StockNames[ToSex]}} with age ({.field OM@Herm}, SS3 {.field Herma_Cum}); recruitment from {if (MaleSPB) 'female and male' else 'female'} spawning production."))
