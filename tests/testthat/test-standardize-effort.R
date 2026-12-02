@@ -77,3 +77,15 @@ test_that("one effort specification gives the same effort for every stock", {
     expect_true(all(OM@StockTargeting@Targeting == 1))
   }
 })
+
+test_that("GenerateStockTargeting projection broadcasts single-sim historical targeting", {
+  OM <- suppressMessages(StandardizeEffort(MultiStockOM))
+  Hist <- OM@StockTargeting@Targeting
+  OM <- GenerateStockTargeting(OM, Period = "Projection")
+  Targ <- OM@StockTargeting@Targeting
+  expect_equal(dim(Targ)[1], nSim(OM))
+  expect_equal(dimnames(Targ)$Year, as.character(c(Years(OM, 'H'), Years(OM, 'P'))))
+  HistYrs <- dimnames(Hist)$Year
+  for (s in seq_len(nSim(OM)))
+    expect_equal(unname(Targ[s, , , HistYrs]), unname(Hist[min(s, dim(Hist)[1]), , , ]))
+})

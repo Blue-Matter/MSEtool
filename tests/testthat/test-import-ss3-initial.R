@@ -138,9 +138,13 @@ test_that("ImportSS imports SS3 hermaphroditism and matches SS3 by sex (Gag, pro
   expect_length(OM@Herm, 1)
   expect_equal(OM@Herm[[1]]@From, "Female")
   expect_equal(OM@Herm[[1]]@To, "Male")
-  # males in spawning biomass (Hermaphro_maleSPB = 1): female fecundity, blended SPFrom
+  # males in spawning biomass (Hermaphro_maleSPB = 1): female fecundity, both
+  # sexes recruit from the SS3 spawning biomass
   expect_equal(OM@Stock[[2]]@Fecundity@MeanAtAge, OM@Stock[[1]]@Fecundity@MeanAtAge)
-  expect_equal(OM@Stock[[1]]@SRR@SPFrom, c(Female = 0.5, Male = 0.5))
+  for (s in 1:2) {
+    expect_equal(OM@Stock[[s]]@SRR@SPFrom, c(Female = 1, Male = 1))
+    expect_true(OM@Stock[[s]]@SRR@ShareSPFrom)
+  }
 
   Hist <- Simulate(OM, silent = TRUE)
   Out <- suppressMessages(CompareSS(SSDir, Hist, thresh = Inf, silent = TRUE))
@@ -158,6 +162,14 @@ test_that("ImportSS imports SS3 hermaphroditism and matches SS3 by sex (Gag, pro
   dq <- replist$derived_quants
   expect_equal(sum(R@SBMSY[1, , 1]), dq$Value[dq$Label == "SSB_MSY"], tolerance = 0.05)
   expect_equal(R@SPRMSY[1, 1, 1], dq$Value[dq$Label == "SPR_MSY"], tolerance = 0.05)
+  expect_equal(R@SPRMSY[1, 2, 1], R@SPRMSY[1, 1, 1])
+  expect_equal(R@SPMSY[1, 1, 1], dq$Value[dq$Label == "SSB_MSY"], tolerance = 0.05)
+
+  # numbers-at-age and recruits by sex, including the male SS3 share of recruitment
+  Cmp <- CompareImport(Hist, silent = TRUE, thresh = Inf)@Misc$Compare
+  for (x in Cmp)
+    for (nm in c("Number", "Recruits"))
+      expect_lt(x$Summary[[nm]], 1, label = paste(x$Stock, nm))
 })
 
 test_that("Herm per-recruit SPR includes production after sex change when recruiting from both sexes", {

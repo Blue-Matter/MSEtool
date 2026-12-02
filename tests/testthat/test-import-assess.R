@@ -1,5 +1,5 @@
-.JJMFile <- test_path('fixtures', 'jjm_cm_1_R.rep')
-.FRASAMFile <- test_path('fixtures', 'frasam_fits.rds')
+.JJMFile <- .WriteSynthJJM()
+.FRASAMFile <- .WriteSynthFRASAM()
 
 .MaxError <- function(Hist) {
   Sum <- Hist@Misc$Compare[[1]]$Summary
@@ -25,7 +25,7 @@ test_that('ImportJJM reproduces the JJM assessment', {
 test_that('ImportFRASAM reproduces the frasam assessment', {
   skip_on_cran()
   Fits <- readRDS(.FRASAMFile)
-  for (sc in c('S02-Index24_1', 'S15-SHS_idx24')) {
+  for (sc in c('BH', 'Mesnil')) {
     OM <- ImportFRASAM(Fits, Scenario = sc, nSim = 2, pYear = 2, silent = TRUE)
     expect_identical(OM@Misc$Assessment$ProcError, 'MF')
     expect_false(is.null(OM@Misc$Assessment$Original))
@@ -36,7 +36,7 @@ test_that('ImportFRASAM reproduces the frasam assessment', {
 
 test_that('frasam Mesnil SRR is imported with gamma', {
   skip_on_cran()
-  Fit <- readRDS(.FRASAMFile)[['S15-SHS_idx24']]
+  Fit <- readRDS(.FRASAMFile)[['Mesnil']]
   OM <- ImportFRASAM(Fit, nSim = 2, pYear = 2, silent = TRUE)
   expect_gt(OM@Stock[[1]]@SRR@Pars$gamma[1], 0)
 
@@ -57,13 +57,13 @@ test_that('Import detects the assessment framework', {
   expect_identical(.DetectFramework(readRDS(.FRASAMFile)[[1]]), 'frasam')
   expect_error(.DetectFramework(tempdir()), 'Could not identify')
 
-  OM <- Import(.FRASAMFile, Scenario = 'S02-Index24_1', nSim = 2, pYear = 2, silent = TRUE)
+  OM <- Import(.FRASAMFile, Scenario = 'BH', nSim = 2, pYear = 2, silent = TRUE)
   expect_identical(OM@Misc$Assessment$Framework, 'frasam')
 })
 
 test_that('ImportAssess matrix interface and KeepAssessment', {
   skip_on_cran()
-  Fit <- readRDS(.FRASAMFile)[['S02-Index24_1']]
+  Fit <- readRDS(.FRASAMFile)[['BH']]
   dnms <- list(Age = rownames(Fit$naa), Year = colnames(Fit$naa))
   AgeYear <- function(m) {
     m <- as.matrix(m)
@@ -105,7 +105,7 @@ test_that('ImportBAM stores the assessment for CompareImport', {
   expect_true(all(Sum[c('Number', 'Recruits', 'Biomass', 'Landings', 'Discards', 'F')] < 0.01))
 })
 
-# assessment inputs of the JJM fixture, as stored by ImportJJM()
+# assessment inputs of the synthetic JJM report, as stored by ImportJJM()
 .JJMInputs <- function() {
   x <- ImportJJM(.JJMFile, nSim = 2, pYear = 2, silent = TRUE)@Misc$Assessment
   x$Derived <- NULL
