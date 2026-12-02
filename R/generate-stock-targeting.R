@@ -72,7 +72,6 @@
 #'
 #' @examples
 #' OM <- StandardizeEffort(MultiStockOM)
-#' OM <- GenerateStockTargeting(OM, Period = "Projection")
 #' OM <- GenerateStockTargeting(OM, Period = "Projection", TruncSD = 2, n_recent = 5)
 #'
 #' @seealso [FitStockTargeting()], [StandardizeEffort()]
@@ -111,7 +110,13 @@ GenerateStockTargeting <- function(OM,
   
   log_mu_arr <- Extend(log(STarget@Mean), nSim = n_sim)  # log-scale mean [sim, stock, fleet]
   cov_arr    <- Extend(STarget@Covariance, nSim = n_sim) # [sim, stock, stock, fleet]
-  
+
+  if (Period == 'Projection') {
+    HistTarg   <- Extend(STarget@Targeting, nSim = n_sim)
+    n_hist     <- dim(HistTarg)[4]
+    recent_idx <- seq(max(1L, n_hist - n_recent + 1L), n_hist)
+  }
+
   TargValues <- array(NA_real_,
                       dim = c(n_sim, n_stock, n_fleet, n_years),
                       dimnames = list(Sim   = seq_len(n_sim),
@@ -138,10 +143,7 @@ GenerateStockTargeting <- function(OM,
       # Additionally suppress stocks with zero targeting weight across all
       # of the last n_recent historical years
       if (Period == 'Projection') {
-        hist_targ   <- STarget@Targeting
-        n_hist      <- dim(hist_targ)[4]
-        recent_idx  <- seq(max(1L, n_hist - n_recent + 1L), n_hist)
-        recent_targ <- hist_targ[sim, , fl, recent_idx, drop = FALSE]
+        recent_targ <- HistTarg[sim, , fl, recent_idx, drop = FALSE]
         recently_inactive <- apply(recent_targ, 2,
                                    function(x) all(!is.finite(x) | x <= 0))
         inactive <- inactive | recently_inactive
@@ -173,9 +175,7 @@ GenerateStockTargeting <- function(OM,
   if (Period == 'Historical') {
     OM@StockTargeting@Targeting <- TargValues
   } else {
-    OM@StockTargeting@Targeting <- abind::abind(
-      OM@StockTargeting@Targeting, TargValues, use.dnns = TRUE
-    )
+    OM@StockTargeting@Targeting <- abind::abind(HistTarg, TargValues, use.dnns = TRUE)
   }
   
   OM
