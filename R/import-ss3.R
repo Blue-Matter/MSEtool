@@ -16,7 +16,8 @@
 #' * By default, the OM is fully populated using `PopulateOM()`. If
 #'   population fails, the unpopulated OM is returned with a warning.
 #' * Set `Populate = FALSE` to return the partially constructed OM.
-#' * SS3 movement between areas is not imported.
+#' * Supported SS3 models have one area, one growth pattern, one platoon and
+#'   one settlement event. Other model structures give an error.
 #' * All stochastic values (e.g., projection recruitment deviations,
 #'   observation and implementation error) are generated from `Seed`, so OMs
 #'   imported with the same `Seed` share the same random draws. Performance
@@ -241,6 +242,8 @@ ImportSS <- function(SSDir,
       cli::cli_li("Importing catch in {.val Biomass} for all fleets (SS3 {.code ret_bio}/{.code kill_bio})")
     cli::cli_end()
   }
+
+  .CheckSSStructure(RepList[[1]])
 
   if (length(RepList) > 1)
     nSim <- length(RepList)
@@ -525,6 +528,28 @@ ImportSS <- function(SSDir,
     TimeUnits = CalcTSUnits(Seasons),
     Seasons = Seasons
   )
+}
+
+.CheckSSStructure <- function(replist) {
+  nArea <- replist$nareas %||% 1
+  nGP <- replist$ngpatterns %||% 1
+  nPlatoon <- replist$N_platoons %||% 1
+  Morphs <- replist$morph_indexing
+  nSettle <- if (is.null(Morphs)) 1 else max(table(Morphs$Sex)) / (nGP * nPlatoon)
+
+  Unsupported <- c(
+    if (nArea > 1) "{.val {nArea}} areas (only single-area models are supported)",
+    if (nGP > 1) "{.val {nGP}} growth patterns (only one growth pattern is supported)",
+    if (nPlatoon > 1) "{.val {nPlatoon}} platoons (only one platoon is supported)",
+    if (nSettle > 1) "{.val {nSettle}} settlement events (only one settlement event is supported)"
+  )
+  if (!length(Unsupported))
+    return(invisible(TRUE))
+
+  cli::cli_abort(c(
+    "This SS3 model structure is not currently supported by {.fn ImportSS}:",
+    stats::setNames(Unsupported, rep("x", length(Unsupported)))
+  ), call = NULL)
 }
 
 .ProcessSSStockName <- function(StockName, nStock) {
