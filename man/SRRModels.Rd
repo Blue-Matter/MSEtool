@@ -20,7 +20,7 @@ Ricker(S, S0, R0, hR)
 
 Ricker_RelRec(Pars, SPR)
 
-HockeyStick(S, S0, R0, Shinge)
+HockeyStick(S, S0, R0, Shinge, gamma = 0)
 
 HockeyStick_RelRec(Pars, SPR)
 
@@ -45,7 +45,10 @@ SRRModels(full = TRUE, print = TRUE)
 
 \item{hR}{Ricker steepness. A named argument in \code{Pars}.}
 
-\item{Shinge}{Hockey-stick hinge point \strong{relative to \code{S0}}. A named argument in \code{Pars}.0 < Shinge <= 1}
+\item{Shinge}{Hockey-stick hinge point \strong{relative to \code{S0}}. A named argument in \code{Pars}. 0 < Shinge <= 1}
+
+\item{gamma}{Hockey-stick smoothing parameter \strong{relative to \code{S0}}. A named
+argument in \code{Pars}. gamma >= 0. Default 0 (no smoothing).}
 
 \item{zfrac}{Survival-based SRR: reduction in the log-scale pre-recruit
 mortality at very low spawning production, as a fraction of the unfished
@@ -128,14 +131,25 @@ of SPR.
 
 \subsection{Hockey Stick}{
 \itemize{
-\item \code{HockeyStick()} evaluates recruitment assuming linear increase up to a hinge
-point followed by saturation at \code{R0}:
+\item \code{HockeyStick()} evaluates the smooth hockey-stick relationship of
+Mesnil and Rochet (2010), with the plateau (the recruitment at high
+spawning production) equal to \code{R0}:
+\deqn{R = \frac{R_0}{S_h + c}\left(S + c - \sqrt{(S - S_h)^2 + G^2/4}\right),
+\quad c = \sqrt{S_h^2 + G^2/4}}
+where \eqn{S_h = Shinge \, S_0} is the hinge and \eqn{G = gamma \, S_0}
+controls the curvature around it. With \code{gamma = 0} (default), recruitment
+increases linearly up to the hinge and is \code{R0} above it:
 \deqn{R = \begin{cases}
-\frac{R0}{Shinge} S, & S < Shinge \\
-R0, & S \ge Shinge
+\frac{R_0}{S_h} S, & S < S_h \\
+R_0, & S \ge S_h
 \end{cases}}
+With \code{gamma > 0}, recruitment is below \code{R0} at all \code{S}, including at \code{S0}.
 \item \code{HockeyStick_RelRec()} evaluates relative equilibrium recruitment as a
-function of SPR.
+function of SPR, the solution of \eqn{R = f(R \cdot SPR)}:
+\deqn{R/R_0 = \frac{2(SPR - c')}{2 SPR - Shinge - c'}, \quad
+c' = \sqrt{Shinge^2 + gamma^2/4}}
+for \eqn{SPR > c'}, and 0 otherwise (with \code{gamma = 0}: 1 for
+\eqn{SPR \ge Shinge}).
 }
 }
 
@@ -212,6 +226,10 @@ legend("bottomright",
 
 }
 \references{
+Mesnil, B., Rochet, M.-J. 2010. A continuous hockey stick
+stock-recruit model for estimating MSY reference points. ICES Journal of
+Marine Science 67: 1780-1784.
+
 Taylor, I.G., Gertseva, V., Methot, R.D., Maunder, M.N. 2013. A
 stock-recruitment relationship based on pre-recruit survival, illustrated
 with application to spiny dogfish shark. Fisheries Research 142: 15-21.

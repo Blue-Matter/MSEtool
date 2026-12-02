@@ -27,7 +27,8 @@ the operating model on observed recruitment indices.
 \describe{
 \item{\code{Pars}}{\code{list}. Named list containing the parameters for the
 chosen SRR model. For \code{BevertonHolt}: \code{list(h = ...)}. For \code{Ricker}:
-\code{list(hR = ...)}. For \code{HockeyStick}: \code{list(Shinge = ...)}. For
+\code{list(hR = ...)}. For \code{HockeyStick}: \code{list(Shinge = ...)}, optionally with
+\code{gamma} (smoothing, default 0). For
 \code{SurvivalSRR}: \code{list(zfrac = ..., Beta = ...)}. \code{R0} is never
 placed in \code{Pars}; it has its own dedicated slot. \code{BevertonHolt} and
 \code{Ricker} also accept \code{list(alpha = ..., beta = ...)} with \code{R0 = NULL};

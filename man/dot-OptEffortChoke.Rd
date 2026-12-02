@@ -77,8 +77,9 @@ fraction of the TAC being matched; \code{NULL} uses \code{1e-6}.}
 allowed across the BFGS and Nelder-Mead phases combined.}
 }
 \value{
-A named list with \code{Effort}, \code{Delta} (\verb{[nFleet x nStock]}, broadcast
-from the underlying per-complex solution), \code{converged}, \code{saturated},
+A named list with \code{Effort}, \code{Delta} (\verb{[nFleet x nStock]}, the
+per-complex solution scaled by each stock's previous share of its complex
+weight), \code{converged}, \code{saturated},
 \code{TAC}/\code{Catch} (per complex), \code{TACMatrix}/\code{CatchMatrix} (\verb{[nComplex x nFleet]}), \code{AtCeiling} (per fleet), \code{Unresolved} (per complex), \code{Binding}
 (per fleet, the index of the complex whose TAC sets its effort) and
 \code{ActiveComplex}.

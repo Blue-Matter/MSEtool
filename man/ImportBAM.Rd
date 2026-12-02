@@ -150,7 +150,11 @@ becomes a separate OM fleet with no retention and a discard mortality of 1,
 since BAM discard fishing mortality applies to dead discards.
 \code{OM@maxF} is increased above its default if the total apical fishing
 mortality across fleets in the BAM output exceeds it.
+
+The BAM estimates and reported time series used to build the OM are stored
+in \code{OM@Misc$Assessment}; use \code{\link[=CompareImport]{CompareImport()}} to check that the OM
+reproduces the assessment.
 }
 \seealso{
-\code{\link[=ImportBAMData]{ImportBAMData()}}
+\code{\link[=Import]{Import()}}, \code{\link[=CompareImport]{CompareImport()}}, \code{\link[=ImportBAMData]{ImportBAMData()}}
 }

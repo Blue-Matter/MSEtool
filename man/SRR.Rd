@@ -87,7 +87,8 @@ dedicated slot. The required name depends on \code{Model}:
 \itemize{
 \item \code{BevertonHolt}: \code{list(h = ...)} where \verb{0.2 < h < 1}.
 \item \code{Ricker}: \code{list(hR = ...)}.
-\item \code{HockeyStick}: \code{list(Shinge = ...)} where \verb{0 < Shinge <= 1}.
+\item \code{HockeyStick}: \code{list(Shinge = ...)} where \verb{0 < Shinge <= 1}, and
+optionally \code{gamma >= 0} (smoothing; default 0).
 \item \code{SurvivalSRR}: \code{list(zfrac = ..., Beta = ...)} where \verb{0 <= zfrac <= 1}
 and \code{Beta > 0} (default 1). See \code{\link[=SRRModels]{SRRModels()}}.
 \code{BevertonHolt} and \code{Ricker} also accept \code{list(alpha = ..., beta = ...)}

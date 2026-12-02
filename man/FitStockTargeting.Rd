@@ -25,10 +25,7 @@ The input \code{OM} object with the following slots populated:
 \itemize{
 \item \verb{@StockTargeting@Mean}: temporal mean of log-targeting deviations,
 exponentiated to the natural scale. Array of dimension
-\verb{[nSim, nStock, nFleet]}. Values are approximately 1 for active stocks
-(close to zero on the log scale by the sum-to-zero construction of
-\code{\link[=StandardizeEffort]{StandardizeEffort()}}, but not guaranteed to be exactly 1) and exactly
-1 for inactive stocks (neutral, log-deviation fixed at zero).
+\verb{[nSim, nStock, nFleet]}. Exactly 1 for inactive stocks.
 \item \verb{@StockTargeting@Covariance}: stationary covariance matrix of
 log-targeting deviations, array of dimension
 \verb{[nSim, nStock, nStock, nFleet]}. Rows and columns for inactive stocks

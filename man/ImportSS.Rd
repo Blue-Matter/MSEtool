@@ -32,6 +32,7 @@ ImportSS(
   silent = FALSE,
   Populate = TRUE,
   Seed = 101,
+  KeepAssessment = TRUE,
   ...
 )
 }
@@ -126,6 +127,10 @@ parameter ranges) and for the random draws made in \code{\link[=Simulate]{Simula
 \code{\link[=Project]{Project()}}. OMs imported with the same \code{Seed} share these random draws;
 use a different \code{Seed} for each OM (or each batch of OMs) to obtain
 independent draws. Default \code{101}.}
+
+\item{KeepAssessment}{Logical. Store the SS3 numbers-at-age, recruitment,
+biomass, landings and discards in \code{OM@Misc$Assessment}, for
+\code{\link[=CompareImport]{CompareImport()}}? Default \code{TRUE}.}
 
 \item{...}{Additional arguments passed to SS3 import functions.}
 }
