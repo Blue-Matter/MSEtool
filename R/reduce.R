@@ -121,7 +121,10 @@ ReduceDims <- function(array,
     }
   }
   
-  do.call(`[`, c(list(array), idx, list(drop = FALSE)))
+  out <- do.call(`[`, c(list(array), idx, list(drop = FALSE)))
+  for (nm in setdiff(names(attributes(array)), c('dim', 'dimnames', 'names')))
+    attr(out, nm) <- attr(array, nm)
+  out
 }
 
 
