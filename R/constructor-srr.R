@@ -10,7 +10,8 @@
 #'   dedicated slot. The required name depends on `Model`:
 #'   - `BevertonHolt`: `list(h = ...)` where `0.2 < h < 1`.
 #'   - `Ricker`: `list(hR = ...)`.
-#'   - `HockeyStick`: `list(Shinge = ...)` where `0 < Shinge <= 1`.
+#'   - `HockeyStick`: `list(Shinge = ...)` where `0 < Shinge <= 1`, and
+#'     optionally `gamma >= 0` (smoothing; default 0).
 #'   - `SurvivalSRR`: `list(zfrac = ..., Beta = ...)` where `0 <= zfrac <= 1`
 #'     and `Beta > 0` (default 1). See [SRRModels()].
 #'   `BevertonHolt` and `Ricker` also accept `list(alpha = ..., beta = ...)`

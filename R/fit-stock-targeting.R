@@ -45,10 +45,7 @@
 #' @return The input `OM` object with the following slots populated:
 #'   - `@StockTargeting@Mean`: temporal mean of log-targeting deviations,
 #'     exponentiated to the natural scale. Array of dimension
-#'     `[nSim, nStock, nFleet]`. Values are approximately 1 for active stocks
-#'     (close to zero on the log scale by the sum-to-zero construction of
-#'     [StandardizeEffort()], but not guaranteed to be exactly 1) and exactly
-#'     1 for inactive stocks (neutral, log-deviation fixed at zero).
+#'     `[nSim, nStock, nFleet]`. Exactly 1 for inactive stocks.
 #'   - `@StockTargeting@Covariance`: stationary covariance matrix of
 #'     log-targeting deviations, array of dimension
 #'     `[nSim, nStock, nStock, nFleet]`. Rows and columns for inactive stocks
@@ -101,7 +98,7 @@ FitStockTargeting <- function(OM, tol = 1e-6, active_thresh = 0.1) {
       
       if (length(active_idx) == 0) {
         mu_arr[sim, , fl]    <- 1
-        cov_arr[sim, , , fl] <- diag(n_stock)
+        cov_arr[sim, , , fl] <- matrix(0, n_stock, n_stock)
         next
       }
       
@@ -133,9 +130,9 @@ FitStockTargeting <- function(OM, tol = 1e-6, active_thresh = 0.1) {
       if (sum(complete_rows) < 2) {
         cli::cli_alert_warning(
           "Insufficient data for Fleet {.val {fleet_names[fl]}}, \\
-          simulation {sim}. Using identity covariance."
+          simulation {sim}. Using zero covariance (targeting held at its mean)."
         )
-        Sigma_active <- diag(length(active_idx))
+        Sigma_active <- matrix(0, length(active_idx), length(active_idx))
       } else {
         Sigma_active <- stats::cov(dev_mat[complete_rows, , drop = FALSE])
       }
