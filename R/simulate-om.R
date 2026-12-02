@@ -18,7 +18,7 @@
   .MsgStart('Simulate', OM, nSim, silent)
 
   Caught <- .CollectWarnings(.SimulateHist(OM, parallel, silent, nSim, control, Reduce, refpointsMSY))
-  Hist   <- .LogWarnings(Caught$Value, Caught$Warnings)
+  Hist   <- .LogWarnings(Caught$Value, Caught$Warnings, Entries = Caught$Entries)
 
   .MsgDone('Simulate', StartTime, silent)
 
