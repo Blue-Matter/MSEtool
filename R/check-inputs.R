@@ -479,7 +479,8 @@
   Rmaxweight = c(0, 1, 0, 0),
   h          = c(0.2, 1, 0, 1),
   hR         = c(0.2, Inf, 1, 0),
-  Shinge     = c(0, 1, 1, 0)
+  Shinge     = c(0, 1, 1, 0),
+  gamma      = c(0, Inf, 0, 0)
 )
 
 .ParsProblems <- function(object) {
