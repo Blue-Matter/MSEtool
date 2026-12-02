@@ -108,13 +108,7 @@ ImportFRASAM <- function(x,
                                  NumberUnits = NumberUnits, RecSD = RecSD, RecAC = RecAC,
                                  incData = incData, Source = if (is.character(x)) x else NULL)
 
-  OM <- ImportAssess(Assess, ProcError = ProcError, silent = silent, ...)
-
-  if (!silent) {
-    Dev <- log(OM@Stock[[1]]@SRR@RecDevHist[1, -1])
-    cli::cli_alert_info('Mean log recruitment deviation: {.val {round(mean(Dev), 3)}} (SD {.val {round(stats::sd(Dev), 3)}})')
-  }
-  OM
+  ImportAssess(Assess, ProcError = ProcError, silent = silent, ...)
 }
 
 
