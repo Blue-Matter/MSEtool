@@ -133,6 +133,9 @@ PopulateOM <- function(OM,
 
 .FleetSeed <- function(OM, st, fl) paste(OM@Seed %||% 101, 'Fleet', st, fl, sep = '_')
 
+# shared across stocks, so one effort specification gives the same effort for every stock
+.FleetEffortSeed <- function(OM, fl) .SubSeed(paste(OM@Seed %||% 101, 'Fleet', fl, sep = '_'), 'Effort')
+
 .RefreshFleetDigests <- function(OM) {
   if (is.null(OM@Fleet) || !inherits(OM@Fleet, "StockFleetList")) return(OM)
   for (st in seq_along(OM@Fleet)) {
@@ -522,7 +525,8 @@ PopulateOM <- function(OM,
         force  = force,
         WeightFallback = WeightFallback,
         ExtendedLength = ExtendedLength,
-        ExtendedWeight = ExtendedWeight
+        ExtendedWeight = ExtendedWeight,
+        EffortSeed = .FleetEffortSeed(OM, fl)
       )
       
       # extract warning logs - only selectivity for now
