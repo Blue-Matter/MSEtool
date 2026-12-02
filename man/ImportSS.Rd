@@ -204,10 +204,12 @@ or -1, male to female; read from \code{echoinput.sso}) is imported as
 \code{OM@Herm}, with \code{Frac} the SS3 cumulative fraction remaining in the
 original sex (\code{Herma_Cum}). When SS3 includes males in the spawning
 biomass (\code{Hermaphro_maleSPB = 1}), the males are given the female
-fecundity-at-age and the sex that receives the recruits recruits from the
-combined female and male spawning production (\code{SRR@SPFrom}). The other
-sex recruits its SS3 share of recruitment (e.g. \code{1 - FracFemale}) from its
-own spawning production.
+fecundity-at-age and both sexes recruit from the combined female and male
+spawning production (\code{SRR@SPFrom = c(Female = 1, Male = 1)}), which is
+the SS3 spawning biomass. Otherwise both sexes recruit from the female
+spawning production. Each sex receives its SS3 share of recruitment
+(\code{SRR@R0}) and the two share the stock-recruitment parameters and
+recruitment deviations (\code{SRR@ShareSPFrom}).
 \item Index and composition observations after the last historical year (SS3
 observations in forecast years) are kept in \code{OM@Data}, and are used in
 place of simulated data in the projection.
