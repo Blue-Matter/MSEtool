@@ -260,8 +260,7 @@
     })
   })
   
-  if (nComplex(Hist) == 1 || is.null(Hist@OM@StockTargeting@Targeting)) {
-    # single complex - no targeting choice for any fleet to make
+  if (is.null(Hist@OM@StockTargeting@Targeting)) {
     Hist@Misc$StockTargeting <- array(1,
                                       dim = c(1, nStock, nFleet, 1),
                                       dimnames = list(
