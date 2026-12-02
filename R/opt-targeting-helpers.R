@@ -8,7 +8,7 @@
 }
 
 .UnpackDelta <- function(params, active_fleets, active_stock_list, Delta_base,
-                        log_delta_cap = NULL) {
+                        log_delta_cap = NULL, log_delta_centre = NULL) {
   Delta <- Delta_base
   pos   <- 1L
   if (is.null(log_delta_cap))
@@ -22,8 +22,8 @@
 
     log_d <- params[pos:(pos + nA - 1L)]
     pos   <- pos + nA
-    cap_s <- log_delta_cap[fl, active_s]
-    log_d <- pmin(pmax(log_d - mean(log_d), -cap_s), cap_s)
+    log_d <- .ClampLogDelta(log_d - mean(log_d), log_delta_cap[fl, active_s],
+                            log_delta_centre[fl, active_s])
 
     Delta[fl, active_s] <- exp(log_d)
   }
@@ -45,11 +45,13 @@
                                       Complexes,
                                       StockNames,
                                       log_delta_cap = NULL,
-                                      EffortFn = NULL) {
+                                      EffortFn = NULL,
+                                      Within = NULL,
+                                      log_delta_centre = NULL) {
 
   DeltaComplex <- .UnpackDelta(params, active_fleets, active_complex_list, Delta_base,
-                               log_delta_cap)
-  Delta <- .ExpandComplexDelta(DeltaComplex, Complexes, StockNames)
+                               log_delta_cap, log_delta_centre)
+  Delta <- .ExpandComplexDelta(DeltaComplex, Complexes, StockNames, Within)
 
   Effort <- if (is.null(EffortFn)) Effort_fixed else EffortFn(Delta)
 
