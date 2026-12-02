@@ -331,7 +331,7 @@
   PerRecruit@Removals    <- purrr::map(PRList, \(pr) pr@Removals)    |> List2Array('F')
   PerRecruit@Landings    <- purrr::map(PRList, \(pr) pr@Landings)    |> List2Array('F')
   PerRecruit@Misc        <- PRList[[1]]@Misc
-  PerRecruit
+  .SharedPopulationSPR(PerRecruit, inputs$SPFrom, inputs$R0)
 }
 
 .OptCalcRefMSYSimsCpp <- function(logApicalF, inputs, flat, complex_name,
@@ -419,7 +419,7 @@
                                       Phi0Ref = Phi0Ref_sim)
       flat <- .FlattenPerRecruitInputsForCpp(inputs)
 
-      opt <- optimize(
+      opt <- .MuffleConvergence(optimize(
         .OptCalcRefMSYSimsCpp,
         logApicalFRange,
         inputs       = inputs,
@@ -427,7 +427,7 @@
         complex_name = complex_name,
         type         = type,
         option       = 1
-      )
+      ))
 
       .OptCalcRefMSYSimsCpp(
         logApicalF   = opt$minimum,
