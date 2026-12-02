@@ -68,8 +68,5 @@ ImportiSCAMData <- function(iSCAMdir,
     Data@Survey        <- Survey
   }
 
-  if (!silent)
-    cli::cli_alert_success("Imported iSCAM data: {.val {nYear}} years, {.val {if (!is.null(dat$indices)) length(dat$indices) else 0}} indices")
-
   Data
 }
