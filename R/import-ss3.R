@@ -467,8 +467,6 @@ ImportSS <- function(SSDir,
     x$SRR[[s]]$ShareSPFrom <- TRUE
   }
 
-  out$Log <- c(out$Log, cli::format_inline(
-    "SS3 hermaphroditism: {.val {StockNames[FromSex]}} change to {.val {StockNames[ToSex]}} with age ({.field OM@Herm}, SS3 {.field Herma_Cum}); recruitment from {if (MaleSPB) 'female and male' else 'female'} spawning production."))
   if (!silent)
     cli::cli_alert_info("Imported SS3 hermaphroditism ({.val {StockNames[FromSex]}} -> {.val {StockNames[ToSex]}}){if (MaleSPB) ', males included in spawning biomass' else ''}.")
   out$x <- x

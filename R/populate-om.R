@@ -1068,7 +1068,7 @@ PopulateOM <- function(OM,
       "Stock {.val {st}} uses the stock-recruitment parameters and {Shared} of {.val {src}} ({.field SRR@ShareSPFrom}).")
     # copied again on each population: log once
     Logged <- purrr::map_chr(OM@Log$assumption %||% list(), .LogEntryMessage)
-    if (!Msg %in% Logged)
+    if (!Msg %in% Logged && !isTRUE(SRR@Misc$ShareSPFromImported))
       OM <- .CaptureLog(OM, string = Msg, name = 'ShareSPFrom', type = 'assumption')
   }
 

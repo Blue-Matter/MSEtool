@@ -1165,18 +1165,22 @@ ImportAssess <- function(x = NULL,
   R0 <- S$R0
   if (is.null(R0) && !is.null(P$R0))
     R0 <- vapply(PList, \(p) as.numeric(p$R0), numeric(1))
-  SRR(Pars = Pars,
-      Model = P$Model,
-      R0 = R0,
-      SD = if (is.null(S$SD)) 0.5 else S$SD,
-      AC = if (is.null(S$AC)) 0 else S$AC,
-      SPFrom = S$SPFrom,
-      ShareSPFrom = if (is.null(S$ShareSPFrom)) TRUE else S$ShareSPFrom,
-      RecDevInit = S$RecDevInit,
-      RecDevHist = S$RecDevHist,
-      SpawnTimeFrac = if (is.null(S$SpawnTimeFrac)) 0 else S$SpawnTimeFrac,
-      SpawnLag = S$SpawnLag,
-      Units = Units)
+  out <- SRR(Pars = Pars,
+             Model = P$Model,
+             R0 = R0,
+             SD = if (is.null(S$SD)) 0.5 else S$SD,
+             AC = if (is.null(S$AC)) 0 else S$AC,
+             SPFrom = S$SPFrom,
+             ShareSPFrom = if (is.null(S$ShareSPFrom)) TRUE else S$ShareSPFrom,
+             RecDevInit = S$RecDevInit,
+             RecDevHist = S$RecDevHist,
+             SpawnTimeFrac = if (is.null(S$SpawnTimeFrac)) 0 else S$SpawnTimeFrac,
+             SpawnLag = S$SpawnLag,
+             Units = Units)
+  # set by the assessment structure, so not logged as an assumption
+  if (!is.null(S$ShareSPFrom))
+    out@Misc$ShareSPFromImported <- TRUE
+  out
 }
 
 # Initial numbers-at-age (`SRR@RecDevInit`, `Depletion@Misc$InitialAtAge`),
