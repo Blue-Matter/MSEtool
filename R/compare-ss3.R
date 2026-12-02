@@ -220,7 +220,7 @@ CompareSS_Discards <- function(SSDir, Hist, sim = 1, silent = FALSE, ...) {
                                  suffix = c('_dead', '_ret')) |>
       dplyr::mutate(Value = Value_dead - Value_ret,
                     Tolerance = .SSPrintTolerance(Value_dead) + .SSPrintTolerance(Value_ret)) |>
-      dplyr::select(Year, Fleet, Value, Tolerance)
+      dplyr::select(dplyr::all_of(c('Year', 'Fleet', 'Value', 'Tolerance')))
 
     if (all(SS_Value$Value == 0, na.rm = TRUE))
       return(invisible(NULL))
