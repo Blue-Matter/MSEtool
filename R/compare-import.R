@@ -201,7 +201,9 @@ CompareImport <- function(x, sim = 1, plot = FALSE, thresh = 1,
   OMAges <- OM@Stock[[st]]@Ages@Classes %||% seq(OM@Stock[[st]]@Ages@MinAge, OM@Stock[[st]]@Ages@MaxAge)
   n$Age <- paste('Age', AgeMap[match(round(as.numeric(as.character(n$Age)), 6), round(as.numeric(OMAges), 6))])
   n <- OMAll(n, 'Age')
-  Out$Number <- Compare(OMVal(n), t(ASim(N)), paste('Age', Ages))
+  # numerical zeros (e.g. a plus group emptied by sex change) are not compared
+  NTol <- 1e-8 * max(ASim(N), na.rm = TRUE)
+  Out$Number <- Compare(OMVal(n), t(ASim(N)), paste('Age', Ages), NTol)
 
   ## ---- Spawning output, recruitment, biomass ----
   if (!is.null(Rep$SBiomass))
