@@ -129,7 +129,7 @@ test_that("ImportSS first-year recruitment matches SS3 when births follow the re
 
 test_that("ImportSS imports SS3 hermaphroditism and matches SS3 by sex (Gag, protogynous)", {
   skip_on_cran()
-  SSDir <- file.path("../../..", "NOAA Workshop 2027", "SS3 Assessments", "Gag Gulf") |>
+  SSDir <- file.path("../../..", "SS3-CaseStudies", "Gag_Gulf") |>
     testthat::test_path()
   skip_if_not(file.exists(file.path(SSDir, "Report.sso")))
   skip_if_not_installed("r4ss", "1.52.1")

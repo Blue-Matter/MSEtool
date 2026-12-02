@@ -33,6 +33,34 @@ test_that("HockeyStick is linear below the hinge point", {
 test_that("HockeyStick rejects Shinge outside (0, 1]", {
   expect_error(HockeyStick(500, 1000, 500, 0))
   expect_error(HockeyStick(500, 1000, 500, 1.5))
+  expect_error(HockeyStick(500, 1000, 500, 0.5, gamma = -0.1))
+})
+
+test_that("smooth HockeyStick matches the Mesnil and Rochet form with plateau R0", {
+  S0 <- 1000
+  R0 <- 500
+  Shinge <- 0.34
+  gamma <- 0.05
+  S <- seq(0, 2 * S0, length.out = 41)
+  Sh <- Shinge * S0
+  G <- gamma * S0
+  a <- 2 * R0 / (Sh + sqrt(Sh^2 + G^2 / 4))
+  Mesnil <- a / 2 * (S + sqrt(Sh^2 + G^2 / 4) - sqrt((S - Sh)^2 + G^2 / 4))
+  expect_equal(HockeyStick(S, S0, R0, Shinge, gamma), Mesnil, tolerance = 1e-10)
+  expect_equal(HockeyStick(S, S0, R0, Shinge, 0), HockeyStick(S, S0, R0, Shinge))
+  expect_lt(HockeyStick(S0, S0, R0, Shinge, gamma), R0)
+  expect_equal(HockeyStick(1e9 * S0, S0, R0, Shinge, gamma), R0, tolerance = 1e-6)
+})
+
+test_that("HockeyStick_RelRec solves R = f(R * SPR) with gamma > 0", {
+  Pars <- list(Shinge = 0.34, gamma = 0.05)
+  for (SPR in c(0.2, 0.36, 0.5, 1, 3)) {
+    r <- HockeyStick_RelRec(Pars, SPR)
+    expect_equal(r, HockeyStick(r * SPR, 1, 1, Pars$Shinge, Pars$gamma), tolerance = 1e-10)
+  }
+  expect_equal(HockeyStick_RelRec(Pars, 0.2), 0)
+  expect_equal(HockeyStick_RelRec(list(Shinge = 0.34, gamma = 0), 0.5), 1)
+  expect_equal(HockeyStick_RelRec(list(Shinge = 0.34), 0.3), 0)
 })
 
 test_that("BevertonHolt_RelRec recovers SPR=1 -> RelRec=1 at unfished conditions", {
