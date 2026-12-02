@@ -12,7 +12,8 @@ PopulateFleet(
   force = FALSE,
   WeightFallback = NULL,
   ExtendedLength = NULL,
-  ExtendedWeight = NULL
+  ExtendedWeight = NULL,
+  EffortSeed = NULL
 )
 }
 \arguments{
@@ -32,6 +33,9 @@ the object is current.}
 \item{ExtendedLength}{Used internally.}
 
 \item{ExtendedWeight}{Used internally.}
+
+\item{EffortSeed}{Seed for the effort draws. Default \code{NULL} derives it from
+\code{seed}.}
 }
 \value{
 A populated \code{\link[=Fleet]{Fleet()}} object.

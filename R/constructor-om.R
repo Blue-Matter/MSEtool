@@ -44,10 +44,10 @@
 #'   stock then fleet. Each stock must have the same number of fleets. Default
 #'   `NULL`. See [Fleet()] for construction and pass-through access.
 #' @param Obs A hierarchical named list of [obs-class] objects indexed by
-#'   stock and fleet. Default `NULL`. See [Obs()] for construction and
+#'   stock complex, then by fleet or index. Default `NULL`. See [Obs()] for construction and
 #'   pass-through access.
 #' @param Imp A hierarchical named list of [imp-class] objects indexed by
-#'   stock and fleet. Default `NULL`. See [Imp()] for construction and
+#'   stock complex, then by fleet. Default `NULL`. See [Imp()] for construction and
 #'   pass-through access.
 #' @param Data A [data-class] object, or a list of [data-class] objects with
 #'   one per stock complex, named by complex. Default `NULL`. See [Data()] for

@@ -13,11 +13,12 @@
 #' [ImportSS()] generates the recruitment deviations for the years after the
 #' SS3 bias-adjustment plateau (they are not informed by data), so the OM
 #' simulations differ from SS3, and from each other, in those years and in the
-#' numbers, biomass, and catches that follow. When all simulations come from
-#' a single SS3 run, the plots show the range of the simulations (5th to 95th
-#' percentiles) as a shaded ribbon, with the simulation `sim` as the line. In
-#' years where the simulations differ, the absolute relative error is the
-#' distance of the SS3 value outside this range (zero inside it).
+#' numbers, biomass, and catches that follow. These values have no absolute
+#' relative error (`NA`): recruitment in those years, and total numbers,
+#' biomass, and catch from the first of those years on. When all simulations
+#' come from a single SS3 run, the plots show the range of the simulations (5th
+#' to 95th percentiles) as a shaded ribbon, with the simulation `sim` as the
+#' line.
 #'
 #' @param SSDir Character string giving the path to a directory containing SS3
 #'   output files, or a list returned by [ImportSSReport()].
@@ -57,7 +58,9 @@
 #'   [ggplot2::ggplot()] object and return the combined `data.frame` invisibly,
 #'   with columns `Year`, `Fleet`, `Value`, and `Model`. Values are in kg
 #'   (SS3 `retain(B)` / `dead(B)` timeseries converted from metric tons;
-#'   OM from [Landings()] / [Discards()]).
+#'   OM from [Landings()] / [Discards()]). SS3 discards are `dead(B)` minus
+#'   `retain(B)`; differences from the OM within the rounding of these
+#'   reported values (six significant digits) have no error.
 #'
 #' @seealso [ImportSSReport()], [Simulate()], [Number()], [Biomass()],
 #'   [Landings()], [Discards()], [CompareBAM()]
@@ -215,8 +218,9 @@ CompareSS_Discards <- function(SSDir, Hist, sim = 1, silent = FALSE, ...) {
     SS_Value <- dplyr::left_join(dead_df, retain_df,
                                  by = c('Year', 'Fleet'),
                                  suffix = c('_dead', '_ret')) |>
-      dplyr::mutate(Value = Value_dead - Value_ret) |>
-      dplyr::select(Year, Fleet, Value)
+      dplyr::mutate(Value = Value_dead - Value_ret,
+                    Tolerance = .SSPrintTolerance(Value_dead) + .SSPrintTolerance(Value_ret)) |>
+      dplyr::select(dplyr::all_of(c('Year', 'Fleet', 'Value', 'Tolerance')))
 
     if (all(SS_Value$Value == 0, na.rm = TRUE))
       return(invisible(NULL))
@@ -230,12 +234,12 @@ CompareSS_Discards <- function(SSDir, Hist, sim = 1, silent = FALSE, ...) {
   OM_Value <- OM_All |>
     dplyr::filter(Sim == sim) |>
     dplyr::select(Year, Fleet, Value) |>
-    dplyr::mutate(Model = 'OM') |>
+    dplyr::mutate(Model = 'OM', Generated = .CompareGenFlag(Hist, .data$Year)) |>
     .AddSimRange(.CompareSSSimRange(OM_All, c('Year', 'Fleet'), RepList), c('Year', 'Fleet'))
 
   SS_Value <- SS_Value |>
     dplyr::left_join(unit_map, by = 'Fleet') |>
-    dplyr::select(Year, Fleet, Value) |>
+    dplyr::select(dplyr::any_of(c('Year', 'Fleet', 'Value', 'Tolerance'))) |>
     dplyr::mutate(Model = 'SS3')
 
   df <- dplyr::bind_rows(OM_Value, SS_Value) |>
@@ -255,7 +259,8 @@ CompareSS_Discards <- function(SSDir, Hist, sim = 1, silent = FALSE, ...) {
     dplyr::mutate(Model = 'OM') |>
     dplyr::filter(Sim == sim) |>
     dplyr::arrange(Stock, Year) |>
-    dplyr::select(Year, Value, Stock, Model)
+    dplyr::select(Year, Value, Stock, Model) |>
+    dplyr::mutate(Generated = .CompareGenFlag(Hist, .data$Year, dplyr::cur_group()$Stock), .by = 'Stock')
   
   SS_Value <- replist[[ss_table]] |>
     dplyr::filter(Yr %in% HistYears, `Beg/Mid` == 'B') |>
@@ -276,7 +281,7 @@ CompareSS_Discards <- function(SSDir, Hist, sim = 1, silent = FALSE, ...) {
   OM_Value <- .AddSimRange(OM_Value, .CompareSSSimRange(OM_All, c('Year', 'Stock'), RepList),
                            c('Year', 'Stock'))
   df <- dplyr::bind_rows(OM_Value, SS_Value) |>
-    dplyr::select(dplyr::any_of(c('Year', 'Value', 'Stock', 'Model', 'Lower', 'Upper'))) |>
+    dplyr::select(dplyr::any_of(c('Year', 'Value', 'Stock', 'Model', 'Lower', 'Upper', 'Generated'))) |>
     dplyr::arrange(Year)
 
   .CompareMare(df, 'SS3')
@@ -292,8 +297,8 @@ CompareSS_Discards <- function(SSDir, Hist, sim = 1, silent = FALSE, ...) {
     dplyr::summarise(Value = sum(.data$Value), .groups = 'drop')
   OM_Value <- OM_All |>
     dplyr::filter(.data$Sim == sim) |>
-    dplyr::mutate(Model = 'OM') |>
-    dplyr::select('Year', 'Value', 'Model')
+    dplyr::mutate(Model = 'OM', Generated = .CompareGenFlag(Hist, .data$Year, Type = 'In')) |>
+    dplyr::select('Year', 'Value', 'Model', 'Generated')
 
   AgeClasses <- .GetSSAgeClasses(replist)
   minAge     <- as.character(min(AgeClasses))

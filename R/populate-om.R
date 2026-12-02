@@ -104,7 +104,7 @@ PopulateOM <- function(OM,
     .PopulateHerm(silent = silent) |>
     .CheckAlphaBetaSRR() |>
     .RepairSimDimnames())
-  OM <- .LogWarnings(Caught$Value, Caught$Warnings, name = 'PopulateOM')
+  OM <- .LogWarnings(Caught$Value, Caught$Warnings, name = 'PopulateOM', Entries = Caught$Entries)
 
   .CheckOMReady(OM)
 
@@ -132,6 +132,9 @@ PopulateOM <- function(OM,
 }
 
 .FleetSeed <- function(OM, st, fl) paste(OM@Seed %||% 101, 'Fleet', st, fl, sep = '_')
+
+# shared across stocks, so one effort specification gives the same effort for every stock
+.FleetEffortSeed <- function(OM, fl) .SubSeed(paste(OM@Seed %||% 101, 'Fleet', fl, sep = '_'), 'Effort')
 
 .RefreshFleetDigests <- function(OM) {
   if (is.null(OM@Fleet) || !inherits(OM@Fleet, "StockFleetList")) return(OM)
@@ -522,7 +525,8 @@ PopulateOM <- function(OM,
         force  = force,
         WeightFallback = WeightFallback,
         ExtendedLength = ExtendedLength,
-        ExtendedWeight = ExtendedWeight
+        ExtendedWeight = ExtendedWeight,
+        EffortSeed = .FleetEffortSeed(OM, fl)
       )
       
       # extract warning logs - only selectivity for now
@@ -879,6 +883,31 @@ PopulateOM <- function(OM,
   length(w$from) == 1L && identical(w$from, selfIndex)
 }
 
+.SPFromKey <- function(w) {
+  o <- order(w$from)
+  paste(w$from[o], signif(w$weight[o], 10), collapse = ';')
+}
+
+# Shared spawning population: stocks recruiting from an identical blend whose
+# sources all recruit from that blend. Index of the population's first stock
+# for each member, NA for other stocks
+.SharedSPFromRef <- function(SPFromList) {
+  Key <- purrr::map_chr(SPFromList, .SPFromKey)
+  purrr::map_int(seq_along(SPFromList), \(i) {
+    Src <- sort(SPFromList[[i]]$from)
+    if (length(Src) < 2L || anyNA(Src) || any(Src > length(Key)) || any(Key[Src] != Key[i]))
+      return(NA_integer_)
+    as.integer(Src[1])
+  })
+}
+
+.SharedSPFromStocks <- function(OM) {
+  stockNames <- StockNames(OM)
+  SPFrom <- purrr::map(seq_along(stockNames), \(i)
+    .ResolveSPFromWeights(OM@Stock[[i]]@SRR@SPFrom, stockNames, i))
+  stats::setNames(!is.na(.SharedSPFromRef(SPFrom)), stockNames)
+}
+
 .SPFromConnectedGroups <- function(OM) {
   stockNames <- StockNames(OM)
   n <- nStock(OM)
@@ -910,6 +939,10 @@ PopulateOM <- function(OM,
 .ValidateSPFrom <- function(OM) {
   stocknames <- StockNames(OM)
   nStockOM   <- length(stocknames)
+  # weights of a shared spawning population set only the scale of its spawning output
+  SharedRef  <- purrr::map(seq_len(nStockOM), \(i)
+    .ResolveSPFromWeights(OM@Stock[[i]]@SRR@SPFrom, stocknames, i)) |>
+    .SharedSPFromRef()
 
   for (i in seq_len(nStockOM)) {
     st     <- stocknames[i]
@@ -951,17 +984,18 @@ PopulateOM <- function(OM,
     for (src in w$from) {
       if (src == i) next
       srcSPFrom <- OM@Stock[[src]]@SRR@SPFrom
-      if (!.IsSPFromSelfOnly(srcSPFrom, src, stocknames)) {
+      SameBlend <- identical(.SPFromKey(.ResolveSPFromWeights(srcSPFrom, stocknames, src)), .SPFromKey(w))
+      if (!.IsSPFromSelfOnly(srcSPFrom, src, stocknames) && !SameBlend) {
         srcOfSrc <- .ResolveSPFromWeights(srcSPFrom, stocknames, src)$from[1]
         cli::cli_abort(c(
           "x" = "{.var SRR@SPFrom} only supports one-hop sourcing, but {.val {st}} -> {.val {stocknames[src]}} -> {.val {stocknames[srcOfSrc]}} is a longer chain (or a cycle).",
-          "i" = "Stock {.val {stocknames[src]}} must not itself have a non-self {.field SPFrom}."
+          "i" = "Stock {.val {stocknames[src]}} must recruit from itself or from the same {.field SPFrom} blend as {.val {st}}."
         ))
       }
     }
 
     wsum <- sum(w$weight)
-    if (abs(wsum - 1) > 1e-8)
+    if (abs(wsum - 1) > 1e-8 && is.na(SharedRef[i]))
       OM <- .CaptureLog(
         OM,
         string = cli::format_inline(
@@ -973,19 +1007,23 @@ PopulateOM <- function(OM,
   OM
 }
 
-# Copy a single SPFrom source's SRR parameters and recruitment deviations into
-# the dependent stock when SRR@ShareSPFrom is TRUE
+# Copy the SRR parameters and recruitment deviations of a single SPFrom source,
+# or of the first stock of a shared spawning population, into the stock when
+# SRR@ShareSPFrom is TRUE
 .ShareSPFromSRR <- function(OM) {
   if (nStock(OM) < 2) return(OM)
   stockNames <- StockNames(OM)
+  SharedRef  <- purrr::map(seq_len(nStock(OM)), \(i)
+    .ResolveSPFromWeights(OM@Stock[[i]]@SRR@SPFrom, stockNames, i)) |>
+    .SharedSPFromRef()
 
   for (i in seq_len(nStock(OM))) {
     SRR <- OM@Stock[[i]]@SRR
     if (!isTRUE(SRR@ShareSPFrom)) next
     w <- .ResolveSPFromWeights(SRR@SPFrom, stockNames, i)
-    if (length(w$from) != 1L || w$from == i) next
+    k <- if (length(w$from) == 1L) w$from else SharedRef[i]
+    if (is.na(k) || k == i) next
 
-    k   <- w$from
     Src <- OM@Stock[[k]]@SRR
     st  <- stockNames[i]
     src <- stockNames[k]

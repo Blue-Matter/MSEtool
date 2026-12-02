@@ -62,8 +62,9 @@
   purrr::map2(Number, stocks, function(num, st) {
     Z <- .TotalMortalityAtAge(Proj, st, x, TSIndex, areas)
     if (is.null(Z) || !all(is.finite(Z))) return(num)
-    if (!all(dim(Z) == dim(num)))         return(num)
-    num * exp(-Z * timing)
+    if (length(Z) != length(num))         return(num)
+    # a single-step Z drops the Year dimension that num may keep
+    num * exp(-array(Z, dim(num)) * timing)
   })
 }
 

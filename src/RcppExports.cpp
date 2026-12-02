@@ -525,8 +525,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // HockeyStick_cpp
-NumericVector HockeyStick_cpp(const NumericVector& S, const double S0, const double R0, const double Shinge);
-RcppExport SEXP _MSEtool_HockeyStick_cpp(SEXP SSEXP, SEXP S0SEXP, SEXP R0SEXP, SEXP ShingeSEXP) {
+NumericVector HockeyStick_cpp(const NumericVector& S, const double S0, const double R0, const double Shinge, const double gamma);
+RcppExport SEXP _MSEtool_HockeyStick_cpp(SEXP SSEXP, SEXP S0SEXP, SEXP R0SEXP, SEXP ShingeSEXP, SEXP gammaSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -534,7 +534,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< const double >::type S0(S0SEXP);
     Rcpp::traits::input_parameter< const double >::type R0(R0SEXP);
     Rcpp::traits::input_parameter< const double >::type Shinge(ShingeSEXP);
-    rcpp_result_gen = Rcpp::wrap(HockeyStick_cpp(S, S0, R0, Shinge));
+    Rcpp::traits::input_parameter< const double >::type gamma(gammaSEXP);
+    rcpp_result_gen = Rcpp::wrap(HockeyStick_cpp(S, S0, R0, Shinge, gamma));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -582,7 +583,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_MSEtool_SPProject_cpp", (DL_FUNC) &_MSEtool_SPProject_cpp, 8},
     {"_MSEtool_BevertonHolt_cpp", (DL_FUNC) &_MSEtool_BevertonHolt_cpp, 4},
     {"_MSEtool_Ricker_cpp", (DL_FUNC) &_MSEtool_Ricker_cpp, 4},
-    {"_MSEtool_HockeyStick_cpp", (DL_FUNC) &_MSEtool_HockeyStick_cpp, 4},
+    {"_MSEtool_HockeyStick_cpp", (DL_FUNC) &_MSEtool_HockeyStick_cpp, 5},
     {"_MSEtool_SurvivalSRR_cpp", (DL_FUNC) &_MSEtool_SurvivalSRR_cpp, 6},
     {NULL, NULL, 0}
 };

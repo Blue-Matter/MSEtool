@@ -58,10 +58,14 @@ the age-length key) of the element's stocks.
 
 \subsection{Sampling}{
 
-For each year with a \code{SampleSize}, a Dirichlet-multinomial sample of size
-\code{SampleSize} is drawn with concentration
-\eqn{\alpha_b = \mathrm{ESS} \cdot \Theta \cdot q_b \cdot \exp(\mathrm{Shift}_b)},
-where \eqn{q} is the true composition normalised to proportions. A fleet or
+For each year with a \code{SampleSize} \eqn{n}, a sample of \eqn{n} fish is
+drawn with expected proportions \eqn{w_b \propto q_b \exp(\mathrm{Shift}_b)},
+where \eqn{q} is the true composition normalised to proportions, and the
+variance of a multinomial sample of \eqn{E = \Theta \cdot \mathrm{ESS}}
+fish (\code{.SampleComp()}): a multinomial draw when \eqn{E \ge n}, a
+Dirichlet-multinomial draw with concentration
+\eqn{n (E - 1) / (n - E) \cdot w} when \eqn{1 < E < n}, and all \eqn{n}
+fish in one class when \eqn{E \le 1}. A fleet or
 survey whose \link[=compobs-class]{compobs} objects are \code{Joint} in several stock elements
 is drawn as one sample over the classes of all those elements, with the
 \code{SampleSize}, \code{ESS}, and \code{Theta} of the first.

@@ -118,6 +118,52 @@ test_that("Populate() then Simulate() runs with a composition Shift", {
   expect_true(all(full@Shift == 0.1))
 })
 
+test_that(".SampleComp() draws with expected proportions q * exp(Shift), renormalised", {
+  q <- c(0.5, 0.3, 0.15, 0.05)
+  shift <- c(-1, -0.25, 0.5, 1)
+  n <- 1e6
+
+  set.seed(1)
+  p <- .SampleComp(q, n, n, 1, shift) / n
+  expect_equal(p, q * exp(shift) / sum(q * exp(shift)), tolerance = 0.01)
+
+  set.seed(1)
+  constant <- .SampleComp(q, n, n, 1, 0.7) / n
+  set.seed(1)
+  none <- .SampleComp(q, n, n, 1, 0) / n
+  expect_identical(constant, none)
+})
+
+test_that("Simulate() tilts generated compositions by Shift", {
+  skip_on_cran()
+
+  Ages  <- ButterfishExStock@Ages@Classes
+  shift <- seq(-1, 1, length.out = length(Ages))
+  obs <- CommercialFleetObs
+  obs@LandingsAtAge <- CompObs(SampleSize = 1e6, ESS = 1e6, Shift = shift)
+  om <- OM(nSim = 2, nYear = 10, pYear = 3, Stock = ButterfishExStock,
+           Fleet = AsympExFleet, Obs = obs, Imp = FullComplianceImp)
+  set.seed(1)
+  Hist <- Simulate(om, silent = TRUE)
+
+  HistYears <- Years(Hist, "H")
+  yr <- as.character(max(HistYears))
+  fl <- FleetNames(Hist@OM)[1]
+  for (x in 1:2) {
+    ObsComp <- Hist@Data[[x]][[1]]@LandingsAtAge
+    q <- .TrueComp(Hist, "LandingsAtAge", Hist@OM@Complexes[[1]], fl, HistYears, x,
+                   Classes = .CompClasses(ObsComp, fl))[1, , yr]
+    expected <- q * exp(shift) / sum(q * exp(shift))
+    observed <- ObsComp@Value[yr, 1, ] / sum(ObsComp@Value[yr, 1, ])
+    expect_equal(unname(observed), unname(expected), tolerance = 0.01)
+    expect_gt(sum(Ages * observed), sum(Ages * q / sum(q)))
+  }
+
+  g <- PlotCompShift(Hist, type = "LandingsAtAge", nYears = 2)
+  expect_setequal(unique(g$data$Source),
+                  c("True (OM)", "Expected (True x Shift)", "Observed (Shift applied)"))
+})
+
 test_that("PopulateCompObs() repeats a user seasonal pattern and steps reduced arrays", {
   Years <- 2001 + (0:23) / 4
   HistYears <- Years[1:16]

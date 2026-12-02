@@ -36,7 +36,7 @@
 
   Caught   <- .CollectWarnings(.GenerateObservedBiology(Hist, HistYears))
   Observed <- Caught$Value
-  Hist     <- .LogWarnings(Hist, Caught$Warnings, name = "Observed biology")
+  Hist     <- .LogWarnings(Hist, Caught$Warnings, name = "Observed biology", Entries = Caught$Entries)
 
   SimDataList <- if (parallel) {
     CheckPackage('furrr')

@@ -151,8 +151,9 @@ print.mpdebug <- function(x, ...) {
     attr(out, 'Calls') <- .MPCallStack(Calls)
     return(out)
   }
-  if (is.null(out$Value) || !length(out$Warnings)) return(out$Value)
-  structure(out$Value, MPWarnings = out$Warnings)
+  Warnings <- c(out$Warnings, purrr::map_chr(out$Entries, 'message'))
+  if (is.null(out$Value) || !length(Warnings)) return(out$Value)
+  structure(out$Value, MPWarnings = Warnings)
 }
 
 # move warnings raised by the MP into the Log of its first Advice object

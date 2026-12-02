@@ -150,14 +150,14 @@ CalcMSY <- function(Hist,
                                      Herm = .HermSubsetSim(HermComplex, 1),
                                      Phi0Ref = Subset(Phi0Ref, Sims = 1))
 
-      opt <- optimize(
+      opt <- .MuffleConvergence(optimize(
         .OptCalcRefMSYSims,
         logApicalFRange,
         inputs       = inputs,
         complex_name = complex_name,
         type         = type,
         option       = 1
-      )
+      ))
       
       .OptCalcRefMSYSims(
         logApicalF   = opt$minimum,
@@ -201,14 +201,14 @@ CalcMSY <- function(Hist,
                                       Herm        = .HermSubsetSim(HermComplex, sim),
                                       Phi0Ref     = .SubsetSim(Phi0Ref, Sims = sim, keep_sim_name = TRUE))
 
-      opt <- optimize(
+      opt <- .MuffleConvergence(optimize(
         .OptCalcRefMSYSims,
         logApicalFRange,
         inputs       = inputs,
         complex_name = complex_name,
         type         = type,
         option       = 1
-      )
+      ))
 
       .OptCalcRefMSYSims(
         logApicalF   = opt$minimum,
@@ -349,7 +349,8 @@ CalcMSY <- function(Hist,
     RefSeason                 = inputs$RefSeason,
     NPR0List                  = inputs$NPR0List,
     NPR0_SPList               = inputs$NPR0_SPList,
-    Herm                      = inputs$Herm
+    Herm                      = inputs$Herm,
+    R0                        = inputs$R0
   )
 
 

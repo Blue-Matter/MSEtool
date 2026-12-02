@@ -31,7 +31,9 @@ ImportSS(
   AllocationYears = 3,
   silent = FALSE,
   Populate = TRUE,
+  populate = NULL,
   Seed = 101,
+  KeepAssessment = TRUE,
   ...
 )
 }
@@ -110,7 +112,8 @@ catch in biomass (e.g. \code{\link[=SurplusProduction]{SurplusProduction()}}).}
 
 \item{AllocationYears}{Integer specifying the number of most recent
 historical years used to calculate \code{OM@FleetAllocation}: each fleet's share of
-total removals biomass (landings + discards), used to split an aggregate
+total dead catch biomass (landings + dead discards, SS3 \code{kill_bio}) in the
+first SS3 run, used to split an aggregate
 TAC across fleets under multi-fleet TAC-based MPs. Averaged over this
 many years ending at the last historical year. Default \code{3}.}
 
@@ -119,6 +122,9 @@ many years ending at the last historical year. Default \code{3}.}
 \item{Populate}{Logical; if \code{TRUE} (default), populate the OM using
 \code{PopulateOM()}. If \code{FALSE}, return the partially constructed OM.}
 
+\item{populate}{Logical or \code{NULL}. Same as \code{Populate}, and used in its
+place when not \code{NULL}. Default \code{NULL}.}
+
 \item{Seed}{Integer. Random number seed for the OM (\code{OM@Seed}), used for all
 stochastic values generated when the OM is populated (e.g., recruitment
 deviations, observation and implementation error, values sampled from
@@ -126,6 +132,10 @@ parameter ranges) and for the random draws made in \code{\link[=Simulate]{Simula
 \code{\link[=Project]{Project()}}. OMs imported with the same \code{Seed} share these random draws;
 use a different \code{Seed} for each OM (or each batch of OMs) to obtain
 independent draws. Default \code{101}.}
+
+\item{KeepAssessment}{Logical. Store the SS3 numbers-at-age, recruitment,
+biomass, landings and discards in \code{OM@Misc$Assessment}, for
+\code{\link[=CompareImport]{CompareImport()}}? Default \code{TRUE}.}
 
 \item{...}{Additional arguments passed to SS3 import functions.}
 }
@@ -148,8 +158,10 @@ corresponding OM slots.
 \itemize{
 \item Multiple simulation replicates are supported when multiple SS3 runs are detected.
 \item Optional metadata describing authorship, region, and stock identity are stored in the resulting OM.
-\item By default, the OM is fully populated using \code{PopulateOM()}.
+\item By default, the OM is fully populated using \code{PopulateOM()}. If
+population fails, the unpopulated OM is returned with a warning.
 \item Set \code{Populate = FALSE} to return the partially constructed OM.
+\item SS3 movement between areas is not imported.
 \item All stochastic values (e.g., projection recruitment deviations,
 observation and implementation error) are generated from \code{Seed}, so OMs
 imported with the same \code{Seed} share the same random draws. Performance
@@ -199,10 +211,12 @@ or -1, male to female; read from \code{echoinput.sso}) is imported as
 \code{OM@Herm}, with \code{Frac} the SS3 cumulative fraction remaining in the
 original sex (\code{Herma_Cum}). When SS3 includes males in the spawning
 biomass (\code{Hermaphro_maleSPB = 1}), the males are given the female
-fecundity-at-age and the sex that receives the recruits recruits from the
-combined female and male spawning production (\code{SRR@SPFrom}). The other
-sex recruits its SS3 share of recruitment (e.g. \code{1 - FracFemale}) from its
-own spawning production.
+fecundity-at-age and both sexes recruit from the combined female and male
+spawning production (\code{SRR@SPFrom = c(Female = 1, Male = 1)}), which is
+the SS3 spawning biomass. Otherwise both sexes recruit from the female
+spawning production. Each sex receives its SS3 share of recruitment
+(\code{SRR@R0}) and the two share the stock-recruitment parameters and
+recruitment deviations (\code{SRR@ShareSPFrom}).
 \item Index and composition observations after the last historical year (SS3
 observations in forecast years) are kept in \code{OM@Data}, and are used in
 place of simulated data in the projection.

@@ -4,7 +4,13 @@
 \alias{ImportSSReport}
 \title{Import SS3 Report directories with optional parallel processing}
 \usage{
-ImportSSReport(SSDir, parallel = FALSE, silent = FALSE, ...)
+ImportSSReport(
+  SSDir,
+  parallel = FALSE,
+  silent = FALSE,
+  r4ssMessages = FALSE,
+  ...
+)
 }
 \arguments{
 \item{SSDir}{Character vector of SS3 report directories, or a pre-parsed
@@ -13,6 +19,9 @@ ImportSSReport(SSDir, parallel = FALSE, silent = FALSE, ...)
 \item{parallel}{Logical; whether to use parallel processing (default FALSE)}
 
 \item{silent}{Logical; suppress progress messages (default FALSE)}
+
+\item{r4ssMessages}{Logical; show messages issued by \code{r4ss::SS_output}
+while reading the output (default FALSE)}
 
 \item{...}{Additional arguments passed to \code{r4ss::SS_output}}
 }

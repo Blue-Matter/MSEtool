@@ -30,9 +30,8 @@
 #' The expected shifted composition is computed directly from `Shift`
 #' (`Hist@OM@Obs[[i]][[fleet]]@<type>@Shift`) as
 #' \eqn{q_b' = q_b \exp(\mathrm{Shift}_b) / \sum_b q_b \exp(\mathrm{Shift}_b)}.
-#' This is the mean of the Dirichlet concentration vector used to generate
-#' the observed draw (`ESS` and `Theta` scale the concentration but cancel
-#' out of its mean, so they don't affect this curve).
+#' This is the expected composition of the observed draw (`ESS` and `Theta`
+#' set its variance, not its mean).
 #'
 #' The observed composition is the corresponding slot of
 #' `Hist@Data[[sim]][[i]]`, i.e. the actual noisy Dirichlet-Multinomial draw,
@@ -106,9 +105,7 @@ PlotCompShift <- function(Hist,
     df
   }) |> dplyr::bind_rows()
 
-  # --- expected composition: true q tilted by exp(Shift), i.e. the mean of
-  # the Dirichlet concentration vector actually used to draw the observed
-  # data (see .GenHistDataComp()) ---
+  # --- expected composition: true q tilted by exp(Shift) (see .SampleComp()) ---
   ExpectedDF <- purrr::imap(TrueByFleet, \(mat, fl) {
     fl_idx    <- match(fl, FleetNames)
     CompObsFl <- slot(Hist@OM@Obs[[i]][[fl_idx]], type)
@@ -150,7 +147,7 @@ PlotCompShift <- function(Hist,
     df
   }) |> dplyr::bind_rows()
 
-  PlotDF <- dplyr::bind_rows(TrueDF, ObsDF) |>
+  PlotDF <- dplyr::bind_rows(TrueDF, ExpectedDF, ObsDF) |>
     dplyr::filter(!is.na(.data$Value), .data$Year %in% years)
 
   if (!nrow(PlotDF))

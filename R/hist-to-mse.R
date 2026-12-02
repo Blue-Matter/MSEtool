@@ -18,6 +18,7 @@
   MPs <- .ResolveMPs(MPs)
   MSE           <- new('mse')
   MSE@OM        <- Hist@OM
+  MSE@OM@Misc$Assessment <- NULL
   MSE@Unfished  <- Hist@Unfished
   MSE@Reference <- Hist@Reference
   MSE           <- .CopyTimeseriesSlots(MSE, Hist)

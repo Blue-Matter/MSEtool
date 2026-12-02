@@ -79,7 +79,9 @@ with columns \code{Year}, \code{Value}, \code{Stock}, and \code{Model}.
 \code{\link[ggplot2:ggplot]{ggplot2::ggplot()}} object and return the combined \code{data.frame} invisibly,
 with columns \code{Year}, \code{Fleet}, \code{Value}, and \code{Model}. Values are in kg
 (SS3 \code{retain(B)} / \code{dead(B)} timeseries converted from metric tons;
-OM from \code{\link[=Landings]{Landings()}} / \code{\link[=Discards]{Discards()}}).
+OM from \code{\link[=Landings]{Landings()}} / \code{\link[=Discards]{Discards()}}). SS3 discards are \code{dead(B)} minus
+\code{retain(B)}; differences from the OM within the rounding of these
+reported values (six significant digits) have no error.
 }
 }
 \description{
@@ -96,11 +98,12 @@ models.
 \code{\link[=ImportSS]{ImportSS()}} generates the recruitment deviations for the years after the
 SS3 bias-adjustment plateau (they are not informed by data), so the OM
 simulations differ from SS3, and from each other, in those years and in the
-numbers, biomass, and catches that follow. When all simulations come from
-a single SS3 run, the plots show the range of the simulations (5th to 95th
-percentiles) as a shaded ribbon, with the simulation \code{sim} as the line. In
-years where the simulations differ, the absolute relative error is the
-distance of the SS3 value outside this range (zero inside it).
+numbers, biomass, and catches that follow. These values have no absolute
+relative error (\code{NA}): recruitment in those years, and total numbers,
+biomass, and catch from the first of those years on. When all simulations
+come from a single SS3 run, the plots show the range of the simulations (5th
+to 95th percentiles) as a shaded ribbon, with the simulation \code{sim} as the
+line.
 }
 \seealso{
 \code{\link[=ImportSSReport]{ImportSSReport()}}, \code{\link[=Simulate]{Simulate()}}, \code{\link[=Number]{Number()}}, \code{\link[=Biomass]{Biomass()}},

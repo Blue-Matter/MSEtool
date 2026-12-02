@@ -108,11 +108,11 @@ stock then fleet. Each stock must have the same number of fleets. Default
 \code{NULL}. See \code{\link[=Fleet]{Fleet()}} for construction and pass-through access.}
 
 \item{Obs}{A hierarchical named list of \link[=obs-class]{obs} objects indexed by
-stock and fleet. Default \code{NULL}. See \code{\link[=Obs]{Obs()}} for construction and
+stock complex, then by fleet or index. Default \code{NULL}. See \code{\link[=Obs]{Obs()}} for construction and
 pass-through access.}
 
 \item{Imp}{A hierarchical named list of \link[=imp-class]{imp} objects indexed by
-stock and fleet. Default \code{NULL}. See \code{\link[=Imp]{Imp()}} for construction and
+stock complex, then by fleet. Default \code{NULL}. See \code{\link[=Imp]{Imp()}} for construction and
 pass-through access.}
 
 \item{Data}{A \link[=data-class]{data} object, or a list of \link[=data-class]{data} objects with

@@ -359,32 +359,30 @@ setValidity("indicesobs", function(object) {
 #'   `NULL` (default) suppresses composition data generation for this data
 #'   type; [EmptyObject()] returns `TRUE` when `SampleSize` is `NULL`.
 #'
-#' @slot ESS `numeric` or `NULL`. Effective sample size, which scales the
-#'   Dirichlet-Multinomial concentration vector and therefore controls
-#'   stochastic variability in the composition draw independently of
-#'   `SampleSize`. Accepted input forms are the same as for `SampleSize`; see
-#'   [CompObs()]. After population, stored as a named `[nSim x nYear]` array.
-#'   `NULL` (default) uses `SampleSize` as the effective sample size.
+#' @slot ESS `numeric` or `NULL`. Effective sample size: the generated
+#'   proportions have the variance of a multinomial sample of `ESS` fish.
+#'   Accepted input forms are the same as for `SampleSize`; see [CompObs()].
+#'   After population, stored as a named `[nSim x nYear]` array. `NULL`
+#'   (default) uses `SampleSize`, giving a multinomial sample.
 #'
-#' @slot Theta `numeric` or `NULL`. Dirichlet-Multinomial dispersion parameter
-#'   in `(0, 1]`. Values less than 1 produce overdispersed compositions
-#'   relative to a standard multinomial; `Theta = 1` (default) recovers the
-#'   standard multinomial. Accepted input forms are the same as for
-#'   `SampleSize`; see [CompObs()]. After population, stored as a named
-#'   `[nSim x nYear]` array.
+#' @slot Theta `numeric` or `NULL`. Multiplier on `ESS`, in `(0, 1]`; the
+#'   effective sample size is `Theta * ESS`. `NULL` (default) is `1`.
+#'   Accepted input forms are the same as for `SampleSize`; see [CompObs()].
+#'   After population, stored as a named `[nSim x nYear]` array.
 #'
 #' @slot Years `numeric` vector or `NULL`. Calendar years of observed
 #'   composition data to be used during the conditioning step.
 #'   `NULL` (default) uses all available historical years during
 #'   conditioning.
 #'
-#' @slot Shift `numeric` or `NULL`. Systematic per-bin offset on the
-#'   log-concentration scale applied to the Dirichlet concentration vector
-#'   before drawing, capturing directional bias between observed and
-#'   OM-predicted compositions. After population by [PopulateCompObs()],
-#'   stored as a named `[nSim x nYear x nBin]` array. `NULL` (default) applies
-#'   no shift. When conditioning on real data, the historical years are set
-#'   from the per-bin log-concentration residuals. See [CompObs()].
+#' @slot Shift `numeric` or `NULL`. Systematic per-bin offset on the log
+#'   scale applied to the OM-predicted proportions before drawing, capturing
+#'   directional bias between observed and OM-predicted compositions. Only
+#'   differences in `Shift` between bins change the expected composition. After
+#'   population by [PopulateCompObs()], stored as a named
+#'   `[nSim x nYear x nBin]` array. `NULL` (default) applies no shift. When
+#'   conditioning on real data, the historical years are set from the per-bin
+#'   log-proportion residuals. See [CompObs()].
 #'
 #' @slot MaxGap `numeric(1)` or `NULL`. Largest number of calendar years
 #'   between the fleet's last historical observation and the last historical
@@ -403,16 +401,12 @@ setValidity("indicesobs", function(object) {
 #' @details
 #' ## Composition generation model
 #'
-#' During simulation, [PopulateCompObs()] applies the following steps:
-#'
-#' 1. **`Shift` non-`NULL`**: user-specified (or conditioned) per-bin
-#'    log-concentration offsets are exponentiated and applied to the
-#'    OM-predicted concentration vector:
-#'    \deqn{\alpha_b' = \mathrm{ESS} \times q_b \times \exp(\mathrm{Shift}_b)}
-#' 2. **`Shift` `NULL`** (default): pure Dirichlet-Multinomial draw from the
-#'    OM-predicted composition with concentration scaled by `ESS` and
-#'    dispersion `Theta`:
-#'    \deqn{\alpha' = \mathrm{ESS} \times \mathbf{q}}
+#' A composition of `SampleSize` fish is drawn with expected proportions
+#' proportional to \eqn{q_b \exp(\mathrm{Shift}_b)}, where \eqn{\mathbf{q}}
+#' is the OM-predicted composition, and with the variance of a multinomial
+#' sample of `Theta * ESS` fish: a multinomial draw when `Theta * ESS` is at
+#' least `SampleSize`, and a Dirichlet-multinomial draw otherwise. See the
+#' Details of [CompObs()] for the full model.
 #'
 #' ## Note on large compositional shifts
 #'

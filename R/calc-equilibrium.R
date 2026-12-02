@@ -137,7 +137,8 @@ CalcEquilibrium <- function(OM,
       RefSeason                 = inputs$RefSeason,
       NPR0List                  = inputs$NPR0List,
       NPR0_SPList               = inputs$NPR0_SPList,
-      Herm                      = inputs$Herm
+      Herm                      = inputs$Herm,
+      R0                        = inputs$R0
     )
 
     .CalcEquilibriumInternal(PerRecruit, inputs)
@@ -291,7 +292,8 @@ CalcEquilibrium <- function(OM,
   Ones[]     <- 1
 
   if (is.null(PerRecruit@Misc$SPR0Own))
-    cli::cli_abort("Internal error: `PerRecruit@Misc$SPR0Own` is required for {.field SRR@SPFrom}-linked stocks.")
+    cli::cli_abort("Internal error: `PerRecruit@Misc$SPR0Own` is required for {.field SRR@SPFrom}-linked stocks.", 
+                   .internal = TRUE)
 
   SPRF    <- .AlignToTemplate(PerRecruit@SPRF, Ones)
   R0      <- .AlignToTemplate(inputs$R0, Ones)
@@ -323,19 +325,36 @@ CalcEquilibrium <- function(OM,
     if (is.null(SP0Ref)) .WeightedSum(inputs$SPFrom[[st]], SP0) else SP0Ref[, st, , , drop = FALSE])
 
   RR <- .AlignToTemplate(RelRecruits, Ones)
+  # RR = 0 is also a fixed point: start crashed closed-form values from unfished
+  Start <- RR[, Linked, , , drop = FALSE]
+  Start[Start <= 0] <- 1
+  RR[, Linked, , ] <- Start
+  Hist <- list()
   for (iter in seq_len(maxIter)) {
-    maxDiff <- 0
+    SimDiff <- rep(0, dim(RR)[1])
     for (st in Linked) {
       x <- .WeightedSum(inputs$SPFrom[[st]], .SP(RR)) / Den[[st]]
       x[!is.finite(x)] <- 0
       new <- .EvalRelativeSRR(inputs$SRRModelList[[st]], inputs$RecParsList[[st]], x, st)
-      maxDiff <- max(maxDiff, abs(new - RR[, st, , , drop = FALSE]))
+      SimDiff <- pmax(SimDiff, apply(abs(new - RR[, st, , , drop = FALSE]), 1, max))
       RR[, st, , ] <- new
     }
-    if (maxDiff < tol) break
+    if (max(SimDiff) < tol) break
+    # Aitken extrapolation of monotone iterates (slow near the crash point)
+    Hist <- c(utils::tail(Hist, 2), list(RR[, Linked, , , drop = FALSE]))
+    if (length(Hist) == 3 && iter %% 3 == 0) {
+      d1  <- Hist[[2]] - Hist[[1]]
+      d2  <- Hist[[3]] - Hist[[2]]
+      Acc <- Hist[[3]] - d2^2 / (d2 - d1)
+      Ok  <- is.finite(Acc) & d1 * d2 > 0 & abs(d2) < abs(d1) & Acc >= 0
+      Acc[!Ok] <- Hist[[3]][!Ok]
+      RR[, Linked, , ] <- Acc
+      Hist <- list()
+    }
   }
-  if (maxDiff >= tol)
-    cli::cli_warn("Equilibrium recruitment for {.field SRR@SPFrom}-linked stock{?s} {.val {Linked}} did not converge (max change {.val {signif(maxDiff, 3)}}).")
+  if (max(SimDiff) >= tol)
+    .ConvergenceWarning("Equilibrium recruitment for {.field SRR@SPFrom}-linked {cli::qty(length(Linked))}stock{?s} {.val {Linked}} did not converge.",
+                        name = 'Equilibrium', sim = .SimNumbers(RR)[SimDiff >= tol])
   RR
 }
 

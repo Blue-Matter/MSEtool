@@ -7,7 +7,7 @@
 \description{
 Stores abundance or biomass index observations from fishery-dependent
 (CPUE) or fishery-independent (Survey) sources, including observation
-uncertainty, reference values, timing, and selectivity mapping. Used in
+uncertainty, reference values, and timing. Used in
 the \code{CPUE} and \code{Survey} slots of a \link[=data-class]{data} object. Objects are
 typically created via \code{\link[=IndicesData]{IndicesData()}}, which documents all parameters in
 detail.

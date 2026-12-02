@@ -27,7 +27,8 @@ the operating model on observed recruitment indices.
 \describe{
 \item{\code{Pars}}{\code{list}. Named list containing the parameters for the
 chosen SRR model. For \code{BevertonHolt}: \code{list(h = ...)}. For \code{Ricker}:
-\code{list(hR = ...)}. For \code{HockeyStick}: \code{list(Shinge = ...)}. For
+\code{list(hR = ...)}. For \code{HockeyStick}: \code{list(Shinge = ...)}, optionally with
+\code{gamma} (smoothing, default 0). For
 \code{SurvivalSRR}: \code{list(zfrac = ..., Beta = ...)}. \code{R0} is never
 placed in \code{Pars}; it has its own dedicated slot. \code{BevertonHolt} and
 \code{Ricker} also accept \code{list(alpha = ..., beta = ...)} with \code{R0 = NULL};
@@ -76,10 +77,18 @@ production is replaced by the named stock's.
 \item A \strong{named} \code{numeric} vector, e.g. \code{c(Stock1 = 0.6, Stock2 = 0.4)}:
 weighted blend of spawning production from multiple stocks. Names may
 be stock names or numeric-string indices. Weights need not sum to \code{1}
-(a warning is logged to \code{Log} if they don't); negative or non-finite
-weights are not allowed. Every referenced source stock must itself be
-self-recruiting.
+(a warning is logged to \code{Log} if they don't, except for a shared
+spawning population); negative or non-finite weights are not allowed.
+Every referenced source stock must itself be self-recruiting, or
+recruit from the same blend.
 }
+
+Stocks that recruit from the same blend, where every stock in the blend
+recruits from it, form a shared spawning population: e.g. the two sexes of a
+hermaphroditic species recruiting from female plus male spawning
+production, \code{c(Female = 1, Male = 1)} for both. They follow one
+stock-recruitment relationship, and their spawning potential ratio and
+recruitment-based reference points are those of the population.
 
 Recruitment depends on spawning production relative to unfished
 (\code{SP / SP0}), with both blended by the same weights, so the weights set
@@ -89,7 +98,9 @@ single source (e.g. \code{c(Stock1 = 0.3)}) has no effect. Spawning production
 exported to this stock is not removed from the source stock.}
 
 \item{\code{ShareSPFrom}}{\code{logical(1)}. Applies when \code{SPFrom} names a single other
-stock. If \code{TRUE} (default), \code{\link[=Populate]{Populate()}} copies the source stock's \code{Pars},
+stock, or the stock belongs to a shared spawning population (the source
+is then the population's first stock in the blend). If \code{TRUE} (default),
+\code{\link[=Populate]{Populate()}} copies the source stock's \code{Pars},
 \code{SD}, \code{AC}, \code{RecDevInit}, \code{RecDevProj}, and \code{RecDevHist} into this stock,
 so its recruitment follows the source's stock-recruitment curve and
 recruitment deviations (e.g. males and females of one population). The
@@ -98,7 +109,8 @@ take the source's values. \code{R0} is not copied.
 The source and this stock must use the same SRR \code{Model} and age classes.
 Set to \code{FALSE} for an independent stock-recruitment curve and recruitment
 deviations (e.g. a spatially separate sink population). Ignored when
-\code{SPFrom} is self or a weighted blend.}
+\code{SPFrom} is self, or a weighted blend that is not a shared spawning
+population.}
 
 \item{\code{TruncSD}}{\code{numeric(1)}. Number of standard deviations at which the
 log-normal recruitment deviation distribution is truncated. Default \code{2}.}

@@ -76,7 +76,7 @@ setClass(
 #'
 #' Stores abundance or biomass index observations from fishery-dependent
 #' (CPUE) or fishery-independent (Survey) sources, including observation
-#' uncertainty, reference values, timing, and selectivity mapping. Used in
+#' uncertainty, reference values, and timing. Used in
 #' the `CPUE` and `Survey` slots of a [data-class] object. Objects are
 #' typically created via [IndicesData()], which documents all parameters in
 #' detail.
@@ -257,8 +257,9 @@ methods::setValidity("compdata", function(object) {
 #'   relationship (e.g., Beverton–Holt, Ricker) and associated parameters.
 #' @slot Spatial An object of class [spatial-class] defining the spatial structure
 #'   of the population, including movement and area allocation.
-#' @slot Depletion An object of class [depletion-class] specifying the initial
-#'   depletion level relative to unfished biomass.
+#' @slot Depletion An object of class [depletion-class] holding the
+#'   depletion in the final historical year (`Final`) and its reference
+#'   (`Reference`).
 #' @slot Misc A named list for any additional life-history metadata.
 #'
 #' @details
@@ -372,8 +373,8 @@ methods::setClassUnion("ExploitationList", c("exploitationdata", "list"))
 #' Stores biological and management reference points by extending
 #' [refpointsMSY-class]. Used in the `Reference` slot of a [data-class] object.
 #'
-#' This class inherits all slots from [refpointsMSY-class] (e.g., MSY, FMSY,
-#' BMSY) and appends a `Misc` slot for any additional reference point data not
+#' This class inherits all slots from [refpointsMSY-class] (e.g., `FMSY`,
+#' `BMSY`, `MSYLandings`) and appends a `Misc` slot for any additional reference point data not
 #' covered by the parent class.
 #'
 #' @slot Misc A named list for any additional reference point metadata not
@@ -486,8 +487,8 @@ AdviceData <- function() {
 #'   them named by fleet, or a list named by stock of lists named by fleet. In
 #'   an [om-class], a single object is converted to the nested list when the
 #'   complex has one stock and the OM has one fleet. See [ExploitationObs()].
-#' @slot Reference An object of class [referencedata-class] containing biological
-#'   reference points such as unfished biomass and MSY-based quantities.
+#' @slot Reference An object of class [referencedata-class] containing
+#'   MSY-based reference points. Empty in simulated data.
 #'
 #' @slot Effort An object of class [effortdata-class] containing fishing effort
 #'   time series.

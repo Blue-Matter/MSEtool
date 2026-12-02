@@ -27,8 +27,8 @@
 #'
 #'   - **Level 1** (`nSim` elements, or length 1 if all simulations are
 #'     identical): one entry per simulation.
-#'   - **Level 2** (one entry per stock or stock complex defined in the [om-class]):
-#'     a [data-class] object holding the observations for that stock/complex.
+#'   - **Level 2** (one entry per stock complex defined in the [om-class]):
+#'     a [data-class] object holding the observations for that complex.
 #'
 #' @slot Log `list`. Internal named list storing diagnostics, warnings, and
 #'   assumptions recorded during processing. See [Log()]. Not intended for

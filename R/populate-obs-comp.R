@@ -33,39 +33,26 @@
 #' silently to the populated `ESS` array.
 #'
 #' **`ESS`**: expanded in the same way as `SampleSize`. If `NULL`, defaults
-#' silently to the populated `SampleSize` array. Typically `ESS <= SampleSize`;
-#' values of `ESS < SampleSize` produce overdispersion relative to a pure
-#' multinomial with `SampleSize` draws.
+#' silently to the populated `SampleSize` array.
 #'
 #' **`Theta`**: expanded to a named `[nSim x nYear]` array of values in
-#' `(0, 1]`. If `NULL`, defaults silently to 1 (standard multinomial, no
-#' additional overdispersion). A length-2 input is treated as Uniform bounds.
+#' `(0, 1]`. If `NULL`, defaults silently to 1. A length-2 input is treated
+#' as Uniform bounds.
 #'
 #' **`Shift`**: expanded to a named `[nSim x nYear x nBin]` array 
 #' where `nBin = length(Bins)`. Accepted input forms:
 #' * `NULL` (default): no shift applied; slot remains `NULL`.
-#' * Scalar: constant offset across all simulations, years, and bins.
+#' * Scalar: constant offset across all simulations, years, and bins, which
+#'   leaves the composition unchanged.
 #' * Vector of length `nBin`: bin-specific offset, constant across simulations
 #'   and years.
 #' * Named matrix with any subset of `Sim`, `Year`, and `Bin` dimensions with
 #'   change-point years.
 #' * Full `[nSim x nYear x nBin]` array.
 #'
-#' In conditioning mode, `ESS`, `Theta`, and `Shift` are populated internally.
-#'
-#' ## Composition generation model
-#'
-#' After population, the fully-expanded slots are used by the simulation
-#' engine to generate observed compositions as follows. Let **q** be the
-#' OM-predicted composition vector for a given simulation, year, and fleet:
-#'
-#' 1. Base concentration: \eqn{\alpha = \mathrm{ESS} \times \mathbf{q}}
-#' 2. Apply shift (if non-`NULL`):
-#'    \eqn{\alpha_b' = \alpha_b \times \exp(\mathrm{Shift}[\mathrm{sim}, \mathrm{year}, b])}
-#' 3. Dirichlet draw:
-#'    \eqn{\mathbf{p}^* \sim \mathrm{Dirichlet}(\alpha' / \mathrm{Theta})}
-#' 4. Multinomial draw:
-#'    \eqn{\mathrm{obs} \sim \mathrm{Multinomial}(\mathrm{SampleSize}, \mathbf{p}^*)}
+#' When conditioning on real data, `SampleSize`, `ESS`, and `Shift` are set
+#' internally. How the populated slots generate compositions is described in
+#' the Details of [CompObs()].
 #'
 #' @return A populated [compobs-class] object.
 #'
@@ -145,7 +132,7 @@ PopulateCompObs <- function(Comp,
     if (any(Comp@Theta <= 0) || any(Comp@Theta > 1))
       cli::cli_abort(
         c("x" = "`Theta` values must be in (0, 1].",
-          "i" = "`Theta = 1` recovers the standard multinomial; smaller values increase overdispersion.")
+          "i" = "The effective sample size of the compositions is `Theta * ESS`.")
       )
   }
 

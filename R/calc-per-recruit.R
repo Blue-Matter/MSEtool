@@ -157,7 +157,8 @@ CalcPerRecruit <- function(OM, apicalF=0.1, Years=NULL, Complex=NULL) {
     RefSeason                 = RefSeason,
     NPR0List                  = inputs$NPR0List,
     NPR0_SPList               = inputs$NPR0_SPList,
-    Herm                      = inputs$Herm
+    Herm                      = inputs$Herm,
+    R0                        = inputs$R0
   )
 
   PR
@@ -341,6 +342,7 @@ CalcPerRecruit <- function(OM, apicalF=0.1, Years=NULL, Complex=NULL) {
   ti <- match(To, Stocks)
 
   NO <- SP <- array(0, c(nSim, nAge, nSeason, nC, nC))
+  Unconverged <- rep(FALSE, nSim)
   block <- if (any(PG > 0)) (nAge - nSeason + 1L):nAge else integer(0)
 
   for (b in seq_len(nSeason)) {
@@ -367,9 +369,12 @@ CalcPerRecruit <- function(OM, apicalF=0.1, Years=NULL, Complex=NULL) {
       SP[, a, b, , ] <- SP[, a, b, , ] + as.vector(St * array(exp(-Za(a) * f), c(nSim, nC, nC)))
       if (i > nAge && a == nAge && max(St) < tol) break
     }
-    if (length(block) && max(St) >= tol)
-      cli::cli_warn("Herm per-recruit plus group did not converge for stocks {.val {Stocks}}.")
+    if (length(block))
+      Unconverged <- Unconverged | apply(St, 1, max) >= tol
   }
+  if (any(Unconverged))
+    .ConvergenceWarning("Herm per-recruit plus group did not converge for stocks {.val {Stocks}}.",
+                        name = 'HermPerRecruit', sim = .SimNumbers(ZList[[1]])[Unconverged])
   list(no = NO, sp = SP)
 }
 
@@ -620,7 +625,7 @@ CalcPerRecruit <- function(OM, apicalF=0.1, Years=NULL, Complex=NULL) {
 
 
 .CalcPerRecruitF <- function(apicalF = 0.1, spr_threshold = 0.001,
-                             NPR0List = NULL, NPR0_SPList = NULL, ...) {
+                             NPR0List = NULL, NPR0_SPList = NULL, R0 = NULL, ...) {
   names(apicalF) <- as.character(apicalF)
   dots <- list(...)
 
@@ -705,7 +710,7 @@ CalcPerRecruit <- function(OM, apicalF=0.1, Years=NULL, Complex=NULL) {
   PerRecruit@Landings    <- purrr::map(PRList, \(pr) pr@Landings)    |> List2Array('F')
   PerRecruit@Misc        <- PRList[[1]]@Misc
   PerRecruit@Misc$HermCross <- .BindHermCrossF(PRList)
-  PerRecruit
+  .SharedPopulationSPR(PerRecruit, dots$SPFrom, R0)
 }
 
 # SPR below `threshold` for any stock, ignoring stocks that receive individuals
@@ -1141,6 +1146,55 @@ CalcPerRecruit <- function(OM, apicalF=0.1, Years=NULL, Complex=NULL) {
     }
   }
   ArrayDivide(Num, Den)
+}
+
+# SPR of a shared spawning population, given to each member: population
+# spawning production per recruit (members' recruits in R0 proportions),
+# fished relative to unfished:
+# sum_j R0_j sum_k w_k SPRF_{k<-j} / sum_j R0_j sum_k w_k SPR0_{k<-j}
+.SharedPopulationSPR <- function(PerRecruit, SPFrom, R0) {
+  Ref <- .SharedSPFromRef(unname(SPFrom))
+  if (all(is.na(Ref)) || is.null(R0)) return(PerRecruit)
+  StockNames <- names(SPFrom)
+  DimNames   <- names(dimnames(PerRecruit@SPR))
+  SPR  <- .Aperm(PerRecruit@SPR, c('Sim', 'Stock', 'Year', 'F'))
+  Ones <- SPR
+  Ones[] <- 1
+  Years <- as.numeric(dimnames(SPR)$Year)
+  Align <- \(x) .AlignToTemplate(.ArraySubsetYear(x, Years), Ones)
+  SPRF  <- .AlignToTemplate(PerRecruit@SPRF, Ones)
+  SPR0  <- Align(PerRecruit@Misc$SPR0Own)
+  R0A   <- Align(R0)
+  Cross <- purrr::map(PerRecruit@Misc$HermCross, \(x)
+    list(SPRF = .AlignToTemplate(x$SPRF, Ones), SPR0 = Align(x$SPR0)))
+  At <- \(arr, st) arr[, st, , , drop = FALSE]
+
+  for (r in unique(stats::na.omit(Ref))) {
+    Members <- StockNames[which(Ref == r)]
+    w   <- SPFrom[[Members[1]]]
+    Num <- Den <- 0
+    for (j in Members) {
+      for (kk in seq_along(w$from)) {
+        k <- StockNames[w$from[kk]]
+        if (k == j) {
+          Fished   <- At(SPRF, j)
+          Unfished <- At(SPR0, j)
+        } else if (!is.null(Cross[[j]])) {
+          Fished   <- At(Cross[[j]]$SPRF, k)
+          Unfished <- At(Cross[[j]]$SPR0, k)
+        } else {
+          next
+        }
+        Num <- Num + w$weight[kk] * At(R0A, j) * Fished
+        Den <- Den + w$weight[kk] * At(R0A, j) * Unfished
+      }
+    }
+    Pop <- Num / Den
+    Pop[!is.finite(Pop)] <- 0
+    for (i in Members) SPR[, i, , ] <- Pop
+  }
+  PerRecruit@SPR <- .Aperm(SPR, DimNames)
+  PerRecruit
 }
 
 .SPFromSelfOnly <- function(SPFrom, StockNames) {

@@ -11,7 +11,7 @@
 }
 \value{
 The input \code{hist} object with \code{hist@OM@FleetAllocation} populated
-and validated for all stocks.
+and validated for all complexes.
 
 For each complex, allocation is resolved in this order:
 \enumerate{
@@ -26,7 +26,7 @@ five years with non-zero removals, or an equal split if there are none.
 
 After resolution, each allocation matrix is validated:
 \itemize{
-\item Dimensions must be \code{nSim} × \code{nFleet}.
+\item Dimensions must be \code{nSim} (or 1) × \code{nFleet}.
 \item All values must be finite and non-negative.
 \item Each row must sum to 1 (within a tolerance of \code{sqrt(.Machine$double.eps)}).
 }

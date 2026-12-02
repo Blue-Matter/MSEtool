@@ -22,8 +22,10 @@
 #'   projections. Use [Hist()] to recover the complete [hist-class] object,
 #'   e.g. to pass to [Project()] with additional management procedures.
 #'
-#' @slot PPD List containing posterior predictive distribution outputs and
-#'   diagnostics generated during the MSE.
+#' @slot PPD Nested named list of the data passed to the MPs (posterior
+#'   predicted data): by MP, then simulation, then stock complex, each a
+#'   [data-class] object. The historical years are stored for the first MP
+#'   only; use [PPD()] to extract complete data objects for every MP.
 #'
 #' @slot Log `list`. Internal named list storing diagnostics, warnings, and
 #'   assumptions recorded during processing. See [Log()]. Not intended for
@@ -32,6 +34,7 @@
 #' @slot Misc Named list for carrying arbitrary additional objects alongside
 #'   the MSE results.
 #'
+#' @details
 #' The `mse` class inherits all time-series slots from [timeseries-class],
 #' covering the projection period. See [timeseries-class] for full slot
 #' descriptions including `Number`, `Biomass`, `Landings`, `Discards`,

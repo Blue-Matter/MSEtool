@@ -18,7 +18,7 @@
   .MsgStart('Simulate', OM, nSim, silent)
 
   Caught <- .CollectWarnings(.SimulateHist(OM, parallel, silent, nSim, control, Reduce, refpointsMSY))
-  Hist   <- .LogWarnings(Caught$Value, Caught$Warnings)
+  Hist   <- .LogWarnings(Caught$Value, Caught$Warnings, Entries = Caught$Entries)
 
   .MsgDone('Simulate', StartTime, silent)
 
@@ -161,7 +161,7 @@
   # ---- observation conditioning & data generation ----
   Hist@OM@Control$DataCV <- control$DataCV %||% 0.2
   if (control$ConditionObs)
-    Hist <- .ConditionObs(Hist, silent, EstimateBeta = control$EstimateBeta %||NA% TRUE)
+    Hist <- .ConditionObs(Hist, silent, EstimateBeta = control$EstimateBeta %||NA% FALSE)
 
   if (control$GenerateData)
     Hist <- .GenerateHistoricalData(Hist, parallel=parallel, silent=silent)

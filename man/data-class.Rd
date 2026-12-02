@@ -66,8 +66,8 @@ them named by fleet, or a list named by stock of lists named by fleet. In
 an \link[=om-class]{om}, a single object is converted to the nested list when the
 complex has one stock and the OM has one fleet. See \code{\link[=ExploitationObs]{ExploitationObs()}}.}
 
-\item{\code{Reference}}{An object of class \link[=referencedata-class]{referencedata} containing biological
-reference points such as unfished biomass and MSY-based quantities.}
+\item{\code{Reference}}{An object of class \link[=referencedata-class]{referencedata} containing
+MSY-based reference points. Empty in simulated data.}
 
 \item{\code{Effort}}{An object of class \link[=effortdata-class]{effortdata} containing fishing effort
 time series.}

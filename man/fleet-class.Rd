@@ -42,7 +42,7 @@ fish \emph{retained} (landed) by this fleet (\verb{Sim x Age x Year}) --
 selectivity- and retention-weighted. Used to convert landed numbers-at-age
 to landed biomass. If \code{NA}, computed from selectivity, retention, and the
 stock's weight-at-length during \code{\link[=PopulateFleet]{PopulateFleet()}}. Exposed via the
-\code{WeightFleet()}/\code{`WeightFleet<-`()} accessors. See \code{\link[=Fleet]{Fleet()}}.}
+\code{\link[=WeightFleetRetained]{WeightFleetRetained()}} accessor. See \code{\link[=Fleet]{Fleet()}}.}
 
 \item{\code{WeightFleetSelected}}{\code{numeric} array or \code{NULL}. Mean weight-at-age of
 fish \emph{selected} (encountered/caught, before retention) by this fleet

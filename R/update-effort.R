@@ -338,9 +338,8 @@
   }
   Proj <- .MaskClosedDistribution(Proj, sim, ProjInd)
 
-  # For multi-stock OMs, (re)optimise this fleet's stock-specific targeting
-  # weights at the now-fixed effort
-  if (isTRUE(Proj@Misc$StockTargetingFlag == 1) && TSIndex > 1) {
+  # single-complex OMs hold the last historical targeting weights
+  if (isTRUE(Proj@Misc$StockTargetingFlag == 1) && nComplex > 1 && TSIndex > 1) {
     lambda <- .ResolveLambda(Proj, sim, TSIndex, Complexes, FleetNames,
                             lambda_scale, n_recent)
 

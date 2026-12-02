@@ -87,7 +87,8 @@ dedicated slot. The required name depends on \code{Model}:
 \itemize{
 \item \code{BevertonHolt}: \code{list(h = ...)} where \verb{0.2 < h < 1}.
 \item \code{Ricker}: \code{list(hR = ...)}.
-\item \code{HockeyStick}: \code{list(Shinge = ...)} where \verb{0 < Shinge <= 1}.
+\item \code{HockeyStick}: \code{list(Shinge = ...)} where \verb{0 < Shinge <= 1}, and
+optionally \code{gamma >= 0} (smoothing; default 0).
 \item \code{SurvivalSRR}: \code{list(zfrac = ..., Beta = ...)} where \verb{0 <= zfrac <= 1}
 and \code{Beta > 0} (default 1). See \code{\link[=SRRModels]{SRRModels()}}.
 \code{BevertonHolt} and \code{Ricker} also accept \code{list(alpha = ..., beta = ...)}
@@ -150,7 +151,8 @@ each source and do not scale recruitment, which is set by \code{R0}. See
 \code{NULL}.}
 
 \item{ShareSPFrom}{\code{logical(1)}. When \code{SPFrom} names a single other stock,
-copy that stock's \code{Pars}, \code{SD}, \code{AC}, and recruitment deviations into this
+or the stock belongs to a shared spawning population (see \link[=srr-class]{srr}),
+copy the source stock's \code{Pars}, \code{SD}, \code{AC}, and recruitment deviations into this
 stock during \code{\link[=Populate]{Populate()}} (the supplied values of this stock's
 \code{RecDevHist} are kept; its \code{NA} years take the source's values). Set to
 \code{FALSE} for an independent stock-recruitment curve and recruitment
@@ -323,6 +325,15 @@ recruitment deviations:
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{# Sink population with its own steepness and recruitment variability
 srr_sink <- SRR(Pars = list(h = 0.5), R0 = 200, SD = 0.6,
                 SPFrom = "Source", ShareSPFrom = FALSE)
+}\if{html}{\out{</div>}}
+
+Stocks that recruit from the same blend, where every stock in the blend
+recruits from it, form a shared spawning population, e.g. the two sexes of a
+hermaphroditic species with both sexes in the spawning output. The second
+stock shares the first stock's stock-recruitment parameters and deviations:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{srr_f <- SRR(Pars = list(h = 0.8), R0 = 900, SPFrom = c(Female = 1, Male = 1))
+srr_m <- SRR(Pars = list(h = 0.8), R0 = 100, SPFrom = c(Female = 1, Male = 1))
 }\if{html}{\out{</div>}}
 }
 

@@ -49,19 +49,17 @@ change-point years, expanded to \verb{[nSim x nYear]} by
 for the full matrix input convention.
 }}
 
-\item{ESS}{\code{numeric} or \code{NULL}. Effective sample size, which scales the
-Dirichlet-Multinomial concentration vector (see Details). Controls
-stochastic variability in the composition draw independently of
-\code{SampleSize}. Accepted input forms are identical to those for \code{SampleSize}
-above. \code{NULL} (default) uses \code{SampleSize} as the effective sample size.
-Typically \code{ESS <= SampleSize}; values of \code{ESS < SampleSize} produce
-overdispersion relative to a pure multinomial with \code{SampleSize} draws.}
+\item{ESS}{\code{numeric} or \code{NULL}. Effective sample size: the generated
+proportions have the variance of a multinomial sample of \code{ESS} fish,
+while \code{SampleSize} fish are counted (see Details). Accepted input forms
+are identical to those for \code{SampleSize} above. \code{NULL} (default) uses
+\code{SampleSize}, giving a multinomial sample. Values of \code{ESS} at or above
+\code{SampleSize} also give a multinomial sample of \code{SampleSize} fish.}
 
-\item{Theta}{\code{numeric} or \code{NULL}. Dirichlet-Multinomial dispersion
-parameter in \verb{(0, 1]}. \code{Theta = 1} (default) recovers the standard
-multinomial. Values less than 1 produce overdispersed compositions, with
-\code{Theta -> 0} giving maximum overdispersion. Accepted input forms are
-identical to those for \code{SampleSize} above.}
+\item{Theta}{\code{numeric} or \code{NULL}. Multiplier on \code{ESS}, in \verb{(0, 1]}. The
+effective sample size of the generated compositions is \code{Theta * ESS}.
+\code{NULL} (default) is \code{1}. Accepted input forms are identical to those for
+\code{SampleSize} above.}
 
 \item{Years}{\code{numeric} vector or \code{NULL}. Calendar years of observed
 composition data to use during conditioning. Only
@@ -69,18 +67,21 @@ relevant when real composition data are supplied in \code{OM@Data}; has no
 effect during simulation-only runs. \code{NULL} (default) uses all available
 historical years during conditioning.}
 
-\item{Shift}{\code{numeric} or \code{NULL}. Systematic per-bin offset on the
-log-concentration scale applied to the Dirichlet concentration vector
-before drawing, capturing directional bias between observed and
-OM-predicted compositions. The concentration for bin \eqn{b} is scaled as
-\eqn{\alpha_b' = \mathrm{ESS} \times q_b \times \exp(\mathrm{Shift}_b)},
-so \code{Shift = 0} leaves a bin unchanged, positive values inflate its
-concentration, and negative values deflate it. Because the transformation
-is log-multiplicative, \code{Shift} cannot produce invalid (negative)
-concentrations regardless of magnitude. \code{NULL} (default) applies no
-shift. Accepted input forms:
+\item{Shift}{\code{numeric} or \code{NULL}. Systematic per-bin offset on the log
+scale applied to the OM-predicted proportions before drawing, capturing
+directional bias between observed and OM-predicted compositions. The
+expected proportion of bin \eqn{b} is proportional to
+\eqn{q_b \exp(\mathrm{Shift}_b)}, renormalised to sum to 1 (see
+Details). Only differences in \code{Shift} between bins change the expected
+composition: a bin with a larger \code{Shift} gains share relative to a bin
+with a smaller \code{Shift}, and the same \code{Shift} in every bin leaves the
+composition unchanged. For example, \code{Shift = seq(-1, 1, length.out = nBin)}
+multiplies the ratio of the expected proportion of the last bin to that
+of the first bin by \eqn{e^2}. \code{Shift} does not change the effective
+sample size. \code{NULL} (default) applies no shift. Accepted input forms:
 \itemize{
-\item Scalar: constant offset across all simulations, years, and bins.
+\item Scalar: constant offset across all simulations, years, and bins, which
+leaves the composition unchanged.
 \item Vector of length \code{nBin}: bin-specific offset, constant across
 simulations and years.
 \item Named matrix with any subset of \code{Sim}, \code{Year}, and \code{Bin} dimensions,
@@ -88,7 +89,7 @@ with change-point years: expanded to \verb{[nSim x nYear x nBin]} by
 \code{\link[=PopulateCompObs]{PopulateCompObs()}}.
 \item Full \verb{[nSim x nYear x nBin]} array.
 When conditioning on real data, \code{Shift} is set from the per-bin
-log-concentration residuals of the historical years; a \code{Shift} supplied
+log-proportion residuals of the historical years; a \code{Shift} supplied
 here is used for projection years.
 }}
 
@@ -134,32 +135,27 @@ observation slots of an \link[=obs-class]{obs} object.
 \details{
 \subsection{Composition generation model}{
 
-Let \strong{q} be the OM-predicted composition vector (length \code{nBin}, sums to 1)
-for a given simulation, year, and fleet. The observation error model
-proceeds as follows:
+Let \eqn{\mathbf{q}} be the OM-predicted composition (proportions) for a
+given simulation, year, and fleet, \eqn{n} the \code{SampleSize}, and
+\eqn{E = \Theta \times \mathrm{ESS}} the effective sample size. The
+expected composition is
 
-\strong{Step 1 — Base concentration vector}
+\deqn{w_b = q_b \exp(\mathrm{Shift}_b) / \sum_k q_k \exp(\mathrm{Shift}_k)}
 
-\deqn{\alpha = \mathrm{ESS} \times \mathbf{q}}
+(\eqn{w = q} when \code{Shift} is \code{NULL}), and the observed counts are drawn as:
+\itemize{
+\item \eqn{E \ge n}: \eqn{\mathrm{obs} \sim \mathrm{Multinomial}(n, \mathbf{w})}.
+\item \eqn{1 < E < n}: \eqn{\mathbf{p}^* \sim \mathrm{Dirichlet}(A \mathbf{w})}
+and \eqn{\mathrm{obs} \sim \mathrm{Multinomial}(n, \mathbf{p}^*)}, a
+Dirichlet-multinomial with total concentration
+\eqn{A = n (E - 1) / (n - E)}.
+\item \eqn{E \le 1}: all \eqn{n} fish are in one bin, chosen with
+probabilities \eqn{\mathbf{w}}.
+}
 
-\strong{Step 2 — Apply log-concentration offset (if \code{Shift} non-\code{NULL})}
-
-\deqn{\alpha_b' = \alpha_b \times \exp(\mathrm{Shift}[\mathrm{sim}, \mathrm{year}, b])}
-
-When \code{Shift} is \code{NULL}, \eqn{\alpha' = \alpha}.
-
-\strong{Step 3 — Dirichlet draw}
-
-\deqn{\mathbf{p}^* \sim \mathrm{Dirichlet}(\alpha' / \mathrm{Theta})}
-
-where \code{Theta} \eqn{\in (0, 1]} controls overdispersion. \code{Theta = 1}
-recovers the standard Dirichlet with concentration \eqn{\alpha'}.
-Smaller values of \code{Theta} shrink the total concentration and increase
-variance.
-
-\strong{Step 4 — Multinomial draw}
-
-\deqn{\mathrm{obs} \sim \mathrm{Multinomial}(\mathrm{SampleSize},\, \mathbf{p}^*)}
+In every case the observed proportions \eqn{\mathrm{obs} / n} have mean
+\eqn{\mathbf{w}} and the variance of a multinomial sample of \eqn{E} fish,
+\eqn{w_b (1 - w_b) / E}.
 }
 
 \subsection{Conditioning mode}{
@@ -174,7 +170,7 @@ else the sample size of the last observed year.
 \item \code{ESS}: estimated in historical years and capped at the observed sample
 size. Projection years use an \code{ESS} supplied by the user, or else the
 last estimate, capped at a user-supplied \code{SampleSize}.
-\item \code{Shift}: the per-bin log-concentration residual in historical years.
+\item \code{Shift}: the per-bin log-proportion residual in historical years.
 Projection years use a \code{Shift} supplied by the user, or else the
 residual of the last observed year.
 }

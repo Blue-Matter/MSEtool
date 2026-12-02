@@ -174,19 +174,17 @@ CatchObs <- function(CV    = NULL,
 #'     [PopulateCompObs()]. See [Specifying Biological and Fleet Schedules](https://docs.openmse.com/concept-schedules.html)
 #'     for the full matrix input convention.
 #'
-#' @param ESS `numeric` or `NULL`. Effective sample size, which scales the
-#'   Dirichlet-Multinomial concentration vector (see Details). Controls
-#'   stochastic variability in the composition draw independently of
-#'   `SampleSize`. Accepted input forms are identical to those for `SampleSize`
-#'   above. `NULL` (default) uses `SampleSize` as the effective sample size.
-#'   Typically `ESS <= SampleSize`; values of `ESS < SampleSize` produce
-#'   overdispersion relative to a pure multinomial with `SampleSize` draws.
+#' @param ESS `numeric` or `NULL`. Effective sample size: the generated
+#'   proportions have the variance of a multinomial sample of `ESS` fish,
+#'   while `SampleSize` fish are counted (see Details). Accepted input forms
+#'   are identical to those for `SampleSize` above. `NULL` (default) uses
+#'   `SampleSize`, giving a multinomial sample. Values of `ESS` at or above
+#'   `SampleSize` also give a multinomial sample of `SampleSize` fish.
 #'
-#' @param Theta `numeric` or `NULL`. Dirichlet-Multinomial dispersion
-#'   parameter in `(0, 1]`. `Theta = 1` (default) recovers the standard
-#'   multinomial. Values less than 1 produce overdispersed compositions, with
-#'   `Theta -> 0` giving maximum overdispersion. Accepted input forms are
-#'   identical to those for `SampleSize` above.
+#' @param Theta `numeric` or `NULL`. Multiplier on `ESS`, in `(0, 1]`. The
+#'   effective sample size of the generated compositions is `Theta * ESS`.
+#'   `NULL` (default) is `1`. Accepted input forms are identical to those for
+#'   `SampleSize` above.
 #'
 #' @param Years `numeric` vector or `NULL`. Calendar years of observed
 #'   composition data to use during conditioning. Only
@@ -194,17 +192,20 @@ CatchObs <- function(CV    = NULL,
 #'   effect during simulation-only runs. `NULL` (default) uses all available
 #'   historical years during conditioning.
 #'
-#' @param Shift `numeric` or `NULL`. Systematic per-bin offset on the
-#'   log-concentration scale applied to the Dirichlet concentration vector
-#'   before drawing, capturing directional bias between observed and
-#'   OM-predicted compositions. The concentration for bin \eqn{b} is scaled as
-#'   \eqn{\alpha_b' = \mathrm{ESS} \times q_b \times \exp(\mathrm{Shift}_b)},
-#'   so `Shift = 0` leaves a bin unchanged, positive values inflate its
-#'   concentration, and negative values deflate it. Because the transformation
-#'   is log-multiplicative, `Shift` cannot produce invalid (negative)
-#'   concentrations regardless of magnitude. `NULL` (default) applies no
-#'   shift. Accepted input forms:
-#'   - Scalar: constant offset across all simulations, years, and bins.
+#' @param Shift `numeric` or `NULL`. Systematic per-bin offset on the log
+#'   scale applied to the OM-predicted proportions before drawing, capturing
+#'   directional bias between observed and OM-predicted compositions. The
+#'   expected proportion of bin \eqn{b} is proportional to
+#'   \eqn{q_b \exp(\mathrm{Shift}_b)}, renormalised to sum to 1 (see
+#'   Details). Only differences in `Shift` between bins change the expected
+#'   composition: a bin with a larger `Shift` gains share relative to a bin
+#'   with a smaller `Shift`, and the same `Shift` in every bin leaves the
+#'   composition unchanged. For example, `Shift = seq(-1, 1, length.out = nBin)`
+#'   multiplies the ratio of the expected proportion of the last bin to that
+#'   of the first bin by \eqn{e^2}. `Shift` does not change the effective
+#'   sample size. `NULL` (default) applies no shift. Accepted input forms:
+#'   - Scalar: constant offset across all simulations, years, and bins, which
+#'     leaves the composition unchanged.
 #'   - Vector of length `nBin`: bin-specific offset, constant across
 #'     simulations and years.
 #'   - Named matrix with any subset of `Sim`, `Year`, and `Bin` dimensions,
@@ -212,7 +213,7 @@ CatchObs <- function(CV    = NULL,
 #'     [PopulateCompObs()].
 #'   - Full `[nSim x nYear x nBin]` array.
 #'   When conditioning on real data, `Shift` is set from the per-bin
-#'   log-concentration residuals of the historical years; a `Shift` supplied
+#'   log-proportion residuals of the historical years; a `Shift` supplied
 #'   here is used for projection years.
 #'
 #' @param MaxGap `numeric(1)` or `NULL`. Largest number of calendar years
@@ -232,32 +233,26 @@ CatchObs <- function(CV    = NULL,
 #' @details
 #' ## Composition generation model
 #'
-#' Let **q** be the OM-predicted composition vector (length `nBin`, sums to 1)
-#' for a given simulation, year, and fleet. The observation error model
-#' proceeds as follows:
+#' Let \eqn{\mathbf{q}} be the OM-predicted composition (proportions) for a
+#' given simulation, year, and fleet, \eqn{n} the `SampleSize`, and
+#' \eqn{E = \Theta \times \mathrm{ESS}} the effective sample size. The
+#' expected composition is
 #'
-#' **Step 1 — Base concentration vector**
+#' \deqn{w_b = q_b \exp(\mathrm{Shift}_b) / \sum_k q_k \exp(\mathrm{Shift}_k)}
 #'
-#' \deqn{\alpha = \mathrm{ESS} \times \mathbf{q}}
+#' (\eqn{w = q} when `Shift` is `NULL`), and the observed counts are drawn as:
 #'
-#' **Step 2 — Apply log-concentration offset (if `Shift` non-`NULL`)**
+#' - \eqn{E \ge n}: \eqn{\mathrm{obs} \sim \mathrm{Multinomial}(n, \mathbf{w})}.
+#' - \eqn{1 < E < n}: \eqn{\mathbf{p}^* \sim \mathrm{Dirichlet}(A \mathbf{w})}
+#'   and \eqn{\mathrm{obs} \sim \mathrm{Multinomial}(n, \mathbf{p}^*)}, a
+#'   Dirichlet-multinomial with total concentration
+#'   \eqn{A = n (E - 1) / (n - E)}.
+#' - \eqn{E \le 1}: all \eqn{n} fish are in one bin, chosen with
+#'   probabilities \eqn{\mathbf{w}}.
 #'
-#' \deqn{\alpha_b' = \alpha_b \times \exp(\mathrm{Shift}[\mathrm{sim}, \mathrm{year}, b])}
-#'
-#' When `Shift` is `NULL`, \eqn{\alpha' = \alpha}.
-#'
-#' **Step 3 — Dirichlet draw**
-#'
-#' \deqn{\mathbf{p}^* \sim \mathrm{Dirichlet}(\alpha' / \mathrm{Theta})}
-#'
-#' where `Theta` \eqn{\in (0, 1]} controls overdispersion. `Theta = 1`
-#' recovers the standard Dirichlet with concentration \eqn{\alpha'}.
-#' Smaller values of `Theta` shrink the total concentration and increase
-#' variance.
-#'
-#' **Step 4 — Multinomial draw**
-#'
-#' \deqn{\mathrm{obs} \sim \mathrm{Multinomial}(\mathrm{SampleSize},\, \mathbf{p}^*)}
+#' In every case the observed proportions \eqn{\mathrm{obs} / n} have mean
+#' \eqn{\mathbf{w}} and the variance of a multinomial sample of \eqn{E} fish,
+#' \eqn{w_b (1 - w_b) / E}.
 #'
 #' ## Conditioning mode
 #'
@@ -271,7 +266,7 @@ CatchObs <- function(CV    = NULL,
 #' - `ESS`: estimated in historical years and capped at the observed sample
 #'   size. Projection years use an `ESS` supplied by the user, or else the
 #'   last estimate, capped at a user-supplied `SampleSize`.
-#' - `Shift`: the per-bin log-concentration residual in historical years.
+#' - `Shift`: the per-bin log-proportion residual in historical years.
 #'   Projection years use a `Shift` supplied by the user, or else the
 #'   residual of the last observed year.
 #'
