@@ -12,7 +12,10 @@
 #' @slot Covariance `array[sim, stock_i, stock_j, fleet]`. Log-space residual
 #'   covariance matrix of targeting weights for each fleet and simulation.
 #'   Diagonal entries represent per-stock variance; off-diagonal entries
-#'   represent co-variation in targeting between pairs of stocks.
+#'   represent co-variation in targeting between pairs of stocks. In
+#'   projections, a fleet's targeting of each complex is kept within two
+#'   standard deviations of its mean; a variance of zero holds the targeting
+#'   at its mean.
 #'
 #' @slot AC `array[sim, stock, fleet]`. Lag-1 autocorrelation of log targeting
 #'   deviations for each simulation, stock, and fleet. Not used.
