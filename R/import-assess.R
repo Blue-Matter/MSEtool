@@ -320,7 +320,7 @@ ImportAssess <- function(x = NULL,
   for (st in Stocks) {
     Required <- ProcError != 'none' || .AssessNeedsBackCalc(x, st)
     if (Required || KeepAssessment)
-      Calc[st] <- list(.AssessStockCalc(x, st, ProcError, nSimA, Required, silent))
+      Calc[st] <- list(.AssessStockCalc(x, st, ProcError, nSimA, Required))
   }
 
   ## ---- OM ----
@@ -824,7 +824,7 @@ ImportAssess <- function(x = NULL,
 }
 
 # [Age, Year] inputs by simulation, with process error applied and spawning output
-.AssessStockCalc <- function(x, st, ProcError, nSimA, Required, silent = TRUE) {
+.AssessStockCalc <- function(x, st, ProcError, nSimA, Required) {
   if (!.AssessCanCalc(x, st)) {
     if (!Required) return(NULL)
     cli::cli_abort(c('x' = 'Stock {.val {st}}: the recruitment deviations, initial numbers-at-age or process error cannot be calculated.',
@@ -833,7 +833,6 @@ ImportAssess <- function(x = NULL,
   }
   lapply(seq_len(nSimA), function(s) {
     A <- .AssessStockInputs(x, st, s)
-    nYear <- length(A$Years)
     if (ProcError != 'none' && !is.null(A$Ret))
       cli::cli_abort('{.arg ProcError} must be {.val none} for fleets with retention or discard mortality.', call = NULL)
     if (ProcError == 'MF' && is.null(A$CAA))
@@ -843,15 +842,8 @@ ImportAssess <- function(x = NULL,
     A$MAssess <- A$MAA
     A$FAssess <- A$FAA
     A$ProcDev <- .AssessProcDev(A, A$PlusGroup)
-    if (ProcError != 'none') {
+    if (ProcError != 'none')
       A <- .AssessApplyProcError(A, ProcError)
-      if (!silent) {
-        dev <- A$ProcDev[, -nYear, drop = FALSE]
-        cli::cli_alert_info(paste0('Process error in numbers-at-age absorbed into M',
-                                   if (ProcError == 'MF') ' and F' else '',
-                                   ' (log-scale SD = {.val {signif(stats::sd(dev), 3)}})'))
-      }
-    }
     ZAA <- A$MAA + apply(.AssessFDead(A), 1:2, sum)
     A$SSB <- colSums(A$NAA * exp(-ZAA * A$SpawnTimeFrac) * A$FecAA)
     A

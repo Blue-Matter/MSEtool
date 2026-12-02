@@ -81,7 +81,7 @@ ImportJJM <- function(x,
                               SurveyNames = SurveyNames, RecAge = RecAge,
                               SpawnTimeFrac = SpawnTimeFrac, RecSD = RecSD, RecAC = RecAC,
                               NumberUnits = NumberUnits, incData = incData,
-                              Source = if (is.character(x)) x else NULL, silent = silent)
+                              Source = if (is.character(x)) x else NULL)
 
   ImportAssess(Assess, ProcError = ProcError, silent = silent, ...)
 }
@@ -89,7 +89,7 @@ ImportJJM <- function(x,
 # Assessment output from a JJM report
 .JJM2AssessOutput <- function(rep, Name, StockName = 'Stock', FleetNames = NULL, SurveyNames = NULL,
                               RecAge = NULL, SpawnTimeFrac = NULL, RecSD = NULL, RecAC = NULL,
-                              NumberUnits = 1e6, incData = TRUE, Source = NULL, silent = FALSE) {
+                              NumberUnits = 1e6, incData = TRUE, Source = NULL) {
 
   if (length(grep('^N_[0-9]', names(rep))) || length(grep('^SSB_[0-9]+$', names(rep))) > 1)
     cli::cli_abort('Multi-stock JJM models are not currently supported.', call = NULL)
@@ -143,9 +143,6 @@ ImportJJM <- function(x,
   SRR$AC <- RecAC
   RecDevYears <- rep$SR_Curve_fit__in_styr_endyr_1
   RecDevYears <- if (length(RecDevYears) == 2) seq(RecDevYears[1], RecDevYears[2]) else NULL
-
-  if (!silent)
-    cli::cli_alert_info('JJM recruitment age: {.val {RecAge}}; spawning time fraction: {.val {round(SpawnTimeFrac, 4)}}')
 
   ## ---- Data ----
   Data <- if (incData) .JJMData(rep, Years, Ages, FleetNames, SurveyNames) else NULL
