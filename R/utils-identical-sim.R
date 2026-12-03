@@ -25,6 +25,9 @@
       }
         
       val <- slot(object, s)
+      # populate bookkeeping (pre-population inputs), not used in the dynamics
+      if (s == 'Misc' && is.list(val))
+        val$Derived <- NULL
       if (debug) {
         print(paste("Slot:", s))
       }
@@ -100,6 +103,8 @@
       if (!is.null(ignore) && s %in% ignore) next
       
       val      <- slot(object, s)
+      if (s == 'Misc' && is.list(val))
+        val$Derived <- NULL
       new_path <- if (is.null(path)) s else paste(path, s, sep = "@")
       
       if (!is.null(val)) {
