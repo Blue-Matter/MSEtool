@@ -2,10 +2,12 @@
 
 Major release (4.0.0). 
 
-Adds a new simulation engine; legacy objects remain supported.
+- Adds a new simulation engine. 
+- Legacy engine and objects remain supported 
+- Legacy code and objects will be deprecated and remove in future releases
 
 ## Test environments
-* local - Windows, R 4.6.0
+* local - Windows, R 4.6.1
 * Github actions - windows-latest (release)
 * Github actions - windows-latest (devel)
 * Github actions - macOS-latest (release)
