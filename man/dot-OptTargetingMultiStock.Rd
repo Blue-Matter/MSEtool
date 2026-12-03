@@ -59,10 +59,9 @@ allowed across the BFGS and Nelder-Mead phases combined.}
 A named list with elements:
 \describe{
 \item{\code{Delta}}{Numeric matrix \verb{[nFleet x nStock]}. Final targeting
-weights, broadcast from the underlying \verb{[nFleet x nComplex]} solution
-so every stock in a complex shares the same weight (see
-\code{.ExpandComplexDelta()}). Fleets/complexes not actively re-optimised
-retain their previous value.}
+weights: the \verb{[nFleet x nComplex]} solution multiplied by each stock's
+previous share of its complex weight (see \code{.ExpandComplexDelta()}).
+Fleets/complexes not actively re-optimised retain their previous value.}
 \item{\code{converged}}{Logical. \code{TRUE} if the BFGS or Nelder-Mead optimiser
 reported convergence.}
 \item{\code{ActiveComplex}}{Logical matrix \verb{[nFleet x nComplex]}. Which
@@ -77,9 +76,8 @@ targeting mix by the choke rule. Under effort management there is no TAC to
 solve for - fleet effort is instead fixed by the MP's \code{Effort} advice - but
 a fleet fishing several complexes still has to decide how to point that
 fixed effort across them. This function solves for the targeting weights
-\verb{delta_\{c,f\}} (one per fleet-complex pair - fleets don't target the
-individual stocks \emph{within} a complex, e.g. the sexes of a 2-sex stock; that
-split is left to each stock's own catchability/selectivity) that maximise a
+\verb{delta_\{c,f\}} (one per fleet-complex pair; the stocks within a complex keep
+their relative weights from the previous time step) that maximise a
 concave transform of total catch (an interim stand-in for catch \emph{value},
 pending complex-specific bio-economic prices - see Details), subject to a
 soft ridge penalty on year-to-year targeting change. Both paths share

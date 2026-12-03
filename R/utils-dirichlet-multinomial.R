@@ -27,50 +27,48 @@
 #' independent \eqn{\mathrm{Gamma}(\alpha_b, 1)} draws normalised to sum
 #' to 1.
 #'
-#' ## Relationship to `ESS` and `Theta`
+#' ## Effective sample size
 #'
-#' In the composition observation model (see [CompObs()]), the concentration
-#' vector is constructed as:
-#'
-#' \deqn{\alpha_b = \mathrm{ESS} \cdot \Theta \cdot q_b \cdot \exp(\mathrm{Shift}_b)}
-#'
-#' where \eqn{\mathbf{q}} is the vector of OM-predicted proportions. Passing
-#' this as `alpha` and `SampleSize` as `n` recovers the full composition
-#' observation model.
-#'
-#' - **`Theta = 1`, no `Shift`**: recovers a near-multinomial draw (Dirichlet
-#'   variance shrinks as `ESS` grows).
-#' - **`Theta < 1`**: shrinks `alpha`, increasing overdispersion.
-#' - **`Shift` non-`NULL`**: tilts the expected composition bin-by-bin on the
-#'   log-concentration scale before drawing.
+#' The proportions \eqn{\mathbf{y} / n} have the variance of a multinomial
+#' sample of \eqn{n_{\mathrm{eff}} = n (1 + A) / (n + A)} draws, where
+#' \eqn{A = \sum \boldsymbol{\alpha}}. For a target effective sample size
+#' \eqn{E} with \eqn{1 < E < n}, use \eqn{A = n (E - 1) / (n - E)}. The
+#' composition observation model ([CompObs()]) sets \eqn{A} this way from
+#' `Theta * ESS`.
 #'
 #' @return Integer vector of length `nBin` summing to `n`.
 #'
 #' @seealso [CompObs()]
 #' @importFrom stats rgamma
 #' @examples
-#' # Near-multinomial draw (high ESS, Theta = 1, no shift)
 #' q <- c(0.1, 0.3, 0.4, 0.2)
-#' alpha <- 200 * 1 * q
-#' rDirichletMultinomial(n = 500, alpha = alpha)
+#' n <- 500
 #'
-#' # Overdispersed draw (low Theta)
-#' alpha_od <- 200 * 0.3 * q
-#' rDirichletMultinomial(n = 500, alpha = alpha_od)
+#' # Effective sample size of 100
+#' ESS <- 100
+#' A <- n * (ESS - 1) / (n - ESS)
+#' rDirichletMultinomial(n = n, alpha = A * q)
 #'
-#' # With shift — tilts expected composition toward older ages
-#' shift <- c(-0.5, -0.2, 0.2, 0.5)
-#' alpha_shifted <- 200 * 1 * q * exp(shift)
-#' rDirichletMultinomial(n = 500, alpha = alpha_shifted)
+#' # Effective sample size of 20
+#' ESS <- 20
+#' A <- n * (ESS - 1) / (n - ESS)
+#' rDirichletMultinomial(n = n, alpha = A * q)
 #'
 #' @export
 rDirichletMultinomial <- function(n, alpha) {
   p <- stats::rgamma(length(alpha), shape = alpha, rate = 1)
+  # every gamma draw underflows to zero when all alpha are tiny
+  if (!sum(p) > 0) p <- alpha
   p <- p / sum(p)
   as.integer(rmultinom(1, size = n, prob = p))
 }
 
 .SeededDirichletMultinomial <- function(seed_key, n, alpha) {
+  .WithSeedKey(seed_key, rDirichletMultinomial(n = n, alpha = alpha))
+}
+
+# evaluates `expr` with the RNG seeded from `seed_key`, restoring the session RNG state
+.WithSeedKey <- function(seed_key, expr) {
   seed_val <- digest::digest2int(seed_key)
 
   has_seed <- exists(".Random.seed", envir = .GlobalEnv)
@@ -81,5 +79,5 @@ rDirichletMultinomial <- function(n, alpha) {
   })
 
   set.seed(seed_val)
-  rDirichletMultinomial(n = n, alpha = alpha)
+  expr
 }

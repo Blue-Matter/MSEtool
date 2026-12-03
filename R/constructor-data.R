@@ -87,18 +87,23 @@ CatchData <- function(Name  = NULL,
 #'   `[nYear x nFleet x nClass]`. Values represent counts scaled to sum to
 #'   `SampleSize` within each year and fleet — see [CompObs()] for the
 #'   simulation model. Default `NULL`.
-#' @param Classes `numeric`, `list`, or `NULL`. For age compositions, a
-#'   numeric vector of class values shared by every fleet, length matching
-#'   `dim(Value)[3]`. For size compositions, a `list` of numeric vectors,
-#'   one per fleet (named to match `Name`), since fleets are not required to
-#'   share a size-class grid -- see [compdata-class]. Default `NULL`.
+#' @param Classes `numeric`, `list`, or `NULL`. The bins of the data, given
+#'   by their lower bounds. For age compositions, a numeric vector shared by
+#'   every fleet, length matching `dim(Value)[3]`. For size compositions, a
+#'   `list` of numeric vectors, one per fleet (named to match `Name`), since
+#'   fleets are not required to share a size-class grid -- see
+#'   [compdata-class]. The bins need not match the age or length classes of
+#'   the operating model: the first bin also holds the classes below it and
+#'   the last bin those above it (see Details). Default `NULL`.
 #' @param Units `character` or `NULL`. Units of the class variable
 #'   (e.g., `"years"`, `"cm"`, `"mm"`). Default `NULL`.
+#' @param Joint `logical` named by fleet, or `NULL`. Fleets whose
+#'   compositions in the stock-specific objects of a slot are one sample per
+#'   year (e.g. female and male compositions with a shared sample size); see
+#'   [compdata-class]. Default `NULL` (no fleet joint).
 #' @param Log `list`. Named list for diagnostic and audit logging.
 #'   Default `list()`.
 #' @param Misc `list`. Named list for additional metadata. Default `list()`.
-#'
-#' @include generate-data-hist-sizecomp.R
 #'
 #' @details
 #' ## Usage
@@ -112,6 +117,30 @@ CatchData <- function(Name  = NULL,
 #' `Value` stores counts, compositions are normalised
 #' to sum to `SampleSize` within each year-fleet combination. The
 #' simulation model that generates `Value` is defined in [CompObs()].
+#'
+#' ## Bins
+#'
+#' Observed compositions are conditioned on, and projected compositions
+#' generated in, the bins given by `Classes`. The operating model's
+#' composition (on its age classes, or the length classes of the fleet's
+#' selectivity or of the stock) is summed into these bins: bin `k` holds the
+#' classes from `Classes[k]` up to `Classes[k+1]`, the first bin also holds
+#' the classes below `Classes[1]`, and the last bin all classes from its lower
+#' bound up. A length class that spans two bins is split between them in
+#' proportion to its overlap with each. For example, age bins
+#' `c(1:15, 20, 25)` hold ages 0 and 1 in bin `1`, single ages 2 to 14 in
+#' their own bins, ages 15 to 19 in bin `15`, ages 20 to 24 in bin `20`, and
+#' ages 25 and older in bin `25`.
+#'
+#' Age classes must be ages of the stock (`Ages@Classes`), though they need
+#' not cover every age.
+#'
+#' In each year, the first and last bins with observations (non-`NA`) hold
+#' the tails: the classes below the first are added to it and those above
+#' the last to it, so the reported range can differ by year and fleet (e.g.
+#' SS3 compositions with accumulated tails). `NA` bins between them have no
+#' fish. Projected compositions are generated over the bins reported in the
+#' last year with observations.
 #'
 #' ## Attaching to a Data Object
 #'
@@ -159,6 +188,7 @@ CompData <- function(Name    = NULL,
                      Value   = NULL,
                      Classes = NULL,
                      Units   = NULL,
+                     Joint   = NULL,
                      Log     = list(),
                      Misc    = list()) {
   .Object <- methods::new("compdata")
@@ -166,6 +196,7 @@ CompData <- function(Name    = NULL,
   if (!is.null(Value))   .Object@Value   <- Value
   if (!is.null(Classes)) .Object@Classes <- Classes
   if (!is.null(Units))   .Object@Units   <- Units
+  if (!is.null(Joint))   .Object@Joint   <- Joint
   .Object@Log  <- Log
   .Object@Misc <- Misc
   methods::validObject(.Object)
@@ -347,7 +378,8 @@ IndicesData <- function(Name        = NULL,
 #' - `Effort` → [effortdata-class]
 #' - `Landings`, `Discards` → [catchdata-class]
 #' - `CPUE`, `Survey` → [indicesdata-class]
-#' - `LandingsAtAge`, `DiscardsAtAge`, `LandingsAtSize`, `DiscardsAtSize` → [compdata-class]
+#' - `LandingsAtAge`, `DiscardsAtAge`, `LandingsAtSize`, `DiscardsAtSize`,
+#'   `SurveyAtAge`, `SurveyAtSize` → [compdata-class]
 #' - `Advice` → [advicedata-class]
 #'
 #' @param Name Either a character string naming the new [data-class] object, or an
@@ -394,6 +426,10 @@ IndicesData <- function(Name        = NULL,
 #'   composition of landings.
 #' @param DiscardsAtSize Optional. An object of class [compdata-class] for size
 #'   composition of discards.
+#' @param SurveyAtAge Optional. An object of class [compdata-class] for age
+#'   composition of survey samples, named by survey.
+#' @param SurveyAtSize Optional. An object of class [compdata-class] for size
+#'   composition of survey samples, named by survey.
 #' @param Advice Optional. An object of class [advicedata-class] containing TAC and
 #'   related advice.
 #' @param Misc A named list for any additional user-defined data. Defaults to
@@ -401,10 +437,19 @@ IndicesData <- function(Name        = NULL,
 #' @param x An [om-class] object, for use with `Data<-`; a [data-class]
 #'   object or a list of them, for `YearLH()` and `YearLH<-`.
 #' @param value For `Data<-`: a [data-class] object, or a list of
-#'   [data-class] objects for multi-stock operating models, to assign to the
-#'   `Data` slot. For `YearLH<-`: the last historical year.
+#'   [data-class] objects with one per stock complex, named by complex, to
+#'   assign to the `Data` slot. For `YearLH<-`: the last historical year.
 #'
 #' @details
+#' ## Stock Complexes
+#'
+#' A [data-class] object holds the data of one stock complex. `OM@@Data` is a
+#' list with one object per complex, named by complex (see the `Complexes`
+#' argument of [OM()]); when no complexes are defined, each stock is its own
+#' complex. A single object assigned to `OM@@Data` is the data of the first
+#' complex. The catch, effort, index, and composition data are for all stocks
+#' in the complex combined.
+#'
 #' ## Life History and Exploitation
 #'
 #' `LifeHistory` holds one [lifehistorydata-class] object per stock and
@@ -459,6 +504,8 @@ Data <- function(Name = 'New Data Object',
                  DiscardsAtAge = NULL,
                  LandingsAtSize = NULL,
                  DiscardsAtSize = NULL,
+                 SurveyAtAge = NULL,
+                 SurveyAtSize = NULL,
                  Advice = NULL,
                  Misc = list()
 ) {
@@ -510,6 +557,12 @@ Data <- function(Name = 'New Data Object',
   if (is.null(DiscardsAtSize))
     DiscardsAtSize <- new('compdata')
 
+  if (is.null(SurveyAtAge))
+    SurveyAtAge <- new('compdata')
+
+  if (is.null(SurveyAtSize))
+    SurveyAtSize <- new('compdata')
+
   if (is.null(Advice))
     Advice <- new('advicedata')
 
@@ -548,6 +601,8 @@ Data <- function(Name = 'New Data Object',
 
     LandingsAtSize = LandingsAtSize,
     DiscardsAtSize = DiscardsAtSize,
+    SurveyAtAge = SurveyAtAge,
+    SurveyAtSize = SurveyAtSize,
 
     Advice = Advice,
 

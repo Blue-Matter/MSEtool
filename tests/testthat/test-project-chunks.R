@@ -142,6 +142,9 @@ test_that("multi-stock targeting uses each sim's own StockTargeting covariance",
   om <- MultiStockOM
   om@nSim <- 5
   om@pYear <- 5
+  # stock-specific effort specifications give stock targeting that varies by sim
+  for (fl in seq_along(om@Fleet[[2]]))
+    om@Fleet[[2]][[fl]]@Effort@Effort$CV <- 0.3
   set.seed(1)
   hist <- Simulate(om, silent = TRUE)
   expect_gt(dim(hist@OM@StockTargeting@Covariance)[1], 1)

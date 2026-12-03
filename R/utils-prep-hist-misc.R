@@ -101,7 +101,7 @@
   Hist@Misc$RecLag <- .RecLag(Hist@OM@Stock)
   
   # SRR parameters
-  Hist@Misc$SRR_Pars <- purrr::map(Hist@OM@Stock, \(stock) stock@SRR@Pars)
+  Hist@Misc$SRR_Pars <- purrr::map(.AddSurvivalRecFrac(Hist@OM@Stock), \(stock) stock@SRR@Pars)
   
   # SRR rec devs
   LastHistYear <- max(as.numeric(Years(Hist, 'Historical')))
@@ -131,7 +131,8 @@
     Hist@Misc$SRR_Model[i] <- switch( Hist@Misc$SRR_Model[i],
                                       "BevertonHolt"=0,
                                       "Ricker"=1,
-                                      "HockeyStick"=2)
+                                      "HockeyStick"=2,
+                                      "SurvivalSRR"=3)
   }
   Hist@Misc$SRR_Model <- as.numeric(Hist@Misc$SRR_Model)
 
@@ -144,7 +145,7 @@
     List2Array('Stock', pos=2)
 
   UnfishedSP <- Hist@Unfished@Equilibrium@SProduction |> ExtendSims(nSim = nSim(Hist))
-  AllYears   <- as.numeric(dimnames(UnfishedSP)[['Year']])
+  AllYears   <- Years(Hist@OM, 'Historical')
   R0Shifted  <- .R0Shifted(Hist@Misc$R0, Hist@Misc$RecLag)
 
   Phi0RefFull <- .Phi0RefSeed(UnfishedSP, Hist@Misc$R0, Hist@Misc$RecLag) |>
@@ -178,9 +179,10 @@
     Before <- Hist@Distribution
     for (sim in seq_len(dim(Before)[1]))
       Hist <- .MaskClosedDistribution(Hist, sim, seq_len(dim(Before)[2]))
-    if (!identical(Before, Hist@Distribution))
-      cli::cli_warn(c("!" = "{.code Effort@Distribution} puts effort in areas closed to the fleet.",
-                      "i" = "That effort is moved to the fleet's open areas."), call = NULL)
+    Msg <- "`Effort@Distribution` puts effort in areas closed to the fleet; that effort is moved to the fleet's open areas."
+    if (!identical(Before, Hist@Distribution) &&
+        !Msg %in% vapply(Hist@Log$warning, \(e) e$message, character(1)))
+      Hist <- .CaptureLog(Hist, string = Msg, type = 'warning')
   }
 
   # 3D Array: Sim, Year, Fleet
@@ -258,8 +260,7 @@
     })
   })
   
-  if (nComplex(Hist) == 1 || is.null(Hist@OM@StockTargeting@Targeting)) {
-    # single complex - no targeting choice for any fleet to make
+  if (is.null(Hist@OM@StockTargeting@Targeting)) {
     Hist@Misc$StockTargeting <- array(1,
                                       dim = c(1, nStock, nFleet, 1),
                                       dimnames = list(

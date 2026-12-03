@@ -49,7 +49,8 @@ NumericVector HockeyStick_cpp(
     const NumericVector& S,
     const double S0,
     const double R0,
-    const double Shinge) {
+    const double Shinge,
+    const double gamma = 0.0) {
 
   if (Shinge <= 0.0 || Shinge > 1.0) {
     Rcpp::stop("Shinge must be in (0, 1]");
@@ -59,9 +60,28 @@ NumericVector HockeyStick_cpp(
   NumericVector out(n);
    
   for (int i = 0; i < n; ++i) {
-    out[i] = HockeyStick_kernel(S[i], S0, R0, Shinge);
+    out[i] = HockeyStick_kernel(S[i], S0, R0, Shinge, gamma);
+  } 
+  
+  return out;
+}
+
+
+// [[Rcpp::export]]
+NumericVector SurvivalSRR_cpp(
+    const NumericVector& S,
+    const double S0,
+    const double R0,
+    const double zfrac,
+    const double Beta,
+    const double RecFrac) {
+  
+  const int n = S.size();
+  NumericVector out(n);
+  
+  for (int i = 0; i < n; ++i) {
+    out[i] = SurvivalSRR_kernel(S[i], S0, R0, zfrac, Beta, RecFrac);
   } 
   
   return out;
 } 
-

@@ -5,9 +5,11 @@
 #' documents all parameters and validates inputs. An `srr` object is required
 #' for all [stock-class] objects.
 #'
-#' @slot Pars `list`. Named list containing the steepness parameter for the
+#' @slot Pars `list`. Named list containing the parameters for the
 #'   chosen SRR model. For `BevertonHolt`: `list(h = ...)`. For `Ricker`:
-#'   `list(hR = ...)`. For `HockeyStick`: `list(Shinge = ...)`. `R0` is never
+#'   `list(hR = ...)`. For `HockeyStick`: `list(Shinge = ...)`, optionally with
+#'   `gamma` (smoothing, default 0). For
+#'   `SurvivalSRR`: `list(zfrac = ..., Beta = ...)`. `R0` is never
 #'   placed in `Pars`; it has its own dedicated slot. `BevertonHolt` and
 #'   `Ricker` also accept `list(alpha = ..., beta = ...)` with `R0 = NULL`;
 #'   [Populate()] converts these to steepness and `R0` and stores the supplied
@@ -31,8 +33,10 @@
 #'   immediately rescales the stock-recruitment curve from that year on.
 #' @slot SD `array` or `numeric`. Log-space standard deviation of recruitment
 #'   deviations. May be a scalar, length-2 bounds vector, or length-`nSim`
-#'   vector. Fixed across years. When `NULL`,
-#'   recruitment is deterministic.
+#'   vector. Fixed across years. When `NULL`, it is calculated from the
+#'   supplied recruitment deviations, taken from a shared `SPFrom` source, or
+#'   set to `0.4` with a warning (see [SRR()]). `SD = 0` gives deterministic
+#'   recruitment.
 #' @slot AC `array` or `numeric`. Lag-1 autocorrelation of log-space
 #'   recruitment deviations. Follows the same length conventions as `SD`.
 #'   Fixed across years. Defaults to `0`
@@ -47,9 +51,17 @@
 #'   - A **named** `numeric` vector, e.g. `c(Stock1 = 0.6, Stock2 = 0.4)`:
 #'     weighted blend of spawning production from multiple stocks. Names may
 #'     be stock names or numeric-string indices. Weights need not sum to `1`
-#'     (a warning is logged to `Log` if they don't); negative or non-finite
-#'     weights are not allowed. Every referenced source stock must itself be
-#'     self-recruiting.
+#'     (a warning is logged to `Log` if they don't, except for a shared
+#'     spawning population); negative or non-finite weights are not allowed.
+#'     Every referenced source stock must itself be self-recruiting, or
+#'     recruit from the same blend.
+#'
+#'   Stocks that recruit from the same blend, where every stock in the blend
+#'   recruits from it, form a shared spawning population: e.g. the two sexes of a
+#'   hermaphroditic species recruiting from female plus male spawning
+#'   production, `c(Female = 1, Male = 1)` for both. They follow one
+#'   stock-recruitment relationship, and their spawning potential ratio and
+#'   recruitment-based reference points are those of the population.
 #'
 #'   Recruitment depends on spawning production relative to unfished
 #'   (`SP / SP0`), with both blended by the same weights, so the weights set
@@ -58,15 +70,19 @@
 #'   single source (e.g. `c(Stock1 = 0.3)`) has no effect. Spawning production
 #'   exported to this stock is not removed from the source stock.
 #' @slot ShareSPFrom `logical(1)`. Applies when `SPFrom` names a single other
-#'   stock. If `TRUE` (default), [Populate()] copies the source stock's `Pars`,
+#'   stock, or the stock belongs to a shared spawning population (the source
+#'   is then the population's first stock in the blend). If `TRUE` (default),
+#'   [Populate()] copies the source stock's `Pars`,
 #'   `SD`, `AC`, `RecDevInit`, `RecDevProj`, and `RecDevHist` into this stock,
 #'   so its recruitment follows the source's stock-recruitment curve and
-#'   recruitment deviations (e.g. males and females of one population). A
-#'   user-supplied `RecDevHist` for this stock is kept. `R0` is not copied.
+#'   recruitment deviations (e.g. males and females of one population). The
+#'   supplied values of this stock's `RecDevHist` are kept; its `NA` years
+#'   take the source's values. `R0` is not copied.
 #'   The source and this stock must use the same SRR `Model` and age classes.
 #'   Set to `FALSE` for an independent stock-recruitment curve and recruitment
 #'   deviations (e.g. a spatially separate sink population). Ignored when
-#'   `SPFrom` is self or a weighted blend.
+#'   `SPFrom` is self, or a weighted blend that is not a shared spawning
+#'   population.
 #' @slot TruncSD `numeric(1)`. Number of standard deviations at which the
 #'   log-normal recruitment deviation distribution is truncated. Default `2`.
 #' @slot RecDevInit `matrix`. Recruitment deviations (`Sim × Age`) used to

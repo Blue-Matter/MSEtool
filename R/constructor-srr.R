@@ -5,12 +5,15 @@
 #' `SRR` slot of a [stock-class] and its individual slots. An `SRR` object is
 #' required for all [stock-class] objects.
 #'
-#' @param Pars `list`. Named list containing the steepness parameter for the
+#' @param Pars `list`. Named list containing the parameters for the
 #'   chosen SRR model. `R0` is never placed in `Pars` — it has its own
 #'   dedicated slot. The required name depends on `Model`:
 #'   - `BevertonHolt`: `list(h = ...)` where `0.2 < h < 1`.
 #'   - `Ricker`: `list(hR = ...)`.
-#'   - `HockeyStick`: `list(Shinge = ...)` where `0 < Shinge <= 1`.
+#'   - `HockeyStick`: `list(Shinge = ...)` where `0 < Shinge <= 1`, and
+#'     optionally `gamma >= 0` (smoothing; default 0).
+#'   - `SurvivalSRR`: `list(zfrac = ..., Beta = ...)` where `0 <= zfrac <= 1`
+#'     and `Beta > 0` (default 1). See [SRRModels()].
 #'   `BevertonHolt` and `Ricker` also accept `list(alpha = ..., beta = ...)`
 #'   (see [SRRSteepness()]), in which case `R0` must be `NULL`. During
 #'   [Populate()] these are converted to steepness and `R0` using the
@@ -38,11 +41,15 @@
 #'     regime shift in carrying capacity. See [srr-class] for how this
 #'     differs from a constant `R0`.
 #'   Interpreted in units of `Units`. Must be `NULL` when `Pars` contains
-#'   `alpha` and `beta`. Default `NULL`.
+#'   `alpha` and `beta`, in which case it is calculated from them. Otherwise,
+#'   when `NULL`, `1000` is used and recorded as an assumption in the OM log.
+#'   Default `NULL`.
 #' @param SD `numeric` or `NULL`. Log-space standard deviation of recruitment
 #'   deviations. Follows the same length conventions as `R0`. Fixed across
-#'   years. When `NULL`,
-#'   recruitment is deterministic (no process error). Default `NULL`.
+#'   years. When `NULL`, it is calculated from `RecDevHist` and `RecDevProj`
+#'   if both are fully supplied, or taken from the `SPFrom` source when this
+#'   stock shares its source's SRR (`ShareSPFrom`); otherwise `0.4` is used,
+#'   with a warning. Set `SD = 0` for deterministic recruitment. Default `NULL`.
 #' @param AC `numeric` or `NULL`. Lag-1 autocorrelation of log-space
 #'   recruitment deviations. Follows the same length conventions as `R0`.
 #'   Currently fixed across years. Defaults to `0` (no autocorrelation) when
@@ -58,8 +65,10 @@
 #'   [srr-class] for details and constraints on the weighted form. Default
 #'   `NULL`.
 #' @param ShareSPFrom `logical(1)`. When `SPFrom` names a single other stock,
-#'   copy that stock's `Pars`, `SD`, `AC`, and recruitment deviations into this
-#'   stock during [Populate()] (a user-supplied `RecDevHist` is kept). Set to
+#'   or the stock belongs to a shared spawning population (see [srr-class]),
+#'   copy the source stock's `Pars`, `SD`, `AC`, and recruitment deviations into this
+#'   stock during [Populate()] (the supplied values of this stock's
+#'   `RecDevHist` are kept; its `NA` years take the source's values). Set to
 #'   `FALSE` for an independent stock-recruitment curve and recruitment
 #'   deviations. See [srr-class]. Default `TRUE`.
 #' @param TruncSD `numeric(1)`. Number of standard deviations at which the
@@ -199,6 +208,16 @@
 #' # Sink population with its own steepness and recruitment variability
 #' srr_sink <- SRR(Pars = list(h = 0.5), R0 = 200, SD = 0.6,
 #'                 SPFrom = "Source", ShareSPFrom = FALSE)
+#' ```
+#'
+#' Stocks that recruit from the same blend, where every stock in the blend
+#' recruits from it, form a shared spawning population, e.g. the two sexes of a
+#' hermaphroditic species with both sexes in the spawning output. The second
+#' stock shares the first stock's stock-recruitment parameters and deviations:
+#'
+#' ```r
+#' srr_f <- SRR(Pars = list(h = 0.8), R0 = 900, SPFrom = c(Female = 1, Male = 1))
+#' srr_m <- SRR(Pars = list(h = 0.8), R0 = 100, SPFrom = c(Female = 1, Male = 1))
 #' ```
 #'
 #' ## Slot Accessors

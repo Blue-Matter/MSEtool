@@ -18,12 +18,10 @@ skip_on_cran()
   om
 }
 
+# Simulate() records warnings in `Hist@Log$warning` rather than emitting them
 .SimulateCatch <- function(om) {
-  Warnings <- character(0)
-  hist <- withCallingHandlers(Simulate(om, silent = TRUE), warning = function(w) {
-    Warnings <<- c(Warnings, conditionMessage(w))
-    invokeRestart("muffleWarning")
-  })
+  hist <- Simulate(om, silent = TRUE)
+  Warnings <- vapply(hist@Log$warning, \(e) e$message, character(1))
   list(hist = hist, PlusWarning = any(grepl("plus group", Warnings)))
 }
 

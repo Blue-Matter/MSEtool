@@ -8,6 +8,8 @@
 \alias{Ricker_RelRec}
 \alias{HockeyStick}
 \alias{HockeyStick_RelRec}
+\alias{SurvivalSRR}
+\alias{SurvivalSRR_RelRec}
 \title{Stock–Recruitment Relationships (SRR)}
 \usage{
 BevertonHolt(S, S0, R0, h)
@@ -18,9 +20,13 @@ Ricker(S, S0, R0, hR)
 
 Ricker_RelRec(Pars, SPR)
 
-HockeyStick(S, S0, R0, Shinge)
+HockeyStick(S, S0, R0, Shinge, gamma = 0)
 
 HockeyStick_RelRec(Pars, SPR)
+
+SurvivalSRR(S, S0, R0, zfrac, Beta = 1, RecFrac = 1)
+
+SurvivalSRR_RelRec(Pars, SPR)
 
 SRRModels(full = TRUE, print = TRUE)
 }
@@ -39,14 +45,28 @@ SRRModels(full = TRUE, print = TRUE)
 
 \item{hR}{Ricker steepness. A named argument in \code{Pars}.}
 
-\item{Shinge}{Hockey-stick hinge point \strong{relative to \code{S0}}. A named argument in \code{Pars}.0 < Shinge <= 1}
+\item{Shinge}{Hockey-stick hinge point \strong{relative to \code{S0}}. A named argument in \code{Pars}. 0 < Shinge <= 1}
+
+\item{gamma}{Hockey-stick smoothing parameter \strong{relative to \code{S0}}. A named
+argument in \code{Pars}. gamma >= 0. Default 0 (no smoothing).}
+
+\item{zfrac}{Survival-based SRR: reduction in the log-scale pre-recruit
+mortality at very low spawning production, as a fraction of the unfished
+value. A named argument in \code{Pars}. 0 <= zfrac <= 1}
+
+\item{Beta}{Survival-based SRR: shape of the density-dependent survival
+curve. A named argument in \code{Pars}. Beta > 0. Default 1.}
+
+\item{RecFrac}{Survival-based SRR: fraction of the recruits from \code{S} that
+enter this stock. 0 < RecFrac <= 1. Default 1. In an operating model it
+is calculated from \code{R0} and is not part of \code{Pars}.}
 
 \item{full}{Logical. Provide a complete table (TRUE) or just the model names (FALSE)?}
 
 \item{print}{Logical. Print out the results (TRUE) or just return the data.frame (FALSE)?}
 }
 \value{
-For stock–recruitment functions (\code{BevertonHolt()}, \code{Ricker()}, \code{HockeyStick()}):
+For stock–recruitment functions (\code{BevertonHolt()}, \code{Ricker()}, \code{HockeyStick()}, \code{SurvivalSRR()}):
 A numeric scalar giving expected recruitment for the specified spawning production.
 
 For relative-recruitment functions (\verb{*_RelRec()}):
@@ -111,14 +131,49 @@ of SPR.
 
 \subsection{Hockey Stick}{
 \itemize{
-\item \code{HockeyStick()} evaluates recruitment assuming linear increase up to a hinge
-point followed by saturation at \code{R0}:
+\item \code{HockeyStick()} evaluates the smooth hockey-stick relationship of
+Mesnil and Rochet (2010), with the plateau (the recruitment at high
+spawning production) equal to \code{R0}:
+\deqn{R = \frac{R_0}{S_h + c}\left(S + c - \sqrt{(S - S_h)^2 + G^2/4}\right),
+\quad c = \sqrt{S_h^2 + G^2/4}}
+where \eqn{S_h = Shinge \, S_0} is the hinge and \eqn{G = gamma \, S_0}
+controls the curvature around it. With \code{gamma = 0} (default), recruitment
+increases linearly up to the hinge and is \code{R0} above it:
 \deqn{R = \begin{cases}
-\frac{R0}{Shinge} S, & S < Shinge \\
-R0, & S \ge Shinge
+\frac{R_0}{S_h} S, & S < S_h \\
+R_0, & S \ge S_h
 \end{cases}}
+With \code{gamma > 0}, recruitment is below \code{R0} at all \code{S}, including at \code{S0}.
 \item \code{HockeyStick_RelRec()} evaluates relative equilibrium recruitment as a
-function of SPR.
+function of SPR, the solution of \eqn{R = f(R \cdot SPR)}:
+\deqn{R/R_0 = \frac{2(SPR - c')}{2 SPR - Shinge - c'}, \quad
+c' = \sqrt{Shinge^2 + gamma^2/4}}
+for \eqn{SPR > c'}, and 0 otherwise (with \code{gamma = 0}: 1 for
+\eqn{SPR \ge Shinge}).
+}
+}
+
+\subsection{SurvivalSRR}{
+\itemize{
+\item \code{SurvivalSRR()} evaluates the survival-based relationship of Taylor et al.
+(2013) for low-fecundity species, where \code{S} is the number of offspring
+(e.g., pups) and recruitment is offspring times pre-recruit survival:
+\deqn{R = S e^{z}, \quad z = z_0 + (z_{min} - z_0)\left(1 - (S/S_0)^{\beta}\right)}
+where \eqn{z_0 = \log(R_0 / S_0) = -\log\phi_0} and
+\eqn{z_{min} = z_0 (1 - z_{frac})}. Recruitment cannot exceed \code{S}
+when \eqn{\phi_0 > 1}. When several stocks recruit from the same
+spawning production (e.g., the sexes of a two-sex model), each stock
+receives a fraction \code{RecFrac} of the recruits, and \eqn{\phi_0} is the
+spawning production per total recruit: \eqn{R = RecFrac\, S e^{z}} with
+\eqn{z_0 = \log(R_0 / (RecFrac\, S_0))}, where \code{R0} is the stock's own
+unfished recruitment. In an operating model, \code{RecFrac} is the stock's
+share of the summed \code{R0} of all stocks with the same \code{SPFrom} source(s)
+and weights.
+\item \code{SurvivalSRR_RelRec()} evaluates equilibrium relative recruitment as a
+function of SPR. It requires \code{Pars$SPR0}, the unfished spawning production
+per recruit of the stock; \eqn{\phi_0} is \code{RecFrac * SPR0}:
+\deqn{R/R_0 = \frac{1}{SPR}\left(1 + \frac{\log SPR}{z_{frac}\log\phi_0}\right)^{1/\beta}}
+and 0 when the term in brackets is not positive.
 }
 }
 }
@@ -169,6 +224,15 @@ legend("bottomright",
        lty = c(1, 2, 3), lwd = 2, bty = "n")
 
 
+}
+\references{
+Mesnil, B., Rochet, M.-J. 2010. A continuous hockey stick
+stock-recruit model for estimating MSY reference points. ICES Journal of
+Marine Science 67: 1780-1784.
+
+Taylor, I.G., Gertseva, V., Methot, R.D., Maunder, M.N. 2013. A
+stock-recruitment relationship based on pre-recruit survival, illustrated
+with application to spiny dogfish shark. Fisheries Research 142: 15-21.
 }
 \seealso{
 \code{\link[=SRR]{SRR()}}, \code{\link[=SRRSteepness]{SRRSteepness()}}

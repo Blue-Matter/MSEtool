@@ -13,8 +13,11 @@
 #'
 #' * Multiple simulation replicates are supported when multiple SS3 runs are detected.
 #' * Optional metadata describing authorship, region, and stock identity are stored in the resulting OM.
-#' * By default, the OM is fully populated using `PopulateOM()`.
+#' * By default, the OM is fully populated using `PopulateOM()`. If
+#'   population fails, the unpopulated OM is returned with a warning.
 #' * Set `Populate = FALSE` to return the partially constructed OM.
+#' * Supported SS3 models have one area, one growth pattern, one platoon and
+#'   one settlement event. Other model structures give an error.
 #' * All stochastic values (e.g., projection recruitment deviations,
 #'   observation and implementation error) are generated from `Seed`, so OMs
 #'   imported with the same `Seed` share the same random draws. Performance
@@ -59,6 +62,20 @@
 #'   is imported in the time step of its row with a positive fleet number.
 #'   The dummy observations (negative fleet number) are imported as `NA`,
 #'   value and CV.
+#' * SS3 age-specific hermaphroditism (`Hermaphro_Option` 1, female to male,
+#'   or -1, male to female; read from `echoinput.sso`) is imported as
+#'   `OM@Herm`, with `Frac` the SS3 cumulative fraction remaining in the
+#'   original sex (`Herma_Cum`). When SS3 includes males in the spawning
+#'   biomass (`Hermaphro_maleSPB = 1`), the males are given the female
+#'   fecundity-at-age and both sexes recruit from the combined female and male
+#'   spawning production (`SRR@SPFrom = c(Female = 1, Male = 1)`), which is
+#'   the SS3 spawning biomass. Otherwise both sexes recruit from the female
+#'   spawning production. Each sex receives its SS3 share of recruitment
+#'   (`SRR@R0`) and the two share the stock-recruitment parameters and
+#'   recruitment deviations (`SRR@ShareSPFrom`).
+#' * Index and composition observations after the last historical year (SS3
+#'   observations in forecast years) are kept in `OM@Data`, and are used in
+#'   place of simulated data in the projection.
 #' * In projection years, the CV reported with the simulated catch and index
 #'   data is the observation-error CV conditioned on the SS3 data
 #'   (`CV` of the [CatchObs()] and [IndicesObs()] objects), unless set with
@@ -119,7 +136,8 @@
 #'   catch in biomass (e.g. [SurplusProduction()]).
 #' @param AllocationYears Integer specifying the number of most recent
 #'   historical years used to calculate `OM@FleetAllocation`: each fleet's share of
-#'   total removals biomass (landings + discards), used to split an aggregate
+#'   total dead catch biomass (landings + dead discards, SS3 `kill_bio`) in the
+#'   first SS3 run, used to split an aggregate
 #'   TAC across fleets under multi-fleet TAC-based MPs. Averaged over this
 #'   many years ending at the last historical year. Default `3`.
 #' @param Seed Integer. Random number seed for the OM (`OM@Seed`), used for all
@@ -132,6 +150,11 @@
 #' @param silent Logical; if `TRUE`, suppress informational output during import.
 #' @param Populate Logical; if `TRUE` (default), populate the OM using
 #'   `PopulateOM()`. If `FALSE`, return the partially constructed OM.
+#' @param populate Logical or `NULL`. Same as `Populate`, and used in its
+#'   place when not `NULL`. Default `NULL`.
+#' @param KeepAssessment Logical. Store the SS3 numbers-at-age, recruitment,
+#'   biomass, landings and discards in `OM@Misc$Assessment`, for
+#'   [CompareImport()]? Default `TRUE`.
 #' @param ... Additional arguments passed to SS3 import functions.
 #'
 #' @return
@@ -180,33 +203,26 @@ ImportSS <- function(SSDir,
                      AllocationYears = 3,
                      silent = FALSE,
                      Populate = TRUE,
+                     populate = NULL,
                      Seed = 101,
+                     KeepAssessment = TRUE,
                      ...) {
 
   .OnExit()
   CatchUnits <- match.arg(CatchUnits)
+  Populate <- populate %||% Populate
   RepList   <- ImportSSReport(SSDir, silent = silent, ...)
   nStock    <- RepList[[1]]$nsexes
   YearsList <- .GetSSYears(RepList[[1]], pYear)
   nFleet    <- RepList[[1]]$nfishfleets
 
-  assumedLength <- assumedWeight <- assumedR0 <- FALSE
-  if (is.null(LengthUnits)) {
-    LengthUnits <- 'cm'
-    assumedLength <- TRUE
-  }
-  
-  if (is.null(WeightUnits)) {
-    WeightUnits <- 'kg'
-    assumedWeight <- TRUE
-  }
-  
-  if (is.null(R0Units)) {
-    R0Units <- 1
-    assumedR0 <- TRUE
-  }
-  
-  
+  assumedLength <- is.null(LengthUnits)
+  assumedWeight <- is.null(WeightUnits)
+  assumedR0 <- is.null(R0Units)
+  LengthUnits <- LengthUnits %||% 'cm'
+  WeightUnits <- WeightUnits %||% 'kg'
+  R0Units <- R0Units %||% 1
+
   DotsList <- list(...)
   if (!is.null(DotsList$nsim)) nSim <- DotsList$nsim
 
@@ -227,85 +243,53 @@ ImportSS <- function(SSDir,
     cli::cli_end()
   }
 
-  if (length(RepList) > 1) 
+  .CheckSSStructure(RepList[[1]])
+
+  if (length(RepList) > 1)
     nSim <- length(RepList)
-  
-  OM <- OM(
-    Name = Name,
-    Agency = Agency,
-    Author = Author,
-    Email = Email,
-    Region = Region,
-    Latitude = Latitude,
-    Longitude = Longitude,
-    Sponsor = Sponsor,
-    Interval = Interval,
-    DataLag = DataLag,
-    MPStartYear = MPStartYear,
-    InterimAdvice = InterimAdvice,
-    nSim = nSim,
-    Seed = Seed,
-    nYear = YearsList$nYear,
-    pYear = YearsList$pYear,
-    CurrentYear = YearsList$CurrentYear,
-    Seasons = YearsList$Seasons
-  )
 
-  OM@nYear       <- YearsList$nYear
-  OM@pYear       <- YearsList$pYear
-  OM@CurrentYear <- YearsList$CurrentYear
-  OM@Years       <- c(YearsList$YearsHist, YearsList$YearsProj)
-  OM@Seasons     <- YearsList$Seasons
-
-  # Stock
   StockName <- .ProcessSSStockName(StockName, nStock)
-  
-  OM@Stock <- purrr::map(seq_along(StockName), \(st) {
-    stock            <- .SS2Stock(st, RepList, YearsList, nSim,
-                                 LengthUnits = LengthUnits,
-                                 WeightUnits = WeightUnits,
-                                 R0Units     = R0Units)
-    stock@Name       <- StockName[st]
-    stock@CommonName <- CommonName[st]
-    stock@Species    <- Species[st]
-    stock
-  },
-  .progress = list(
-    type = "iterator",
-    format = "Importing Stock Dynamics {cli::pb_bar} {cli::pb_percent}",
-    clear = TRUE
-  ))
-  
-  names(OM@Stock) <- StockName
+  FleetNames <- .ProcessSSFleetNames(FleetNames, SSFleetNames = .SSFishFleets(RepList[[1]])$SSName)
 
-  # Fleet
-  OM@Fleet <- MakeNamedList(StockName, list())
+  if (!is.null(RepList[[1]]$movement) && nrow(RepList[[1]]$movement) > 0)
+    cli::cli_alert_warning("Movement detected in SS model but not imported right now.")
+
+  x <- .SS2AssessInputs(RepList, YearsList, StockName, FleetNames, nSim,
+                        LengthUnits = LengthUnits, WeightUnits = WeightUnits, R0Units = R0Units,
+                        Source = if (is.character(SSDir)) SSDir)
+  Herm <- .SS2Herm(x, RepList, silent = silent)
+  x <- Herm$x
+
+  OM <- ImportAssess(x, 
+                     Name = Name,
+                     CommonName = CommonName, 
+                     Species = Species,
+                     nSim = nSim, 
+                     pYear = YearsList$pYear,
+                     Interval = Interval,
+                     MPStartYear = MPStartYear, 
+                     InterimAdvice = InterimAdvice,
+                     KeepAssessment = FALSE, 
+                     Seed = Seed, 
+                     populate = FALSE, 
+                     silent = TRUE)
   
-  FleetNames <- .ProcessSSFleetNames(
-    FleetNames,
-    SSFleetNames = .SSFishFleets(RepList[[1]])$SSName
-  )
-  SSFleets <- .SSFishFleets(RepList[[1]])$SS
-  
-  for (st in seq_along(OM@Fleet)) {
-    FleetList <- purrr::map(seq_along(FleetNames), \(fl) {
-      .SS2Fleet(
-        st, 
-        fl,
-        RepList,
-        YearsList,
-        FleetNames,
-        Stock = OM@Stock[[st]],
-        SSFleet = SSFleets[fl]
-      )
-    },
-    .progress = list(
-      type = "iterator",
-      format = "Importing Fleet Dynamics for Stock {.val {StockName[st]}} {cli::pb_bar} {cli::pb_percent}",
-      clear = TRUE
-    ))
-    names(FleetList) <- FleetNames
-    OM@Fleet[[st]] <- FleetList
+  OM@Agency    <- Agency
+  OM@Author    <- Author
+  OM@Email     <- Email
+  OM@Region    <- Region
+  OM@Latitude  <- Latitude
+  OM@Longitude <- Longitude
+  OM@Sponsor   <- Sponsor
+  OM@DataLag   <- DataLag
+  for (msg in Herm$Log)
+    OM <- .CaptureLog(OM, string = msg, name = 'Herm', type = 'assumption')
+
+  # SS3 discard_option 3: all discarded fish die
+  AllDead <- x$Misc$DiscardAllDead
+  for (st in seq_along(StockName)) {
+    for (fl in which(AllDead[[st]]))
+      OM@Fleet[[st]][[fl]]@DiscardMortality@MeanAtAge[] <- 1
   }
 
   # Data
@@ -316,26 +300,22 @@ ImportSS <- function(SSDir,
                                LengthUnits = LengthUnits,
                                CatchUnits  = CatchUnits,
                                FleetNames  = FleetNames,
+                               StockName   = StockName,
                                silent      = silent
   ))
   names(OM@Data) <- paste(StockName, collapse = " ")
-  
+
   # Obs
-  SurveyNames <- OM@Data[[1]]@Survey@Name
+  SurveyNames <- .SSSurveyNames(OM@Data[[1]])
   AllFleetNames <- c(FleetNames, SurveyNames) |> unique()
   OM@Obs <- MakeNamedList(names(OM@Data), MakeNamedList(AllFleetNames, new("obs")))
   OM <- .ProcessSurveyObsSelectivity(OM, RepList)
 
-  # OM@Imp - TODO
-
-  # Allocation
   OM <- .ProcessSSAllocation(OM, RepList, StockName, FleetNames, AllocationYears)
 
-  
-  # OM@Complexes
+  if (KeepAssessment)
+    OM@Misc$Assessment <- x$Misc$Reference
 
-  # OM@Relations
-  
   if (Populate) {
     out <- if (nStock > 1) {
       try(StandardizeEffort(OM, populate = TRUE, record_assumption = FALSE), silent = TRUE)
@@ -349,6 +329,148 @@ ImportSS <- function(SSDir,
     return(OM)
   }
   OM
+}
+
+# SS3 output as the assessment structure passed to ImportAssess(); the
+# comparison reference (numbers and reported time series) is in `Misc$Reference`
+.SS2AssessInputs <- function(RepList, YearsList, StockName, FleetNames, nSim,
+                             LengthUnits = 'cm', WeightUnits = 'kg', R0Units = 1, Source = NULL) {
+  replist <- RepList[[1]]
+  SSFleets <- .SSFishFleets(replist)$SS
+  SizeSelex <- !is.null(replist$sizeselex)
+  ByStock <- function(f) stats::setNames(lapply(seq_along(StockName), f), StockName)
+  ByFleet <- function(f) stats::setNames(lapply(seq_along(FleetNames), f), FleetNames)
+  BySim <- function(f) lapply(RepList, f) |> List2Array("Sim", pos = 1)
+
+  Ages <- ByStock(\(st) .SS2Ages(st, RepList, YearsList))
+  Stubs <- ByStock(function(st) {
+    stub <- methods::new("stock")
+    stub@Ages <- Ages[[st]]
+    stub@nSim <- nSim
+    stub
+  })
+
+  Len <- ByStock(\(st) .SS2Length(st, RepList, YearsList, Ages = Ages[[st]], Units = LengthUnits) |> ReduceDims())
+  Wt <- ByStock(\(st) .SS2Weight(st, RepList, YearsList, Ages = Ages[[st]], Units = WeightUnits) |> ReduceDims())
+  Fec <- ByStock(function(st) {
+    obj <- .SS2Fecundity(st, RepList, YearsList, Ages = Ages[[st]]) |> ReduceDims()
+    if (is.null(obj@MeanAtAge)) obj else obj@MeanAtAge
+  })
+
+  SRRList <- ByStock(function(st) {
+    S <- .SS2SRR(st, RepList, YearsList, Ages = Ages[[st]], nSim, R0Units = R0Units)
+    Ratio <- BySim(\(r) .GetSSInitNumberRatio(r, YearsList, Ages[[st]], st))
+    list(Model = S@Model, Pars = S@Pars, R0 = S@R0, SD = S@SD, AC = S@AC,
+         SpawnTimeFrac = S@SpawnTimeFrac, SpawnLag = S@SpawnLag, SPFrom = S@SPFrom,
+         RecDevInit = S@RecDevInit, RecDevHist = S@RecDevHist,
+         InitialAtAge = Ratio / S@RecDevInit)
+  })
+
+  AllDead <- ByStock(\(st) vapply(SSFleets, \(fl) SizeSelex && all(vapply(RepList, \(r) .IsSSDiscardAllDead(st, fl, r), logical(1))),
+                                  logical(1)))
+
+  Fleet <- ByStock(function(st) {
+    Stub <- Stubs[[st]]
+    FL <- function(f) ByFleet(\(fl) f(SSFleets[fl]))
+    WtAtAge <- FL(function(fl) {
+      w <- lapply(RepList, \(r) .GetSSWtAtAge(st, r, YearsList, fl, Ages[[st]]))
+      if (any(vapply(w, is.null, logical(1)))) return(NULL)
+      List2Array(w, "Sim", pos = 1)
+    })
+    out <- list(ApicalF = FL(\(fl) BySim(function(r) {
+                  a <- .GetSSApicalF(st, fl, r, YearsList)
+                  array(a, length(a), dimnames = list(Year = YearsList$YearsHist))
+                })),
+                Efficiency = FL(\(fl) vapply(RepList, \(r) .GetSSEffort(st, fl, r, YearsList, type = "q"), numeric(1))),
+                Selectivity = FL(\(fl) BySim(\(r) .GetSSSelectivityAtAge(st, fl, r, YearsList, Stub))),
+                WeightSelected = WtAtAge,
+                WeightRetained = WtAtAge)
+    if (SizeSelex) {
+      out$SelectivityAtLength <- FL(\(fl) BySim(\(r) .GetSSSelectivityAtLength(st, fl, r, YearsList, Stub)))
+      out$RetentionAtLength <- FL(\(fl) BySim(\(r) .GetSSRetentionAtLength(st, fl, r, YearsList)) |> ReduceDims())
+      out$DiscardMortalityAtLength <- FL(\(fl) BySim(\(r) .GetSSDiscardMortalityAtLength(st, fl, r, YearsList, Stub)) |> ReduceDims())
+    } else {
+      out$Retention <- FL(\(fl) BySim(\(r) .GetSSAgeRatio(st, fl, r, YearsList, Stub, type = "Retention")))
+      out$DiscardMortality <- FL(\(fl) BySim(\(r) .GetSSAgeRatio(st, fl, r, YearsList, Stub, type = "DiscardMortality")))
+    }
+    out
+  })
+
+  Ref <- .SS2AssessOutput(RepList, YearsList, StockName, FleetNames, Source = Source,
+                          WeightUnits = WeightUnits, R0Units = R0Units)
+
+  .AssessOutput(Name = replist$inputs$dir,
+                Framework = 'SS3',
+                Source = Source,
+                Version = replist$SS_version,
+                Years = YearsList$YearsHist,
+                Seasons = YearsList$Seasons,
+                Stocks = StockName,
+                Fleets = FleetNames,
+                Units = list(Weight = WeightUnits, Fecundity = Fecundity()@Units, Number = R0Units,
+                             Length = LengthUnits),
+                Ages = Ages,
+                NaturalMortality = ByStock(\(st) .SS2NaturalMortality(st, RepList, YearsList, Ages = Ages[[st]])@MeanAtAge),
+                Weight = lapply(Wt, \(w) w@MeanAtAge),
+                WeightAtLength = lapply(Wt, \(w) w@MeanAtLength),
+                Maturity = ByStock(\(st) (.SS2Maturity(st, RepList, YearsList, Ages = Ages[[st]]) |> ReduceDims())@MeanAtAge),
+                Fecundity = Fec,
+                Length = lapply(Len, \(l) list(MeanAtAge = l@MeanAtAge, CVatAge = l@CVatAge, Classes = l@Classes, ALK = l@ALK)),
+                SRR = SRRList,
+                Fleet = Fleet,
+                Number = Ref$Number,
+                Reported = Ref$Reported,
+                Misc = list(DiscardAllDead = AllDead, Reference = Ref))
+}
+
+# SS3 hermaphroditism in the assessment structure: `Herm`, male fecundity and
+# `SPFrom`; returns the structure and the log messages
+.SS2Herm <- function(x, RepList, silent = FALSE) {
+  out <- list(x = x, Log = character())
+  replist <- RepList[[1]]
+  if (replist$nsexes != 2) return(out)
+  HasHermPars <- any(grepl('^Herm_', replist$parameters$Label))
+  Settings <- .ReadSSHermSettings(replist)
+  if (is.null(Settings)) {
+    if (!HasHermPars) return(out)
+    Settings <- list(Option = 1, Season = -1, MaleSPB = .InferSSHermMaleSPB(replist))
+    out$Log <- cli::format_inline(
+      "{.file echoinput.sso} not found: assuming SS3 female-to-male hermaphroditism, with males {if (Settings$MaleSPB == 1) '' else 'not '}included in spawning biomass (closer to the SS3 virgin spawning biomass).")
+  }
+  if (!Settings$Option %in% c(1, -1)) return(out)
+
+  StockNames <- x$Stocks
+  FromSex <- if (Settings$Option == 1) 1L else 2L
+  ToSex   <- 3L - FromSex
+
+  if (x$Seasons > 1)
+    cli::cli_warn(c(
+      "!" = "SS3 hermaphroditism imported for a seasonal model (SS3 {.field Hermaphro_season} = {.val {Settings$Season}}).",
+      "i" = "Sex change in the OM is applied as fish age; check the numbers by sex with {.fn CompareSS}."
+    ))
+
+  Frac <- lapply(RepList, \(rep) .GetSSHermFrac(rep, FromSex, x$Ages[[FromSex]])) |>
+    List2Array('Sim', pos = 1)
+  x$Herm <- list(list(From = StockNames[FromSex], To = StockNames[ToSex], Frac = Frac))
+
+  MaleSPB <- isTRUE(Settings$MaleSPB >= 1)
+  if (MaleSPB) {
+    # SS3 adds male numbers-at-age weighted by female fecundity to the spawning biomass
+    x$Fecundity[[2]] <- x$Fecundity[[1]]
+    SPFrom <- stats::setNames(c(1, 1), StockNames)
+  } else {
+    SPFrom <- StockNames[1]
+  }
+  # both sexes recruit from the SS3 spawning output, with shared deviations
+  for (s in 1:2) {
+    x$SRR[[s]]['SPFrom'] <- list(if (identical(SPFrom, StockNames[s])) NULL else SPFrom)
+    x$SRR[[s]]$ShareSPFrom <- TRUE
+  }
+
+  if (!silent)
+    cli::cli_alert_info("Imported SS3 hermaphroditism ({.val {StockNames[FromSex]}} -> {.val {StockNames[ToSex]}}){if (MaleSPB) ', males included in spawning biomass' else ''}.")
+  out$x <- x
+  out
 }
 
 .ProcessSSAllocation <- function(OM, RepList, StockName, FleetNames, AllocationYears = 3) {
@@ -406,6 +528,28 @@ ImportSS <- function(SSDir,
   )
 }
 
+.CheckSSStructure <- function(replist) {
+  nArea <- replist$nareas %||% 1
+  nGP <- replist$ngpatterns %||% 1
+  nPlatoon <- replist$N_platoons %||% 1
+  Morphs <- replist$morph_indexing
+  nSettle <- if (is.null(Morphs)) 1 else max(table(Morphs$Sex)) / (nGP * nPlatoon)
+
+  Unsupported <- c(
+    if (nArea > 1) "{.val {nArea}} areas (only single-area models are supported)",
+    if (nGP > 1) "{.val {nGP}} growth patterns (only one growth pattern is supported)",
+    if (nPlatoon > 1) "{.val {nPlatoon}} platoons (only one platoon is supported)",
+    if (nSettle > 1) "{.val {nSettle}} settlement events (only one settlement event is supported)"
+  )
+  if (!length(Unsupported))
+    return(invisible(TRUE))
+
+  cli::cli_abort(c(
+    "This SS3 model structure is not currently supported by {.fn ImportSS}:",
+    stats::setNames(Unsupported, rep("x", length(Unsupported)))
+  ), call = NULL)
+}
+
 .ProcessSSStockName <- function(StockName, nStock) {
   if (is.null(StockName)) {
     if (nStock == 1) {
@@ -446,36 +590,6 @@ ImportSS <- function(SSDir,
 
 ## --- Stock ----
 
-.SS2Stock <- function(st, RepList, YearsList, nSim,
-                     LengthUnits = "cm", WeightUnits = "kg", R0Units = 1) {
-
-  if (!is.null(RepList[[1]]$movement) && nrow(RepList[[1]]$movement) > 0)
-    cli::cli_alert_warning("Movement detected in SS model but not imported right now.")
-
-  Stock        <- Stock(Name = ifelse(st == 1, "Female", "Male"))
-  Stock@Ages   <- .SS2Ages(st, RepList, YearsList)
-  Stock@Length <- .SS2Length(st, RepList, YearsList, Ages = Stock@Ages, Units = LengthUnits) |> ReduceDims()
-  Stock@Weight <- .SS2Weight(st, RepList, YearsList, Ages = Stock@Ages, Units = WeightUnits) |> ReduceDims()
-
-  Stock@NaturalMortality <- .SS2NaturalMortality(st,
-                                                RepList,
-                                                YearsList,
-                                                Ages = Stock@Ages)
-
-  Stock@Maturity <- .SS2Maturity(st, RepList, YearsList, Ages = Stock@Ages) |>
-    ReduceDims()
-
-  Stock@Fecundity <- .SS2Fecundity(st, RepList, YearsList, Ages = Stock@Ages) |>
-    ReduceDims()
-
-  Stock@SRR <- .SS2SRR(st, RepList, YearsList, Ages = Stock@Ages, nSim, R0Units = R0Units)
-  Stock@Depletion@Misc$InitialAtAge <- .SS2InitialAtAge(st, RepList, YearsList, Stock)
-  Stock@nYear <- YearsList$nYear
-  Stock@pYear <- YearsList$pYear
-  Stock@Seasons <- YearsList$Seasons
-  Stock@nSim <- nSim
-  Stock
-}
 
 .SS2Ages <- function(st, RepList, YearsList) {
   Ages(
@@ -488,7 +602,16 @@ ImportSS <- function(SSDir,
 
 .GetSSAgeClasses <- function(replist) {
   AgeClasses <- suppressWarnings(as.numeric(colnames(replist$natage)))
-  AgeClasses[!is.na(AgeClasses)]
+  AgeClasses <- AgeClasses[!is.na(AgeClasses)]
+  AgeClasses[AgeClasses >= .GetSSSettleAge(replist)]
+}
+
+# youngest settlement age (years); SS3 age classes below it are always empty
+.GetSSSettleAge <- function(replist) {
+  SettleAge <- replist$recruitment_dist$recruit_dist$Age
+  if (!length(SettleAge))
+    return(0)
+  floor(min(as.numeric(SettleAge)))
 }
 
 .GetSSLengthClasses <- function(replist) {
@@ -625,10 +748,32 @@ ImportSS <- function(SSDir,
        dimnames = list(Class = LengthClasses, Year = YearsList$YearsHist[1]))
 }
 
-.GetSSWeightAtAge <- function(st, replist, YearsList) {
-  
+# empirical weight-at-age (wtatage.ss) for SS3 fleet `fleet` (0 population,
+# -2 spawning output, > 0 fleet catch); NULL when not used or not reported
+.GetSSWtAtAge <- function(st, replist, YearsList, fleet, Ages) {
+  wtatage <- replist[["wtatage"]]
+  if (!isTRUE(replist[["wtatage_switch"]]) || is.null(wtatage) || YearsList$Seasons != 1)
+    return(NULL)
+  rows <- wtatage[wtatage$fleet == fleet & wtatage$sex == st & wtatage$seas == 1, , drop = FALSE]
+  if (!nrow(rows))
+    return(NULL)
+  rows <- rows[order(abs(rows$year)), , drop = FALSE]
+  YearsHist <- YearsList$YearsHist
+  # SS3 carries the latest earlier row forward to years without one
+  ind <- pmax(findInterval(YearsHist, abs(rows$year)), 1)
+  Value <- t(as.matrix(rows[ind, as.character(Ages@Classes), drop = FALSE]))
+  array(as.numeric(Value), dim = dim(Value),
+        dimnames = list(Age = Ages@Classes, Year = YearsHist))
+}
+
+.GetSSWeightAtAge <- function(st, replist, YearsList, Ages) {
+
   Age_Beg <- NULL
-  
+
+  WtAtAge <- .GetSSWtAtAge(st, replist, YearsList, 0, Ages)
+  if (!is.null(WtAtAge))
+    return(WtAtAge)
+
   if (!is.null(replist$mean_body_wt)) {
     cli::cli_abort("`replist$mean_body_wt` not currently supported.")
     # TODO - update
@@ -652,7 +797,7 @@ ImportSS <- function(SSDir,
   Weight@Units <- Units
 
   Weight@MeanAtAge <- purrr::map(RepList, \(replist) {
-    .GetSSWeightAtAge(st, replist, YearsList)
+    .GetSSWeightAtAge(st, replist, YearsList, Ages)
   }) |>
     List2Array("Sim", pos = 1) |>
     .ArraySubsetAge(Ages = Ages@Classes) |>
@@ -773,7 +918,7 @@ ImportSS <- function(SSDir,
 
   if (all(is.na(M_at_age[nrow(M_at_age), ]))) {
     endgrowth <- replist$endgrowth |> dplyr::filter(Sex == st)
-    M_at_age[nrow(M_at_age), ] <- endgrowth$M[length(AgeClasses)]
+    M_at_age[nrow(M_at_age), ] <- endgrowth$M[match(max(AgeClasses), endgrowth$Age_Beg)]
   }
 
   if (YearsList$TimeUnits == "year") {
@@ -804,6 +949,7 @@ ImportSS <- function(SSDir,
 
   if (any(endgrowth$Age_Mat < 0)) endgrowth$Age_Mat <- abs(endgrowth$Age_Mat) # Should all be 1's
   if (any(endgrowth$Len_Mat < 0)) endgrowth$Len_Mat <- abs(endgrowth$Len_Mat)
+  endgrowth <- endgrowth[endgrowth$Age_Beg %in% Ages@Classes, ]
   Mat_age <- endgrowth$Len_Mat * endgrowth$Age_Mat
   array(Mat_age,
     dim = c(length(Ages@Classes), 1),
@@ -863,7 +1009,11 @@ ImportSS <- function(SSDir,
   }
 
   # Mat*Fecund is the SS3 spawning output per fish in either units; Age_Mat can be a -1 placeholder
-  endgrowth <- replist$endgrowth |> dplyr::filter(Morph == 1, Sex == st)
+  WtAtAge <- .GetSSWtAtAge(st, replist, YearsList, -2, Ages)
+  if (!is.null(WtAtAge))
+    return(WtAtAge)
+
+  endgrowth <- replist$endgrowth |> dplyr::filter(Morph == 1, Sex == st, Age_Beg %in% Ages@Classes)
   if (!is.null(endgrowth[["Mat*Fecund"]])) {
     fec_age <- endgrowth |> dplyr::mutate(Fecundity = `Mat*Fecund`)
   } else if (!is.null(endgrowth$Mat_F_wtatage)) {
@@ -994,19 +1144,8 @@ ImportSS <- function(SSDir,
     h_out <- 0.2 * exp(0.8 * par$Value)
     return(list(hR = h_out))
   } else if (replist$SRRtype == 7) {
-    cli::cli_abort(
-      "SS3 `SRRtype == 7` currently not supported"
-    )
-    
-    s_frac <- replist$parameters$Value[replist$parameters$Label == "SR_surv_Sfrac"]
-    Beta <- replist$parameters$Value[replist$parameters$Label == "SR_surv_Beta"]
-    s0 <- 1 / SpR0
-    z0 <- -log(s0)
-    z_min <- z0 * (1 - s_frac)
-    h_out <- 0.2 * exp(z0 * s_frac * (1 - 0.2^Beta))
-    h_out[h_out < 0.2] <- 0.2
-    h_out[h_out > 0.999] <- 0.999
-    return(list(h = h_out))
+    Value <- \(label) replist$parameters$Value[replist$parameters$Label == label]
+    return(list(zfrac = Value("SR_surv_zfrac"), Beta = Value("SR_surv_Beta")))
   } else {
     mainyrs <- replist$startyr:replist$endyr
     if (length(replist$SRRtype) && nchar(replist$SRRtype)<=1) {
@@ -1100,7 +1239,7 @@ ImportSS <- function(SSDir,
 }
 
 .SSAgeToAgeClasses <- function(x, replist, Ages) {
-  FullAgeClasses <- seq(0, by = 1 / CalcSeasons(Ages@Units), to = max(Ages@Classes))
+  FullAgeClasses <- seq(min(.GetSSAgeClasses(replist)), by = 1 / CalcSeasons(Ages@Units), to = max(Ages@Classes))
   array(rep(x, each = replist$nseasons),
     dim = length(FullAgeClasses),
     dimnames = list(Age = FullAgeClasses)
@@ -1111,39 +1250,48 @@ ImportSS <- function(SSDir,
 .GetSSRecDevsRaw <- function(replist, YearsList, Ages) {
   YearsHist <- YearsList$YearsHist
   recruit   <- replist$recruit
+  # SS3 keys deviations by spawn year; the OM by the year recruits first appear
+  SettleAge <- .GetSSSettleAge(replist)
 
-  Rec_main <- recruit[recruit$Yr %in% YearsHist, ]
+  Rec_main <- recruit[recruit$Yr %in% (YearsHist - SettleAge), ]
 
   dev <- Rec_main$pred_recr / Rec_main$exp_recr
   dev <- array(dev,
     dim = length(dev),
-    dimnames = list(Year = YearsHist[match(Rec_main$Yr, YearsHist)])
+    dimnames = list(Year = YearsHist[match(Rec_main$Yr + SettleAge, YearsHist)])
   )
 
-  lag <- round(min(Ages@Classes) * YearsList$Seasons)
-  if (lag > 0) {
-    # R0_virgin: total recruitment across all sexes at virgin unfished state.
-    # Sum over sexes (Sex dimension) to match pred_recr which is sex-combined.
-    AgeClasses <- .GetSSAgeClasses(replist)
-    birthseas  <- .GetSSBirthSeas(replist)
-    R0_virgin  <- dplyr::filter(
-        replist$natage,
-        `Beg/Mid` == "B",
-        Era == "VIRG",
-        Seas == birthseas
-      ) |>
-      tidyr::pivot_longer(as.character(AgeClasses),
-        names_to  = "Age",
-        values_to = "Number"
-      ) |>
-      dplyr::mutate(Age = as.numeric(Age)) |>
-      dplyr::filter(Age == min(Age)) |>
-      dplyr::summarise(Number = sum(Number)) |>
-      dplyr::pull(Number)
+  # The OM sets the recruitment of the initial time steps (the first, and the
+  # next `RecLag - 1` for seasonal models; see .CalcDynamicInitial()) to
+  # R0 * RecDevHist, not to the SRR prediction at initial spawning biomass as
+  # SS3 does. Where the first-year births fall in those time steps, express
+  # the first deviation relative to virgin R0 so first-year recruitment equals
+  # SS3's pred_recr when the model starts from a fished state (exp_recr != R0).
+  # Later births (seasonal models with a birth season after the lag) come from
+  # the SRR, so the deviation stays relative to exp_recr.
+  # R0_virgin: total recruitment across all sexes at virgin unfished state.
+  # Sum over sexes (Sex dimension) to match pred_recr which is sex-combined.
+  if (is.null(replist$natage) || !.SSFirstBirthsFromR0(replist))
+    return(dev)
+  AgeClasses <- .GetSSAgeClasses(replist)
+  birthseas  <- .GetSSBirthSeas(replist)
+  R0_virgin  <- dplyr::filter(
+      replist$natage,
+      `Beg/Mid` == "B",
+      Era == "VIRG",
+      Seas == birthseas
+    ) |>
+    tidyr::pivot_longer(as.character(AgeClasses),
+      names_to  = "Age",
+      values_to = "Number"
+    ) |>
+    dplyr::mutate(Age = as.numeric(Age)) |>
+    dplyr::filter(Age == min(Age)) |>
+    dplyr::summarise(Number = sum(Number)) |>
+    dplyr::pull(Number)
 
-    if (length(R0_virgin) > 0 && is.finite(R0_virgin[1]) && R0_virgin[1] > 0) {
-      dev[1] <- Rec_main$pred_recr[1] / R0_virgin[1]
-    }
+  if (length(R0_virgin) > 0 && is.finite(R0_virgin[1]) && R0_virgin[1] > 0) {
+    dev[1] <- Rec_main$pred_recr[1] / R0_virgin[1]
   }
 
   dev
@@ -1169,8 +1317,11 @@ ImportSS <- function(SSDir,
 
   bp <- replist$breakpoints_for_bias_adjustment_ramp
   if (!is.null(bp) && nrow(bp) >= 1) {
-    first_full <- ceiling(as.numeric(bp$first_yr_full[1]))
-    last_full  <- floor(as.numeric(bp$last_yr_full[1]))
+    bpYears    <- suppressWarnings(as.numeric(unlist(bp[1, ])))
+    # some r4ss versions read the row label into the first column, shifting the names
+    Shifted    <- is.na(bpYears[1])
+    first_full <- ceiling(if (Shifted) bpYears[3] else as.numeric(bp$first_yr_full[1]))
+    last_full  <- floor(if (Shifted) bpYears[4] else as.numeric(bp$last_yr_full[1]))
   } else {
     onPlateau  <- !is.na(rec$biasadjuster) & rec$biasadjuster >= 0.99 * maxBA
     plateauYrs <- rec$Yr[onPlateau]
@@ -1201,7 +1352,7 @@ ImportSS <- function(SSDir,
   AnnualYearsHist <- unique(floor(YearsList$YearsHist))
   plateau <- .GetSSPlateauYears(replist, AnnualYearsHist)$plateau
 
-  logdev <- log(dev[as.character(plateau)])
+  logdev <- log(dev[as.character(plateau + .GetSSSettleAge(replist))])
   logdev <- logdev[is.finite(logdev)]
   AC <- if (length(logdev) < 2) 0 else stats::acf(logdev, lag.max = 1, plot = FALSE)$acf[2]
 
@@ -1235,6 +1386,7 @@ ImportSS <- function(SSDir,
 
   AnnualYearsHist <- unique(floor(YearsHist))
   trailing <- .GetSSPlateauYears(replist, AnnualYearsHist)$trailing_unsupported
+  trailing <- intersect(trailing + .GetSSSettleAge(replist), AnnualYearsHist)
   if (length(trailing)) dev[as.character(trailing)] <- NA_real_
 
   if (Seasons == 1)
@@ -1246,6 +1398,32 @@ ImportSS <- function(SSDir,
     dim = length(dev),
     dimnames = list(Year = YearsHist)
   )
+}
+
+# Seasonal models: SpawnLag, the time steps between SSB evaluation
+# (spawn_month) and the first appearance of recruits (birthseas). NULL when it
+# equals the lag implied by min(Ages@Classes), `birthseas - 1`
+# (which(seq(0, by = 1/Seasons, to = MaxAge) == min(Classes)) - 1), or the
+# spawning month is not available.
+.GetSSSpawnLag <- function(replist) {
+  Seasons <- replist$nseasons
+  if (is.null(Seasons) || Seasons <= 1 || is.null(replist$Spawn_month))
+    return(NULL)
+  spawn_season <- ceiling(replist$Spawn_month / (12 / Seasons))
+  birthseas    <- .GetSSBirthSeas(replist)
+  computed_lag <- (birthseas - spawn_season) %% Seasons
+  if (computed_lag != birthseas - 1L) computed_lag else NULL
+}
+
+# Do the first-year births fall in the initial time steps, where the OM sets
+# recruitment to R0 * RecDevHist (the first time step and the next RecLag - 1)?
+# Otherwise they come from the SRR.
+.SSFirstBirthsFromR0 <- function(replist) {
+  Seasons <- replist$nseasons
+  if (is.null(Seasons) || Seasons <= 1) return(TRUE)
+  birthseas <- .GetSSBirthSeas(replist)
+  RecLag <- .GetSSSpawnLag(replist) %||% (birthseas - 1L)
+  birthseas == 1L || birthseas <= RecLag
 }
 
 .GetSSBirthSeas <- function(replist) {
@@ -1293,6 +1471,20 @@ ImportSS <- function(SSDir,
   array(R0, length(R0), dimnames = list(Year = YearsAll))
 }
 
+# fraction of the spawning season elapsed at spawning; r4ss leaves
+# Spawn_timing_in_season NA for recent SS3 versions
+.GetSSSpawnTimeFrac <- function(replist) {
+  Frac <- replist$Spawn_timing_in_season
+  if (length(Frac) && !is.na(Frac[1]))
+    return(Frac[1])
+  Month <- replist$Spawn_month
+  if (!length(Month) || is.na(Month[1]))
+    return(0)
+  Seasons   <- replist$nseasons %||% 1
+  SpawnSeas <- replist$spawnseas %||% 1
+  (Month[1] - 1) / 12 * Seasons - (SpawnSeas[1] - 1)
+}
+
 .SS2SRR <- function(st, RepList, YearsList, Ages, nSim, R0Units = 1) {
   RecDevStats <- purrr::map(RepList, \(replist) .GetSSRecDevStats(replist, YearsList, Ages))
   SD <- purrr::map_dbl(RecDevStats, "SD")
@@ -1323,31 +1515,14 @@ ImportSS <- function(SSDir,
     List2Array("Sim", pos = 1)
 
   Seasons <- YearsList$Seasons
-  SpawnTimeFrac <- ifelse(is.na(RepList[[1]]$Spawn_timing_in_season), 0,
-                          RepList[[1]]$Spawn_timing_in_season)
+  SpawnTimeFrac <- .GetSSSpawnTimeFrac(RepList[[1]])
 
-  # Compute SpawnLag: timesteps between SSB evaluation (spawn_month) and
-  # first appearance of recruits (birthseas). When these differ, the lag
-  # implied by min(Ages@Classes) is wrong and must be overridden.
-  spawn_lag <- NULL
-  if (Seasons > 1 && !is.null(RepList[[1]]$Spawn_month)) {
-    spawn_season <- ceiling(RepList[[1]]$Spawn_month / (12 / Seasons))
-    birthseas    <- .GetSSBirthSeas(RepList[[1]])
-    computed_lag <- (birthseas - spawn_season) %% Seasons
-    # Default lag derived from min(Ages@Classes): Ages@MinAge / Seasons * Seasons = Ages@MinAge
-    # which(seq(0,by=1/Seasons,to=MaxAge) == min(Classes)) - 1 == birthseas - 1
-    default_lag  <- birthseas - 1L
-    if (computed_lag != default_lag)
-      spawn_lag <- computed_lag
-  }
+  spawn_lag <- if (Seasons > 1) .GetSSSpawnLag(RepList[[1]]) else NULL
 
   SRR <- SRR(SD = SD, R0 = R0, SpawnTimeFrac = SpawnTimeFrac, SpawnLag = spawn_lag, Units = R0Units)
 
   Pars <- purrr::map(RepList, \(replist) .GetSSSRRPars(replist))
-  Pars <- do.call("rbind", Pars)
-  ParsList <- list(as.numeric(Pars))
-  names(ParsList) <- colnames(Pars)
-  SRR@Pars <- ParsList
+  SRR@Pars <- purrr::map(purrr::set_names(names(Pars[[1]])), \(nm) purrr::map_dbl(Pars, nm))
 
   SRR@RecDevInit <- purrr::map(RepList, \(replist)
   .GetSSRecDevsEarly(replist, YearsList, Ages)) |>
@@ -1367,36 +1542,61 @@ ImportSS <- function(SSDir,
 }
 
 
-## Fleet ----
+## Hermaphroditism ----
 
-.SS2Fleet <- function(st, fl, RepList, YearsList, FleetNames, Stock, SSFleet = fl) {
-  AgeClasses                    <- Stock@Ages@Classes
-  Fleet                         <- Fleet(FleetNames[fl])
-  Fleet@Effort@Effort           <- .SS2Effort(st, SSFleet, RepList, YearsList)
-  Fleet@Catchability@Efficiency <- .SS2Catchability(st, SSFleet, RepList, YearsList)
-  Fleet@Selectivity             <- .SS2Selectivity(st, SSFleet, RepList,
-                                                  YearsList, Stock)
-  Fleet@Retention               <- .SS2Retention(st, SSFleet, RepList, YearsList,
-                                                Selectivity = Fleet@Selectivity,
-                                                Stock)
-  Fleet@DiscardMortality        <- .SS2DiscardMortality(st, SSFleet, RepList, YearsList,
-                                                       Selectivity = Fleet@Selectivity,
-                                                       Retention = Fleet@Retention,
-                                                       Stock)
-
-  Fleet@WeightFleetSelected <- .CalcFleetWeightAtAge(
-    Selectivity = Fleet@Selectivity,
-    Weight      = Stock@Weight,
-    Length      = Stock@Length
-  )
-  Fleet@WeightFleetRetained <- .CalcFleetWeightAtAge(
-    Selectivity = Fleet@Selectivity,
-    Weight      = Stock@Weight,
-    Length      = Stock@Length,
-    Retention   = Fleet@Retention
-  )
-  Fleet
+# SS3 hermaphroditism settings from `echoinput.sso`: `Option` (0 none, 1
+# female to male, -1 male to female), `Season` (-1 all seasons), and `MaleSPB`
+# (1 = males included in spawning biomass). NULL if the file is not available.
+.ReadSSHermSettings <- function(replist) {
+  dir <- replist$inputs$dir
+  if (is.null(dir)) return(NULL)
+  file <- file.path(dir, 'echoinput.sso')
+  if (!file.exists(file)) return(NULL)
+  Lines <- readLines(file, warn = FALSE)
+  Value <- function(pattern) {
+    line <- grep(pattern, Lines, value = TRUE)[1]
+    if (is.na(line)) return(NA_real_)
+    suppressWarnings(as.numeric(strsplit(trimws(line), '\\s+')[[1]][1]))
+  }
+  Out <- list(Option  = Value('Hermaphro_Option'),
+              Season  = Value('Hermaphro_season'),
+              MaleSPB = Value('Hermaphro_maleSPB'))
+  if (is.na(Out$Option)) return(NULL)
+  Out
 }
+
+# Spawning biomass with or without males: the candidate closer to the SS3
+# virgin spawning biomass, with male numbers weighted by female fecundity
+.InferSSHermMaleSPB <- function(replist) {
+  Ages <- as.character(.GetSSAgeClasses(replist))
+  Virg <- dplyr::filter(replist$natage, Era == 'VIRG', `Beg/Mid` == 'B', Seas == 1)
+  NF <- colSums(Virg[Virg$Sex == 1, Ages, drop = FALSE])
+  NM <- colSums(Virg[Virg$Sex == 2, Ages, drop = FALSE])
+  eg  <- replist$endgrowth[replist$endgrowth$Sex == 1, ]
+  Fec <- eg$`Mat*Fecund`[match(as.numeric(Ages), eg$Real_Age)]
+  Fec[!is.finite(Fec)] <- 0
+  SB0 <- sum(replist$timeseries$SpawnBio[replist$timeseries$Era == 'VIRG'], na.rm = TRUE)
+  Female <- sum(NF * Fec)
+  Both   <- sum((NF + NM) * Fec)
+  as.numeric(abs(Both - SB0) < abs(Female - SB0))
+}
+
+# fraction remaining in the `From` sex by age (SS3 `Herma_Cum`)
+.GetSSHermFrac <- function(replist, FromSex, Ages) {
+  eg <- replist$endgrowth
+  if (is.null(eg[['Herma_Cum']]))
+    cli::cli_abort("SS3 report has no {.field Herma_Cum} column in the biology table; cannot import hermaphroditism.",
+                   call = NULL)
+  eg <- eg[eg$Sex == FromSex & eg$Morph == min(eg$Morph[eg$Sex == FromSex]), ]
+  Cum <- eg$Herma_Cum[match(Ages@Classes, eg$Real_Age)]
+  if (anyNA(Cum))
+    cli::cli_abort("SS3 {.field Herma_Cum} is missing for some age classes.", call = NULL)
+  Frac <- Cum / Cum[1]
+  array(pmin(pmax(Frac, 0), 1), dim = length(Frac), dimnames = list(Age = Ages@Classes))
+}
+
+
+## Fleet ----
 
 
 .GetSSApicalF <- function(st, fl, replist, YearsList) {
@@ -1456,21 +1656,6 @@ ImportSS <- function(SSDir,
   RelEffort
 }
 
-.SS2Effort <- function(st, fl, RepList, YearsList) {
-  purrr::map(RepList, \(replist)
-             .GetSSEffort(st, fl, replist, YearsList)) |>
-    List2Array("Sim", pos = 1)
-}
-
-.SS2Catchability <- function(st, fl, RepList, YearsList) {
-  q <- purrr::map(RepList, \(replist)
-                  .GetSSEffort(st, fl, replist, YearsList, type = "q")) |>
-    List2Array("Sim", pos = 1, dim1 = "Year") |>
-    .Aperm(c("Sim", "Year"))
-
-  dimnames(q)$Year <- YearsList$YearsHist[1]
-  q
-}
 
 .GetSSDiscardMortalityAtLength <- function(st, fl, replist, YearsList, Stock) {
   DiscardAtLength <- replist$sizeselex[replist$sizeselex$Fleet == fl &
@@ -1592,44 +1777,6 @@ ImportSS <- function(SSDir,
 }
 
 
-.SS2DiscardMortality <- function(st, fl, RepList, YearsList, Selectivity, Retention, Stock) {
-  DiscardMortality <- DiscardMortality()
-
-  DiscardMortality@MeanAtLength <- purrr::map(RepList, \(replist)
-  .GetSSDiscardMortalityAtLength(st, fl, replist, YearsList, Stock)) |>
-    List2Array("Sim", pos = 1) |>
-    ReduceDims()
-
-  AgeClasses <- Stock@Ages@Classes
-  LengthClasses <- dimnames(DiscardMortality@MeanAtLength)$Class |> as.numeric()
-  DiscardMortality@Classes <- LengthClasses
-
-  Stock@Length <- PopulateLength(
-    Length = Stock@Length,
-    Ages = Stock@Ages,
-    Years = c(YearsList$YearsHist, YearsList$YearsProj),
-    nSim = Stock@nSim
-  )
-
-  Weighting <- Selectivity
-  Weighting@MeanAtLength <- ArrayMultiply(Selectivity@MeanAtLength, 1 - Retention@MeanAtLength)
-
-  DiscardMortality <- .WeightedAtSize2AtAge(
-    object = DiscardMortality,
-    Weighting = Weighting,
-    Length = Stock@Length
-  )
-
-  DiscardMortality@MeanAtAge <- ReduceDims(DiscardMortality@MeanAtAge)
-
-  # Override with 100% discard mortality where SS3's own realized
-  # accounting shows discard_option = 3 for this fleet
-  if (all(purrr::map_lgl(RepList, \(replist) .IsSSDiscardAllDead(st, fl, replist))))
-    DiscardMortality@MeanAtAge[] <- 1
-
-  DiscardMortality
-}
-
 .GetSSSelectivityAtAge <- function(st, fl, replist, YearsList, Stock) {
   
   Factor <- NULL # CRAN checks
@@ -1699,6 +1846,18 @@ ImportSS <- function(SSDir,
     MeanAtAge[cbind(age_ind, col_ind)] <- vals
   }
 
+  # The plus group occupies the oldest class in every season, not only the
+  # season whose age it matches: classes above SS3's maximum age take that
+  # age's selectivity for the season.
+  plus_rows <- which(AgeClasses >= max(age_vals) - 1e-8)
+  if (length(plus_rows) > 1) {
+    for (j in seq_len(ncol(MeanAtAge))) {
+      v <- MeanAtAge[plus_rows, j]
+      known <- which(!is.na(v))
+      if (length(known)) MeanAtAge[plus_rows[-seq_len(max(known))], j] <- v[max(known)]
+    }
+  }
+
   MeanAtAge[is.na(MeanAtAge)] <- 0
 
   col_max <- apply(MeanAtAge, 2, max, na.rm = TRUE)
@@ -1734,6 +1893,19 @@ ImportSS <- function(SSDir,
   # TODO - ideally import SS3 selectivity models and parameters
 
   Selectivity <- Selectivity(Pars = list())
+  Selectivity@MeanAtAge <- purrr::map(RepList, \(replist)
+  .GetSSSelectivityAtAge(
+    st, fl, replist,
+    YearsList, Stock
+  )) |>
+    List2Array("Sim", pos = 1)
+
+  # LEN_SELEX report turned off in starter/control: at-age schedules only
+  if (is.null(RepList[[1]]$sizeselex)) {
+    Selectivity@isAtLength <- FALSE
+    return(Selectivity)
+  }
+
   Selectivity@MeanAtLength <- purrr::map(RepList, \(replist)
   .GetSSSelectivityAtLength(
     st, fl, replist,
@@ -1741,16 +1913,42 @@ ImportSS <- function(SSDir,
   )) |>
     List2Array("Sim", pos = 1) 
   Selectivity@Classes <- as.numeric(dimnames(Selectivity@MeanAtLength)$Class)
-
-  Selectivity@MeanAtAge <- purrr::map(RepList, \(replist)
-  .GetSSSelectivityAtAge(
-    st, fl, replist,
-    YearsList, Stock
-  )) |>
-    List2Array("Sim", pos = 1) 
-
   Selectivity
 }
+
+# end-year retention or discard mortality at age from ageselex's sel/ret/dead numbers
+.GetSSAgeRatio <- function(st, fl, replist, YearsList, Stock,
+                           type = c("Retention", "DiscardMortality")) {
+  Factor <- Fleet <- NULL # CRAN checks
+  type <- match.arg(type)
+  AgeClasses <- Stock@Ages@Classes
+  SSAgeCols  <- as.character(.GetSSAgeClasses(replist))
+  ageselex   <- dplyr::filter(replist$ageselex, Fleet == fl, Sex == st)
+
+  GetFactor <- function(fac) {
+    rows <- dplyr::filter(ageselex, Factor == fac)
+    if (!nrow(rows))
+      return(rep(0, length(SSAgeCols)))
+    as.numeric(rows[which.max(rows$Yr), SSAgeCols])
+  }
+  Sel  <- GetFactor("sel_nums")
+  Ret  <- GetFactor("sel*ret_nums")
+  Dead <- GetFactor("dead_nums")
+
+  Ratio <- rep(1, length(SSAgeCols))
+  if (type == "Retention") {
+    ok <- Sel > 1e-12
+    Ratio[ok] <- Ret[ok] / Sel[ok]
+  } else {
+    ok <- Sel - Ret > 1e-12
+    Ratio[ok] <- (Dead[ok] - Ret[ok]) / (Sel[ok] - Ret[ok])
+  }
+  Ratio <- pmin(pmax(Ratio, 0), 1)[match(floor(AgeClasses + 1e-8), as.numeric(SSAgeCols))]
+
+  array(Ratio, c(length(AgeClasses), length(YearsList$YearsHist)),
+        dimnames = list(Age = AgeClasses, Year = YearsList$YearsHist))
+}
+
 
 .GetSSRetentionAtLength <- function(st, fl, replist, YearsList) {
   RetainAtLength <- replist$sizeselex[
@@ -1772,24 +1970,16 @@ ImportSS <- function(SSDir,
   RetainAtLength
 }
 
-.SS2Retention <- function(st, fl, RepList, YearsList, Selectivity, Stock) {
-  Retention                    <- Retention(Pars = list())
-  Retention@MeanAtLength       <- purrr::map(RepList, \(replist)
-                                             .GetSSRetentionAtLength(st, fl, replist,
-                                                                     YearsList)) |>
-    List2Array("Sim", pos = 1) |> ReduceDims()
 
-  Retention@MeanAtLength[!is.finite(Retention@MeanAtLength)] <- 0
-  Retention@Classes <- as.numeric( dimnames(Retention@MeanAtLength)$Class)
-
-  Retention <- .WeightedAtSize2AtAge(Retention, Selectivity, Stock@Length)
-
-  Retention
+# names of the surveys with index or composition data
+.SSSurveyNames <- function(Data) {
+  CompNames <- purrr::map(c("SurveyAtAge", "SurveyAtSize"), \(sl)
+    purrr::map(.SlotElements(slot(Data, sl), "Complex"), \(cd) cd@Name)) |> unlist()
+  unique(c(Data@Survey@Name, CompNames))
 }
 
-
 .ProcessSurveyObsSelectivity <- function(OM, RepList) {
-  SurveyNames <- OM@Data[[1]]@Survey@Name
+  SurveyNames <- .SSSurveyNames(OM@Data[[1]])
   if (!length(SurveyNames)) return(OM)
 
   # SS3 fleet number of each survey index; fleets may be in any order
@@ -1800,6 +1990,7 @@ ImportSS <- function(SSDir,
   YearsList <- .GetSSYears(RepList[[1]], pYear = 1)
 
   SSUnits <- as.character(RepList[[1]]$survey_units[SSFleets])
+  SSUnits[!SurveyNames %in% OM@Data[[1]]@Survey@Name] <- NA
 
   for (i in seq_along(SurveyNames)) {
     # SS3 special survey types do not use the fleet's selectivity
@@ -1957,4 +2148,93 @@ GetSSRefPoints <- function(SSDir, Labels = c("annF_F01",
   if (length(out) == 1)
     return(out[[1]])
   out
+}
+
+## --- Assessment reference ----
+
+# Absolute rounding error of values printed in SS3 reports (6 significant digits)
+.SSPrintTolerance <- function(x) ifelse(x == 0, 0, 0.5 * 10^(floor(log10(abs(x))) - 5))
+
+# SS3 numbers-at-age and reported time series stored in OM@Misc$Assessment
+# for CompareImport(). Catch is reported for all stocks (sexes) combined.
+.SS2AssessOutput <- function(RepList, YearsList, StockName, FleetNames, Source = NULL,
+                             WeightUnits = 'kg', R0Units = 1) {
+  replist <- RepList[[1]]
+  Years <- YearsList$YearsHist
+  HistYears <- replist$startyr:replist$endyr
+  AgeClasses <- .GetSSAgeClasses(replist)
+  AgeCols <- as.character(AgeClasses)
+  BirthSeas <- .GetSSBirthSeas(replist)
+  nSim <- length(RepList)
+  SSFleets <- .SSFishFleets(replist)$SS
+
+  SimArray <- function(List, dn) {
+    out <- array(unlist(List), dim = c(lengths(dn)[-1], nSim))
+    out <- aperm(out, c(length(dim(out)), seq_len(length(dim(out)) - 1)))
+    dimnames(out) <- c(list(Sim = seq_len(nSim)), dn[-1])
+    out
+  }
+  AtAge <- function(r, table, st) {
+    df <- r[[table]]
+    df <- df[df$Yr %in% HistYears & df$`Beg/Mid` == 'B' & df$Sex == st, , drop = FALSE]
+    key <- df$Yr * 100 + df$Seas
+    m <- rowsum(as.matrix(df[, AgeCols]), key, reorder = TRUE)
+    t(m)
+  }
+  TimeSeries <- function(r, cols, Fun = identity) {
+    ts <- r$timeseries
+    ts <- ts[ts$Yr %in% HistYears, , drop = FALSE]
+    m <- as.matrix(ts[, cols, drop = FALSE])
+    m[is.na(m)] <- 0
+    m[] <- Fun(m)
+    rowsum(m, ts$Yr * 100 + ts$Seas, reorder = TRUE)
+  }
+
+  Number <- Reported <- MakeNamedList(StockName)
+  for (st in seq_along(StockName)) {
+    dnA <- list(Sim = 1, Age = AgeClasses, Year = Years)
+    NList <- lapply(RepList, function(r) AtAge(r, 'natage', st))
+    BList <- lapply(RepList, function(r) colSums(AtAge(r, 'batage', st)))
+    Number[[st]] <- SimArray(NList, dnA)
+    Seas <- rep_len(seq_len(YearsList$Seasons), length(Years))
+    RList <- lapply(NList, function(n) ifelse(Seas == BirthSeas, n[1, ], 0))
+    dnY <- list(Sim = 1, Year = Years)
+    Reported[[st]] <- list(Recruits = SimArray(RList, dnY),
+                           Biomass = SimArray(BList, dnY))
+  }
+
+  dnF <- list(Sim = 1, Year = Years, Fleet = FleetNames)
+  Catch <- function(prefix, Fun = identity) {
+    cols <- paste0(prefix, SSFleets)
+    if (!all(cols %in% names(replist$timeseries))) return(NULL)
+    SimArray(lapply(RepList, function(r) TimeSeries(r, cols, Fun)), dnF)
+  }
+  Land <- Catch('retain(B):_')
+  Dead <- Catch('dead(B):_')
+  if (!is.null(Land)) {
+    attr(Land, 'AllStocks') <- TRUE
+    Reported[[1]]$Landings <- Land
+    if (!is.null(Dead)) {
+      Disc <- Dead - Land
+      if (any(abs(Disc) > 0)) {
+        Tol <- Catch('dead(B):_', .SSPrintTolerance) + Catch('retain(B):_', .SSPrintTolerance)
+        attr(Disc, 'AllStocks') <- TRUE
+        attr(Disc, 'Tolerance') <- array(as.numeric(Tol), dim(Tol), dimnames(Tol))
+        Reported[[1]]$Discards <- Disc
+      }
+    }
+  }
+
+  .AssessOutput(Name = replist$inputs$dir,
+                Framework = 'SS3',
+                Source = Source,
+                Version = replist$SS_version,
+                Years = Years,
+                Seasons = YearsList$Seasons,
+                Stocks = StockName,
+                Fleets = FleetNames,
+                Areas = as.character(seq_len(replist$nareas %||% 1)),
+                Units = list(Weight = WeightUnits, Number = R0Units),
+                Number = Number,
+                Reported = Reported)
 }

@@ -126,3 +126,22 @@ test_that("an unnamed multi-element SPFrom aborts PopulateOM()", {
   om@Stock[[3]]@SRR@SPFrom <- c(1, 2)
   expect_error(PopulateOM(om, silent = TRUE))
 })
+
+test_that("a shared spawning population (stocks recruiting from the same blend) validates", {
+  om <- .make_multistock_om()
+  sn <- StockNames(om)
+  Blend <- stats::setNames(c(1, 1), sn)
+  om@Stock[[1]]@SRR@SPFrom <- Blend
+  om@Stock[[2]]@SRR@SPFrom <- Blend
+  om@Stock[[2]]@SRR@ShareSPFrom <- FALSE
+  out <- expect_no_error(PopulateOM(om, silent = TRUE))
+  expect_false(any(grepl("weights sum", purrr::map_chr(out@Log$warning, .LogEntryMessage))))
+})
+
+test_that("a blended source with a different blend aborts PopulateOM()", {
+  om <- .make_multistock_om()
+  sn <- StockNames(om)
+  om@Stock[[1]]@SRR@SPFrom <- stats::setNames(c(0.5, 0.5), sn)
+  om@Stock[[2]]@SRR@SPFrom <- stats::setNames(c(0.3, 0.7), sn)
+  expect_error(PopulateOM(om, silent = TRUE), "one-hop")
+})

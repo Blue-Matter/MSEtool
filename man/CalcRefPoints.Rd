@@ -88,9 +88,13 @@ median historical recruits-per-spawner ratio.
 For a stock whose recruitment comes from a single other stock's spawning
 production (\code{SRR@SPFrom}), \verb{Fx\%SPR}, \code{Fcrash}, \code{SPRcrash}, and \code{Fmed} are
 those of the source stock, the spawning population that drives its
-recruitment. For a stock whose \code{SPFrom} is a weighted blend of several
-stocks, \verb{Fx\%SPR} uses the blended spawning potential ratio and \code{Fcrash},
-\code{SPRcrash}, and \code{Fmed} are \code{NA}.
+recruitment. Stocks that recruit from the same weighted blend of their own
+spawning production (a shared spawning population, e.g. the two sexes of a
+hermaphroditic species with both sexes in the spawning output) have the
+spawning potential ratio of the whole population and share its \verb{Fx\%SPR},
+\code{Fcrash}, \code{SPRcrash}, and \code{Fmed}. For any other stock whose \code{SPFrom} is a
+weighted blend of several stocks, \verb{Fx\%SPR} uses the blended spawning
+potential ratio and \code{Fcrash}, \code{SPRcrash}, and \code{Fmed} are \code{NA}.
 
 The per-recruit calculations have no spatial structure: the population is
 treated as a single unit, without areas or movement. In a multi-area

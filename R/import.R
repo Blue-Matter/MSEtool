@@ -1,0 +1,75 @@
+#' Import a Stock Assessment into an Operating Model
+#'
+#' `Import()` detects the stock assessment framework from `x` and calls the
+#' matching importer to build an operating model ([OM()]). Use
+#' [CompareImport()] to check that the OM reproduces the assessment.
+#'
+#' | `x` | Framework | Importer |
+#' |---|---|---|
+#' | Directory containing `Report.sso`, path to a `Report.sso` file, or output of `r4ss::SS_output()` | Stock Synthesis (SS3) | [ImportSS()] |
+#' | JJM R report file (`*_R.rep`) or the list returned by [ReadJJM()] | Joint Jack Mackerel model | [ImportJJM()] |
+#' | Fitted `frasam` object, a list of them, or an `.rda`/`.RData`/`.rds` file containing one | frasam | [ImportFRASAM()] |
+#' | Name of a stock in the `bamExtras` package, the object returned by [GetBAMOutput()], or a list with elements `rdat` and `dat` | Beaufort Assessment Model (BAM) | [ImportBAM()] |
+#' | Directory of iSCAM output files (containing `iscam.dat`) | iSCAM | [ImportiSCAM()] |
+#'
+#' Importing WHAM models is not currently supported (see [ImportWHAM()]).
+#'
+#' @param x The assessment output; see the table.
+#' @param ... Arguments passed to the importer, e.g., `nSim`, `pYear`, `Name`.
+#'
+#' @return An [om-class] object.
+#' @seealso [CompareImport()], [ImportAssess()]
+#' @export
+Import <- function(x, ...) {
+  Framework <- .DetectFramework(x)
+  if (Framework == 'SS3' && is.character(x) && length(x) == 1 && file.exists(x) && !dir.exists(x))
+    x <- dirname(x)
+  switch(Framework,
+         SS3 = ImportSS(x, ...),
+         JJM = ImportJJM(x, ...),
+         frasam = ImportFRASAM(x, ...),
+         BAM = ImportBAM(x, ...),
+         iSCAM = ImportiSCAM(x, ...),
+         WHAM = ImportWHAM(x, ...))
+}
+
+.DetectFramework <- function(x) {
+  if (is.character(x)) {
+    if (length(x) > 1) {
+      if (all(dir.exists(x)) && all(vapply(x, \(d) any(grepl('^Report\\.sso', list.files(d))), logical(1))))
+        return('SS3')
+      cli::cli_abort('{.arg x} must be a single file or directory path.', call = NULL)
+    }
+    if (dir.exists(x)) {
+      Files <- list.files(x)
+      if (any(grepl('^Report\\.sso', Files))) return('SS3')
+      if ('iscam.dat' %in% tolower(Files)) return('iSCAM')
+      cli::cli_abort('Could not identify the assessment framework from the files in {.file {x}}.', call = NULL)
+    }
+    if (file.exists(x)) {
+      if (grepl('^Report\\.sso', basename(x))) return('SS3')
+      if (grepl('_R\\.rep$', x)) return('JJM')
+      if (grepl('\\.(rda|rdata|rds)$', x, ignore.case = TRUE)) {
+        Obj <- try(.GetFRASAMObject(x), silent = TRUE)
+        if (!inherits(Obj, 'try-error') && .IsFRASAMList(Obj)) return('frasam')
+        cli::cli_abort('{.file {x}} does not contain a fitted {.pkg frasam} object.', call = NULL)
+      }
+      cli::cli_abort('Could not identify the assessment framework of {.file {x}}.', call = NULL)
+    }
+    if (nzchar(system.file(package = 'bamExtras')) && x %in% ListBAMStocks()) return('BAM')
+    cli::cli_abort(c('x' = '{.val {x}} is not a file, a directory, or a {.pkg bamExtras} stock.'), call = NULL)
+  }
+
+  if (inherits(x, 'JJMrep')) return('JJM')
+  if (inherits(x, 'BAMdata') || (is.list(x) && all(c('rdat', 'dat') %in% names(x)))) return('BAM')
+  if (.IsFRASAMList(x)) return('frasam')
+  if (is.list(x) && (!is.null(x$SS_version) || inherits(x, 'RepList') ||
+                     (length(x) && is.list(x[[1]]) && !is.null(x[[1]]$SS_version))))
+    return('SS3')
+  if (is.list(x) && all(c('rep', 'input') %in% names(x)) && !is.null(x$input$data$n_ages)) return('WHAM')
+  cli::cli_abort('Could not identify the assessment framework of {.arg x}.', call = NULL)
+}
+
+.IsFRASAMList <- function(x) {
+  .IsFRASAMFit(x) || (is.list(x) && length(x) > 0 && all(vapply(x, .IsFRASAMFit, logical(1))))
+}

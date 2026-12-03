@@ -185,9 +185,9 @@ test_that("seasonal OM: seasonal rows used as given, annual rows split by Season
   fl <- FleetNames(hist)
   hist@OM@MPStartYear <- 2029
   hist@OM@InterimAdvice <- rbind(
-    data.frame(Year = yp[1:4], Fleet = fl[1], Type = "TAC", Mean = c(300, 400, 500, 200)),
-    data.frame(Year = 2027, Fleet = fl[2], Type = "TAC", Mean = 1200),
-    data.frame(Year = 2028, Fleet = NA, Type = "TAC", Mean = 500)
+    data.frame(Year = yp[1:4], Fleet = fl[1], Type = "TAC", Mean = c(100, 150, 200, 80)),
+    data.frame(Year = 2027, Fleet = fl[2], Type = "TAC", Mean = 400),
+    data.frame(Year = 2028, Fleet = NA, Type = "TAC", Mean = 300)
   )
   alloc <- .CheckFleetAllocation(hist) |> .CheckSeasonalAllocation()
   SA <- alloc@OM@SeasonalAllocation[[1]]
@@ -201,9 +201,9 @@ test_that("seasonal OM: seasonal rows used as given, annual rows split by Season
   rem <- removals("refMSY50")
 
   for (sim in 1:3) {
-    expect_equal(unname(rem[sim, 1:4, fl[1]]), c(300, 400, 500, 200), tolerance = 1e-3)
-    expect_equal(unname(rem[sim, 1:4, fl[2]]), 1200 * unname(SA[sim, , fl[2]]), tolerance = 1e-3)
-    expected <- 500 * cbind(FA[sim, 1] * SA[sim, , fl[1]], FA[sim, 2] * SA[sim, , fl[2]])
+    expect_equal(unname(rem[sim, 1:4, fl[1]]), c(100, 150, 200, 80), tolerance = 1e-3)
+    expect_equal(unname(rem[sim, 1:4, fl[2]]), 400 * unname(SA[sim, , fl[2]]), tolerance = 1e-3)
+    expected <- 300 * cbind(FA[sim, 1] * SA[sim, , fl[1]], FA[sim, 2] * SA[sim, , fl[2]])
     expect_equal(unname(rem[sim, 5:8, ]), unname(expected), tolerance = 1e-3)
   }
 

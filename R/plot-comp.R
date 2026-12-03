@@ -7,7 +7,17 @@
 #' plot the [Landings()]/[Discards()] `byAge`/`bySize` composition data for a
 #' [hist-class], [mse-class], or [data-class] object.
 #'
-#' @param object A [hist-class], [mse-class], or [data-class] object.
+#' `PlotSurveyAtAge()` and `PlotSurveyAtSize()` plot the `SurveyAtAge` and
+#' `SurveyAtSize` slots of a [data-class] object: the survey age or size
+#' compositions. `object` can also be an [om-class] object (its `Data`), a
+#' [hist-class] object (its simulated `Data`), or a list of [data-class]
+#' objects, as for [PlotSurvey()]; one simulation and complex is plotted (the
+#' first by default, with a message; see `Sim` and `Complex`). A slot holding
+#' a list named by stock is faceted by stock.
+#'
+#' @param object A [hist-class], [mse-class], or [data-class] object (also
+#'   an [om-class] object or a list of [data-class] objects for
+#'   `PlotSurveyAtAge()`/`PlotSurveyAtSize()`).
 #'   `Sim`, `Years`, `IncHist`, and `Stocks` have no effect for [data-class]
 #'   objects, which hold a single (stock-complex, simulation) realization.
 #' @param byStock One of `TRUE`, `FALSE`, or `NULL` (default). `TRUE` facets
@@ -25,7 +35,12 @@
 #' @param Sim Integer or `NULL` (default). For [hist-class]/[mse-class]
 #'   objects, which simulation replicate to plot. `NULL` takes the median
 #'   proportion across all simulations (computed per simulation, then
-#'   summarised), rather than the median of raw counts.
+#'   summarised), rather than the median of raw counts. For
+#'   `PlotSurveyAtAge()`/`PlotSurveyAtSize()`, the simulation whose data are
+#'   plotted; `NULL` takes the first.
+#' @param Complex Integer or character, or `NULL` (default: the first).
+#'   `PlotSurveyAtAge()`/`PlotSurveyAtSize()` only. The complex (by position
+#'   or name) to plot when `object` holds data for more than one complex.
 #' @param Years Optional numeric vector. Subset the time series to these
 #'   years before plotting.
 #' @param IncHist Logical. For [mse-class] objects, include the historical
@@ -60,8 +75,9 @@
 #' prints an informational message and returns `NULL` invisibly rather than
 #' plotting an empty panel. Years (per fleet) with no catch sampled are
 #' omitted. For a [data-class] object the plot is titled with the slot
-#' (e.g. "Landings at Age"), and the y-axis label includes the slot's
-#' `Units` (e.g. "Age (years)") when set.
+#' (e.g. "Landings at Age", followed by the fleet or survey name when only
+#' one is plotted), and the y-axis label includes the slot's `Units` (e.g.
+#' "Age (years)") when set.
 #'
 #' @return A `ggplot` object, or `NULL` invisibly if the relevant
 #'   [data-class] slot isn't populated.
@@ -118,12 +134,29 @@ PlotDiscardsAtSize <- function(object, byStock = NULL, byFleet = NULL, Sim = NUL
                     byStock, byFleet, Sim, Years, IncHist, Stocks, AggregateYear)
 }
 
+#' @rdname plot_comp
+#' @export
+PlotSurveyAtAge <- function(object, byFleet = NULL, Sim = NULL, Complex = NULL,
+                            AggregateYear = NULL) {
+  .PlotDataCompBubble(UpdateObject(.ResolvePlotData(object, Sim, Complex)),
+                      'SurveyAtAge', 'Age', byFleet, AggregateYear)
+}
+
+#' @rdname plot_comp
+#' @export
+PlotSurveyAtSize <- function(object, byFleet = NULL, Sim = NULL, Complex = NULL,
+                             AggregateYear = NULL) {
+  .PlotDataCompBubble(UpdateObject(.ResolvePlotData(object, Sim, Complex)),
+                      'SurveyAtSize', 'Size Class', byFleet, AggregateYear)
+}
+
 # ---- internal helpers ----
 
 .PlotCompBubble <- function(object, what, ylab, byStock, byFleet, Sim,
                              Years, IncHist, Stocks, AggregateYear = NULL) {
-  if (inherits(object, 'data'))
-    return(.PlotDataCompBubble(object, what, ylab, byFleet, AggregateYear))
+  if (inherits(object, c('data', 'list')))
+    return(.PlotDataCompBubble(UpdateObject(.ResolvePlotData(object)), what, ylab, byFleet, AggregateYear))
+  object <- UpdateObject(object)
 
   .CheckClass(object, c('hist', 'mse'), 'object')
   isAtSize <- grepl('AtSize$', what)
@@ -131,7 +164,7 @@ PlotDiscardsAtSize <- function(object, byStock = NULL, byFleet = NULL, Sim = NUL
   fn       <- if (grepl('^Landings', what)) 'Landings' else 'Discards'
 
   stockNames <- .ResolveStocks(object, Stocks)
-  byStockRes <- .ResolveByStock(byStock, .NSelStock(object, stockNames))
+  byStockRes <- .ResolveByStock(byStock %||% (.NSelStock(object, stockNames) > 1), 1)
   if (identical(byStockRes, 'sum')) byStockRes <- FALSE
   byFleetRes <- if (is.null(byFleet)) nFleet(object) > 1 else byFleet
 
@@ -180,12 +213,15 @@ PlotDiscardsAtSize <- function(object, byStock = NULL, byFleet = NULL, Sim = NUL
   comp     <- slot(object, what)
   isAtSize <- grepl('AtSize$', what)
   classCol <- if (isAtSize) 'Class' else 'Age'
-  fn       <- if (grepl('^Landings', what)) 'Landings' else 'Discards'
+  fn       <- sub('At(Age|Size)$', '', what)
+  byStock  <- is.list(comp)
+  HasValue <- any(vapply(.SlotElements(comp, ""), \(cd)
+    !EmptyObject(cd) && any(!is.na(cd@Value) & cd@Value > 0), logical(1)))
 
   # all-NA or all-zero compositions have no proportions to plot
-  if (EmptyObject(comp) || !any(!is.na(comp@Value) & comp@Value > 0)) {
+  if (.EmptySlot(comp) || !HasValue) {
     if (!silent) {
-      if (EmptyObject(comp))
+      if (.EmptySlot(comp))
         cli::cli_alert_info("No {.field {what}} data found in this `data` object; nothing to plot.")
       else
         cli::cli_alert_info("Every {.field {what}} value is zero or missing; nothing to plot.")
@@ -196,9 +232,10 @@ PlotDiscardsAtSize <- function(object, byStock = NULL, byFleet = NULL, Sim = NUL
   object <- .SeasonalPlotData(object, AggregateYear, silent = silent,
                               sources = character(0))$object
 
-  byFleetRes  <- if (is.null(byFleet)) nFleet(object) > 1 else byFleet
+  # a single fleet is not faceted, so NULL keeps fleets separate
+  byFleetRes <- byFleet %||% TRUE
   extract <- function(byFleet) {
-    extractArgs <- list(object = object, byFleet = byFleet)
+    extractArgs <- list(object, byFleet = byFleet, byStock = byStock)
     extractArgs[[if (isAtSize) 'bySize' else 'byAge']] <- TRUE
     do.call(fn, extractArgs)
   }
@@ -210,7 +247,7 @@ PlotDiscardsAtSize <- function(object, byStock = NULL, byFleet = NULL, Sim = NUL
     })
   } else extract(byFleetRes)
 
-  propGroupVars <- intersect(c('Fleet', 'Year'), colnames(df))
+  propGroupVars <- intersect(c('Stock', 'Fleet', 'Year'), colnames(df))
   df <- df |>
     dplyr::group_by(dplyr::across(dplyr::all_of(propGroupVars))) |>
     dplyr::mutate(Proportion = .data$Value / sum(.data$Value, na.rm = TRUE)) |>
@@ -218,9 +255,11 @@ PlotDiscardsAtSize <- function(object, byStock = NULL, byFleet = NULL, Sim = NUL
     # years (per fleet) with no catch sampled have no proportions
     dplyr::filter(is.finite(.data$Proportion))
 
-  units <- unique(stats::na.omit(comp@Units))
+  units <- unique(stats::na.omit(unlist(lapply(.SlotElements(comp, ""), \(cd) cd@Units))))
   if (length(units) == 1) ylab <- .AppendUnits(ylab, units)
   title <- paste(fn, if (isAtSize) 'at Size' else 'at Age')
+  if ('Fleet' %in% colnames(df) && length(unique(df$Fleet)) == 1)
+    title <- paste0(title, ': ', unique(df$Fleet))
 
   .BuildCompBubblePlot(df, classCol, ylab, title = title)
 }
@@ -263,12 +302,29 @@ PlotDiscardsAtSize <- function(object, byStock = NULL, byFleet = NULL, Sim = NUL
                         alpha = 0.7, stroke = 0.2, na.rm = TRUE) +
     ggplot2::scale_size_area(max_size = 8) +
     ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0.02, 0.05)),
-                                labels = .YearLabels) +
+                                breaks = .YearBreaks, labels = .YearLabels) +
     ggplot2::theme_bw() +
     ggplot2::labs(x = 'Year', y = ylab, size = 'Proportion', title = title)
 
-  if (length(facetVars))
+  if (length(facetVars) == 1)
     p <- p + ggplot2::facet_wrap(facetVars)
-
+  if (length(facetVars) > 1) {
+    rows <- if ('Fleet' %in% facetVars) 'Fleet' else facetVars[1]
+    cols <- setdiff(facetVars, rows)
+    p <- p +
+      ggplot2::facet_grid(rows = ggplot2::vars(!!!rlang::syms(rows)),
+                          cols = ggplot2::vars(!!!rlang::syms(cols)),
+                          labeller = ggplot2::as_labeller(.WrapStripLabel)) +
+      ggplot2::theme(strip.text.y = ggplot2::element_text(angle = 0))
+  }
   p
+}
+
+# wraps long facet labels at spaces and underscores
+.WrapStripLabel <- function(x, width = 15) {
+  vapply(x, \(v) {
+    if (nchar(v) <= width) return(v)
+    lines <- strwrap(gsub('_', '_ ', v, fixed = TRUE), width = width)
+    gsub('_ ', '_', paste(lines, collapse = '\n'), fixed = TRUE)
+  }, character(1), USE.NAMES = FALSE)
 }

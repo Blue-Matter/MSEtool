@@ -76,7 +76,7 @@ setClass(
 #'
 #' Stores abundance or biomass index observations from fishery-dependent
 #' (CPUE) or fishery-independent (Survey) sources, including observation
-#' uncertainty, reference values, timing, and selectivity mapping. Used in
+#' uncertainty, reference values, and timing. Used in
 #' the `CPUE` and `Survey` slots of a [data-class] object. Objects are
 #' typically created via [IndicesData()], which documents all parameters in
 #' detail.
@@ -152,7 +152,9 @@ setValidity("indicesdata", function(object) {
 #'   `nClass` is the largest class count among the object's fleets, and a
 #'   fleet with fewer classes has unused (`NA`) cells at the end of its
 #'   slice. See [CompData()].
-#' @slot Classes `numeric`, `list`, or `NULL`. For age compositions, a
+#' @slot Classes `numeric`, `list`, or `NULL`. Lower bounds of the bins of
+#'   the data, which need not match the classes of the operating model (see
+#'   the Bins section of [CompData()]). For age compositions, a
 #'   numeric vector of class values (ages in years) shared by every fleet,
 #'   length matching `dim(Value)[3]`. For size compositions, a `list` of
 #'   numeric vectors, one per fleet (named to match `Name`), each giving
@@ -163,6 +165,11 @@ setValidity("indicesdata", function(object) {
 #' @slot Units `character` or `NULL`. Units of the class variable
 #'   (e.g., `"years"`, `"cm"`, `"mm"`), shared by every fleet. See
 #'   [CompData()].
+#' @slot Joint `logical`, named by fleet. `TRUE` for a fleet whose
+#'   compositions in this object and in the other stock-specific objects of
+#'   the same slot (see [data-class]) are one sample per year: the counts of
+#'   all those objects for that fleet and year share one sample size. Fleets
+#'   not named are `FALSE`. See [CompData()].
 #' @slot Log `list`. Internal named list storing diagnostics, warnings, and
 #'   assumptions recorded during processing. See [Log()]. Not intended for
 #'   direct user access.
@@ -185,6 +192,7 @@ setClass(
     Value   = "array.null",
     Classes = "num.list.null",
     Units   = "char.null",
+    Joint   = "logical",
     Log     = "list",
     Misc    = "list"
   )
@@ -249,8 +257,9 @@ methods::setValidity("compdata", function(object) {
 #'   relationship (e.g., Beverton–Holt, Ricker) and associated parameters.
 #' @slot Spatial An object of class [spatial-class] defining the spatial structure
 #'   of the population, including movement and area allocation.
-#' @slot Depletion An object of class [depletion-class] specifying the initial
-#'   depletion level relative to unfished biomass.
+#' @slot Depletion An object of class [depletion-class] holding the
+#'   depletion in the final historical year (`Final`) and its reference
+#'   (`Reference`).
 #' @slot Misc A named list for any additional life-history metadata.
 #'
 #' @details
@@ -297,6 +306,9 @@ LifeHistoryData <- function() {
 }
 
 methods::setClassUnion("LifeHistoryList", c("lifehistorydata", "list"))
+methods::setClassUnion("CatchDataList", c("catchdata", "list"))
+methods::setClassUnion("IndicesDataList", c("indicesdata", "list"))
+methods::setClassUnion("CompDataList", c("compdata", "list"))
 
 
 #' `exploitationdata` Class
@@ -361,8 +373,8 @@ methods::setClassUnion("ExploitationList", c("exploitationdata", "list"))
 #' Stores biological and management reference points by extending
 #' [refpointsMSY-class]. Used in the `Reference` slot of a [data-class] object.
 #'
-#' This class inherits all slots from [refpointsMSY-class] (e.g., MSY, FMSY,
-#' BMSY) and appends a `Misc` slot for any additional reference point data not
+#' This class inherits all slots from [refpointsMSY-class] (e.g., `FMSY`,
+#' `BMSY`, `MSYLandings`) and appends a `Misc` slot for any additional reference point data not
 #' covered by the parent class.
 #'
 #' @slot Misc A named list for any additional reference point metadata not
@@ -435,6 +447,13 @@ AdviceData <- function() {
 #' [OM()] object. Data may include life-history information, exploitation
 #' patterns, catches, indices, age and size compositions, and management advice.
 #'
+#' A `data` object holds the data of one stock complex. `OM@@Data` is a list
+#' with one `data` object per complex, named by complex (see the `Complexes`
+#' argument of [OM()]); when no complexes are defined, each stock is its own
+#' complex. The catch, effort, index, and composition slots hold data for all
+#' stocks in the complex combined. `LifeHistory` and `Exploitation` hold values
+#' for each stock in the complex.
+#'
 #' Objects should be created with the [Data()] constructor, which initialises
 #' all sub-object slots to empty objects of the appropriate class when not
 #' supplied.
@@ -468,8 +487,8 @@ AdviceData <- function() {
 #'   them named by fleet, or a list named by stock of lists named by fleet. In
 #'   an [om-class], a single object is converted to the nested list when the
 #'   complex has one stock and the OM has one fleet. See [ExploitationObs()].
-#' @slot Reference An object of class [referencedata-class] containing biological
-#'   reference points such as unfished biomass and MSY-based quantities.
+#' @slot Reference An object of class [referencedata-class] containing
+#'   MSY-based reference points. Empty in simulated data.
 #'
 #' @slot Effort An object of class [effortdata-class] containing fishing effort
 #'   time series.
@@ -492,6 +511,23 @@ AdviceData <- function() {
 #'   composition of landed catch.
 #' @slot DiscardsAtSize An object of class [compdata-class] containing size
 #'   composition of discarded catch.
+#' @slot SurveyAtAge An object of class [compdata-class] containing age
+#'   composition of survey samples, named by survey (matching `Survey`).
+#' @slot SurveyAtSize An object of class [compdata-class] containing size
+#'   composition of survey samples, named by survey.
+#'
+#' @section Stock-specific data:
+#' `Landings`, `Discards`, `CPUE`, `Survey`, and the composition slots each
+#' hold one object, with data for all stocks of the complex combined, or a
+#' list of objects named by the complex name and/or the names of stocks in the
+#' complex. An element named by a stock holds data for that stock only; an
+#' element named by the complex holds data for all its stocks combined. Each
+#' element may hold a subset of the fleets or indices, and covers `Years`.
+#' Catch and index values for a fleet or index in a year are held at one level
+#' only. Compositions of the complex and of its stocks for the same fleet and
+#' year are independent samples; compositions of several stocks for the same
+#' fleet and year are one sample when the fleet is `Joint` in those elements
+#' (see [compdata-class]).
 #'
 #' @slot Advice An object of class [advicedata-class] containing TAC recommendations
 #'   and related management advice.
@@ -529,17 +565,19 @@ setClass(
 
     Effort = "effortdata",
 
-    Landings = "catchdata",
-    Discards = "catchdata",
+    Landings = "CatchDataList",
+    Discards = "CatchDataList",
 
-    CPUE = "indicesdata",
-    Survey = "indicesdata",
+    CPUE = "IndicesDataList",
+    Survey = "IndicesDataList",
 
-    LandingsAtAge = "compdata",
-    DiscardsAtAge = "compdata",
+    LandingsAtAge = "CompDataList",
+    DiscardsAtAge = "CompDataList",
 
-    LandingsAtSize = "compdata",
-    DiscardsAtSize = 'compdata',
+    LandingsAtSize = "CompDataList",
+    DiscardsAtSize = "CompDataList",
+    SurveyAtAge = "CompDataList",
+    SurveyAtSize = "CompDataList",
 
     Advice = "advicedata",
     Log = "list",
@@ -547,6 +585,16 @@ setClass(
   ),
   prototype = list(
     LifeHistory = new("lifehistorydata"),
-    Exploitation = new("exploitationdata")
+    Exploitation = new("exploitationdata"),
+    Landings = new("catchdata"),
+    Discards = new("catchdata"),
+    CPUE = new("indicesdata"),
+    Survey = new("indicesdata"),
+    LandingsAtAge = new("compdata"),
+    DiscardsAtAge = new("compdata"),
+    LandingsAtSize = new("compdata"),
+    DiscardsAtSize = new("compdata"),
+    SurveyAtAge = new("compdata"),
+    SurveyAtSize = new("compdata")
   )
 )

@@ -35,8 +35,8 @@ observations generated during the spool-up phase. The list has two levels:
 \itemize{
 \item \strong{Level 1} (\code{nSim} elements, or length 1 if all simulations are
 identical): one entry per simulation.
-\item \strong{Level 2} (one entry per stock or stock complex defined in the \link[=om-class]{om}):
-a \link[=data-class]{data} object holding the observations for that stock/complex.
+\item \strong{Level 2} (one entry per stock complex defined in the \link[=om-class]{om}):
+a \link[=data-class]{data} object holding the observations for that complex.
 }}
 
 \item{\code{Log}}{\code{list}. Internal named list storing diagnostics, warnings, and

@@ -23,7 +23,9 @@ shared bin: fleets are not required to use the same size-class grid, so
 fleet with fewer classes has unused (\code{NA}) cells at the end of its
 slice. See \code{\link[=CompData]{CompData()}}.}
 
-\item{\code{Classes}}{\code{numeric}, \code{list}, or \code{NULL}. For age compositions, a
+\item{\code{Classes}}{\code{numeric}, \code{list}, or \code{NULL}. Lower bounds of the bins of
+the data, which need not match the classes of the operating model (see
+the Bins section of \code{\link[=CompData]{CompData()}}). For age compositions, a
 numeric vector of class values (ages in years) shared by every fleet,
 length matching \code{dim(Value)[3]}. For size compositions, a \code{list} of
 numeric vectors, one per fleet (named to match \code{Name}), each giving
@@ -35,6 +37,12 @@ tail of that fleet's slice in \code{Value}). See \code{\link[=CompData]{CompData
 \item{\code{Units}}{\code{character} or \code{NULL}. Units of the class variable
 (e.g., \code{"years"}, \code{"cm"}, \code{"mm"}), shared by every fleet. See
 \code{\link[=CompData]{CompData()}}.}
+
+\item{\code{Joint}}{\code{logical}, named by fleet. \code{TRUE} for a fleet whose
+compositions in this object and in the other stock-specific objects of
+the same slot (see \link[=data-class]{data}) are one sample per year: the counts of
+all those objects for that fleet and year share one sample size. Fleets
+not named are \code{FALSE}. See \code{\link[=CompData]{CompData()}}.}
 
 \item{\code{Log}}{\code{list}. Internal named list storing diagnostics, warnings, and
 assumptions recorded during processing. See \code{\link[=Log]{Log()}}. Not intended for

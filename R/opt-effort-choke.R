@@ -22,8 +22,9 @@
 #'   tolerance for the per-complex root finds during optimisation, as a
 #'   fraction of the TAC being matched; `NULL` uses `1e-6`.
 #'
-#' @return A named list with `Effort`, `Delta` (`[nFleet x nStock]`, broadcast
-#'   from the underlying per-complex solution), `converged`, `saturated`,
+#' @return A named list with `Effort`, `Delta` (`[nFleet x nStock]`, the
+#'   per-complex solution scaled by each stock's previous share of its complex
+#'   weight), `converged`, `saturated`,
 #'   `TAC`/`Catch` (per complex), `TACMatrix`/`CatchMatrix` (`[nComplex x
 #'   nFleet]`), `AtCeiling` (per fleet), `Unresolved` (per complex), `Binding`
 #'   (per fleet, the index of the complex whose TAC sets its effort) and
@@ -90,7 +91,7 @@
 
   # Nothing to re-target: effort still follows from the existing mix
   if (length(state$active_fleets) == 0L) {
-    Delta_prev_stock <- .ExpandComplexDelta(state$Delta_prev, Complexes, StockNames)
+    Delta_prev_stock <- .ExpandComplexDelta(state$Delta_prev, Complexes, StockNames, state$Within)
     Final <- FinalSolve(Delta_prev_stock)
     return(list(Effort        = Final$Effort,
                 Delta         = Delta_prev_stock,
@@ -120,6 +121,8 @@
     Complexes           = Complexes,
     StockNames          = StockNames,
     log_delta_cap       = state$log_delta_cap,
+    log_delta_centre    = state$log_delta_centre,
+    Within              = state$Within,
     EffortFn            = EffortFn
   )
 
@@ -130,8 +133,8 @@
   result <- .OptEffortMsSolver(obj_fn = obj, params_init, maxEval, tol)
 
   DeltaComplex_final <- .UnpackDelta(result$params, state$active_fleets, state$active_complex_list,
-                                     state$Delta_prev, state$log_delta_cap)
-  Delta_final <- .ExpandComplexDelta(DeltaComplex_final, Complexes, StockNames)
+                                     state$Delta_prev, state$log_delta_cap, state$log_delta_centre)
+  Delta_final <- .ExpandComplexDelta(DeltaComplex_final, Complexes, StockNames, state$Within)
 
   Final <- FinalSolve(Delta_final)
 

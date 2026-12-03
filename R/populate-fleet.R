@@ -12,6 +12,8 @@
 #' @param WeightFallback Used internally.
 #' @param ExtendedLength Used internally.
 #' @param ExtendedWeight Used internally.
+#' @param EffortSeed Seed for the effort draws. Default `NULL` derives it from
+#'   `seed`.
 #'
 #' @details
 #' `PopulateFleet()` performs the following steps:
@@ -42,7 +44,8 @@ PopulateFleet <- function(Fleet,
                           force = FALSE,
                           WeightFallback = NULL,
                           ExtendedLength = NULL,
-                          ExtendedWeight = NULL) {
+                          ExtendedWeight = NULL,
+                          EffortSeed = NULL) {
   Ages <- Stock@Ages
   Length <- Stock@Length
   Weight <- Stock@Weight
@@ -87,7 +90,7 @@ PopulateFleet <- function(Fleet,
     ProjYears = ProjYears,
     nArea = nArea,
     nSim = nSim,
-    seed = .SubSeed(seed, 'Effort')
+    seed = EffortSeed %||% .SubSeed(seed, 'Effort')
   ), "Effort", nm)
   .CheckPopulated(Fleet@Effort@Effort, "Effort", nm,
                   hint = cli::format_inline("Provide an {.var Effort} matrix ({.var Sim} x {.var Year}) for the fleet, then re-run."))
@@ -205,7 +208,8 @@ PopulateFleet <- function(Fleet,
     CurrentYear = Stock@CurrentYear,
     Seasons = Stock@Seasons
   )
-  list(Stock@Ages, Stock@Length, Stock@Weight, Stock@Spatial@RelativeSize, Stock@nSim, Years, seed)
+  # maturity: relative (`isRel`) selectivity and retention Pars are scaled by maturity L50
+  list(Stock@Ages, Stock@Length, Stock@Weight, Stock@Maturity, Stock@Spatial@RelativeSize, Stock@nSim, Years, seed)
 }
 
 

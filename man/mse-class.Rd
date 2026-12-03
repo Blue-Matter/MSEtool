@@ -10,6 +10,12 @@ Evaluation. It extends \link[=timeseries-class]{timeseries} with the operating m
 management procedures, unfished reference states, biological reference
 points, and the historical time-series used to initialize the projections.
 }
+\details{
+The \code{mse} class inherits all time-series slots from \link[=timeseries-class]{timeseries},
+covering the projection period. See \link[=timeseries-class]{timeseries} for full slot
+descriptions including \code{Number}, \code{Biomass}, \code{Landings}, \code{Discards},
+\code{Effort}, and fishing mortality arrays.
+}
 \section{Slots}{
 
 \describe{
@@ -30,20 +36,17 @@ time-series of population and fishery dynamics used to initialize the MSE
 projections. Use \code{\link[=Hist]{Hist()}} to recover the complete \link[=hist-class]{hist} object,
 e.g. to pass to \code{\link[=Project]{Project()}} with additional management procedures.}
 
-\item{\code{PPD}}{List containing posterior predictive distribution outputs and
-diagnostics generated during the MSE.}
+\item{\code{PPD}}{Nested named list of the data passed to the MPs (posterior
+predicted data): by MP, then simulation, then stock complex, each a
+\link[=data-class]{data} object. The historical years are stored for the first MP
+only; use \code{\link[=PPD]{PPD()}} to extract complete data objects for every MP.}
 
 \item{\code{Log}}{\code{list}. Internal named list storing diagnostics, warnings, and
 assumptions recorded during processing. See \code{\link[=Log]{Log()}}. Not intended for
 direct user access.}
 
 \item{\code{Misc}}{Named list for carrying arbitrary additional objects alongside
-the MSE results.
-
-The \code{mse} class inherits all time-series slots from \link[=timeseries-class]{timeseries},
-covering the projection period. See \link[=timeseries-class]{timeseries} for full slot
-descriptions including \code{Number}, \code{Biomass}, \code{Landings}, \code{Discards},
-\code{Effort}, and fishing mortality arrays.}
+the MSE results.}
 }}
 
 \seealso{

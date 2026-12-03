@@ -16,11 +16,32 @@
     for (cx in seq_len(nC)) {
       var_cx <- max(pmax(var_s[Complexes[[cx]]], 0))
       cap_cx <- TruncSD * sqrt(var_cx)
-      if (is.finite(cap_cx) && cap_cx > 0)
+      if (is.finite(cap_cx))
         cap[fl, cx] <- cap_cx
     }
   }
   cap
+}
+
+# Historical mean log targeting of each complex, centred over each fleet's active complexes
+.GetLogDeltaCentreComplex <- function(Proj, sim, Complexes, active_complex) {
+  nF     <- nrow(active_complex)
+  centre <- matrix(0, nF, length(Complexes))
+  Mean   <- Proj@OM@StockTargeting@Mean  # [sim, stock, fleet]
+  if (is.null(Mean)) return(centre)
+
+  sim_m <- if (dim(Mean)[1] == 1L) 1L else sim
+  for (fl in seq_len(nF)) {
+    for (cx in seq_along(Complexes)) {
+      m <- Mean[sim_m, Complexes[[cx]], min(fl, dim(Mean)[3])]
+      m <- m[is.finite(m) & m > 0]
+      if (length(m)) centre[fl, cx] <- mean(log(m))
+    }
+    active <- active_complex[fl, ]
+    if (any(active))
+      centre[fl, active] <- centre[fl, active] - mean(centre[fl, active])
+  }
+  centre
 }
 
 .MaxUsefulEffort <- function(Proj, sim, TSIndex, headroom = 10) {
@@ -307,12 +328,34 @@
   active
 }
 
-.ExpandComplexDelta <- function(DeltaComplex, Complexes, StockNames) {
+# `Within` [nFleet x nStock]: each stock's share of its complex's weight
+.ExpandComplexDelta <- function(DeltaComplex, Complexes, StockNames, Within = NULL) {
   DeltaStock <- matrix(1, nrow(DeltaComplex), length(StockNames),
                        dimnames = list(rownames(DeltaComplex), StockNames))
   for (cx in seq_along(Complexes))
     DeltaStock[, Complexes[[cx]]] <- DeltaComplex[, cx]
+  if (!is.null(Within))
+    DeltaStock <- DeltaStock * Within
   DeltaStock
+}
+
+.GeoMeanPositive <- function(d) {
+  pos <- is.finite(d) & d > 0
+  if (any(pos)) exp(mean(log(d[pos]))) else 0
+}
+
+# Stock weights relative to the geometric mean of the positive weights in their complex
+.WithinComplexShare <- function(DeltaStock, Complexes) {
+  Within <- matrix(1, nrow(DeltaStock), ncol(DeltaStock), dimnames = dimnames(DeltaStock))
+  for (idx in Complexes) {
+    if (length(idx) == 1L) next
+    for (fl in seq_len(nrow(DeltaStock))) {
+      gm <- .GeoMeanPositive(DeltaStock[fl, idx])
+      if (gm > 0)
+        Within[fl, idx] <- pmax(DeltaStock[fl, idx], 0, na.rm = TRUE) / gm
+    }
+  }
+  Within
 }
 
 .PrepComplexTargetingState <- function(Proj, sim, TSIndex, Complexes, FleetNames,
@@ -333,29 +376,36 @@
     Delta_prev[, cx] <- if (length(stock_idx) == 1L) {
       Delta_prev_stock[, stock_idx]
     } else {
-      exp(rowMeans(log(pmax(Delta_prev_stock[, stock_idx, drop = FALSE], 1e-10))))
+      apply(Delta_prev_stock[, stock_idx, drop = FALSE], 1, .GeoMeanPositive)
     }
   }
   for (fl in seq_len(nFleet))
     Delta_prev[fl, !active_complex[fl, ]] <- 0
+  Within <- .WithinComplexShare(Delta_prev_stock, Complexes)
 
-  log_delta_cap  <- .GetLogDeltaCapComplex(Proj, sim, Complexes)
-  log_delta_prev <- .GetLogDeltaPrev(Delta_prev, active_complex, log_delta_cap)
+  log_delta_cap    <- .GetLogDeltaCapComplex(Proj, sim, Complexes)
+  log_delta_centre <- .GetLogDeltaCentreComplex(Proj, sim, Complexes, active_complex)
+  log_delta_prev   <- .GetLogDeltaPrev(Delta_prev, active_complex, log_delta_cap, log_delta_centre)
 
-  active_fleets       <- which(apply(active_complex, 1, any))
+  # fleets whose targeting of every active complex has zero historical variance hold their weights
+  free <- active_complex & log_delta_cap > 0
+  active_fleets       <- which(apply(free, 1, any))
   active_complex_list <- purrr::map(active_fleets, \(fl) which(active_complex[fl, ]))
 
   list(
     active_complex      = active_complex,
     Delta_prev          = Delta_prev,
+    Within              = Within,
     log_delta_prev      = log_delta_prev,
     log_delta_cap       = log_delta_cap,
+    log_delta_centre    = log_delta_centre,
     active_fleets       = active_fleets,
     active_complex_list = active_complex_list
   )
 }
 
-.GetLogDeltaPrev <- function(Delta_prev, active_stock, log_delta_cap = NULL) {
+.GetLogDeltaPrev <- function(Delta_prev, active_stock, log_delta_cap = NULL,
+                             log_delta_centre = NULL) {
 
   ld <- matrix(0, nrow(Delta_prev), ncol(Delta_prev))
   if (is.null(log_delta_cap))
@@ -364,11 +414,16 @@
   for (fl in seq_len(nrow(Delta_prev))) {
     active_s <- which(active_stock[fl, ])
     if (length(active_s) == 0L) next
-    lv    <- log(pmax(Delta_prev[fl, active_s], 1e-10))
-    cap_s <- log_delta_cap[fl, active_s]
-    ld[fl, active_s] <- pmin(pmax(lv - mean(lv), -cap_s), cap_s)
+    lv <- log(pmax(Delta_prev[fl, active_s], 1e-10))
+    ld[fl, active_s] <- .ClampLogDelta(lv - mean(lv), log_delta_cap[fl, active_s],
+                                       log_delta_centre[fl, active_s])
   }
   ld
+}
+
+.ClampLogDelta <- function(log_d, cap, centre = NULL) {
+  if (is.null(centre)) centre <- 0
+  pmin(pmax(log_d, centre - cap), centre + cap)
 }
 
 .CheckComplexTACAttainment <- function(Proj, sim, TSIndex, Year, Effort_final, Delta_final,

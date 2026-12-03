@@ -81,13 +81,16 @@ RelRecFun(x) <- value
 SRR(x) <- value
 }
 \arguments{
-\item{Pars}{\code{list}. Named list containing the steepness parameter for the
+\item{Pars}{\code{list}. Named list containing the parameters for the
 chosen SRR model. \code{R0} is never placed in \code{Pars} — it has its own
 dedicated slot. The required name depends on \code{Model}:
 \itemize{
 \item \code{BevertonHolt}: \code{list(h = ...)} where \verb{0.2 < h < 1}.
 \item \code{Ricker}: \code{list(hR = ...)}.
-\item \code{HockeyStick}: \code{list(Shinge = ...)} where \verb{0 < Shinge <= 1}.
+\item \code{HockeyStick}: \code{list(Shinge = ...)} where \verb{0 < Shinge <= 1}, and
+optionally \code{gamma >= 0} (smoothing; default 0).
+\item \code{SurvivalSRR}: \code{list(zfrac = ..., Beta = ...)} where \verb{0 <= zfrac <= 1}
+and \code{Beta > 0} (default 1). See \code{\link[=SRRModels]{SRRModels()}}.
 \code{BevertonHolt} and \code{Ricker} also accept \code{list(alpha = ..., beta = ...)}
 (see \code{\link[=SRRSteepness]{SRRSteepness()}}), in which case \code{R0} must be \code{NULL}. During
 \code{\link[=Populate]{Populate()}} these are converted to steepness and \code{R0} using the
@@ -119,13 +122,17 @@ simulation. When \code{nSim = 2}, it is one value per simulation instead.
 regime shift in carrying capacity. See \link[=srr-class]{srr} for how this
 differs from a constant \code{R0}.
 Interpreted in units of \code{Units}. Must be \code{NULL} when \code{Pars} contains
-\code{alpha} and \code{beta}. Default \code{NULL}.
+\code{alpha} and \code{beta}, in which case it is calculated from them. Otherwise,
+when \code{NULL}, \code{1000} is used and recorded as an assumption in the OM log.
+Default \code{NULL}.
 }}
 
 \item{SD}{\code{numeric} or \code{NULL}. Log-space standard deviation of recruitment
 deviations. Follows the same length conventions as \code{R0}. Fixed across
-years. When \code{NULL},
-recruitment is deterministic (no process error). Default \code{NULL}.}
+years. When \code{NULL}, it is calculated from \code{RecDevHist} and \code{RecDevProj}
+if both are fully supplied, or taken from the \code{SPFrom} source when this
+stock shares its source's SRR (\code{ShareSPFrom}); otherwise \code{0.4} is used,
+with a warning. Set \code{SD = 0} for deterministic recruitment. Default \code{NULL}.}
 
 \item{AC}{\code{numeric} or \code{NULL}. Lag-1 autocorrelation of log-space
 recruitment deviations. Follows the same length conventions as \code{R0}.
@@ -144,8 +151,10 @@ each source and do not scale recruitment, which is set by \code{R0}. See
 \code{NULL}.}
 
 \item{ShareSPFrom}{\code{logical(1)}. When \code{SPFrom} names a single other stock,
-copy that stock's \code{Pars}, \code{SD}, \code{AC}, and recruitment deviations into this
-stock during \code{\link[=Populate]{Populate()}} (a user-supplied \code{RecDevHist} is kept). Set to
+or the stock belongs to a shared spawning population (see \link[=srr-class]{srr}),
+copy the source stock's \code{Pars}, \code{SD}, \code{AC}, and recruitment deviations into this
+stock during \code{\link[=Populate]{Populate()}} (the supplied values of this stock's
+\code{RecDevHist} are kept; its \code{NA} years take the source's values). Set to
 \code{FALSE} for an independent stock-recruitment curve and recruitment
 deviations. See \link[=srr-class]{srr}. Default \code{TRUE}.}
 
@@ -316,6 +325,15 @@ recruitment deviations:
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{# Sink population with its own steepness and recruitment variability
 srr_sink <- SRR(Pars = list(h = 0.5), R0 = 200, SD = 0.6,
                 SPFrom = "Source", ShareSPFrom = FALSE)
+}\if{html}{\out{</div>}}
+
+Stocks that recruit from the same blend, where every stock in the blend
+recruits from it, form a shared spawning population, e.g. the two sexes of a
+hermaphroditic species with both sexes in the spawning output. The second
+stock shares the first stock's stock-recruitment parameters and deviations:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{srr_f <- SRR(Pars = list(h = 0.8), R0 = 900, SPFrom = c(Female = 1, Male = 1))
+srr_m <- SRR(Pars = list(h = 0.8), R0 = 100, SPFrom = c(Female = 1, Male = 1))
 }\if{html}{\out{</div>}}
 }
 

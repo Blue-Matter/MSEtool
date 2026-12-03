@@ -102,7 +102,7 @@ computations are performed.
 # Default settings
 SimControl()
 
-# Skip MSY reference points and reference yield calculations
+# Skip MSY reference points
 SimControl(MSYRefs = FALSE)
 
 # Calculate reference yield based on landings

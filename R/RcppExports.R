@@ -261,7 +261,11 @@ Ricker_cpp <- function(S, S0, R0, hR) {
     .Call(`_MSEtool_Ricker_cpp`, S, S0, R0, hR)
 }
 
-HockeyStick_cpp <- function(S, S0, R0, Shinge) {
-    .Call(`_MSEtool_HockeyStick_cpp`, S, S0, R0, Shinge)
+HockeyStick_cpp <- function(S, S0, R0, Shinge, gamma = 0.0) {
+    .Call(`_MSEtool_HockeyStick_cpp`, S, S0, R0, Shinge, gamma)
+}
+
+SurvivalSRR_cpp <- function(S, S0, R0, zfrac, Beta, RecFrac) {
+    .Call(`_MSEtool_SurvivalSRR_cpp`, S, S0, R0, zfrac, Beta, RecFrac)
 }
 

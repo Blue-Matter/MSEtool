@@ -57,9 +57,13 @@
 #' For a stock whose recruitment comes from a single other stock's spawning
 #' production (`SRR@SPFrom`), `Fx%SPR`, `Fcrash`, `SPRcrash`, and `Fmed` are
 #' those of the source stock, the spawning population that drives its
-#' recruitment. For a stock whose `SPFrom` is a weighted blend of several
-#' stocks, `Fx%SPR` uses the blended spawning potential ratio and `Fcrash`,
-#' `SPRcrash`, and `Fmed` are `NA`.
+#' recruitment. Stocks that recruit from the same weighted blend of their own
+#' spawning production (a shared spawning population, e.g. the two sexes of a
+#' hermaphroditic species with both sexes in the spawning output) have the
+#' spawning potential ratio of the whole population and share its `Fx%SPR`,
+#' `Fcrash`, `SPRcrash`, and `Fmed`. For any other stock whose `SPFrom` is a
+#' weighted blend of several stocks, `Fx%SPR` uses the blended spawning
+#' potential ratio and `Fcrash`, `SPRcrash`, and `Fmed` are `NA`.
 #'
 #' The per-recruit calculations have no spatial structure: the population is
 #' treated as a single unit, without areas or movement. In a multi-area
@@ -128,9 +132,18 @@ CalcRefPoints <- function(Hist,
   Phi0Ref <- ExtendSims(Phi0Ref, nSim_)
   Alpha   <- ArrayDivide(CR, .BroadcastTo(Phi0Ref, CR))
 
+  # shared spawning population: own recruits per unit of population spawning production
+  Shared <- .SharedSPFromStocks(Hist@OM)
+  if (any(Shared)) {
+    Phi0 <- .BroadcastTo(.BroadcastTo(Phi0Ref, DropDimension(SPR, 'F', warn = FALSE)), SPR)
+    RPSPop <- (1 / ArrayMultiply(SPR, Phi0)) |>
+      .Aperm(names(dimnames(RPS)))
+    RPS <- .ReplaceStocks(RPS, RPSPop, names(Shared)[Shared])
+  }
+
   CrashRes <- .CalcFcrash(RPS, SPR, Fgrid, Alpha)
 
-  MedTarget <- .MedianReplacement(Hist) |> ExtendSims(nSim_)
+  MedTarget <- .MedianReplacement(Hist, Shared) |> ExtendSims(nSim_)
   FMed <- .ApplyOverF(RPS, Fgrid, .Interp1,
                         target = .BroadcastTo(MedTarget, RPS |> DropDimension('F', warn = FALSE)))
 
@@ -184,7 +197,8 @@ CalcRefPoints <- function(Hist,
 }
 
 # Recruitment-based reference points of a stock recruiting from another stock's
-# spawning production are those of its source; NA for weighted blends
+# spawning production are those of its source; a shared spawning population
+# keeps its own; NA for other weighted blends
 .SpawningSourceRefPoint <- function(Arr, OM) {
   StockNames <- StockNames(OM)
   if (length(StockNames) < 2) return(Arr)
@@ -192,9 +206,10 @@ CalcRefPoints <- function(Hist,
   Perm <- .Aperm(Arr, c('Stock', setdiff(DimNames, 'Stock')))
   Mat  <- matrix(Perm, nrow = dim(Perm)[1])
   Src  <- Mat
+  Shared <- .SharedSPFromStocks(OM)
   for (i in seq_along(StockNames)) {
     w <- .ResolveSPFromWeights(OM@Stock[[i]]@SRR@SPFrom, StockNames, i)
-    if (length(w$from) == 1L && w$from == i) next
+    if ((length(w$from) == 1L && w$from == i) || Shared[i]) next
     Mat[i, ] <- if (length(w$from) == 1L) Src[w$from, ] else NA_real_
   }
   Perm[] <- Mat
@@ -269,6 +284,19 @@ CalcRefPoints <- function(Hist,
   }) |> List2Array('Stock', pos = 2)
 }
 
+# `Arr` with the values of `Stocks` taken from `New` (same dimensions)
+.ReplaceStocks <- function(Arr, New, Stocks) {
+  DimNames <- names(dimnames(Arr))
+  Order <- c('Stock', setdiff(DimNames, 'Stock'))
+  Out  <- .Aperm(Arr, Order)
+  Mat  <- matrix(Out, nrow = dim(Out)[1])
+  NewM <- matrix(.Aperm(New, Order), nrow = dim(Out)[1])
+  Ind  <- match(Stocks, dimnames(Out)$Stock)
+  Mat[Ind, ] <- NewM[Ind, ]
+  Out[] <- Mat
+  .Aperm(Out, DimNames)
+}
+
 .CalcFcrash <- function(RPS, SPR, Fgrid, Alpha) {
   Fdim <- which(names(dimnames(RPS)) == 'F')
   perm <- c(setdiff(seq_along(dim(RPS)), Fdim), Fdim)
@@ -306,9 +334,12 @@ CalcRefPoints <- function(Hist,
   )
 }
 
-.MedianReplacement <- function(Hist) {
+# spawners are the population's spawning production for a shared spawning population
+.MedianReplacement <- function(Hist, Shared = NULL) {
   HistYears <- Years(Hist@OM, 'Historical')
   SSB <- Hist@SBiomass
+  if (any(Shared))
+    SSB <- .ReplaceStocks(SSB, .Aperm(Hist@SProduction, names(dimnames(SSB))), names(Shared)[Shared])
 
   purrr::map(seq_along(Hist@OM@Stock), \(st) {
     AgeInd <- which.min(Hist@OM@Stock[[st]]@Ages@Classes)

@@ -57,9 +57,8 @@ the \code{Discards} equivalent), summed over stocks and areas within complex
 The expected shifted composition is computed directly from \code{Shift}
 (\verb{Hist@OM@Obs[[i]][[fleet]]@<type>@Shift}) as
 \eqn{q_b' = q_b \exp(\mathrm{Shift}_b) / \sum_b q_b \exp(\mathrm{Shift}_b)}.
-This is the mean of the Dirichlet concentration vector used to generate
-the observed draw (\code{ESS} and \code{Theta} scale the concentration but cancel
-out of its mean, so they don't affect this curve).
+This is the expected composition of the observed draw (\code{ESS} and \code{Theta}
+set its variance, not its mean).
 
 The observed composition is the corresponding slot of
 \code{Hist@Data[[sim]][[i]]}, i.e. the actual noisy Dirichlet-Multinomial draw,

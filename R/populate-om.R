@@ -88,13 +88,14 @@ PopulateOM <- function(OM,
   StockListRaw <- if (inherits(OM@Stock, 'stock')) list(OM@Stock) else OM@Stock
   auto_proj <- purrr::map_lgl(StockListRaw, \(st) EmptyObject(st@SRR@RecDevProj))
 
-  OM <- OM |>
+  Caught <- .CollectWarnings(OM |>
     .PopulateStockList(silent = silent, force = force) |>
     .GenerateMultiStockRecDevs(overwrite = auto_proj, silent = silent) |>
     .PopulateFleetList(silent = silent, force = force) |>
     .PopulateComplexes() |>
     .PopulateImpList(silent = silent) |>
     .ProcessData() |>
+    .CheckDataAgeBins() |>
     .PopulateObsList(silent = silent) |>
     .ProcessDataNames() |>
     .UpdateSPFrom() |>
@@ -102,7 +103,8 @@ PopulateOM <- function(OM,
     .ShareSPFromSRR() |>
     .PopulateHerm(silent = silent) |>
     .CheckAlphaBetaSRR() |>
-    .RepairSimDimnames()
+    .RepairSimDimnames())
+  OM <- .LogWarnings(Caught$Value, Caught$Warnings, name = 'PopulateOM', Entries = Caught$Entries)
 
   .CheckOMReady(OM)
 
@@ -130,6 +132,9 @@ PopulateOM <- function(OM,
 }
 
 .FleetSeed <- function(OM, st, fl) paste(OM@Seed %||% 101, 'Fleet', st, fl, sep = '_')
+
+# shared across stocks, so one effort specification gives the same effort for every stock
+.FleetEffortSeed <- function(OM, fl) .SubSeed(paste(OM@Seed %||% 101, 'Fleet', fl, sep = '_'), 'Effort')
 
 .RefreshFleetDigests <- function(OM) {
   if (is.null(OM@Fleet) || !inherits(OM@Fleet, "StockFleetList")) return(OM)
@@ -187,25 +192,75 @@ PopulateOM <- function(OM,
   OM
 }
 
+# age compositions in OM@Data: classes must be ages of the element's stocks
+.CheckDataAgeBins <- function(OM) {
+  if (is.null(OM@Data)) return(OM)
+  StockNms <- StockNames(OM)
+  for (i in seq_along(OM@Data)) {
+    Data <- OM@Data[[i]]
+    if (!isS4(Data) || i > length(OM@Complexes)) next
+    Complex <- names(OM@Complexes)[i]
+    Stocks  <- OM@Complexes[[i]]
+    for (sl in c("LandingsAtAge", "DiscardsAtAge", "SurveyAtAge")) {
+      x <- slot(Data, sl)
+      for (el in names(.SlotElements(x, Complex))) {
+        cd <- .SlotElements(x, Complex)[[el]]
+        if (EmptyObject(cd) || is.null(cd@Value)) next
+        Where <- paste0("OM@Data[[", i, "]]@", sl, if (is.list(x)) paste0("[[\"", el, "\"]]"))
+        Ages  <- unique(unlist(lapply(.ElementStocks(el, Complex, StockNms, Stocks), \(st)
+          OM@Stock[[st]]@Ages@Classes)))
+        .CheckCompAgeBins(.AgeCompArray(cd), Ages, Where)
+      }
+    }
+  }
+  OM
+}
+
+.CheckCompAgeBins <- function(Value, Ages, Where) {
+  Classes <- as.numeric(dimnames(Value)[[3]])
+  Bad <- Classes[!vapply(Classes, \(a) any(abs(a - Ages) < 1e-6), logical(1))]
+  if (length(Bad))
+    cli::cli_abort(c(
+      "x" = "{.code {Where}} has age class{?es} {.val {Bad}} that {?is/are} not in {.code Ages@Classes} of the stock.",
+      "i" = "Age compositions with classes other than the operating model's ages are not currently supported."
+    ), call = NULL)
+}
+
 .ProcessDataNames <- function(OM) {
   if (is.null(OM@Data)) return(OM)
-  FleetNms  <- FleetNames(OM)
+  FleetNms   <- FleetNames(OM)
+  StockNms   <- StockNames(OM)
+  Complexes  <- OM@Complexes
+  CompSlots  <- c("LandingsAtAge", "DiscardsAtAge", "LandingsAtSize", "DiscardsAtSize",
+                  "SurveyAtAge", "SurveyAtSize")
 
   # CPUE/Survey names and rows are resolved by .AlignIndicesData() during conditioning
   for (i in seq_along(OM@Data)) {
     Data <- OM@Data[[i]]
     if (!isS4(Data)) next
-    Slots <- c("Effort", "Landings", "Discards", "LandingsAtAge", "DiscardsAtAge",
-               "LandingsAtSize", "DiscardsAtSize")
-    HasValue <- vapply(Slots, \(sl) !is.null(slot(Data, sl)@Value), logical(1))
+    Complex <- names(Complexes)[i] %||% names(OM@Data)[i]
+    Stocks  <- StockNms[Complexes[[i]] %||% seq_along(StockNms)]
+    Slots   <- c("Effort", "Landings", "Discards", CompSlots)
+    HasValue <- vapply(Slots, \(sl)
+      any(purrr::map_lgl(.SlotElements(slot(Data, sl), Complex), \(x) !is.null(x@Value))), logical(1))
     if (any(HasValue) && !length(Data@Years))
       cli::cli_abort(c(
         "x" = "{.code OM@Data[[{i}]]@Years} is not set.",
         "i" = "Set {.code Years} in {.fn Data} to the calendar years covered by the data."
       ))
     .CheckDataYearsComplete(Data@Years, Years(OM, 'H'), i)
-    for (sl in Slots[HasValue])
-      slot(Data, sl) <- .ResolveDataNames(slot(Data, sl), Data@Years, FleetNms, sl, i)
+    for (sl in Slots[HasValue]) {
+      x <- slot(Data, sl)
+      .CheckSlotElements(x, Complex, Stocks, paste0("OM@Data[[", i, "]]@", sl))
+      Valid   <- if (startsWith(sl, "Survey")) NULL else FleetNms
+      Resolve <- function(obj, el) {
+        Where <- if (is.null(el)) sl else paste0(sl, "[[\"", el, "\"]]")
+        .ResolveDataNames(obj, Data@Years, Valid, Where, i, AllNames = !sl %in% CompSlots && !is.list(x))
+      }
+      slot(Data, sl) <- if (is.list(x)) purrr::imap(x, Resolve) else Resolve(x, NULL)
+      if (sl %in% c("Landings", "Discards"))
+        .CheckOneLevel(slot(Data, sl), Complex, paste0("OM@Data[[", i, "]]@", sl))
+    }
     OM@Data[[i]] <- Data
   }
   OM
@@ -225,7 +280,7 @@ PopulateOM <- function(OM,
   invisible(TRUE)
 }
 
-.ResolveDataNames <- function(obj, Years, FleetNms, slotName, i) {
+.ResolveDataNames <- function(obj, Years, FleetNms, slotName, i, AllNames = TRUE) {
   if (is.null(obj@Value)) return(obj)
   Where    <- paste0("OM@Data[[", i, "]]@", slotName)
   Value    <- .AddDataYearDimnames(obj@Value, Years, paste0(Where, "@Value"))
@@ -233,7 +288,7 @@ PopulateOM <- function(OM,
   ColNames <- dimnames(Value)[[2]]
 
   Name <- obj@Name %||% ColNames
-  if (is.null(Name) && nCol == length(FleetNms)) Name <- FleetNms
+  if (is.null(Name) && !is.null(FleetNms) && nCol == length(FleetNms)) Name <- FleetNms
   if (is.null(Name))
     cli::cli_abort("{.code {Where}} has no names: set {.code {Where}@Name} or the column names of {.code {Where}@Value}.")
   if (length(Name) != nCol)
@@ -246,6 +301,12 @@ PopulateOM <- function(OM,
   if (anyDuplicated(Name))
     cli::cli_abort("{.code {Where}@Name} has duplicated name{?s} {.val {unique(Name[duplicated(Name)])}}.")
 
+  if (is.null(FleetNms)) {
+    obj@Name <- Name
+    dimnames(Value)[[2]] <- Name
+    obj@Value <- Value
+    return(obj)
+  }
   Unknown <- setdiff(Name, FleetNms)
   if (length(Unknown))
     cli::cli_abort(c(
@@ -253,12 +314,12 @@ PopulateOM <- function(OM,
       "i" = "Fleet names: {.val {FleetNms}}."
     ))
   Missing <- setdiff(FleetNms, Name)
-  if (length(Missing))
+  if (AllNames && length(Missing))
     cli::cli_abort(c(
       "x" = "{.code {Where}} has no column for fleet{?s} {.val {Missing}}.",
       "i" = "Supply a column for every fleet in {.code FleetNames(OM)}, with {.code NA} where there are no data."
     ))
-  ord <- match(FleetNms, Name)
+  ord <- match(intersect(FleetNms, Name), Name)
 
   # projection reads fleet columns by position, so store them in FleetNames(OM) order
   obj@Name <- Name[ord]
@@ -344,7 +405,8 @@ PopulateOM <- function(OM,
   if (show) cli::cli_progress_done()
 
   OM@Stock <- StockList
-  .LogUnusedRandom(OM)
+  OM <- .LogUnusedRandom(OM)
+  .LogDefaultR0(OM)
 }
 
 
@@ -463,7 +525,8 @@ PopulateOM <- function(OM,
         force  = force,
         WeightFallback = WeightFallback,
         ExtendedLength = ExtendedLength,
-        ExtendedWeight = ExtendedWeight
+        ExtendedWeight = ExtendedWeight,
+        EffortSeed = .FleetEffortSeed(OM, fl)
       )
       
       # extract warning logs - only selectivity for now
@@ -724,18 +787,24 @@ PopulateOM <- function(OM,
     nObs                 <- length(obs_names)
     ObsList[[st]]        <- vector("list", nObs)
     names(ObsList[[st]]) <- obs_names
-    AgeClasses           <- OM@Stock[[st]]@Ages@Classes
-    
+    Stocks               <- Complexes[[st]]
+    ElStocks             <- stats::setNames(c(Stocks[1], Stocks),
+                                            c(ComplexNames[st], StockNames(OM)[Stocks]))
+    AgeClasses           <- purrr::map(ElStocks, \(s) OM@Stock[[s]]@Ages@Classes)
+
     for (fl in seq_len(nObs)) {
       .SetSeed(paste(OM@Seed %||% 101, 'Obs', st, fl, sep = '_'))
-      
-      # Fleet obs use fleet-specific size classes; survey obs use NULL
-      SizeClasses <- if (fl <= nFleet) {
-        OM@Fleet[[st]][[fl]]@Selectivity@Classes
-      } else {
-        NULL
-      }
-      
+
+      # Fleet obs use fleet-specific size classes; survey obs use the stock's length classes
+      SizeClasses <- purrr::map(ElStocks, \(s) {
+        if (fl <= nFleet) OM@Fleet[[s]][[fl]]@Selectivity@Classes else OM@Stock[[s]]@Length@Classes
+      })
+
+      for (sl in c("Landings", "Discards", "CPUE", "Survey", "LandingsAtAge", "DiscardsAtAge",
+                   "LandingsAtSize", "DiscardsAtSize", "SurveyAtAge", "SurveyAtSize"))
+        .CheckSlotElements(slot(OM@Obs[[st]][[fl]], sl), ComplexNames[st], names(ElStocks)[-1],
+                           paste0("OM@Obs[[", st, "]][[\"", obs_names[fl], "\"]]@", sl))
+
       nm <- cli::format_inline("Complex {.val {ComplexNames[st]}}, obs {.val {obs_names[fl]}}")
       ObsList[[st]][[fl]] <- .SafePopulate(\() PopulateObs(
         Obs       = OM@Obs[[st]][[fl]],
@@ -743,13 +812,31 @@ PopulateOM <- function(OM,
         ProjYears = Years(OM, "P"),
         nSim      = OM@nSim,
         AgeBins   = AgeClasses,
-        SizeBins  = SizeClasses
+        SizeBins  = SizeClasses,
+        CompBins  = .DataCompBins(OM, st, obs_names[fl], AgeClasses, SizeClasses)
       ), "Obs", nm)
     }
   }
   
   OM@Obs <- ObsList
   OM
+}
+
+# bins of each composition slot for fleet or survey `Name` in complex `st`, by
+# element: those of `OM@Data` when it holds compositions of `Name`, otherwise
+# the OM classes
+.DataCompBins <- function(OM, st, Name, AgeClasses, SizeClasses) {
+  Data    <- if (length(OM@Data) >= st) OM@Data[[st]]
+  Complex <- names(OM@Complexes)[st]
+  purrr::map(stats::setNames(nm = .CompObsSlots), \(type) {
+    Default <- if (endsWith(type, "AtAge")) AgeClasses else SizeClasses
+    DataEls <- if (inherits(Data, "data")) .SlotElements(slot(Data, type), Complex) else list()
+    purrr::imap(Default, \(def, el) {
+      cd <- DataEls[[el]]
+      if (is.null(cd) || EmptyObject(cd) || !Name %in% .ResolveFleetNames(cd)) return(def)
+      .CompClasses(cd, Name) %||% def
+    })
+  })
 }
 
 .UpdateSPFrom <- function(OM) {
@@ -796,6 +883,31 @@ PopulateOM <- function(OM,
   length(w$from) == 1L && identical(w$from, selfIndex)
 }
 
+.SPFromKey <- function(w) {
+  o <- order(w$from)
+  paste(w$from[o], signif(w$weight[o], 10), collapse = ';')
+}
+
+# Shared spawning population: stocks recruiting from an identical blend whose
+# sources all recruit from that blend. Index of the population's first stock
+# for each member, NA for other stocks
+.SharedSPFromRef <- function(SPFromList) {
+  Key <- purrr::map_chr(SPFromList, .SPFromKey)
+  purrr::map_int(seq_along(SPFromList), \(i) {
+    Src <- sort(SPFromList[[i]]$from)
+    if (length(Src) < 2L || anyNA(Src) || any(Src > length(Key)) || any(Key[Src] != Key[i]))
+      return(NA_integer_)
+    as.integer(Src[1])
+  })
+}
+
+.SharedSPFromStocks <- function(OM) {
+  stockNames <- StockNames(OM)
+  SPFrom <- purrr::map(seq_along(stockNames), \(i)
+    .ResolveSPFromWeights(OM@Stock[[i]]@SRR@SPFrom, stockNames, i))
+  stats::setNames(!is.na(.SharedSPFromRef(SPFrom)), stockNames)
+}
+
 .SPFromConnectedGroups <- function(OM) {
   stockNames <- StockNames(OM)
   n <- nStock(OM)
@@ -827,6 +939,10 @@ PopulateOM <- function(OM,
 .ValidateSPFrom <- function(OM) {
   stocknames <- StockNames(OM)
   nStockOM   <- length(stocknames)
+  # weights of a shared spawning population set only the scale of its spawning output
+  SharedRef  <- purrr::map(seq_len(nStockOM), \(i)
+    .ResolveSPFromWeights(OM@Stock[[i]]@SRR@SPFrom, stocknames, i)) |>
+    .SharedSPFromRef()
 
   for (i in seq_len(nStockOM)) {
     st     <- stocknames[i]
@@ -868,17 +984,18 @@ PopulateOM <- function(OM,
     for (src in w$from) {
       if (src == i) next
       srcSPFrom <- OM@Stock[[src]]@SRR@SPFrom
-      if (!.IsSPFromSelfOnly(srcSPFrom, src, stocknames)) {
+      SameBlend <- identical(.SPFromKey(.ResolveSPFromWeights(srcSPFrom, stocknames, src)), .SPFromKey(w))
+      if (!.IsSPFromSelfOnly(srcSPFrom, src, stocknames) && !SameBlend) {
         srcOfSrc <- .ResolveSPFromWeights(srcSPFrom, stocknames, src)$from[1]
         cli::cli_abort(c(
           "x" = "{.var SRR@SPFrom} only supports one-hop sourcing, but {.val {st}} -> {.val {stocknames[src]}} -> {.val {stocknames[srcOfSrc]}} is a longer chain (or a cycle).",
-          "i" = "Stock {.val {stocknames[src]}} must not itself have a non-self {.field SPFrom}."
+          "i" = "Stock {.val {stocknames[src]}} must recruit from itself or from the same {.field SPFrom} blend as {.val {st}}."
         ))
       }
     }
 
     wsum <- sum(w$weight)
-    if (abs(wsum - 1) > 1e-8)
+    if (abs(wsum - 1) > 1e-8 && is.na(SharedRef[i]))
       OM <- .CaptureLog(
         OM,
         string = cli::format_inline(
@@ -890,19 +1007,23 @@ PopulateOM <- function(OM,
   OM
 }
 
-# Copy a single SPFrom source's SRR parameters and recruitment deviations into
-# the dependent stock when SRR@ShareSPFrom is TRUE
+# Copy the SRR parameters and recruitment deviations of a single SPFrom source,
+# or of the first stock of a shared spawning population, into the stock when
+# SRR@ShareSPFrom is TRUE
 .ShareSPFromSRR <- function(OM) {
   if (nStock(OM) < 2) return(OM)
   stockNames <- StockNames(OM)
+  SharedRef  <- purrr::map(seq_len(nStock(OM)), \(i)
+    .ResolveSPFromWeights(OM@Stock[[i]]@SRR@SPFrom, stockNames, i)) |>
+    .SharedSPFromRef()
 
   for (i in seq_len(nStock(OM))) {
     SRR <- OM@Stock[[i]]@SRR
     if (!isTRUE(SRR@ShareSPFrom)) next
     w <- .ResolveSPFromWeights(SRR@SPFrom, stockNames, i)
-    if (length(w$from) != 1L || w$from == i) next
+    k <- if (length(w$from) == 1L) w$from else SharedRef[i]
+    if (is.na(k) || k == i) next
 
-    k   <- w$from
     Src <- OM@Stock[[k]]@SRR
     st  <- stockNames[i]
     src <- stockNames[k]
@@ -926,16 +1047,29 @@ PopulateOM <- function(OM,
     New@RecDevInit <- Src@RecDevInit
     New@RecDevProj <- Src@RecDevProj
     if (ShareHist) New@RecDevHist <- Src@RecDevHist
+    GenHist <- !ShareHist && any(SRR@Misc$RecDevHistNA)
+    if (GenHist) {
+      nSimDev <- max(nrow(New@RecDevHist), nrow(Src@RecDevHist))
+      New@RecDevHist <- ExtendSims(New@RecDevHist, nSimDev)
+      New@RecDevHist[, SRR@Misc$RecDevHistNA] <-
+        ExtendSims(Src@RecDevHist, nSimDev)[, SRR@Misc$RecDevHistNA, drop = FALSE]
+    }
 
     if (identical(New, SRR)) next
+    # copied values are derived: reset to this stock's own inputs and copied
+    # again on re-population (e.g. not kept if ShareSPFrom is later FALSE)
+    New <- .MarkCopied(New, SRR, c('Pars', 'SD', 'AC', 'RecDevInit', 'RecDevProj',
+                                   if (ShareHist || GenHist) 'RecDevHist'))
     OM@Stock[[i]]@SRR <- New
-    OM <- .CaptureLog(
-      OM,
-      string = cli::format_inline(
-        "Stock {.val {st}} uses the stock-recruitment parameters and {if (ShareHist) 'recruitment deviations' else 'initial and projection recruitment deviations'} of {.val {src}} ({.field SRR@ShareSPFrom})."),
-      name = 'ShareSPFrom',
-      type = 'assumption'
-    )
+    Shared <- if (ShareHist) 'recruitment deviations' else if (GenHist)
+      'initial, projection, and unsupplied historical recruitment deviations' else
+      'initial and projection recruitment deviations'
+    Msg <- cli::format_inline(
+      "Stock {.val {st}} uses the stock-recruitment parameters and {Shared} of {.val {src}} ({.field SRR@ShareSPFrom}).")
+    # copied again on each population: log once
+    Logged <- purrr::map_chr(OM@Log$assumption %||% list(), .LogEntryMessage)
+    if (!Msg %in% Logged && !isTRUE(SRR@Misc$ShareSPFromImported))
+      OM <- .CaptureLog(OM, string = Msg, name = 'ShareSPFrom', type = 'assumption')
   }
 
   for (i in seq_len(nStock(OM))) {

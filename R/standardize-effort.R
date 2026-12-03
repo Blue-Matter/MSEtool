@@ -166,7 +166,7 @@ StandardizeEffort <- function(OM,
       STarget@Mean[,,fl] <- 1
       dd <- dim(STarget@Covariance)
       for (i in seq_len(dd[1])) {
-        STarget@Covariance[i,,,fl] <- diag(1, n_stock, n_stock)
+        STarget@Covariance[i,,,fl] <- matrix(0, n_stock, n_stock)
       }
       STarget@Targeting[,,fl,] <- 1
       

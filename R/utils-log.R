@@ -2,11 +2,7 @@
 #' Display Log Messages
 #'
 #' Prints any messages stored in the `Log` slot of an S4 object to the
-#' console using `cli` formatting. Messages are grouped into assumption,
-#' warning, and error sections; within each section, entries are further
-#' grouped by the name of the function that recorded them. Identical messages
-#' recorded for several MPs, years, or simulations are printed once, with the
-#' MPs, years, and simulations listed after the message.
+#' console.
 #'
 #' Log entries fall into three types:
 #' \itemize{
@@ -184,6 +180,45 @@ Log <- function(object, type = NULL) {
   }
 
   object
+}
+
+# classed warnings from .ConvergenceWarning() are kept as Log entries with their own name and sims
+.CollectWarnings <- function(expr) {
+  Warnings <- character(0)
+  Entries <- list()
+  Value <- withCallingHandlers(expr, warning = function(w) {
+    Msg <- cli::ansi_strip(conditionMessage(w))
+    if (inherits(w, 'MSEtool_convergence')) {
+      Entries[[length(Entries) + 1L]] <<- .NewLogEntry(Msg, name = w$log_name, sim = w$log_sim)
+    } else {
+      Warnings <<- c(Warnings, Msg)
+    }
+    invokeRestart("muffleWarning")
+  })
+  list(Value = Value, Warnings = unique(Warnings), Entries = unique(Entries))
+}
+
+.LogWarnings <- function(object, Warnings, name = '', Entries = NULL, ...) {
+  for (w in Warnings)
+    object <- .CaptureLog(object, w, name = name, type = 'warning', ...)
+  if (length(Entries))
+    object@Log$warning <- c(object@Log$warning, Entries)
+  object
+}
+
+# solver non-convergence for simulations `sim`; recorded in the Log when raised inside Simulate()
+.ConvergenceWarning <- function(message, name, sim, .envir = parent.frame()) {
+  cli::cli_warn(message, class = 'MSEtool_convergence', log_name = name, log_sim = sim, .envir = .envir)
+}
+
+# convergence warnings from a search are dropped; only the reported solution is logged
+.MuffleConvergence <- function(expr) {
+  withCallingHandlers(expr, MSEtool_convergence = \(w) invokeRestart('muffleWarning'))
+}
+
+# simulation numbers of the first (Sim) dimension of `arr`
+.SimNumbers <- function(arr) {
+  as.integer(dimnames(arr)[[1]] %||% seq_len(dim(arr)[1]))
 }
 
 .CheckLog <- function(object, cls = 'Hist') {

@@ -271,7 +271,7 @@ setValidity("catchobs", function(object) {
 #'   [IndicesObs()].
 #' @slot Stats `data.frame` or `NULL`. Residual statistics computed during
 #'   conditioning by [CalcResidualStats()]. Contains columns `Sim`, `AC`
-#'   (weighted lag-1 autocorrelation), `SD` (standard deviation), and
+#'   (lag-1 autocorrelation), `SD` (standard deviation), and
 #'   `NA_Season` (a list-column of seasons with no observations). Populated
 #'   internally; not set by the user.
 #' @slot Misc `list`. Miscellaneous additional objects. When `Beta` is
@@ -359,37 +359,41 @@ setValidity("indicesobs", function(object) {
 #'   `NULL` (default) suppresses composition data generation for this data
 #'   type; [EmptyObject()] returns `TRUE` when `SampleSize` is `NULL`.
 #'
-#' @slot ESS `numeric` or `NULL`. Effective sample size, which scales the
-#'   Dirichlet-Multinomial concentration vector and therefore controls
-#'   stochastic variability in the composition draw independently of
-#'   `SampleSize`. Accepted input forms are the same as for `SampleSize`; see
-#'   [CompObs()]. After population, stored as a named `[nSim x nYear]` array.
-#'   `NULL` (default) uses `SampleSize` as the effective sample size.
+#' @slot ESS `numeric` or `NULL`. Effective sample size: the generated
+#'   proportions have the variance of a multinomial sample of `ESS` fish.
+#'   Accepted input forms are the same as for `SampleSize`; see [CompObs()].
+#'   After population, stored as a named `[nSim x nYear]` array. `NULL`
+#'   (default) uses `SampleSize`, giving a multinomial sample.
 #'
-#' @slot Theta `numeric` or `NULL`. Dirichlet-Multinomial dispersion parameter
-#'   in `(0, 1]`. Values less than 1 produce overdispersed compositions
-#'   relative to a standard multinomial; `Theta = 1` (default) recovers the
-#'   standard multinomial. Accepted input forms are the same as for
-#'   `SampleSize`; see [CompObs()]. After population, stored as a named
-#'   `[nSim x nYear]` array.
+#' @slot Theta `numeric` or `NULL`. Multiplier on `ESS`, in `(0, 1]`; the
+#'   effective sample size is `Theta * ESS`. `NULL` (default) is `1`.
+#'   Accepted input forms are the same as for `SampleSize`; see [CompObs()].
+#'   After population, stored as a named `[nSim x nYear]` array.
 #'
 #' @slot Years `numeric` vector or `NULL`. Calendar years of observed
 #'   composition data to be used during the conditioning step.
 #'   `NULL` (default) uses all available historical years during
 #'   conditioning.
 #'
-#' @slot Shift `numeric` or `NULL`. Systematic per-bin offset on the
-#'   log-concentration scale applied to the Dirichlet concentration vector
-#'   before drawing, capturing directional bias between observed and
-#'   OM-predicted compositions. After population by [PopulateCompObs()],
-#'   stored as a named `[nSim x nYear x nBin]` array. `NULL` (default) applies
-#'   no shift. When conditioning on real data, the historical years are set
-#'   from the per-bin log-concentration residuals. See [CompObs()].
+#' @slot Shift `numeric` or `NULL`. Systematic per-bin offset on the log
+#'   scale applied to the OM-predicted proportions before drawing, capturing
+#'   directional bias between observed and OM-predicted compositions. Only
+#'   differences in `Shift` between bins change the expected composition. After
+#'   population by [PopulateCompObs()], stored as a named
+#'   `[nSim x nYear x nBin]` array. `NULL` (default) applies no shift. When
+#'   conditioning on real data, the historical years are set from the per-bin
+#'   log-proportion residuals. See [CompObs()].
 #'
 #' @slot MaxGap `numeric(1)` or `NULL`. Largest number of calendar years
 #'   between the fleet's last historical observation and the last historical
 #'   year for which compositions are generated in projection years. `NULL` is
 #'   `5`. See [CompObs()].
+#'
+#' @slot Joint `logical(1)`. `TRUE` when the compositions this object
+#'   generates for one stock are drawn as one sample with those of the other
+#'   stocks of the complex whose objects are also `Joint` (for example,
+#'   female and male compositions sampled together). Applies when the slot of
+#'   the [obs-class] object is a list named by stock. Default `FALSE`.
 #'
 #' @slot Misc `list`. Reserved for internal use. `Misc$UserSupplied` names
 #'   the slots set by the user before population.
@@ -397,16 +401,12 @@ setValidity("indicesobs", function(object) {
 #' @details
 #' ## Composition generation model
 #'
-#' During simulation, [PopulateCompObs()] applies the following steps:
-#'
-#' 1. **`Shift` non-`NULL`**: user-specified (or conditioned) per-bin
-#'    log-concentration offsets are exponentiated and applied to the
-#'    OM-predicted concentration vector:
-#'    \deqn{\alpha_b' = \mathrm{ESS} \times q_b \times \exp(\mathrm{Shift}_b)}
-#' 2. **`Shift` `NULL`** (default): pure Dirichlet-Multinomial draw from the
-#'    OM-predicted composition with concentration scaled by `ESS` and
-#'    dispersion `Theta`:
-#'    \deqn{\alpha' = \mathrm{ESS} \times \mathbf{q}}
+#' A composition of `SampleSize` fish is drawn with expected proportions
+#' proportional to \eqn{q_b \exp(\mathrm{Shift}_b)}, where \eqn{\mathbf{q}}
+#' is the OM-predicted composition, and with the variance of a multinomial
+#' sample of `Theta * ESS` fish: a multinomial draw when `Theta * ESS` is at
+#' least `SampleSize`, and a Dirichlet-multinomial draw otherwise. See the
+#' Details of [CompObs()] for the full model.
 #'
 #' ## Note on large compositional shifts
 #'
@@ -439,8 +439,10 @@ setClass(
     Years      = "num.null",
     Shift      = "num.array.null",
     MaxGap     = "num.null",
+    Joint      = "logical",
     Misc       = "list"
-  )
+  ),
+  prototype = list(Joint = FALSE)
 )
 
 .CheckDataCV <- function(DataCV) {
@@ -478,6 +480,9 @@ setClass("CompObs", contains = "compobs")
 
 
 methods::setClassUnion(name="compobs.CompObs", members=c('compobs', 'CompObs'))
+methods::setClassUnion("CatchObsList", c("catchobs", "list"))
+methods::setClassUnion("IndicesObsList", c("indicesobs", "list"))
+methods::setClassUnion("CompObsList", c("compobs", "list"))
 
 #' The `obs` S4 Class
 #'
@@ -513,6 +518,11 @@ methods::setClassUnion(name="compobs.CompObs", members=c('compobs', 'CompObs'))
 #'   landed catch-at-length composition. See [CompObs()].
 #' @slot DiscardsAtSize A [compobs-class] object. Observation error on
 #'   discarded catch-at-length composition. See [CompObs()].
+#' @slot SurveyAtAge A [compobs-class] object. Observation error on survey
+#'   age composition. Used in the `obs` object of a survey. See [CompObs()].
+#' @slot SurveyAtSize A [compobs-class] object. Observation error on survey
+#'   length composition. Used in the `obs` object of a survey. See
+#'   [CompObs()].
 #' @slot Misc `list`. Miscellaneous additional objects.
 #'
 #' @details
@@ -535,6 +545,13 @@ methods::setClassUnion(name="compobs.CompObs", members=c('compobs', 'CompObs'))
 #' `LifeHistory` and `Exploitation` slots generate `Data@LifeHistory` and
 #' `Data@Exploitation` when they are set; see [LifeHistoryObs()] and
 #' [ExploitationObs()].
+#'
+#' The `Landings`, `Discards`, `CPUE`, `Survey`, and composition slots also
+#' accept a list of objects named by the complex name and/or stock names,
+#' matching stock-specific data in `OM@Data` (see [data-class]). With real
+#' data, the observation model of each element is conditioned on that
+#' element. Without real data, a list named by stock generates stock-specific
+#' data and a single object generates data for all stocks combined.
 #'
 #' Direct construction via [methods::new()] is not recommended; use [Obs()]
 #' instead, which initialises all sub-objects automatically.
@@ -560,15 +577,29 @@ setClass(
     LifeHistory    = "lifehistoryobs",
     Exploitation   = "exploitationobs",
     Effort         = "effortobs",
-    Landings       = "catchobs",
-    Discards       = "catchobs",
-    CPUE           = "indicesobs",
-    Survey         = "indicesobs",
-    LandingsAtAge  = "compobs.CompObs",
-    DiscardsAtAge  = "compobs.CompObs",
-    LandingsAtSize = "compobs.CompObs",
-    DiscardsAtSize = "compobs.CompObs",
+    Landings       = "CatchObsList",
+    Discards       = "CatchObsList",
+    CPUE           = "IndicesObsList",
+    Survey         = "IndicesObsList",
+    LandingsAtAge  = "CompObsList",
+    DiscardsAtAge  = "CompObsList",
+    LandingsAtSize = "CompObsList",
+    DiscardsAtSize = "CompObsList",
+    SurveyAtAge    = "CompObsList",
+    SurveyAtSize   = "CompObsList",
     Misc           = "list"
+  ),
+  prototype = list(
+    Landings       = new("catchobs"),
+    Discards       = new("catchobs"),
+    CPUE           = new("indicesobs"),
+    Survey         = new("indicesobs"),
+    LandingsAtAge  = new("compobs"),
+    DiscardsAtAge  = new("compobs"),
+    LandingsAtSize = new("compobs"),
+    DiscardsAtSize = new("compobs"),
+    SurveyAtAge    = new("compobs"),
+    SurveyAtSize   = new("compobs")
   )
 )
 

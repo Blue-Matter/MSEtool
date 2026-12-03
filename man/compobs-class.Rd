@@ -15,17 +15,12 @@ documents all parameters and accepted input forms in detail.
 \details{
 \subsection{Composition generation model}{
 
-During simulation, \code{\link[=PopulateCompObs]{PopulateCompObs()}} applies the following steps:
-\enumerate{
-\item \strong{\code{Shift} non-\code{NULL}}: user-specified (or conditioned) per-bin
-log-concentration offsets are exponentiated and applied to the
-OM-predicted concentration vector:
-\deqn{\alpha_b' = \mathrm{ESS} \times q_b \times \exp(\mathrm{Shift}_b)}
-\item \strong{\code{Shift} \code{NULL}} (default): pure Dirichlet-Multinomial draw from the
-OM-predicted composition with concentration scaled by \code{ESS} and
-dispersion \code{Theta}:
-\deqn{\alpha' = \mathrm{ESS} \times \mathbf{q}}
-}
+A composition of \code{SampleSize} fish is drawn with expected proportions
+proportional to \eqn{q_b \exp(\mathrm{Shift}_b)}, where \eqn{\mathbf{q}}
+is the OM-predicted composition, and with the variance of a multinomial
+sample of \code{Theta * ESS} fish: a multinomial draw when \code{Theta * ESS} is at
+least \code{SampleSize}, and a Dirichlet-multinomial draw otherwise. See the
+Details of \code{\link[=CompObs]{CompObs()}} for the full model.
 }
 
 \subsection{Note on large compositional shifts}{
@@ -49,37 +44,41 @@ Accepted input forms are documented in \code{\link[=CompObs]{CompObs()}}. After 
 \code{NULL} (default) suppresses composition data generation for this data
 type; \code{\link[=EmptyObject]{EmptyObject()}} returns \code{TRUE} when \code{SampleSize} is \code{NULL}.}
 
-\item{\code{ESS}}{\code{numeric} or \code{NULL}. Effective sample size, which scales the
-Dirichlet-Multinomial concentration vector and therefore controls
-stochastic variability in the composition draw independently of
-\code{SampleSize}. Accepted input forms are the same as for \code{SampleSize}; see
-\code{\link[=CompObs]{CompObs()}}. After population, stored as a named \verb{[nSim x nYear]} array.
-\code{NULL} (default) uses \code{SampleSize} as the effective sample size.}
+\item{\code{ESS}}{\code{numeric} or \code{NULL}. Effective sample size: the generated
+proportions have the variance of a multinomial sample of \code{ESS} fish.
+Accepted input forms are the same as for \code{SampleSize}; see \code{\link[=CompObs]{CompObs()}}.
+After population, stored as a named \verb{[nSim x nYear]} array. \code{NULL}
+(default) uses \code{SampleSize}, giving a multinomial sample.}
 
-\item{\code{Theta}}{\code{numeric} or \code{NULL}. Dirichlet-Multinomial dispersion parameter
-in \verb{(0, 1]}. Values less than 1 produce overdispersed compositions
-relative to a standard multinomial; \code{Theta = 1} (default) recovers the
-standard multinomial. Accepted input forms are the same as for
-\code{SampleSize}; see \code{\link[=CompObs]{CompObs()}}. After population, stored as a named
-\verb{[nSim x nYear]} array.}
+\item{\code{Theta}}{\code{numeric} or \code{NULL}. Multiplier on \code{ESS}, in \verb{(0, 1]}; the
+effective sample size is \code{Theta * ESS}. \code{NULL} (default) is \code{1}.
+Accepted input forms are the same as for \code{SampleSize}; see \code{\link[=CompObs]{CompObs()}}.
+After population, stored as a named \verb{[nSim x nYear]} array.}
 
 \item{\code{Years}}{\code{numeric} vector or \code{NULL}. Calendar years of observed
 composition data to be used during the conditioning step.
 \code{NULL} (default) uses all available historical years during
 conditioning.}
 
-\item{\code{Shift}}{\code{numeric} or \code{NULL}. Systematic per-bin offset on the
-log-concentration scale applied to the Dirichlet concentration vector
-before drawing, capturing directional bias between observed and
-OM-predicted compositions. After population by \code{\link[=PopulateCompObs]{PopulateCompObs()}},
-stored as a named \verb{[nSim x nYear x nBin]} array. \code{NULL} (default) applies
-no shift. When conditioning on real data, the historical years are set
-from the per-bin log-concentration residuals. See \code{\link[=CompObs]{CompObs()}}.}
+\item{\code{Shift}}{\code{numeric} or \code{NULL}. Systematic per-bin offset on the log
+scale applied to the OM-predicted proportions before drawing, capturing
+directional bias between observed and OM-predicted compositions. Only
+differences in \code{Shift} between bins change the expected composition. After
+population by \code{\link[=PopulateCompObs]{PopulateCompObs()}}, stored as a named
+\verb{[nSim x nYear x nBin]} array. \code{NULL} (default) applies no shift. When
+conditioning on real data, the historical years are set from the per-bin
+log-proportion residuals. See \code{\link[=CompObs]{CompObs()}}.}
 
 \item{\code{MaxGap}}{\code{numeric(1)} or \code{NULL}. Largest number of calendar years
 between the fleet's last historical observation and the last historical
 year for which compositions are generated in projection years. \code{NULL} is
 \code{5}. See \code{\link[=CompObs]{CompObs()}}.}
+
+\item{\code{Joint}}{\code{logical(1)}. \code{TRUE} when the compositions this object
+generates for one stock are drawn as one sample with those of the other
+stocks of the complex whose objects are also \code{Joint} (for example,
+female and male compositions sampled together). Applies when the slot of
+the \link[=obs-class]{obs} object is a list named by stock. Default \code{FALSE}.}
 
 \item{\code{Misc}}{\code{list}. Reserved for internal use. \code{Misc$UserSupplied} names
 the slots set by the user before population.}

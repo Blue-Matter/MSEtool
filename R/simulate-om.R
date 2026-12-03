@@ -17,6 +17,18 @@
   .MsgTheme()
   .MsgStart('Simulate', OM, nSim, silent)
 
+  Caught <- .CollectWarnings(.SimulateHist(OM, parallel, silent, nSim, control, Reduce, refpointsMSY))
+  Hist   <- .LogWarnings(Caught$Value, Caught$Warnings, Entries = Caught$Entries)
+
+  .MsgDone('Simulate', StartTime, silent)
+
+  if (!silent)
+    .CheckLog(Hist, 'hist')
+
+  .SetDigest(Hist)
+}
+
+.SimulateHist <- function(OM, parallel, silent, nSim, control, Reduce, refpointsMSY) {
   OM <- .StartUp(OM, nSim, silent=silent)
   .CheckZeroEffort(OM)
 
@@ -86,6 +98,9 @@
                                  parallel = parallel,
                                  silent   = silent)
     Hist <- .LogFMSYAtMaxF(Hist)
+    # default (last historical year only): note when the inputs change over time
+    if (is.null(OM@Control$RefYears))
+      Hist <- .LogMSYChangeYears(Hist, MSYYears)
   }
 
   if (control$MGT)
@@ -146,7 +161,7 @@
   # ---- observation conditioning & data generation ----
   Hist@OM@Control$DataCV <- control$DataCV %||% 0.2
   if (control$ConditionObs)
-    Hist <- .ConditionObs(Hist, silent, EstimateBeta = control$EstimateBeta %||NA% TRUE)
+    Hist <- .ConditionObs(Hist, silent, EstimateBeta = control$EstimateBeta %||NA% FALSE)
 
   if (control$GenerateData)
     Hist <- .GenerateHistoricalData(Hist, parallel=parallel, silent=silent)
@@ -161,14 +176,7 @@
   Hist <- .CheckEffortAllocation(Hist)
   Hist <- .LogDepletionAchievement(Hist)
   Hist <- .ReduceHist(Hist, Reduce)
-
-  .MsgDone('Simulate', StartTime, silent)
-
   Hist@Log <- .JoinLog(OM@Log, Hist@Log)
-
-  if (!silent)
-    .CheckLog(Hist, 'hist')
-
-  .SetDigest(Hist) 
+  Hist
 }
 

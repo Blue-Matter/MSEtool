@@ -56,19 +56,18 @@ distribution from which \code{nSim} values are drawn. If \code{NULL}, defaults
 silently to the populated \code{ESS} array.
 
 \strong{\code{ESS}}: expanded in the same way as \code{SampleSize}. If \code{NULL}, defaults
-silently to the populated \code{SampleSize} array. Typically \code{ESS <= SampleSize};
-values of \code{ESS < SampleSize} produce overdispersion relative to a pure
-multinomial with \code{SampleSize} draws.
+silently to the populated \code{SampleSize} array.
 
 \strong{\code{Theta}}: expanded to a named \verb{[nSim x nYear]} array of values in
-\verb{(0, 1]}. If \code{NULL}, defaults silently to 1 (standard multinomial, no
-additional overdispersion). A length-2 input is treated as Uniform bounds.
+\verb{(0, 1]}. If \code{NULL}, defaults silently to 1. A length-2 input is treated
+as Uniform bounds.
 
 \strong{\code{Shift}}: expanded to a named \verb{[nSim x nYear x nBin]} array
 where \code{nBin = length(Bins)}. Accepted input forms:
 \itemize{
 \item \code{NULL} (default): no shift applied; slot remains \code{NULL}.
-\item Scalar: constant offset across all simulations, years, and bins.
+\item Scalar: constant offset across all simulations, years, and bins, which
+leaves the composition unchanged.
 \item Vector of length \code{nBin}: bin-specific offset, constant across simulations
 and years.
 \item Named matrix with any subset of \code{Sim}, \code{Year}, and \code{Bin} dimensions with
@@ -76,22 +75,9 @@ change-point years.
 \item Full \verb{[nSim x nYear x nBin]} array.
 }
 
-In conditioning mode, \code{ESS}, \code{Theta}, and \code{Shift} are populated internally.
-\subsection{Composition generation model}{
-
-After population, the fully-expanded slots are used by the simulation
-engine to generate observed compositions as follows. Let \strong{q} be the
-OM-predicted composition vector for a given simulation, year, and fleet:
-\enumerate{
-\item Base concentration: \eqn{\alpha = \mathrm{ESS} \times \mathbf{q}}
-\item Apply shift (if non-\code{NULL}):
-\eqn{\alpha_b' = \alpha_b \times \exp(\mathrm{Shift}[\mathrm{sim}, \mathrm{year}, b])}
-\item Dirichlet draw:
-\eqn{\mathbf{p}^* \sim \mathrm{Dirichlet}(\alpha' / \mathrm{Theta})}
-\item Multinomial draw:
-\eqn{\mathrm{obs} \sim \mathrm{Multinomial}(\mathrm{SampleSize}, \mathbf{p}^*)}
-}
-}
+When conditioning on real data, \code{SampleSize}, \code{ESS}, and \code{Shift} are set
+internally. How the populated slots generate compositions is described in
+the Details of \code{\link[=CompObs]{CompObs()}}.
 }
 \seealso{
 \code{\link[=CompObs]{CompObs()}}, \link[=compobs-class]{compobs}, \code{\link[=PopulateObs]{PopulateObs()}},

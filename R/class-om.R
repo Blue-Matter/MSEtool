@@ -49,12 +49,12 @@
 #'   stock then fleet. Each stock must have the same number of fleets.
 #'   See [Fleet()].
 #' @slot Obs A hierarchical named list of [obs-class] objects indexed by stock
-#'   and fleet. See [Obs()].
+#'   complex, then by fleet or index. See [Obs()].
 #' @slot Imp A hierarchical named list of [imp-class] objects indexed by stock
-#'   and fleet. See [Imp()].
+#'   complex, then by fleet. See [Imp()].
 #'
-#' @slot Data A [data-class] object or list of [data-class] objects associated
-#'   with the operating model. See [Data()].
+#' @slot Data A [data-class] object, or a list of [data-class] objects with
+#'   one per stock complex, named by complex. See [Data()].
 #' @slot DataLag Integer. Number of years that data are lagged relative
 #'   to management implementation. See [DataLag()].
 #'
@@ -68,9 +68,9 @@
 #'   Effort times Catchability in the final historical year. See
 #'   [FleetAllocation()].
 #' @slot FleetAllocation List. Named list of length 0 or the number of stock
-#'   complexes. Each element is an `nSim` by `nFleet` matrix, with rows
-#'   summing to 1, controlling how the TAC is split among fleets during
-#'   projection. If unspecified it falls back to `Allocation` (retained for
+#'   complexes. Each element is an `nSim` (or 1, recycled) by `nFleet`
+#'   matrix, with rows summing to 1, controlling how the TAC is split among
+#'   fleets during projection. If unspecified it falls back to `Allocation` (retained for
 #'   backwards compatibility - see below), then `CatchFrac`, then the mean of
 #'   removals over the last five historical years. See [FleetAllocation()].
 #' @slot Allocation List. Deprecated alias for `FleetAllocation`, retained
@@ -118,11 +118,12 @@
 #'
 #' @slot Interval Numeric scalar or named numeric vector. Management update
 #'   interval in years (regardless of `Seasons` - e.g. `Interval = 1` always
-#'   means "once a year"), optionally per-MP via
-#'   names. MPs that need to be called at every timestep of a
-#'   seasonal OM (e.g. because they return a season-specific value derived
-#'   directly from history) should declare `attr(mp, 'EverySeason') <- TRUE`
-#'   instead of relying on a small `Interval` value. 
+#'   means "once a year"), optionally per-MP via names. An MP's `Interval`
+#'   attribute is used for MPs not named. MPs that need to be called at every
+#'   timestep of a seasonal OM (e.g. because they return a season-specific
+#'   value derived directly from history) should declare
+#'   `attr(mp, 'EverySeason') <- TRUE` instead of relying on a small
+#'   `Interval` value. See [Interval()] for the order in which these apply.
 #' @slot MPStartYear Numeric or `NULL`. First calendar year in which MPs are
 #'   applied. Projection years before `MPStartYear` are "interim" years -
 #'   the MP is not called, and advice is instead built from `InterimAdvice`.

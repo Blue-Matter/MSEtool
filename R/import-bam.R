@@ -22,6 +22,10 @@
 #' `OM@maxF` is increased above its default if the total apical fishing
 #' mortality across fleets in the BAM output exceeds it.
 #'
+#' The BAM estimates and reported time series used to build the OM are stored
+#' in `OM@Misc$Assessment`; use [CompareImport()] to check that the OM
+#' reproduces the assessment.
+#'
 #' @param Stock Character string matching a stock name available in `bamExtras`
 #'   (e.g., `'Red Snapper'`), or a list of BAM output objects containing
 #'   elements `rdat` and `dat`.
@@ -100,7 +104,7 @@
 #' values are the corresponding BAM fleet/selectivity names to use instead of
 #' the defaults.
 #' 
-#' @seealso [ImportBAMData()]
+#' @seealso [Import()], [CompareImport()], [ImportBAMData()]
 #'
 #' @export
 ImportBAM <- function(Stock='Red Snapper',     
@@ -138,59 +142,41 @@ ImportBAM <- function(Stock='Red Snapper',
     cli::cli_end()
   }
 
-  OM <- .SetupOMBAM(BAMdata, nSim, pYear, Source=Source,
-                    MPStartYear=MPStartYear, InterimAdvice=InterimAdvice, Seed=Seed)
-  
-  OM@Stock <- list()
-  class(OM@Stock) <- 'StockList'
-  OM@Stock[[BAMdata$info$species]] <- .BAM2Stock(BAMdata, 
-                                                nSim=nSim(OM),
-                                                Years=OM@Years,
-                                                Seed=OM@Seed)
-  
-  OM@Fleet <- list()
-  class(OM@Fleet) <- 'StockFleetList'
-  OM@Fleet[[BAMdata$info$species]] <- .BAM2Fleet(Stock, 
-                                                OM, 
-                                                DiscMortDF,
-                                                DiscFleets,
-                                                DiscSelFleets,
-                                                RetSelFleets)
+  Assess <- .BAM2AssessOutput(Stock, BAMdata, DiscMortDF, DiscFleets, DiscSelFleets, RetSelFleets)
 
-  # maxF caps total apical F across fleets; keep it above the BAM history
-  HistMaxF <- purrr::map(OM@Fleet[[1]], \(fleet) fleet@Effort@Effort) |>
-    Reduce(f = `+`) |>
-    max()
-  if (HistMaxF > OM@maxF)
-    OM@maxF <- ceiling(HistMaxF * 1.1)
-  
-  if (BAMdata$parms$spawn.time>0) {
-    OM@Misc$SProduction <- data.frame(Sim=1,
-                                      Stock=BAMdata$info$species,
-                                      Year=BAMdata$t.series$year[1], 
-                                      Value=BAMdata$t.series$SSB[1])
+  OM <- ImportAssess(Assess,
+                     nSim = nSim,
+                     pYear = pYear,
+                     Source = Source,
+                     MPStartYear = MPStartYear,
+                     InterimAdvice = InterimAdvice,
+                     Seed = Seed,
+                     populate = FALSE,
+                     silent = TRUE)
+
+  if (BAMdata$parms$spawn.time > 0) {
+    OM@Misc$SProduction <- data.frame(Sim = 1,
+                                      Stock = BAMdata$info$species,
+                                      Year = BAMdata$t.series$year[1],
+                                      Value = BAMdata$t.series$SSB[1])
   }
-  
-  
-  
+
   if (incData) {
     if (!silent) cli::cli_alert("Importing Data")
-    OM <- ImportBAMData(OM, 
+    OM <- ImportBAMData(OM,
                         BAMdata,
                         SurveyNames   = SurveyNames,
                         UnitsLandings = UnitsLandings,
                         UnitsDiscards = UnitsDiscards,
                         DiscFleets    = DiscFleets)
-    
+    OM <- .BAMReportedCatch(OM, BAMdata)
   }
-  
-  if (populate) 
+
+  if (populate)
     OM <- PopulateOM(OM, silent = TRUE)
-  
+
   OM
 }
-
-
 
 
 #' @rdname ImportBAM
@@ -252,47 +238,20 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
 
 
 
-.SetupOMBAM <- function(BAMdata, nSim=48, pYear=30, Source=NULL,
-                        MPStartYear=NULL, InterimAdvice=NULL, Seed=101) {
+# Assessment output from BAM output
+.BAM2AssessOutput <- function(Stock, BAMdata, DiscMortDF = NULL, DiscFleets = NULL,
+                              DiscSelFleets = NULL, RetSelFleets = NULL) {
   HistYears <- BAMdata$parms$styr:BAMdata$parms$endyr
-  om <- OM(Name=paste(BAMdata$info$title, BAMdata$info$species),
-           nSim=nSim,
-           Seed=Seed,
-           nYear=length(HistYears),
-           pYear=pYear,
-           CurrentYear=max(HistYears),
-           Source=Source,
-           MPStartYear=MPStartYear,
-           InterimAdvice=InterimAdvice
-  )
-  
-  om@Years <- CalcYears(nYear=om@nYear,
-                                pYear=om@pYear,
-                                CurrentYear=om@CurrentYear)
-  om
-}
-
-
-.BAM2Stock <- function(BAMdata, nSim, Years, Seed = 101) {
-  CurrentYear <- BAMdata$parms$endyr
-  histTS <- Years[floor(Years)<=CurrentYear]
-  nYear <- length(histTS)
-  pYear <- length(Years) - nYear
-  
-  stock <- Stock(Name=BAMdata$info$species)
-  
-  stock@nSim <- nSim
-  stock@CurrentYear <- CurrentYear
-  nYear(stock) <- nYear
-  pYear(stock) <- pYear
+  nYear <- length(HistYears)
+  StockName <- BAMdata$info$species
 
   AgeSeries <- BAMdata$a.series
-  BAM_Ages <-AgeSeries$age
-  Ages(stock) <- Ages(MinAge=min(BAM_Ages), MaxAge=max(BAM_Ages)) 
-  AgeClasses <- stock |> Ages() |> Classes()
+  AgeClasses <- AgeSeries$age
   nAgeClasses <- length(AgeClasses)
-  
-  
+  ByStock <- function(value) MakeNamedList(StockName, value)
+  AtAge <- function(v) array(v, dim = c(1, nAgeClasses, 1),
+                             dimnames = list(Sim = 1, Age = AgeClasses, Year = HistYears[1]))
+
   if (BAMdata$info$units.length == 'mm') {
     Linf <- BAMdata$parms$Linf[1]
   } else if (BAMdata$info$units.length == 'inch') {
@@ -302,166 +261,128 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
                      'i' = 'Supported values: {.val {c("mm", "inch")}}.'),
                    call = NULL)
   }
-  
-  Length(stock) <- Length(Pars=list(Linf=Linf,
-                                    K=BAMdata$parms$K[1],
-                                    t0=BAMdata$parms$t0[1]),
-                          Units= 'mm',
-                          CVatAge=AgeSeries$length.cv,
-                          Timing=0.5)
-  
+  LengthObj <- Length(Pars = list(Linf = Linf, K = BAMdata$parms$K[1], t0 = BAMdata$parms$t0[1]),
+                      Units = 'mm',
+                      CVatAge = AgeSeries$length.cv,
+                      Timing = 0.5)
+
   if (BAMdata$info$units.weight == 'kg') {
     WeightAtAge <- AgeSeries$weight
-  } else if (BAMdata$info$units.weight == 'lb') {
-    WeightAtAge <- lb2kg(AgeSeries$weight)
-  } else if (BAMdata$info$units.weight == 'lb (gutted)') {
+  } else if (BAMdata$info$units.weight %in% c('lb', 'lb (gutted)')) {
     WeightAtAge <- lb2kg(AgeSeries$weight)
   } else {
     cli::cli_abort(c('x' = '`BAMdata$info$units.weight` {.val {BAMdata$info$units.weight}} is not supported.',
                      'i' = 'Supported values: {.val {c("kg", "lb", "lb (gutted)")}}.'),
                    call = NULL)
   }
-  
-  Weight(stock) <- Weight(
-    Pars=list(),
-    MeanAtAge = array(WeightAtAge,
-                      dim=c(1, length(AgeClasses), 1),
-                      dimnames=list(Sim=1,
-                                    Age=AgeClasses,
-                                    Year=histTS[1])
-    ),
-    Units = 'kg')
-  
-  
-  NaturalMortality(stock) <- NaturalMortality(
-    Pars=list(), 
-    MeanAtAge=array(AgeSeries$M,
-                    dim=c(1, length(AgeClasses), 1),
-                    dimnames=list(Sim=1,
-                                  Age=AgeClasses,
-                                  Year=histTS[1])
-    )
-  )
-  
-  
+
   if (is.null(AgeSeries$mat.male)) {
     MaturityAtAge <- AgeSeries$mat.female
   } else {
     if (is.null(AgeSeries$mat.female))
       AgeSeries$mat.female <- AgeSeries$mat.fem.endyr
-    
-    MaturityAtAge <-  c(AgeSeries$mat.female * AgeSeries$prop.female + 
-                          AgeSeries$mat.male * (1 - AgeSeries$prop.female))
+    MaturityAtAge <- c(AgeSeries$mat.female * AgeSeries$prop.female +
+                         AgeSeries$mat.male * (1 - AgeSeries$prop.female))
   }
-  
-  Maturity(stock) <- Maturity(
-    Pars=list(), 
-    MeanAtAge=array(MaturityAtAge,
-                    dim=c(1, length(AgeClasses), 1),
-                    dimnames=list(Sim=1,
-                                  Age=AgeClasses,
-                                  Year=histTS[1])
-    )
-  )
-  
-  
-  Fecundity(stock) <- Fecundity(
-    Pars=list(),
-    MeanAtAge=array(AgeSeries$reprod,
-                    dim=c(1, length(AgeClasses), 1),
-                    dimnames=list(Sim=1,
-                                  Age=AgeClasses,
-                                  Year=histTS[1])
-    ),
-    Units=BAMdata$info$units.ssb,
-  )
-  
-  h <- ifelse(is.null(BAMdata$parms[["BH.steep"]]), 0.99,
-              BAMdata$parms[["BH.steep"]])
-  
-  R0 <- BAMdata$parms[["R.virgin.bc"]]
-  SD <- BAMdata$parms[["R.sigma.logdevs"]]
-  ACF <- acf(BAMdata$t.series$logR.dev, lag.max = 1, plot = FALSE, na.action =na.pass)$acf[2]
-  
-  if (BAMdata$info$units.rec == "number fish") {
-    NumberUnits <- 1
-  } else {
+
+  if (BAMdata$info$units.rec != 'number fish')
     cli::cli_abort(c('x' = '`BAMdata$info$units.rec` {.val {BAMdata$info$units.rec}} is not supported.',
                      'i' = 'Supported values: {.val {c("number fish")}}.'),
                    call = NULL)
-    
-  }
-  
-  
-  SRR(stock) <- SRR(Pars=list(h=h),
-                    R0=R0,
-                    SD=SD,
-                    AC=ACF,
-                    SpawnTimeFrac = BAMdata$parms$spawn.time,
-                    Units=NumberUnits
-  )
-  
-  stock <- PopulateStock(Stock = stock, 
-                         nYear = stock@nYear, 
-                         pYear = stock@pYear, 
-                         CurrentYear = stock@CurrentYear,
-                         nSim = stock@nSim,
-                         seed = paste(Seed, 'Stock', 1, sep = '_'))
-  
-  # Recruitment Deviations 
-  UnfishedEq <- ArrayMultiply(array1=CalcUnfishedSurvival(stock, Years=Years, Extend = FALSE), 
-                              array2=.Aperm(AddDimension(stock@SRR@R0, 'Age'), c(1,3,2))
-  )
-  
+
+  ## ---- SRR ----
+  h <- if (is.null(BAMdata$parms[['BH.steep']])) 0.99 else BAMdata$parms[['BH.steep']]
+  R0 <- BAMdata$parms[['R.virgin.bc']]
+  SD <- BAMdata$parms[['R.sigma.logdevs']]
+  AC <- stats::acf(BAMdata$t.series$logR.dev, lag.max = 1, plot = FALSE, na.action = stats::na.pass)$acf[2]
+
   N.age <- BAMdata$N.age
-  InitRatio <- N.age[1,]/UnfishedEq[1,,1]
   InitRecDevs <- .GetBAMInitRecDevs(BAMdata, AgeClasses)
-  
-  stock@SRR@RecDevInit <- array(InitRecDevs[-1],
-                                dim=c(1, nAgeClasses-1),
-                                dimnames = list(Sim=1,
-                                                Age=AgeClasses[-1]))  
-  
-  InitialAtAge <- InitRatio[-1]/InitRecDevs[-1]
-  if (!all(InitialAtAge == 1))
-    stock@Depletion@Misc$InitialAtAge <- array(InitialAtAge,
-                                               dim=c(1, nAgeClasses-1),
-                                               dimnames = list(Sim=1,
-                                                               Age=AgeClasses[-1]))
-  
-  # equilibrium recruitment
+
   SSB0 <- BAMdata$eq.series$SSB.eq[1]
-  RecruitsHistEq <- BevertonHolt(.GetBAMSpawnOutput(BAMdata)[1:nYear],
-                                 SSB0, 
-                                 stock@SRR@R0[1,1], 
-                                 stock@SRR@Pars$h[1,1])
-  
-  recruits <- N.age[,1]
-  RecYears <- histTS # + BAMdata$parms$rec.lag
-  rowInd <- match(RecYears, names(recruits))
-  
-  ageRec <- colnames(N.age) |> as.numeric() |> min()
-  if (ageRec>0) {
-    # Calculate equilibrium numbers
+  RecruitsHistEq <- BevertonHolt(.GetBAMSpawnOutput(BAMdata)[1:nYear], SSB0, R0, h)
+  recruits <- N.age[, 1]
+  rowInd <- match(HistYears, names(recruits))
+  ageRec <- min(as.numeric(colnames(N.age)))
+  if (ageRec > 0) {
     RecruitsHistEq <- c(rep(BAMdata$eq.series$R.eq[1], ageRec), RecruitsHistEq)
     RecruitsHistEq <- RecruitsHistEq[rowInd]
   }
-  
-  RecDevHist <- recruits[rowInd]/RecruitsHistEq
-  
+  RecDevHist <- recruits[rowInd] / RecruitsHistEq
   # first-year age-0 numbers come from the unfished initial vector, not the SRR
   if (ageRec == 0)
-    RecDevHist[1] <- N.age[1, 1] / UnfishedEq[1, 1, 1]
-  
-  stock@SRR@RecDevHist <- array(RecDevHist,
-                                dim=c(1, nYear),
-                                dimnames=list(Sim=1,
-                                              Year=histTS))
-  
-  
-  
-  stock@SRR@RecDevProj <- NULL # reset so it's populated again in Populate(stock)
-  stock
+    RecDevHist[1] <- N.age[1, 1] / R0
+
+  SRRList <- list(Model = 'BevertonHolt',
+                  Pars = list(h = h, R0 = R0),
+                  SD = SD,
+                  AC = AC,
+                  SpawnTimeFrac = BAMdata$parms$spawn.time,
+                  RecDevHist = RecDevHist,
+                  RecDevInit = InitRecDevs[-1])
+
+  NAA <- t(N.age[rowInd, , drop = FALSE])
+  dimnames(NAA) <- list(Age = AgeClasses, Year = HistYears)
+
+  ## ---- Fleets ----
+  Fleet <- .BAM2AssessFleet(Stock, BAMdata, HistYears, AgeClasses, DiscMortDF, DiscFleets,
+                            DiscSelFleets, RetSelFleets)
+
+  YearArray <- function(v) array(v, c(1, nYear), dimnames = list(Sim = 1, Year = HistYears))
+  Reported <- list(Recruits = YearArray(recruits[rowInd]),
+                   SProduction = YearArray(BAMdata$t.series$SSB[match(HistYears, BAMdata$t.series$year)]))
+  B <- .BAMBiomassKg(BAMdata)
+  if (!is.null(B)) {
+    B <- B[match(HistYears, BAMdata$t.series$year)]
+    Reported$Biomass <- YearArray(B)
+  }
+
+  .AssessOutput(Name = paste(BAMdata$info$title, BAMdata$info$species),
+                Framework = 'BAM',
+                Years = HistYears,
+                Stocks = StockName,
+                Fleets = Fleet$Names,
+                Units = list(Weight = 'kg', Fecundity = BAMdata$info$units.ssb, Number = 1, Length = 'mm'),
+                Ages = ByStock(Ages(MinAge = min(AgeClasses), MaxAge = max(AgeClasses))),
+                NaturalMortality = ByStock(AtAge(AgeSeries$M)),
+                Weight = ByStock(AtAge(WeightAtAge)),
+                Maturity = ByStock(AtAge(MaturityAtAge)),
+                Fecundity = ByStock(AtAge(AgeSeries$reprod)),
+                Length = ByStock(LengthObj),
+                SRR = ByStock(SRRList),
+                Fleet = ByStock(Fleet$Fleet),
+                Number = ByStock(.AssessToArray(NAA)),
+                Reported = ByStock(Reported))
+}
+
+# BAM total biomass in kg
+.BAMBiomassKg <- function(BAMdata) {
+  B <- BAMdata$t.series$B
+  if (is.null(B)) return(NULL)
+  switch(BAMdata$info$units.biomass,
+         '1000 lb' = lb2kg(B * 1000),
+         'metric tons' = B * 1000,
+         NULL)
+}
+
+# Predicted landings and discards by fleet (in the units of OM@Data), stored
+# as the reported catch in the assessment reference
+.BAMReportedCatch <- function(OM, BAMdata) {
+  if (is.null(OM@Misc$Assessment)) return(OM)
+  Years <- as.numeric(OM@Misc$Assessment$Years)
+  st <- OM@Misc$Assessment$Stocks
+  Data <- OM@Data[[1]]
+  Catch <- function(catchData, prefix) {
+    if (is.null(catchData@Value)) return(NULL)
+    pr <- .BAMPredictedCatch(BAMdata, catchData, prefix)
+    pr <- pr[match(Years, as.numeric(rownames(pr))), , drop = FALSE]
+    out <- array(pr, c(1, dim(pr)), dimnames = list(Sim = 1, Year = Years, Fleet = colnames(pr)))
+    attr(out, 'Units') <- stats::setNames(as.character(catchData@Units), catchData@Name)
+    out
+  }
+  OM@Misc$Assessment$Reported[[st]]$Landings <- Catch(Data@Landings, 'L')
+  OM@Misc$Assessment$Reported[[st]]$Discards <- Catch(Data@Discards, 'D')
+  OM
 }
 
 # Spawning output with each year's Z (BAM uses Z.initial for the first year)
@@ -494,7 +415,7 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
   dev
 }
 
-.GetBAMDiscardMortality <- function(Stock, Years, RetainFleets, DiscardFleets, OM, DiscMortDF=NULL) {
+.GetBAMDiscardMortality <- function(Stock, Years, RetainFleets, DiscardFleets, AgesClasses, DiscMortDF=NULL) {
   
   BAMdata <- GetBAMOutput(Stock)
   nFleet <- length(RetainFleets)
@@ -502,9 +423,7 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
   ind <- grep('D.mort.', names(BAMdata$parms))
   
   if (!length(ind)) { # No discard mortality parameters
-    AgesClasses <- OM@Stock[[1]]@Ages@Classes
     nAgeClasses <- length(AgesClasses)
-    nYears <- nYear(OM@Stock[[1]])
     
     DiscardMortArray <- array(0, dim=c(nAgeClasses, 1, nFleet))
     dimnames(DiscardMortArray) <- list(Age=AgesClasses, 
@@ -561,9 +480,8 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
     )
   
   
-  AgesClasses <- OM@Stock[[1]]@Ages@Classes
   nAgeClasses <- length(AgesClasses)
-  nYears <- nYear(OM@Stock[[1]])
+  nYears <- length(Years)
   DiscardMortArray <- array(0, dim=c(nAgeClasses, nYears, nFleet))
   dimnames(DiscardMortArray) <- list(Age=AgesClasses, 
                                      Year=Years[1:nYears],
@@ -638,34 +556,20 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
   t(arr) |> AddDimension('Sim', pos = 1) |> .Aperm(c('Sim', 'Age', 'Year'))
 }
 
-.BAM2Fleet <- function(Stock,
-                      OM,
-                      DiscMortDF=NULL,
-                      DiscFleets=NULL,
-                      DiscSelFleets=NULL,
-                      RetSelFleets=NULL,
-                      silent=FALSE) {
-  
-  BAMdata <- GetBAMOutput(Stock)
-  Years <- Years(OM)
-  
-  # Combines Retention and Discard fleets 
+# Fleet arrays for the assessment output: selected F split into apical F and
+# selectivity, retention, discard mortality, and fleet weights
+.BAM2AssessFleet <- function(Stock, BAMdata, HistYears, AgeClasses, DiscMortDF = NULL,
+                             DiscFleets = NULL, DiscSelFleets = NULL, RetSelFleets = NULL) {
+
   FleetNamesList <- GetBAMFleetNames(BAMdata)
   FleetNames     <- FleetNamesList$FleetNames
   FleetNamesOrig <- FleetNamesList$FleetNamesOrig
-  RetainFleets  <- FleetNamesList$RetainFleets
+  RetainFleets   <- FleetNamesList$RetainFleets
   DiscardFleets  <- FleetNamesList$DiscardFleets
-  
-  HistTS <- Years[Years<=OM@Stock[[1]]@CurrentYear]
-  nHist <- length(HistTS)
-  
-  # Discard Mortality Values and Time Blocks
-  DiscardMortArray <- .GetBAMDiscardMortality(Stock, 
-                                             Years,
-                                             RetainFleets, 
-                                             DiscardFleets,
-                                             OM, 
-                                             DiscMortDF)
+  nHist <- length(HistYears)
+
+  DiscardMortArray <- .GetBAMDiscardMortality(Stock, HistYears, RetainFleets, DiscardFleets,
+                                              AgeClasses, DiscMortDF)
 
   # discard fleets not linked to a retained fleet become discard-only fleets
   Claimed <- c(paste0(RetainFleets, '.D'), sub('^F[.]', '', as.character(DiscFleets)))
@@ -678,157 +582,112 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
     names(dimnames(DiscardMortArray)) <- c('Age', 'Year', 'Fleet')
     RetainFleets <- c(RetainFleets, DiscOnlyFleets)
   }
-  nFleet <- length(RetainFleets)
-  
-  # Selectivity, Retention, Effort, Catchability 
+
   year <- NULL # CRAN check hack
-  TimeSeries <- BAMdata$t.series |> dplyr::filter(year %in% HistTS)
+  TimeSeries <- BAMdata$t.series |> dplyr::filter(year %in% HistYears)
   FCols <- paste0('F.', FleetNames)
-  chk <- any(!FCols %in% names(TimeSeries))
-  if (chk) 
+  if (any(!FCols %in% names(TimeSeries)))
     FCols <- paste0('F.', FleetNamesOrig)
-  
   ApicalF <- TimeSeries[FCols]
   names(ApicalF) <- paste0('F.', FleetNames)
-  
-  AgeSeries <- BAMdata$a.series
-  BAM_Ages <- AgeSeries$age
-  nAgeClasses <- length(BAM_Ages)
-  
-  FDeadatAge <- FRetainatAge <- array(0, dim=c(nAgeClasses, 
-                                               nHist, 
-                                               length(RetainFleets)),
-                                      dimnames = list(Age=BAM_Ages,
-                                                      Year=Years[1:nHist],
-                                                      Fleet=RetainFleets))
-  
+
+  nAgeClasses <- length(AgeClasses)
+  FDeadatAge <- FRetainatAge <- array(0, dim = c(nAgeClasses, nHist, length(RetainFleets)),
+                                      dimnames = list(Age = AgeClasses, Year = HistYears,
+                                                      Fleet = RetainFleets))
+
   for (fl in seq_along(RetainFleets)) {
     fleet <- RetainFleets[fl]
     retain <- paste0('F.', fleet)
     discard <- paste0('F.', fleet, '.D')
-    
     if (!is.null(DiscFleets)) {
       ind <- match(fleet, names(DiscFleets))
-      if (!is.na(ind)) {
-        discard <- as.character(DiscFleets[ind])
-      }
+      if (!is.na(ind)) discard <- as.character(DiscFleets[ind])
     }
-    
+
     selretain <- paste0('sel.m.', fleet)
     if (!is.null(RetSelFleets)) {
       ind <- match(fleet, names(RetSelFleets))
-      if (!is.na(ind)) {
-        selretain <- paste0('sel.m.', as.character(RetSelFleets[ind]))
-      }
+      if (!is.na(ind)) selretain <- paste0('sel.m.', as.character(RetSelFleets[ind]))
     }
     RetainSelect <- BAMdata$sel.age[[selretain]]
-    
+
     seldiscard <- paste0('sel.m.', fleet, '.D')
     if (!is.null(DiscSelFleets)) {
       ind <- match(fleet, names(DiscSelFleets))
-      if (!is.na(ind)) {
-        seldiscard <- as.character(DiscSelFleets[ind])
-      }
+      if (!is.na(ind)) seldiscard <- as.character(DiscSelFleets[ind])
     }
     DiscardSelect <- BAMdata$sel.age[[seldiscard]]
-    
     if (is.null(DiscardSelect))
-      DiscardSelect <- BAMdata$sel.age[["sel.m.D"]]
-    
+      DiscardSelect <- BAMdata$sel.age[['sel.m.D']]
     if (is.null(DiscardSelect)) {
       if (!is.null(ApicalF[[discard]]) && any(ApicalF[[discard]] > 0, na.rm = TRUE))
-        cli::cli_warn(c("!" = "No discard selectivity {.val {seldiscard}} found for fleet {.val {fleet}}, so its discard fishing mortality ({.val {discard}}) is not included.",
-                        "i" = "Use {.arg DiscSelFleets} to name the selectivity series BAM applies to these discards."))
+        cli::cli_warn(c('!' = 'No discard selectivity {.val {seldiscard}} found for fleet {.val {fleet}}, so its discard fishing mortality ({.val {discard}}) is not included.',
+                        'i' = 'Use {.arg DiscSelFleets} to name the selectivity series BAM applies to these discards.'))
       DiscardSelect <- RetainSelect
       DiscardSelect[] <- 0
     }
-    
+
     ApicalFSelect <- ApicalF[[retain]]
     ApicalFDiscard <- ApicalF[[discard]]
-    
     if (is.null(ApicalFDiscard)) {
       ApicalFDiscard <- ApicalFSelect
       ApicalFDiscard[] <- 0
     }
-
     # discard-only fleet
     if (is.null(ApicalFSelect)) {
       ApicalFSelect <- ApicalFDiscard * 0
       RetainSelect  <- DiscardSelect * 0
     }
-    
-    FRetainatAge[,,fl] <- t(ApicalFSelect * RetainSelect)
-    FDeadatAge[,,fl] <-  FRetainatAge[,,fl] + t(ApicalFDiscard * DiscardSelect)
+
+    FRetainatAge[, , fl] <- t(ApicalFSelect * RetainSelect)
+    FDeadatAge[, , fl] <- FRetainatAge[, , fl] + t(ApicalFDiscard * DiscardSelect)
   }
-  
+
   FDeadDiscard <- ArraySubtract(FDeadatAge, FRetainatAge)
   FDiscardTotal <- ArrayDivide(FDeadDiscard, DiscardMortArray)
   FDiscardTotal[!is.finite(FDiscardTotal)] <- 0
   FInteractatAge <- ArraySum(FRetainatAge, FDiscardTotal)
-  apicalEffort <- apply(FInteractatAge, 2:3, max, na.rm=TRUE)
+  apicalEffort <- apply(FInteractatAge, 2:3, max, na.rm = TRUE)
 
-  FInteractMax <- replicate(nAgeClasses, apply(FInteractatAge, 2:3, max)) |> 
-    .Aperm(c(3,1,2)) 
-  dimnames(FInteractMax) <-  dimnames(FInteractatAge)
-  
-  SelectivityAtAge <- ArrayDivide(FInteractatAge, FInteractMax) 
+  FInteractMax <- replicate(nAgeClasses, apply(FInteractatAge, 2:3, max)) |>
+    .Aperm(c(3, 1, 2))
+  dimnames(FInteractMax) <- dimnames(FInteractatAge)
+
+  SelectivityAtAge <- ArrayDivide(FInteractatAge, FInteractMax)
   SelectivityAtAge[!is.finite(SelectivityAtAge)] <- 0
-  
+
   RetentionAtAge <- ArrayDivide(FRetainatAge, FInteractatAge)
   RetentionAtAge[!is.finite(RetentionAtAge)] <- 0
-  
-  FleetList <- MakeNamedList(RetainFleets)
-  class(FleetList) <- 'FleetList'
-  
+
+  WeightRetained <- WeightSelected <- MakeNamedList(RetainFleets)
   for (fl in seq_along(RetainFleets)) {
-    fleet <- Fleet(Name=RetainFleets[fl])
-    
-    fleet@Catchability@Efficiency <- array(1, c(1,1),
-                                           dimnames = list(
-                                             Sim = 1,
-                                             Year = Years[1]
-                                           ))
-    
-    thisFleetF <- apicalEffort[,fl, drop=FALSE] |> DropDimension('Fleet')
-    fleet@Effort@Effort <- AddDimension(thisFleetF, 'Sim', pos=1) 
-
-    fleet@Selectivity@MeanAtAge <- SelectivityAtAge[,,fl, drop=FALSE] |>
-      abind::adrop(3) |>
-      AddDimension('Sim') |>
-      .Aperm(c('Sim', 'Age', 'Year'))
-
-    fleet@Selectivity@isAtLength <- FALSE
-
-    fleet@Retention@MeanAtAge <- RetentionAtAge[,,fl, drop=FALSE] |>
-      abind::adrop(3) |>
-      AddDimension('Sim') |>
-      .Aperm(c('Sim', 'Age', 'Year'))
-    fleet@Retention@isAtLength <- FALSE
-
-    fleet@DiscardMortality@MeanAtAge <- DiscardMortArray[,,fl, drop=FALSE] |>
-      abind::adrop(3) |>
-      AddDimension('Sim') |>
-      .Aperm(c('Sim', 'Age', 'Year'))
-
     fleetName <- RetainFleets[fl]
     discardStub <- fleetName
     if (!is.null(DiscFleets)) {
       ind <- match(fleetName, names(DiscFleets))
       if (!is.na(ind)) discardStub <- .StripBetweenPeriods(as.character(DiscFleets[ind]))
     }
-
     retWeight  <- .GetBAMFleetWeight(BAMdata, fleetName)
     discWeight <- .GetBAMFleetDiscardWeight(BAMdata, fleetName, discardStub)
-
     if (!is.null(retWeight)) {
-      fleet@WeightFleetRetained <- .BAMFleetWeightToArray(retWeight)
-      selWeight <- .BlendBAMFleetWeight(retWeight, discWeight, RetentionAtAge[,,fl])
-      fleet@WeightFleetSelected <- .BAMFleetWeightToArray(selWeight)
+      WeightRetained[fl] <- list(.BAMFleetWeightToArray(retWeight))
+      WeightSelected[fl] <- list(.BAMFleetWeightToArray(.BlendBAMFleetWeight(retWeight, discWeight,
+                                                                             RetentionAtAge[, , fl])))
     }
-
-    FleetList[[fleet@Name]] <- fleet
   }
-  FleetList
+
+  ApicalF <- array(apicalEffort, c(1, dim(apicalEffort)),
+                   dimnames = c(list(Sim = 1), dimnames(apicalEffort)))
+  names(dimnames(ApicalF)) <- c('Sim', 'Year', 'Fleet')
+
+  list(Names = RetainFleets,
+       Fleet = list(ApicalF = ApicalF,
+                    Selectivity = AddDimension(SelectivityAtAge, 'Sim', pos = 1),
+                    Retention = AddDimension(RetentionAtAge, 'Sim', pos = 1),
+                    DiscardMortality = AddDimension(DiscardMortArray, 'Sim', pos = 1),
+                    WeightRetained = WeightRetained,
+                    WeightSelected = WeightSelected))
 }
 
 

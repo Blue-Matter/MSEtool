@@ -10,6 +10,13 @@ The \code{data} class stores observed or simulated fishery data used by an
 patterns, catches, indices, age and size compositions, and management advice.
 }
 \details{
+A \code{data} object holds the data of one stock complex. \code{OM@Data} is a list
+with one \code{data} object per complex, named by complex (see the \code{Complexes}
+argument of \code{\link[=OM]{OM()}}); when no complexes are defined, each stock is its own
+complex. The catch, effort, index, and composition slots hold data for all
+stocks in the complex combined. \code{LifeHistory} and \code{Exploitation} hold values
+for each stock in the complex.
+
 Objects should be created with the \code{\link[=Data]{Data()}} constructor, which initialises
 all sub-object slots to empty objects of the appropriate class when not
 supplied.
@@ -59,8 +66,8 @@ them named by fleet, or a list named by stock of lists named by fleet. In
 an \link[=om-class]{om}, a single object is converted to the nested list when the
 complex has one stock and the OM has one fleet. See \code{\link[=ExploitationObs]{ExploitationObs()}}.}
 
-\item{\code{Reference}}{An object of class \link[=referencedata-class]{referencedata} containing biological
-reference points such as unfished biomass and MSY-based quantities.}
+\item{\code{Reference}}{An object of class \link[=referencedata-class]{referencedata} containing
+MSY-based reference points. Empty in simulated data.}
 
 \item{\code{Effort}}{An object of class \link[=effortdata-class]{effortdata} containing fishing effort
 time series.}
@@ -89,6 +96,12 @@ composition of landed catch.}
 \item{\code{DiscardsAtSize}}{An object of class \link[=compdata-class]{compdata} containing size
 composition of discarded catch.}
 
+\item{\code{SurveyAtAge}}{An object of class \link[=compdata-class]{compdata} containing age
+composition of survey samples, named by survey (matching \code{Survey}).}
+
+\item{\code{SurveyAtSize}}{An object of class \link[=compdata-class]{compdata} containing size
+composition of survey samples, named by survey.}
+
 \item{\code{Advice}}{An object of class \link[=advicedata-class]{advicedata} containing TAC recommendations
 and related management advice.}
 
@@ -99,6 +112,21 @@ and related management advice.}
 assumptions recorded during processing. See \code{\link[=Log]{Log()}}. Not intended for
 direct user access.}
 }}
+
+\section{Stock-specific data}{
+
+\code{Landings}, \code{Discards}, \code{CPUE}, \code{Survey}, and the composition slots each
+hold one object, with data for all stocks of the complex combined, or a
+list of objects named by the complex name and/or the names of stocks in the
+complex. An element named by a stock holds data for that stock only; an
+element named by the complex holds data for all its stocks combined. Each
+element may hold a subset of the fleets or indices, and covers \code{Years}.
+Catch and index values for a fleet or index in a year are held at one level
+only. Compositions of the complex and of its stocks for the same fleet and
+year are independent samples; compositions of several stocks for the same
+fleet and year are one sample when the fleet is \code{Joint} in those elements
+(see \link[=compdata-class]{compdata}).
+}
 
 \seealso{
 \code{\link[=Data]{Data()}}

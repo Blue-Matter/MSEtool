@@ -12,10 +12,8 @@
 #' @param i Integer index of observed data set
 #' @param type Character, either `CPUE` or `Survey`
 #' @param EstimateBeta Logical. Estimate the hyperstability/hyperdepletion
-#'   parameter `Beta` by regression? If `FALSE`, `Beta` is fixed at `1` unless
-#'   the user has already supplied a value on the `Obs` object. Default `TRUE`
-#'   for this function; [Simulate()] passes `SimControl(EstimateBeta)`, which
-#'   defaults to `FALSE`.
+#'   parameter `Beta` by regression? If `FALSE` (default), `Beta` is fixed at
+#'   `1` unless the user has already supplied a value on the `Obs` object.
 #' @param silent Logical. Suppress the console message for indices skipped
 #'   because of unsupported `Units`? The skip is always recorded in the log.
 #'
@@ -27,7 +25,7 @@
                                stocks,    # stocks in this complex
                                i,         # observe data set number
                                type=c('CPUE', 'Survey'),
-                               EstimateBeta=TRUE,
+                               EstimateBeta=FALSE,
                                silent=FALSE) {
   
   type <- match.arg(type, c('CPUE', 'Survey'))
@@ -186,8 +184,10 @@
                                nSeasons=nSeasons)
     
     Index_Obs@Stats <- Stats
+    EstAC <- Stats$AC
+    EstAC[!is.finite(EstAC)] <- 0
     if (!.UserSupplied(Index_Obs, "AC"))
-      Index_Obs@AC <- .NameSims(Stats$AC, nSim)
+      Index_Obs@AC <- .NameSims(EstAC, nSim)
     if (!.UserSupplied(Index_Obs, "CV"))
       Index_Obs@CV <- .NameSims(sqrt(exp(Stats$SD^2) - 1), nSim)
 
@@ -195,7 +195,7 @@
       Index_Obs@TruncSD <- 2
 
     ProjSD <- if (.UserSupplied(Index_Obs, "CV")) sdconv(1, .SimValues(Index_Obs@CV, nSim)) else Stats$SD
-    ProjAC <- if (.UserSupplied(Index_Obs, "AC")) .SimValues(Index_Obs@AC, nSim) else Stats$AC
+    ProjAC <- if (.UserSupplied(Index_Obs, "AC")) .SimValues(Index_Obs@AC, nSim) else EstAC
 
     ResidualsProjection <- if (.UserSupplied(Index_Obs, "Error")) {
       .ProjYearValues(Index_Obs@Error, nSim, ProjYears)
