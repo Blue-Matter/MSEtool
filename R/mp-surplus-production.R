@@ -139,6 +139,27 @@
 #' object. The values used at each step, or the reason the advice was set by
 #' `OnFail`, are printed to the console.
 #'
+#' ## Harvest control rule units
+#'
+#' The control points `HCRControlPointsBiomass` are applied to the estimated
+#' `B/BMSY` of the fitted model. The estimated biomass relative to the model
+#' `K` is `B/K = B/BMSY x BMSY/K`, with the `BMSY/K` of the fitted model
+#' (`0.5` for the Schaefer model, `exp(-1)` for the Fox model, and estimated
+#' with `EstShape = TRUE`). A rule specified as fractions of `SB0` is given
+#' in `B/BMSY` by dividing the control points by `BMSY/K`, which assumes that
+#' `K` stands in for `SB0`: e.g. a threshold at `0.3 SB0` is `0.6 B/BMSY`
+#' for the Schaefer model.
+#'
+#' The MP records this mapping for [ReplayMP()] (see `RecordSpec()` in
+#' [RecordMP()]): by default as `B/K`, so the `HCR` figures of [ReplayMP()]
+#' and of `plot = TRUE` have a top axis in `B/K`, and the `Biomass` figures a
+#' right axis in `B/K`. `HCRSpec` renames the units (e.g.
+#' `RecordSpec('SB/SB0')`) and names the control points; the multiplier stays
+#' the model `BMSY/K` unless `Mult` or `Fun` is given. The top axis is the
+#' model's own `B/K`, not the operating model `SB/SB0`. The `HCR` plot of
+#' [ReplayMP()] marks the operating model `B/BMSY` next to the estimate.
+#' `HCRSpec` does not change the advice.
+#'
 #' ## Tuning
 #'
 #' `tunepar = 1` applies the MP as specified; larger values increase the
@@ -209,6 +230,11 @@
 #'   parameter estimates only, used to start the next fit), or `'full'` (also
 #'   the `spfit` object, without `Prep` and `Spict`; see [FitSP()]). When the
 #'   advice is set by `OnFail`, `'min'` is used. See Details, Diagnostics.
+#' @param HCRSpec `NULL` (default) or the value returned by [RecordSpec()]
+#'   (or a list of its arguments): the units in which the harvest control
+#'   rule is specified, used to label the figures of [ReplayMP()] and
+#'   `plot = TRUE`. `NULL` labels them as `B/K`. See Details, Harvest control
+#'   rule units.
 #' @param plot `TRUE` draws the figures of how the advice was calculated
 #'   from `Data`, or a character vector of figure names (`'Index'`,
 #'   `'Biomass'`, `'HCR'`, `'Catch'`) draws only those; see Details, Figure.
@@ -223,6 +249,10 @@
 #' names(Adv@@Misc$Plots)
 #'
 #' SP_Fox <- SetMPArgs(SurplusProduction, Shape = 1, FTarget = 0.8)
+#'
+#' # threshold at 0.4 SB0 and limit at 0.1 SB0, assuming K stands in for SB0
+#' SP_SB0 <- SetMPArgs(SurplusProduction, HCRControlPointsBiomass = c(0.1, 0.4) / 0.5,
+#'                     HCRSpec = RecordSpec('SB/SB0', Names = c('LRP', 'ThRP')))
 #' MSE <- Project(Hist, MPs = list(SP_Fox = SP_Fox))
 #' SPEstimates(MSE)
 #'
@@ -271,6 +301,7 @@ SurplusProduction <- function(Data,
                               OnFail                  = c('hold', 'trend'),
                               FallbackYears           = c(2, 3),
                               Diagnostics             = c('min', 'none', 'full'),
+                              HCRSpec                 = NULL,
                               plot                    = FALSE) {
 
   .CheckClass(Data, 'data', 'Data')
@@ -290,6 +321,7 @@ SurplusProduction <- function(Data,
       cli::cli_abort("{.arg {nm}} must be {.code NULL} or a single probability in (0, 1).")
   }
   .CheckTunePar(tunepar)
+  Spec   <- .ResolveHCRSpec(HCRSpec, length(HCRControlPointsBiomass), Label = 'B/K')
   Env    <- environment()
   Finish <- function(A) {
     .RecordSP(A, Env)
@@ -362,6 +394,8 @@ SurplusProduction <- function(Data,
                        State, AdviceYear, 'Standard errors for the fractile rule are not available.',
                        Fit = Fit)))
 
+  Spec    <- .ResolveHCRSpec(HCRSpec, length(HCRControlPointsBiomass), Label = 'B/K',
+                             Mult = Fit$BMSY / Fit$K)
   FAdvice <- HockeyStickHCR(tunepar * FTarget * FMSYHCR, Est = EstB, Ref = 1,
                             ControlPointsIndex = HCRControlPointsBiomass,
                             ControlPointsRate  = HCRControlPointsRate,

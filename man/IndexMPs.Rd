@@ -30,6 +30,7 @@ IndexRate(
   TACType = c("Removals", "Landings"),
   IndexSeasons = NULL,
   tunepar = 1,
+  HCRSpec = NULL,
   plot = FALSE
 )
 
@@ -56,6 +57,7 @@ IndexTarget(
   TACType = c("Removals", "Landings"),
   IndexSeasons = NULL,
   tunepar = 1,
+  HCRSpec = NULL,
   plot = FALSE
 )
 }
@@ -198,6 +200,13 @@ larger values give higher catches. \code{1} (default) applies the MP as
 specified. It multiplies the catch-per-index rate (\code{IndexRate()}) or
 the reference catch (\code{IndexTarget()}).}
 
+\item{HCRSpec}{\code{NULL} (default) or the value returned by \code{\link[=RecordSpec]{RecordSpec()}}
+(or a list of its arguments): the units in which the harvest control
+rule is specified, for the figures of \code{\link[=ReplayMP]{ReplayMP()}} and \code{plot = TRUE}.
+\code{Mult} defaults to \code{1} (\code{status / IndexTarget} is the estimate in \code{Label}
+units). \code{NULL} labels the figures in \code{status / IndexTarget} only. See
+Details.}
+
 \item{plot}{\code{TRUE} draws the figures of how the TAC was calculated from
 \code{Data}, or a character vector of figure names (\code{'Index'}, \code{'HCR'},
 \code{'Catch'}) draws only those; see Details, Figure. Ignored when the MP is
@@ -232,6 +241,19 @@ depleted level and the harvest control rule does not reduce the TAC until
 the index falls further. Supply \code{IndexTarget} or \code{Ref} (e.g. the index
 level corresponding to BMSY) to set the harvest control rule relative to
 stock status.
+
+The harvest control rule is applied to \code{status / IndexTarget}, which is
+an estimate of the stock relative to whatever level \code{IndexTarget}
+represents: when \code{IndexTarget} is the index expected at \code{SB0}, it
+estimates \code{SB/SB0}. \code{HCRSpec} names these units for the figures of
+\code{\link[=ReplayMP]{ReplayMP()}} and \code{plot = TRUE} (e.g. \code{RecordSpec('SB/SB0')}, or
+\code{RecordSpec('SB/SB0', Mult = 0.4)} when \code{IndexTarget} is the index at
+\verb{0.4 SB0}), which then show a top axis in those units. The mapping is
+fixed: it assumes the index is proportional to the stock and that
+\code{IndexTarget} is at the stated level. The true relationship varies between
+simulations and years and is not used; with units of an operating model
+ratio (e.g. \code{SB/SB0}), the \code{HCR} plot of \code{\link[=ReplayMP]{ReplayMP()}} marks the operating
+model status next to the estimate. \code{HCRSpec} does not change the advice.
 
 Each MP then calculates a trial TAC (see the sections below). If the trial
 TAC is negative, infinite, or \code{NA}, the previous TAC (\code{\link[=LastTAC]{LastTAC()}}) is

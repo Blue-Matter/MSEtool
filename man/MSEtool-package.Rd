@@ -6,7 +6,7 @@
 \alias{MSEtool-package}
 \title{MSEtool: Management Strategy Evaluation Toolkit}
 \description{
-\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+\if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
 
 Development, simulation testing, and implementation of management procedures for fisheries (see Carruthers & Hordyk (2018) \doi{10.1111/2041-210X.13081}).
 }

@@ -24,6 +24,19 @@
 #' level corresponding to BMSY) to set the harvest control rule relative to
 #' stock status.
 #'
+#' The harvest control rule is applied to `status / IndexTarget`, which is
+#' an estimate of the stock relative to whatever level `IndexTarget`
+#' represents: when `IndexTarget` is the index expected at `SB0`, it
+#' estimates `SB/SB0`. `HCRSpec` names these units for the figures of
+#' [ReplayMP()] and `plot = TRUE` (e.g. `RecordSpec('SB/SB0')`, or
+#' `RecordSpec('SB/SB0', Mult = 0.4)` when `IndexTarget` is the index at
+#' `0.4 SB0`), which then show a top axis in those units. The mapping is
+#' fixed: it assumes the index is proportional to the stock and that
+#' `IndexTarget` is at the stated level. The true relationship varies between
+#' simulations and years and is not used; with units of an operating model
+#' ratio (e.g. `SB/SB0`), the `HCR` plot of [ReplayMP()] marks the operating
+#' model status next to the estimate. `HCRSpec` does not change the advice.
+#'
 #' Each MP then calculates a trial TAC (see the sections below). If the trial
 #' TAC is negative, infinite, or `NA`, the previous TAC ([LastTAC()]) is
 #' kept. The proposed change from the previous TAC is raised to the power
@@ -208,6 +221,12 @@
 #'   larger values give higher catches. `1` (default) applies the MP as
 #'   specified. It multiplies the catch-per-index rate (`IndexRate()`) or
 #'   the reference catch (`IndexTarget()`).
+#' @param HCRSpec `NULL` (default) or the value returned by [RecordSpec()]
+#'   (or a list of its arguments): the units in which the harvest control
+#'   rule is specified, for the figures of [ReplayMP()] and `plot = TRUE`.
+#'   `Mult` defaults to `1` (`status / IndexTarget` is the estimate in `Label`
+#'   units). `NULL` labels the figures in `status / IndexTarget` only. See
+#'   Details.
 #' @param plot `TRUE` draws the figures of how the TAC was calculated from
 #'   `Data`, or a character vector of figure names (`'Index'`, `'HCR'`,
 #'   `'Catch'`) draws only those; see Details, Figure. Ignored when the MP is
@@ -259,6 +278,7 @@ IndexRate <- function(Data,
                       TACType               = c('Removals', 'Landings'),
                       IndexSeasons          = NULL,
                       tunepar               = 1,
+                      HCRSpec               = NULL,
                       plot                  = FALSE) {
 
   .CheckClass(Data, 'data', 'Data')
@@ -270,6 +290,8 @@ IndexRate <- function(Data,
                        IndexTarget, HCRControlPointsIndex, HCRControlPointsRate,
                        Responsiveness, DeltaDown, DeltaUp, TACRange, TACType, IndexSeasons,
                        tunepar)
+  Calc$Spec <- .ResolveHCRSpec(HCRSpec, length(HCRControlPointsIndex),
+                               Label = if (!is.null(HCRSpec)) 'Index / IndexTarget')
   TAC <- .ApplyAllocation(Calc$TAC, Allocation, Calc$Data)
   .RecordIndexMP(Calc)
   Plots <- .MPPlot(plot, \() .PlotIndexMP(Calc, 'IndexRate', Data))
@@ -302,6 +324,7 @@ IndexTarget <- function(Data,
                         TACType               = c('Removals', 'Landings'),
                         IndexSeasons          = NULL,
                         tunepar               = 1,
+                        HCRSpec               = NULL,
                         plot                  = FALSE) {
 
   .CheckClass(Data, 'data', 'Data')
@@ -313,6 +336,8 @@ IndexTarget <- function(Data,
                        IndexTarget, HCRControlPointsIndex, HCRControlPointsRate,
                        Responsiveness, DeltaDown, DeltaUp, TACRange, TACType, IndexSeasons,
                        tunepar)
+  Calc$Spec <- .ResolveHCRSpec(HCRSpec, length(HCRControlPointsIndex),
+                               Label = if (!is.null(HCRSpec)) 'Index / IndexTarget')
   TAC <- .ApplyAllocation(Calc$TAC, Allocation, Calc$Data)
   .RecordIndexMP(Calc)
   Plots <- .MPPlot(plot, \() .PlotIndexMP(Calc, 'IndexTarget', Data))

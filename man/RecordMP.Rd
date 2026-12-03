@@ -3,6 +3,7 @@
 \name{RecordMP}
 \alias{RecordMP}
 \alias{RecordHCR}
+\alias{RecordSpec}
 \alias{RecordIndex}
 \alias{RecordBiomass}
 \title{Record the Calculations of an MP for ReplayMP()}
@@ -26,8 +27,11 @@ RecordHCR(
   Scale = 1,
   Fun = NULL,
   xlab = "Est / Ref",
-  ylab = "HCR output"
+  ylab = "HCR output",
+  Spec = NULL
 )
+
+RecordSpec(Label = NULL, Mult = NULL, Fun = NULL, Names = NULL)
 
 RecordIndex(
   Value,
@@ -64,12 +68,13 @@ change in TAC is applied, shown as a cross in the \code{Catch} plot.}
 \item{Index}{The indices used by the MP: the value returned by
 \code{RecordIndex()}.}
 
-\item{Biomass}{The estimated \code{B/BMSY} used by the MP: the value returned by
-\code{RecordBiomass()}.}
+\item{Biomass}{The estimated stock status used by the MP, in the units of
+the status level of the harvest control rule (e.g. \code{B/BMSY}): the value
+returned by \code{RecordBiomass()}.}
 
 \item{Unused}{Logical. \code{TRUE} when the model of the MP was not used for
 the advice (e.g. a model fit failed), shown in red in the \code{Catch} and
-\code{Status} plots.}
+\code{Biomass} plots.}
 
 \item{Est, Ref}{The status estimate and its reference level, as in
 \code{\link[=HockeyStickHCR]{HockeyStickHCR()}}. The decision is plotted at \code{Est / Ref}.}
@@ -85,10 +90,29 @@ lines at \code{ControlPointsIndex * IndexTarget}.}
 \item{Scale}{Multiplier of the harvest control rule drawn from the control
 points or \code{Fun} (e.g. \code{FTarget * FMSY} when \code{Value} is an \code{F}).}
 
-\item{Fun}{Optional function of \code{Est / Ref} returning the output of the
-harvest control rule, used to draw rules that are not a hockey stick.}
+\item{Fun}{For \code{RecordHCR()}, an optional function of \code{Est / Ref}
+returning the output of the harvest control rule, used to draw rules that
+are not a hockey stick. For \code{RecordSpec()}, an optional increasing
+function from \code{Est / Ref} to \code{Label} units, used in place of \code{Mult}.}
 
 \item{xlab, ylab}{Axis labels of the \code{HCR} plot.}
+
+\item{Spec}{Optional mapping of \code{Est / Ref} to the units in which the
+harvest control rule is specified by managers: the value returned by
+\code{RecordSpec()}. See Details, Specification units.}
+
+\item{Label}{Name of the specification units (e.g. \code{'SB/SB0'} or
+\code{'B/K'}), the title of the top axis of the \code{HCR} plot.}
+
+\item{Mult}{Multiplier from the status level of the harvest control rule
+(\code{Est / Ref}) to \code{Label} units. With neither \code{Mult} nor \code{Fun},
+\code{RecordHCR()} uses \code{1}, and the \code{HCRSpec} argument of \code{\link[=IndexRate]{IndexRate()}},
+\code{\link[=IndexTarget]{IndexTarget()}}, and \code{\link[=SurplusProduction]{SurplusProduction()}} the MP's own multiplier (\code{1},
+or the model \code{BMSY/K} of \code{\link[=SurplusProduction]{SurplusProduction()}}).}
+
+\item{Names}{Optional names of the control points (e.g. \code{c('LRP', 'ThRP')}), one for each of \code{ControlPointsIndex}, shown next to the
+control points in the \code{HCR} plot; \code{NA} or \code{''} leaves a
+control point unnamed. \code{NULL} (default) shows no names.}
 
 \item{Years}{Years of the values (\code{Data@Years}, or the years of the
 values of \code{Value}).}
@@ -120,6 +144,9 @@ advice applies to.}
 \value{
 \code{RecordMP()}: \code{NULL}, invisibly. \code{RecordHCR()}, \code{RecordIndex()},
 and \code{RecordBiomass()}: a list for the matching argument of \code{RecordMP()}.
+\code{RecordSpec()}: a list for the \code{Spec} argument of \code{RecordHCR()} or the
+\code{HCRSpec} argument of \code{\link[=IndexRate]{IndexRate()}}, \code{\link[=IndexTarget]{IndexTarget()}}, and
+\code{\link[=SurplusProduction]{SurplusProduction()}}.
 }
 \description{
 \code{RecordMP()} stores the values behind the advice of a management procedure
@@ -131,6 +158,8 @@ advice is returned. It does nothing unless the MP is being run by
 \code{RecordHCR()}, \code{RecordIndex()}, and \code{RecordBiomass()} describe the harvest
 control rule, the indices, and the estimated biomass used by the MP, for
 the \code{HCR}, \code{Index}, and \code{Biomass} arguments of \code{RecordMP()}.
+\code{RecordSpec()} describes the units in which managers specify the harvest
+control rule, for the \code{Spec} argument of \code{RecordHCR()}.
 \subsection{Writing an MP for ReplayMP()}{
 
 \code{\link[=ReplayMP]{ReplayMP()}} runs any single-stock MP stored in an \link[=mse-class]{mse} object
@@ -142,10 +171,12 @@ model stock status (\code{Status}) and catch (\code{Catch}). The values recorded
 \item \code{TrialTAC} and \code{Unused}: the trial TAC, and a TAC in red, in the \code{Catch}
 plot;
 \item \code{HCR}: the \code{HCR} plot, with the path of the decisions along the
-harvest control rule;
+harvest control rule, and, with \code{Spec}, a top axis in the units in
+which the rule is specified (see Specification units);
 \item \code{Index}: the \code{Index} plot, with each index (matched by name to the
 indices of the operating model), its status, and its target;
-\item \code{Biomass}: the estimated \code{B/BMSY} on the \code{Status} plot.
+\item \code{Biomass}: the \code{Biomass} plot, with the estimated status and the
+operating model \code{B/BMSY}.
 }
 
 \code{\link[=ReplayPlot]{ReplayPlot()}} draws these plots for a single management year,
@@ -165,8 +196,35 @@ warns about the years in which the advice differs.
 calculations with \code{RecordMP()}.
 }
 
-For \code{RecordBiomass()}, \code{Value} is the estimated \code{B/BMSY} in each
-of \code{Years}, and \code{Est} the \code{B/BMSY} used by the harvest control rule.
+\subsection{Specification units}{
+
+A harvest control rule is applied to the MP's own estimate of stock
+status (e.g. \code{B/BMSY} of a surplus production model, or the index relative
+to its target), while managers usually specify it in other units (e.g.
+"limit at \verb{0.2 SB0}, threshold at \verb{0.4 SB0}"). \code{RecordSpec()} gives the
+mapping from the status level of the harvest control rule (\code{Est / Ref})
+to those units: \code{Label} names the units and \code{Mult} (or \code{Fun}, any
+increasing function) converts the status level to them.
+
+The mapping is fixed: it is the relationship the MP assumes between its
+estimate and the specification units (e.g. that an index is proportional
+to \code{SB} and \code{IndexTarget} is the index at \code{SB0}, or that the surplus
+production model's \code{K} stands in for \code{SB0}). It is not calculated from
+the operating model, so it does not vary between simulations or years
+with the true relationship (which depends on observation error,
+catchability, selectivity, and the model fit). With a mapping, the \code{HCR}
+plot of \code{\link[=ReplayMP]{ReplayMP()}} has a top axis in \code{Label} units: the control points
+in the units in which the rule was specified, if the MP's estimate were
+correct. When \code{Label} is an operating model ratio (\code{'SB/SB0'},
+\code{'SB/SBMSY'}, \code{'B/B0'}, or \code{'B/BMSY'}), the \code{HCR} plot also marks the
+operating model status, converted to the status level with the inverse of
+the mapping, next to the estimate used by the rule.
+}
+
+For \code{RecordBiomass()}, \code{Value} is the estimated status (e.g.
+\code{B/BMSY}) in each of \code{Years}, and \code{Est} the status used by the harvest
+control rule, in the units of the status level of the harvest control
+rule.
 }
 \examples{
 # an MP that sets the TAC from the recent index relative to a target
@@ -196,7 +254,10 @@ IndexRatioMP <- function(Data, Target = 1,
     HCR      = RecordHCR(Est = Status, Ref = Target, Value = Mult,
                          ControlPointsIndex = ControlPointsIndex,
                          ControlPointsRate = ControlPointsRate, 
-                         xlab = 'Index / target', ylab = 'TAC multiplier'),
+                         xlab = 'Index / target', ylab = 'TAC multiplier',
+                         # assumes Target is the index at 0.5 SB0
+                         Spec = RecordSpec('SB/SB0', Mult = 0.5,
+                                           Names = c('LRP', 'ThRP', NA))),
     Index    = RecordIndex(Index, Years, Name = Data@Survey@Name[1], Status = Status,
                            StatusYears = Years[Recent], IndexTarget = Target,
                            ControlPointsIndex = ControlPointsIndex)

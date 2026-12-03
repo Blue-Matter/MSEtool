@@ -161,7 +161,8 @@ corresponding OM slots.
 \item By default, the OM is fully populated using \code{PopulateOM()}. If
 population fails, the unpopulated OM is returned with a warning.
 \item Set \code{Populate = FALSE} to return the partially constructed OM.
-\item SS3 movement between areas is not imported.
+\item Supported SS3 models have one area, one growth pattern, one platoon and
+one settlement event. Other model structures give an error.
 \item All stochastic values (e.g., projection recruitment deviations,
 observation and implementation error) are generated from \code{Seed}, so OMs
 imported with the same \code{Seed} share the same random draws. Performance

@@ -113,6 +113,14 @@
 .MPYScale0 <- function()
   ggplot2::scale_y_continuous(labels = .MPNumberLabels, expand = ggplot2::expansion(mult = c(0, 0.05)))
 
+# y axis starting at zero, with a right axis in the specification units of RecordSpec()
+.SpecYScale0 <- function(Spec, ylab) {
+  if (!.SpecHasAxis(Spec, ylab)) return(.MPYScale0())
+  ggplot2::scale_y_continuous(labels = .MPNumberLabels, expand = ggplot2::expansion(mult = c(0, 0.05)),
+                              sec.axis = ggplot2::sec_axis(transform = .SpecFun(Spec), name = Spec$Label,
+                                                           labels = .MPNumberLabels))
+}
+
 .MPXScale0 <- function()
   ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.03)))
 
@@ -147,14 +155,73 @@
   data.frame(x = x, y = y)
 }
 
-# HCR curve over a grid of the status level, with the current point
+# function from the status level of the HCR to the specification units of RecordSpec()
+.SpecFun <- function(Spec) {
+  if (!is.null(Spec$Fun)) {
+    Fun <- Spec$Fun
+    return(\(x) vapply(x, \(v) as.numeric(Fun(v)), numeric(1)))
+  }
+  Mult <- Spec$Mult %||% 1
+  \(x) x * Mult
+}
+
+.SpecCompact <- function(x) gsub(' */ *', '/', x)
+
+# status level of the HCR for values v in the specification units
+.SpecInverse <- function(Spec, v) {
+  if (is.null(Spec$Fun)) return(v / (Spec$Mult %||% 1))
+  f <- .SpecFun(Spec)
+  vapply(v, \(u) tryCatch(stats::uniroot(\(x) f(x) - u, c(0, 1), extendInt = 'upX')$root,
+                          error = function(e) NA_real_), numeric(1))
+}
+
+# a second axis unless the specification units are the status level itself
+.SpecHasAxis <- function(Spec, xlab) {
+  !is.null(Spec) && (!is.null(Spec$Fun) || !isTRUE(all.equal(Spec$Mult %||% 1, 1)) ||
+                       .SpecCompact(Spec$Label) != .SpecCompact(xlab))
+}
+
+# control points above zero, in status-level (x) and specification (Spec) units, with their names
+.SpecControlPoints <- function(Spec, CP, Rates, Scale = 1) {
+  if (is.null(Spec) || !length(CP)) return(NULL)
+  Names <- Spec$Names %||% rep(NA_character_, length(CP))
+  Keep  <- CP > 0 & !duplicated(CP)
+  if (!any(Keep)) return(NULL)
+  data.frame(x = CP[Keep], y = Scale * Rates[Keep], Spec = .SpecFun(Spec)(CP[Keep]),
+             Name = ifelse(is.na(Names[Keep]), '', Names[Keep]))
+}
+
+.SpecXScale <- function(Spec, xlab) {
+  ggplot2::scale_x_continuous(
+    expand = ggplot2::expansion(mult = c(0, 0.03)),
+    sec.axis = if (.SpecHasAxis(Spec, xlab))
+      ggplot2::sec_axis(transform = .SpecFun(Spec), name = Spec$Label, labels = .MPNumberLabels)
+    else ggplot2::waiver())
+}
+
+# HCR y axis starting at zero, with room above the curve for control point names
+.SpecYScaleHCR <- function(Spec = NULL) {
+  Names <- Spec$Names
+  if (!any(!is.na(Names) & nzchar(Names))) return(.MPYScale0())
+  ggplot2::scale_y_continuous(labels = .MPNumberLabels, expand = ggplot2::expansion(mult = c(0, 0.1)))
+}
+
+# names of the named control points, above their markers
+.SpecNameLayer <- function(CPs) {
+  if (is.null(CPs)) return(NULL)
+  CPs <- CPs[nzchar(CPs$Name), , drop = FALSE]
+  if (!nrow(CPs)) return(NULL)
+  ggplot2::geom_text(data = CPs, ggplot2::aes(x = .data$x, y = .data$y, label = .data$Name), hjust = 1.15, vjust = -0.5,
+                     size = 3.2, colour = .MPColours[['Target']], inherit.aes = FALSE)
+}
+
+# HCR curve over a grid of the status level, with the current point; Spec: see RecordSpec()
 .PlotHCRPanel <- function(ControlPoints, Rates, RampType, Level, Value, Scale = 1,
-                          xlab, ylab, Path = NULL) {
+                          xlab, ylab, Path = NULL, Spec = NULL) {
   xMax  <- max(c(1.5, 1.25 * ControlPoints, 1.15 * Level, Path$x), na.rm = TRUE)
   Curve <- .HCRCurve(ControlPoints, Rates, RampType, xMax, Scale)
   Pts   <- data.frame(x = ControlPoints, y = Scale * Rates)
-  Now   <- data.frame(x = Level, y = Value,
-                      Label = sprintf('(%s, %s)', .MPFormat(Level), .MPFormat(Value)))
+  Now   <- data.frame(x = Level, y = Value, Label = sprintf('(%s, %s)', .MPFormat(Level), .MPFormat(Value)))
 
   p <- ggplot2::ggplot(Curve, ggplot2::aes(x = .data$x, y = .data$y))
   if (!is.null(Path)) {
@@ -167,12 +234,13 @@
   p +
     ggplot2::geom_line(linewidth = 1.2) +
     ggplot2::geom_point(data = Pts, shape = 21, fill = 'white', size = 2.4) +
+    .SpecNameLayer(.SpecControlPoints(Spec, ControlPoints, Rates, Scale)) +
     ggplot2::geom_vline(xintercept = Level, colour = .MPColours[['Status']], linetype = 'dashed') +
     ggplot2::geom_point(data = Now, colour = .MPColours[['Status']], size = 3.2) +
     ggplot2::geom_text(data = Now, ggplot2::aes(label = .data$Label), hjust = -0.1, vjust = 1.4,
                        size = 3.2, colour = .MPColours[['Status']]) +
     ggplot2::expand_limits(x = 0, y = 0) +
-    .MPXScale0() + .MPYScale0() +
+    .SpecXScale(Spec, xlab) + .SpecYScaleHCR(Spec) +
     ggplot2::labs(x = xlab, y = ylab, title = 'Harvest control rule') +
     .MPTheme()
 }
@@ -318,11 +386,11 @@
   if (Rate) {
     p2 <- .PlotHCRPanel(Calc$HCRControlPointsIndex, Calc$HCRControlPointsRate, Calc$RampType,
                         Level, Calc$HCRMult, xlab = 'Index / IndexTarget',
-                        ylab = 'Multiplier of catch-per-index rate')
+                        ylab = 'Multiplier of catch-per-index rate', Spec = Calc$Spec)
   } else {
     p2 <- .PlotHCRPanel(Calc$HCRControlPointsIndex, Calc$HCRControlPointsRate, Calc$RampType,
                         Level, Calc$HCRMult, xlab = 'Index / IndexTarget',
-                        ylab = 'TAC / reference catch')
+                        ylab = 'TAC / reference catch', Spec = Calc$Spec)
   }
 
   CatchDF <- data.frame(Year = Years, Value = Calc$Catch, Series = paste('Catch:', Calc$TACType))
@@ -557,7 +625,7 @@
                                               'Projected at advice F' = 'dashed')) +
     ggplot2::scale_shape_manual(values = c('B/BMSY at advice year' = 16, 'B/BMSY used by HCR' = 1)) +
     ggplot2::expand_limits(y = 0) +
-    .MPYearScale() + .MPYScale0() +
+    .MPYearScale() + .SpecYScale0(V('Spec'), 'B / BMSY') +
     ggplot2::labs(x = 'Year', y = 'B / BMSY', title = 'Estimated biomass',
                   caption = 'Dashed red lines: HCR control points.') +
     .MPTheme()
@@ -568,7 +636,7 @@
   Path <- data.frame(x = unname(Fit$B_BMSY[seq_len(nFit)]), y = unname(Fit$F_FMSY), Year = Fit$Years)
   p3 <- .PlotHCRPanel(CPB, V('HCRControlPointsRate'), V('RampType'), EstB,
                       V('FAdvice') / Fit$FMSY, Scale = FTargetMult, xlab = 'B / BMSY',
-                      ylab = 'F / FMSY', Path = Path)
+                      ylab = 'F / FMSY', Path = Path, Spec = V('Spec'))
 
   nGap    <- V('nGap') %||% 0
   FAdvice <- V('FAdvice')

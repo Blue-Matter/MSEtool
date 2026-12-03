@@ -111,7 +111,7 @@ test_that("ReplayMP() reproduces the recorded advice and builds the animations",
   R <- expect_no_warning(ReplayMP(MSE, 2, Years = Proj[c(1, 5)]))
   expect_equal(R$Table$Year, Proj[c(1, 5)])
   expect_equal(R$Table$Advice, R$Table$Recorded, tolerance = 1e-6)
-  expect_named(R$Animations, c('Index', 'Status', 'HCR', 'Catch'))
+  expect_named(R$Animations, c('Index', 'Biomass', 'Status', 'HCR', 'Catch'))
 
   expect_message(R <- ReplayMP(MSE, 'HoldC', Years = Proj[1:3]), 'only the')
   expect_named(R$Animations, c('Status', 'Catch'))
@@ -259,7 +259,7 @@ test_that("ReplayMP() replays a two-sex seasonal stock complex with interim year
     R <- suppressWarnings(ReplayMP(MSE, mp, Sim = 1))
     expect_equal(R$Stock, Cx)
     expect_equal(R$Table$Advice, R$Table$Recorded, tolerance = 1e-8)
-    expect_named(R$Animations, c('Index', 'Status', 'HCR', 'Catch'))
+    expect_named(R$Animations, c('Index', if (mp == 'SurplusProduction') 'Biomass', 'Status', 'HCR', 'Catch'))
     Years <- R$Table$Year
     Last  <- as.character(max(Years))
 
@@ -279,8 +279,8 @@ test_that("ReplayMP() replays a two-sex seasonal stock complex with interim year
     expect_equal(Interim$Value, rep(1500, 2), tolerance = 1e-3)
 
     # status for complete calendar years before each decision
-    S <- .LayerData(R$Animations$Status, c('Series', 'Value', 'Frame'))
-    S <- S[grepl('^Operating model', S$Series), ]
+    S <- .LayerData(R$Animations$Status, c('Year', 'Series', 'Value', 'Frame'))
+    expect_setequal(unique(as.character(S$Series)), c('SB/SB0', 'B/B0'))
     expect_gt(nrow(S), 0)
     expect_true(all(S$Year < as.numeric(as.character(S$Frame))))
     expect_true(all(S$Year == round(S$Year)))
@@ -324,4 +324,184 @@ test_that("ReplayMP() passes the MP the Data@Misc of the projection", {
   R <- expect_no_warning(suppressMessages(ReplayMP(MSE, 'MiscMP', Sim = 2)))
   expect_equal(R$Table$Advice, R$Table$Recorded)
   expect_equal(R$Table$Advice[1:2], c(119, 102))
+})
+
+.SecondaryAxis <- function(p, Aes = 'x') {
+  Sc <- ggplot2::ggplot_build(p)$layout$panel_scales_x[[1]]
+  if (Aes == 'y') Sc <- ggplot2::ggplot_build(p)$layout$panel_scales_y[[1]]
+  inherits(Sc$secondary.axis, 'AxisSecondary')
+}
+
+test_that("RecordSpec() maps the HCR status level to specification units", {
+  S <- RecordSpec('SB/SB0', Mult = 0.5, Names = c(NA, 'LRP', 'ThRP'))
+  expect_s3_class(S, 'mprecord_spec')
+  expect_equal(MSEtool:::.SpecFun(S)(c(0.6, 1)), c(0.3, 0.5))
+  CP <- MSEtool:::.SpecControlPoints(S, c(0, 0.34, 0.6), c(0, 0, 1))
+  expect_equal(CP$x, c(0.34, 0.6))
+  expect_equal(CP$Spec, c(0.17, 0.3))
+  expect_equal(CP$Name, c('LRP', 'ThRP'))
+  expect_equal(MSEtool:::.SpecControlPoints(RecordSpec('B/K', Mult = 0.5), c(0, 0.5), c(0, 1))$Name, '')
+  Sq <- RecordSpec('SB/SB0', Fun = \(x) sqrt(x))
+  expect_equal(MSEtool:::.SpecFun(Sq)(c(0.25, 1)), c(0.5, 1))
+  expect_true(MSEtool:::.SpecHasAxis(S, 'B / BMSY'))
+  expect_false(MSEtool:::.SpecHasAxis(RecordSpec('Index / IndexTarget', Mult = 1), 'Index / IndexTarget'))
+  expect_false(MSEtool:::.SpecHasAxis(NULL, 'B / BMSY'))
+
+  expect_error(RecordSpec(Mult = -1), 'Mult')
+  expect_error(RecordSpec(Mult = 1, Fun = sqrt), 'only one')
+  expect_error(RecordSpec(Label = 1), 'Label')
+  expect_error(MSEtool:::.ResolveHCRSpec(RecordSpec(Names = 'A'), 2, Label = 'B/K'), 'one name')
+  expect_error(MSEtool:::.ResolveHCRSpec('x', 2, Label = 'B/K'), 'HCRSpec')
+  expect_null(MSEtool:::.ResolveHCRSpec(NULL, 2))
+  R <- MSEtool:::.ResolveHCRSpec(list(Label = 'SB/SB0'), 2, Label = 'B/K', Mult = 0.5)
+  expect_equal(R[c('Label', 'Mult')], list(Label = 'SB/SB0', Mult = 0.5))
+  Own <- MSEtool:::.ResolveHCRSpec(RecordSpec(Mult = 0.3), 2, Label = 'B/K', Mult = 0.5)
+  expect_equal(Own$Mult, 0.3)
+})
+
+.TextLabels <- function(p)
+  unlist(lapply(p$layers, \(L) if (inherits(L$geom, 'GeomText')) as.character(L$data$Label %||% L$data$Name)),
+         use.names = FALSE)
+
+test_that("HCR panels show specification units only when the MP records them", {
+  Plain <- MSEtool:::.PlotHCRPanel(c(0, 0.5), c(0, 1), 'linear', 0.8, 1, xlab = 'B / BMSY', ylab = 'F / FMSY')
+  expect_false(.SecondaryAxis(Plain))
+  expect_length(Plain$layers, 6)
+  expect_equal(Plain$layers[[5]]$data$Label, '(0.8, 1)')
+  Spec <- MSEtool:::.PlotHCRPanel(c(0.34, 0.6), c(0, 1), 'linear', 0.8, 1, xlab = 'B / BMSY', ylab = 'F / FMSY',
+                                  Spec = RecordSpec('SB/SB0', Mult = 0.5))
+  expect_true(.SecondaryAxis(Spec))
+  expect_length(Spec$layers, 6)
+  Named <- MSEtool:::.PlotHCRPanel(c(0.34, 0.6), c(0, 1), 'linear', 0.8, 1, xlab = 'B / BMSY', ylab = 'F / FMSY',
+                                   Spec = RecordSpec('SB/SB0', Mult = 0.5, Names = c('LRP', 'ThRP')))
+  expect_true(all(c('LRP', 'ThRP') %in% .TextLabels(Named)))
+  expect_no_error(ggplot2::ggplot_build(Named))
+})
+
+test_that("SurplusProduction() and IndexRate() record their specification units", {
+  skip_on_cran()
+  Hist <- Simulate(SingleStockOM, nSim = 1, silent = TRUE)
+  D <- Hist@Data[[1]][[1]]
+  State <- MSEtool:::.MPReplayState
+  State$Capture <- TRUE
+  on.exit({ State$Capture <- FALSE; State$Record <- NULL })
+  Rec <- function(MP, ...) {
+    State$Record <- NULL
+    MP(D, ...)
+    State$Record
+  }
+  # Schaefer: B/K = 0.5 B/BMSY, so 0.6 B/BMSY is 0.3 K
+  H <- Rec(SurplusProduction, HCRControlPointsBiomass = c(0.34, 0.6))$HCR
+  expect_equal(H$Spec$Label, 'B/K')
+  expect_equal(H$Spec$Mult, 0.5, tolerance = 1e-8)
+  expect_null(H$Spec$Names)
+  CP <- MSEtool:::.SpecControlPoints(H$Spec, H$ControlPointsIndex, H$ControlPointsRate)
+  expect_equal(CP$Spec, c(0.17, 0.3), tolerance = 1e-8)
+  # Shape 3: BMSY/K = 3^(1/(1 - 3))
+  H <- Rec(SurplusProduction, Shape = 3, HCRSpec = RecordSpec('SB/SB0', Names = c('LRP', 'ThRP')))$HCR
+  expect_equal(H$Spec$Mult, 3^(1 / (1 - 3)), tolerance = 1e-8)
+  expect_equal(H$Spec$Label, 'SB/SB0')
+  expect_equal(MSEtool:::.SpecFun(H$Spec)(0.6), 0.6 / sqrt(3), tolerance = 1e-8)
+  expect_error(SurplusProduction(D, HCRSpec = RecordSpec(Names = 'ThRP')), 'one name')
+
+  expect_null(Rec(IndexRate)$HCR$Spec)
+  H <- Rec(IndexRate, HCRSpec = RecordSpec('SB/SB0', Mult = 0.4))$HCR
+  expect_equal(H$Spec$Mult, 0.4)
+  H <- Rec(IndexTarget, HCRSpec = list(Label = 'SB/SB0'))$HCR
+  expect_equal(H$Spec$Mult, 1)
+})
+
+test_that("reference points and the operating model status on the HCR axis", {
+  expect_error(MSEtool:::.ReplayCheckRefPoints(list(0.2)), 'RefPoints')
+  expect_error(MSEtool:::.ReplayCheckRefPoints(list(LRP = c('SB/K' = 0.2))), 'RefPoints')
+  expect_error(MSEtool:::.ReplayCheckRefPoints(list(LRP = c('SB/SB0' = -1))), 'RefPoints')
+  expect_error(MSEtool:::.ReplayCheckRefPoints(list(LRP = 0.2)), 'RefPoints')
+  expect_no_error(MSEtool:::.ReplayCheckRefPoints(list(LRP = c('SB / SB0' = 0.2))))
+
+  OMS <- list(SB = structure(data.frame(Year = 1, Value = 1), K = 0.25))
+  RP <- MSEtool:::.ReplayRefPoints(list(LRP = c('SB/SB0' = 0.2), TRP = c('SB/SBMSY' = 1),
+                                        Lim = c('SB/SBMSY' = 0.5)), OMS)
+  expect_equal(RP$Value, c(0.2, 0.25, 0.125))
+  expect_equal(RP$Label, c('LRP (0.2 SB0)', 'TRP (SBMSY)', 'Lim (0.5 SBMSY)'))
+  expect_warning(RP <- MSEtool:::.ReplayRefPoints(list(TRP = c('B/BMSY' = 1)), OMS), 'no MSY')
+  expect_null(RP)
+
+  expect_equal(MSEtool:::.SpecInverse(RecordSpec('SB/SB0', Mult = 0.5), 0.3), 0.6)
+  expect_equal(MSEtool:::.SpecInverse(RecordSpec('SB/SB0', Fun = sqrt), 0.5), 0.25, tolerance = 1e-6)
+  expect_equal(MSEtool:::.ReplayTrueBasis(list(xlab = 'B / BMSY')), 'B/BMSY')
+  expect_equal(MSEtool:::.ReplayTrueBasis(list(xlab = 'Index / IndexTarget', Spec = RecordSpec('SB / SB0'))),
+               'SB/SB0')
+  expect_true(is.na(MSEtool:::.ReplayTrueBasis(list(xlab = 'Index / IndexTarget'))))
+  expect_true(is.na(MSEtool:::.ReplayTrueBasis(list(xlab = 'Index / IndexTarget', Spec = RecordSpec('B/K')))))
+})
+
+test_that("ReplayMP() keeps the operating model status apart from the MP estimate", {
+  skip_on_cran()
+  skip_if_not_installed('gganimate')
+  Hist <- Simulate(SingleStockOM, nSim = 1, silent = TRUE)
+  MSE  <- Project(Hist, list(SP = SurplusProduction,
+                             SPSB0 = SetMPArgs(SurplusProduction, HCRControlPointsBiomass = c(0.1, 0.4) / 0.5,
+                                               HCRSpec = RecordSpec('SB/SB0', Names = c('LRP', 'ThRP'))),
+                             IR = SetMPArgs(IndexRate, HCRSpec = RecordSpec('SB/SB0', Mult = 0.4)),
+                             IRPlain = IndexRate), silent = TRUE)
+  Proj <- Years(MSE@OM, 'Projection')
+  Yrs  <- Proj[1:3]
+  OMPoints <- \(p) {
+    D <- .LayerData(p, c('x', 'y', 'What', 'Frame'))
+    D[D$What == 'Operating model status', ]
+  }
+
+  # Status: the operating model depletion only, with the reference points
+  R <- expect_no_warning(ReplayMP(MSE, 'SP', Years = Yrs,
+                                  RefPoints = list(LRP = c('SB/SB0' = 0.2), TRP = c('SB/SBMSY' = 1))))
+  expect_named(R$Animations, c('Index', 'Biomass', 'Status', 'HCR', 'Catch'))
+  Lines <- .LayerData(R$Animations$Status, c('Year', 'Value', 'Series', 'Frame'))
+  expect_setequal(unique(as.character(Lines$Series)), c('SB/SB0', 'B/B0'))
+  expect_equal(R$Animations$Status$labels$y, 'Depletion')
+  K  <- attr(MSEtool:::.ReplayOMStatus(MSE, 'SP', 1, R$Stock, 'SB'), 'K')
+  RP <- .LayerData(R$Animations$Status, c('Value', 'Label'))
+  expect_equal(RP$Value, c(0.2, K))
+  expect_equal(RP$Label, c('LRP (0.2 SB0)', 'TRP (SBMSY)'))
+  expect_true(.SecondaryAxis(ReplayPanels(R, Yrs[3], 'Status'), 'y'))
+  expect_false(.SecondaryAxis(ReplayPanels(ReplayMP(MSE, 'SP', Years = Yrs[1], StatusAxis = NULL),
+                                           Yrs[1], 'Status'), 'y'))
+
+  # Biomass: the estimate, with a right axis in B/K
+  expect_true(.SecondaryAxis(ReplayPanels(R, Yrs[3], 'Biomass'), 'y'))
+
+  # HCR: the operating model B/BMSY of the year of the estimate, on the curve
+  OM <- OMPoints(R$Animations$HCR)
+  BB <- MSEtool:::.ReplayOMRelative(MSE, 'SP', 1, R$Stock, 'B_BMSY')
+  expect_equal(OM$x, BB$Value[match(Yrs, BB$Year)], tolerance = 1e-8)
+  expect_true(all(OM$y >= 0 & OM$y <= 1))
+  expect_true(.SecondaryAxis(ReplayPanels(R, Yrs[3], 'HCR')))
+  expect_no_error(ggplot2::ggsave(tempfile(fileext = '.png'), ReplayPlot(R, Yrs[3]), width = 12, height = 9, dpi = 40))
+
+  # named control points on the HCR plot only
+  R <- expect_no_warning(ReplayMP(MSE, 'SPSB0', Years = Yrs))
+  expect_true(all(c('LRP', 'ThRP') %in% .TextLabels(ReplayPanels(R, Yrs[3], 'HCR'))))
+  expect_length(.TextLabels(R$Animations$Status), 0)
+
+  # index MP in SB/SB0 units: the operating model SB/SB0 of the last data year through the inverse mapping
+  R <- expect_no_warning(ReplayMP(MSE, 'IR', Years = Yrs, Status = 'SB'))
+  expect_equal(R$Animations$Status$labels$y, 'SB/SB0')
+  expect_false('Biomass' %in% names(R$Animations))
+  OM <- OMPoints(R$Animations$HCR)
+  SB <- MSEtool:::.ReplayOMRelative(MSE, 'IR', 1, R$Stock, 'SB_SB0')
+  expect_equal(OM$x, SB$Value[match(R$Timing$LastData, SB$Year)] / 0.4, tolerance = 1e-8)
+  expect_equal(OM$y, vapply(OM$x, \(x) HockeyStickHCR(1, Est = x, Ref = 1, ControlPointsIndex = c(0, 0.5)),
+                            numeric(1)), tolerance = 1e-8)
+
+  # no mapping: no top axis and no operating model point
+  R <- expect_no_warning(ReplayMP(MSE, 'IRPlain', Years = Yrs, Status = NULL))
+  expect_named(R$Animations, c('Index', 'HCR', 'Catch'))
+  expect_true(all(vapply(R$HCRSpec, is.null, logical(1))))
+  expect_length(R$Animations$HCR$layers, 5)
+  HCR <- ReplayPanels(R, Yrs[2], 'HCR')
+  expect_false(.SecondaryAxis(HCR))
+  expect_length(.TextLabels(HCR), 0)
+
+  expect_error(ReplayMP(MSE, 'SP', StatusAxis = 'SBMSY'), 'StatusAxis')
+  expect_error(ReplayMP(MSE, 'SP', Status = c('SB', 'SB')), 'Status')
+  expect_error(ReplayMP(MSE, 'SP', RefPoints = list(LRP = 0.2)), 'RefPoints')
 })
