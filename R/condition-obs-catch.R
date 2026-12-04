@@ -89,6 +89,7 @@
                                     Label = paste(type, "of fleet", fleet_name),
                                     DataCV = .ObsDataCV(slot(FisheryData, type), fleet_name, HistYears))
     if (is.null(CatchObs)) next
+    Hist <- .LogFallbackCV(Hist, CatchObs, paste(type, "of fleet", fleet_name), '.ConditionObsCatch')
     slot(Hist@OM@Obs[[i]][[fl]], type) <- CatchObs
   }
   
@@ -161,7 +162,7 @@
   if (.UserSupplied(object, "CV")) {
     SD <- sdconv(1, .SimValues(object@CV, nSim))
   } else if (length(CondInd) < 2) {
-    CV <- .FallbackCV(DataCV, CondInd, Label)
+    CV <- .FallbackCV(DataCV, CondInd)
     SD <- rep(sdconv(1, CV), nSim)
     object@CV <- .NameSims(rep(CV, nSim), nSim)
     object@Misc$CVSource <- if (CV > 0) 'data CV' else 'none'
@@ -177,16 +178,24 @@
 .BiasTolerance <- 0.1
 
 # CV of a series with one conditioned year: the reported data CV in that year, else over the series, else 0
-.FallbackCV <- function(DataCV, CondInd, Label) {
+.FallbackCV <- function(DataCV, CondInd) {
   CV <- DataCV[CondInd]
   if (!any(is.finite(CV) & CV > 0)) CV <- DataCV
   CV <- CV[is.finite(CV) & CV > 0]
   if (length(CV)) return(mean(CV))
-  cli::cli_warn(c(
-    "!" = "{Label}: the observation error {.field CV} cannot be estimated from one year of real data and no CV is reported with the data.",
-    "i" = "Projected data have no observation error. Set {.field CV} on the observation object to add it."
-  ))
   0
+}
+
+.LogFallbackCV <- function(Hist, object, Label, name) {
+  Source <- object@Misc$CVSource
+  if (is.null(Source)) return(Hist)
+  CV <- signif(stats::median(object@CV), 3)
+  Msg <- if (Source == 'data CV') {
+    cli::format_inline("{Label}: one year of real data to condition on; the observation error {.field CV} ({CV}) is the CV reported with the data.")
+  } else {
+    cli::format_inline("{Label}: one year of real data to condition on and no CV reported with the data; projected data have no observation error ({.field CV} = 0). Set {.field CV} on the observation object to add it.")
+  }
+  .CaptureLog(Hist, string = Msg, name = name, type = 'assumption')
 }
 
 # a user Bias kept for projections changes the scale of the data from the conditioned history
