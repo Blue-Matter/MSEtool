@@ -123,7 +123,7 @@ test_that("PlotConditioning builds figures for hist and mse objects", {
   expect_length(pl[[1]]$patches$plots, 5)
   pdf(NULL)
   on.exit(grDevices::dev.off())
-  for (x in pl) expect_no_error(print(x))
+  for (x in pl) expect_no_warning(print(x))
   expect_error(PlotConditioning(fx$MSE, MP = 'Nope'), 'not a management procedure')
 })
 

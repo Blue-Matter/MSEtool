@@ -143,9 +143,9 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
   St <- .CondResidStats(CondSim, Seasons(Hist))
 
   pA <- ggplot2::ggplot(HistSim, ggplot2::aes(x = .data$Year)) +
-    ggplot2::geom_line(ggplot2::aes(y = .data$Predicted, colour = 'Predicted')) +
+    ggplot2::geom_line(ggplot2::aes(y = .data$Predicted, colour = 'Predicted'), na.rm = TRUE) +
     ggplot2::geom_point(ggplot2::aes(y = .data$Observed, colour = 'Observed',
-                                     shape = .data$Conditioned)) +
+                                     shape = .data$Conditioned), na.rm = TRUE) +
     ggplot2::scale_colour_manual(NULL, values = c(Observed = 'black', Predicted = 'steelblue')) +
     ggplot2::scale_shape_manual('Conditioned', values = c(`TRUE` = 16, `FALSE` = 1)) +
     ggplot2::expand_limits(y = 0) +
@@ -155,7 +155,7 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
 
   SD <- St$SD
   pB <- ggplot2::ggplot(CondSim, ggplot2::aes(x = .data$Year, y = .data$Residual)) +
-    ggplot2::geom_col(ggplot2::aes(fill = .data$Residual > 0), show.legend = FALSE) +
+    ggplot2::geom_col(ggplot2::aes(fill = .data$Residual > 0), show.legend = FALSE, na.rm = TRUE) +
     ggplot2::geom_hline(yintercept = 0) +
     ggplot2::geom_hline(yintercept = c(-1, 1) * SD, linetype = 2, colour = 'grey40') +
     ggplot2::scale_fill_manual(values = c(`TRUE` = 'steelblue', `FALSE` = 'firebrick')) +
@@ -180,7 +180,7 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
   pD <- ggplot2::ggplot(Lag, ggplot2::aes(x = .data$Previous, y = .data$Current)) +
     ggplot2::geom_hline(yintercept = 0, colour = 'grey70') +
     ggplot2::geom_vline(xintercept = 0, colour = 'grey70') +
-    ggplot2::geom_point() +
+    ggplot2::geom_point(na.rm = TRUE) +
     ggplot2::geom_abline(slope = St$AC %||NA% 0, intercept = 0, colour = 'steelblue') +
     ggplot2::labs(x = 'Previous residual', y = 'Residual', title = 'Lag-1 residuals',
                   subtitle = sprintf('AC = %s', format(signif(St$AC, 3)))) +
@@ -204,8 +204,8 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
   Both$Period <- factor(Both$Period, c('Historical', 'Projection'))
   pE <- ggplot2::ggplot(Both, ggplot2::aes(x = .data$Year)) +
     ggplot2::geom_vline(xintercept = LastHist + 0.5, linetype = 3) +
-    ggplot2::geom_line(ggplot2::aes(y = .data$Predicted), colour = 'steelblue') +
-    ggplot2::geom_point(ggplot2::aes(y = .data$Observed, colour = .data$Period)) +
+    ggplot2::geom_line(ggplot2::aes(y = .data$Predicted), colour = 'steelblue', na.rm = TRUE) +
+    ggplot2::geom_point(ggplot2::aes(y = .data$Observed, colour = .data$Period), na.rm = TRUE) +
     ggplot2::scale_colour_manual(NULL, values = c(Historical = 'black', Projection = 'darkorange')) +
     ggplot2::expand_limits(y = 0) +
     ggplot2::labs(y = s$Type, title = sprintf('Historical and projected data (%s, Sim %d)', mp, Sim),
@@ -217,7 +217,7 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
                  .CondStatLabel(stats::median(ProjStats$SD, na.rm = TRUE),
                                 stats::median(ProjStats$AC, na.rm = TRUE)))
   pF <- ggplot2::ggplot(Res, ggplot2::aes(x = .data$Year, y = .data$Residual)) +
-    ggplot2::geom_col(ggplot2::aes(fill = .data$Period)) +
+    ggplot2::geom_col(ggplot2::aes(fill = .data$Period), na.rm = TRUE) +
     ggplot2::geom_hline(yintercept = 0) +
     ggplot2::geom_vline(xintercept = LastHist + 0.5, linetype = 3) +
     ggplot2::scale_fill_manual(NULL, values = c(Historical = 'grey40', Projection = 'darkorange')) +
@@ -246,8 +246,8 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
 .CondMeanCompPlot <- function(df, BinLab, Bins, title, subtitle, Colours) {
   ggplot2::ggplot(df, ggplot2::aes(x = .data$Bin, y = .data$Value, colour = .data$Series,
                                    group = .data$Series)) +
-    ggplot2::geom_line() +
-    ggplot2::geom_point(size = 1) +
+    ggplot2::geom_line(na.rm = TRUE) +
+    ggplot2::geom_point(size = 1, na.rm = TRUE) +
     ggplot2::scale_colour_manual(NULL, values = Colours) +
     .CondBinScale(Bins) +
     ggplot2::labs(x = BinLab, y = 'Proportion', title = title, subtitle = subtitle) +
@@ -263,11 +263,15 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
   LastHist <- max(Years(Hist, 'H'))
   Colours <- c(Observed = 'black', Predicted = 'steelblue', Expected = 'purple')
 
-  pA <- .CondMeanCompDF(Bins, Observed = colMeans(H$Obs),
-                        Predicted = colMeans(matrix(H$Pred[x, , ], length(H$Years))),
-                        Expected = colMeans(matrix(H$Exp[x, , ], length(H$Years)))) |>
+  PredX <- matrix(H$Pred[x, , ], length(H$Years))
+  ExpX  <- matrix(H$Exp[x, , ], length(H$Years))
+  # years with zero operating model catch have no prediction
+  Ok <- stats::complete.cases(PredX)
+  pA <- .CondMeanCompDF(Bins, Observed = colMeans(H$Obs[Ok, , drop = FALSE]),
+                        Predicted = colMeans(PredX[Ok, , drop = FALSE]),
+                        Expected = colMeans(ExpX[Ok, , drop = FALSE])) |>
     .CondMeanCompPlot(BinLab, Bins, 'Mean composition',
-                      sprintf('Conditioned years %s; expected = predicted x exp(Shift)', .CondYearsLabel(H$Years)),
+                      sprintf('Conditioned years %s; expected = predicted x exp(Shift)', .CondYearsLabel(H$Years[Ok])),
                       Colours)
 
   ESSAll <- H$O@ESS[min(x, nrow(H$O@ESS)), ]
@@ -275,8 +279,9 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
   NH  <- data.frame(Year = H$Years, NHat = H$NHat[x, ], SampleSize = H$SampleSize)
   ProjESS <- mean(ESS$ESS[ESS$Year > LastHist])
   pB <- ggplot2::ggplot(mapping = ggplot2::aes(x = .data$Year)) +
-    ggplot2::geom_line(data = NH, ggplot2::aes(y = .data$SampleSize, linetype = 'Sample size'), colour = 'grey40') +
-    ggplot2::geom_point(data = NH, ggplot2::aes(y = .data$NHat, colour = 'Historical')) +
+    ggplot2::geom_line(data = NH, ggplot2::aes(y = .data$SampleSize, linetype = 'Sample size'), colour = 'grey40',
+                       na.rm = TRUE) +
+    ggplot2::geom_point(data = NH, ggplot2::aes(y = .data$NHat, colour = 'Historical'), na.rm = TRUE) +
     ggplot2::scale_linetype_manual(NULL, values = c(`Sample size` = 2, `Projection ESS` = 1)) +
     ggplot2::scale_colour_manual(NULL, values = c(Historical = 'black', Projection = 'darkorange')) +
     ggplot2::expand_limits(y = 0) +
@@ -286,7 +291,7 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
                                      format(signif(ProjESS, 3)))) +
     .CondTheme()
 
-  Resid <- log(pmax(H$Obs, 1e-8) / pmax(matrix(H$Pred[x, , ], length(H$Years)), 1e-8))
+  Resid <- log(pmax(H$Obs, 1e-8) / pmax(PredX, 1e-8))
   Resid[H$Obs == 0] <- NA
   Re <- data.frame(Year = rep(H$Years, length(Bins)), Bin = factor(rep(Bins, each = length(H$Years)), Bins),
                    Residual = as.numeric(Resid))
@@ -318,9 +323,10 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
       PN <- Pr$NHat[Pr$NHat$Sim == Sim, ]
       Panels[[2]] <- pB +
         ggplot2::geom_line(data = ESS[ESS$Year > LastHist, ], ggplot2::aes(y = .data$ESS, linetype = 'Projection ESS'),
-                           colour = 'darkorange') +
-        ggplot2::geom_line(data = PN, ggplot2::aes(y = .data$SampleSize, linetype = 'Sample size'), colour = 'grey40') +
-        ggplot2::geom_point(data = PN, ggplot2::aes(y = .data$NHat, colour = 'Projection')) +
+                           colour = 'darkorange', na.rm = TRUE) +
+        ggplot2::geom_line(data = PN, ggplot2::aes(y = .data$SampleSize, linetype = 'Sample size'), colour = 'grey40',
+                           na.rm = TRUE) +
+        ggplot2::geom_point(data = PN, ggplot2::aes(y = .data$NHat, colour = 'Projection'), na.rm = TRUE) +
         ggplot2::geom_vline(xintercept = LastHist + 0.5, linetype = 3) +
         ggplot2::labs(subtitle = sprintf('Mean N-hat: historical %s, projection %s; projection ESS = %s',
                                          format(signif(mean(H$NHat[x, ], na.rm = TRUE), 3)),

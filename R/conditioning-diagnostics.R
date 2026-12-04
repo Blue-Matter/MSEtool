@@ -375,7 +375,11 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
   Rows[, c('Years', 'Statistic', 'Value', 'Source', 'Hist', 'Proj')]
 }
 
-.CondSource <- function(O, slot) if (.UserSupplied(O, slot)) 'user' else 'conditioned'
+.CondSource <- function(O, slot) {
+  if (.UserSupplied(O, slot)) return('user')
+  if (slot == 'CV' && !is.null(O@Misc$CVSource)) return(O@Misc$CVSource)
+  'conditioned'
+}
 
 .CondRealised <- function(Realised, period, fun) {
   x <- Realised[[period]]

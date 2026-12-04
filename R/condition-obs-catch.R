@@ -86,7 +86,8 @@
     }
 
     CatchObs <- .ConditionBiasError(CatchObs, ObservedCatch, SimValue, HistYears, ProjYears, nSim,
-                                    Label = paste(type, "of fleet", fleet_name))
+                                    Label = paste(type, "of fleet", fleet_name),
+                                    DataCV = .ObsDataCV(slot(FisheryData, type), fleet_name, HistYears))
     if (is.null(CatchObs)) next
     slot(Hist@OM@Obs[[i]][[fl]], type) <- CatchObs
   }
@@ -105,9 +106,21 @@
   Out
 }
 
+# [HistYears] CV reported with a real catch/effort series; NULL if none
+.ObsDataCV <- function(DataObj, fleet_name, HistYears) {
+  CV <- .AlignObsHistYears(DataObj@CV, HistYears)
+  if (is.null(CV) || !fleet_name %in% colnames(CV)) return(NULL)
+  CV[, fleet_name]
+}
+
+.NegligibleFraction <- 0.01
+
+# values large enough relative to the series mean to condition on
+.NonNegligible <- function(x, Fraction = .NegligibleFraction) x >= Fraction * mean(x)
+
 # Bias, CV and [Sim x Year] Error of a catch/effort obs object; NULL if no years to condition on
 .ConditionBiasError <- function(object, ObservedValue, SimValue, HistYears, ProjYears, nSim,
-                                Label = class(object)[1]) {
+                                Label = class(object)[1], DataCV = NULL) {
   nHistTS  <- length(HistYears)
   SimValue <- .ArraySubsetYear(SimValue, HistYears)
   SimValue[SimValue < 0] <- 0
@@ -116,6 +129,9 @@
   if (!is.null(object@Years))
     CondInd <- intersect(CondInd, which(round(HistYears, 6) %in% round(as.numeric(object@Years), 6)))
   if (!length(CondInd)) return(NULL)
+  Keep <- .NonNegligible(ObservedValue[CondInd]) &
+    .NonNegligible(colMeans(SimValue[, CondInd, drop = FALSE]))
+  CondInd <- CondInd[Keep]
   object@Years <- HistYears[CondInd]
 
   ObsMat <- matrix(ObservedValue, nSim, nHistTS, byrow = TRUE)
@@ -144,6 +160,11 @@
 
   if (.UserSupplied(object, "CV")) {
     SD <- sdconv(1, .SimValues(object@CV, nSim))
+  } else if (length(CondInd) < 2) {
+    CV <- .FallbackCV(DataCV, CondInd, Label)
+    SD <- rep(sdconv(1, CV), nSim)
+    object@CV <- .NameSims(rep(CV, nSim), nSim)
+    object@Misc$CVSource <- if (CV > 0) 'data CV' else 'none'
   } else {
     object@CV <- .NameSims(sqrt(exp(SD^2) - 1), nSim)
   }
@@ -154,6 +175,19 @@
 }
 
 .BiasTolerance <- 0.1
+
+# CV of a series with one conditioned year: the reported data CV in that year, else over the series, else 0
+.FallbackCV <- function(DataCV, CondInd, Label) {
+  CV <- DataCV[CondInd]
+  if (!any(is.finite(CV) & CV > 0)) CV <- DataCV
+  CV <- CV[is.finite(CV) & CV > 0]
+  if (length(CV)) return(mean(CV))
+  cli::cli_warn(c(
+    "!" = "{Label}: the observation error {.field CV} cannot be estimated from one year of real data and no CV is reported with the data.",
+    "i" = "Projected data have no observation error. Set {.field CV} on the observation object to add it."
+  ))
+  0
+}
 
 # a user Bias kept for projections changes the scale of the data from the conditioned history
 .WarnBiasMismatch <- function(UserBias, CondBias, Label, Tolerance = .BiasTolerance) {

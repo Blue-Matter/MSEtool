@@ -260,3 +260,41 @@ test_that("Simulate() conditions catch and effort CV on the log errors against t
   expect_equal(as.numeric(o@Effort@CV), .Expected(built$E, SimE, as.numeric(o@Effort@Bias)),
                tolerance = 1e-8)
 })
+
+test_that("years with negligible observed or simulated values are not conditioned on", {
+  set.seed(3)
+  e <- matrix(rnorm(4 * 30, 0, 0.1), 4, 30)
+  x <- .SyntheticCatch(e)
+  Clean <- .Condition(x)
+  x$Obs[1] <- 0.001
+  x$Sim[, 2] <- 1e-5
+  Obj <- .Condition(x)
+  expect_equal(as.numeric(Obj@Years), x$HistYears[-(1:2)])
+  expect_equal(as.numeric(Obj@Bias), as.numeric(.Condition(within(x, Obs[1:2] <- NA))@Bias))
+  expect_equal(as.numeric(Obj@Bias), rep(1, 4), tolerance = 0.05)
+  expect_lt(max(abs(as.numeric(Obj@CV) / as.numeric(Clean@CV) - 1)), 0.2)
+  expect_equal(dim(Obj@Error), c(4, 30 + 40))
+  expect_true(all(is.finite(Obj@Error[, 1:2])))
+})
+
+test_that("a series with one conditioned year takes its CV from the reported data CV", {
+  e <- matrix(0, 3, 6)
+  x <- .SyntheticCatch(e)
+  x$Obs[-4] <- 0.001
+  DataCV <- c(NA, NA, NA, 0.25, NA, 0.4)
+  Obj <- .ConditionBiasError(new('catchobs'), x$Obs, x$Sim, x$HistYears, x$ProjYears, 3, DataCV = DataCV)
+  expect_equal(as.numeric(Obj@Years), x$HistYears[4])
+  expect_equal(as.numeric(Obj@CV), rep(0.25, 3))
+  expect_equal(Obj@Misc$CVSource, 'data CV')
+  ProjSD <- apply(log(Obj@Error[, as.character(x$ProjYears)]), 1, sd)
+  expect_equal(ProjSD, rep(sdconv(1, 0.25), 3), tolerance = 0.3, ignore_attr = TRUE)
+
+  Series <- .ConditionBiasError(new('catchobs'), x$Obs, x$Sim, x$HistYears, x$ProjYears, 3,
+                                DataCV = c(0.3, NA, NA, NA, NA, 0.5))
+  expect_equal(as.numeric(Series@CV), rep(0.4, 3))
+
+  expect_warning(None <- .ConditionBiasError(new('catchobs'), x$Obs, x$Sim, x$HistYears, x$ProjYears, 3),
+                 'cannot be estimated')
+  expect_equal(as.numeric(None@CV), rep(0, 3))
+  expect_equal(None@Misc$CVSource, 'none')
+})

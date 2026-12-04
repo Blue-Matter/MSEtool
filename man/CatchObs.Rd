@@ -140,12 +140,15 @@ length-\code{nSim} input is used directly.
 When real catch data are provided (via \code{OM@Data}), \code{\link[=Simulate]{Simulate()}}
 conditions the observation model. The historical years of \code{Error} are the
 residuals between simulated and observed catch, so historical data match
-the observed catch. Values supplied by the user before conditioning are
+the observed catch. Years in which the observed or simulated catch is
+below 1\% of its mean over the observed years are left out of \code{Years} and of
+the estimates of \code{Bias} and \code{CV}. Values supplied by the user before conditioning are
 used for projection years:
 \itemize{
 \item \code{CV}: sets the lognormal error of projection years; otherwise
 \code{CV = sqrt(exp(s^2) - 1)}, where \code{s} is the standard deviation of the
-log historical errors of each simulation.
+log historical errors of each simulation. With one conditioned year,
+\code{CV} is the CV reported with the real data, or 0 if none is reported.
 \item \code{Bias}: used for all years; otherwise estimated as the mean ratio of
 observed to simulated catch. A \code{Bias} that differs from the estimated
 value by more than 10\% in any simulation is reported as a warning in the
