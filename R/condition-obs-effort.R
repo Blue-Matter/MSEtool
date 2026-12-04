@@ -53,6 +53,7 @@
                                      Label = paste("Effort of fleet", fleet_name),
                                      DataCV = .ObsDataCV(FisheryData@Effort, fleet_name, HistYears))
     if (is.null(EffortObs)) next
+    Hist <- .LogFallbackCV(Hist, EffortObs, paste("Effort of fleet", fleet_name), '.ConditionObsEffort')
 
     Hist@OM@Obs[[i]][[fleet_name]]@Effort <- EffortObs
   }
