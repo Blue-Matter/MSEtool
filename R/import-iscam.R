@@ -173,9 +173,11 @@ ImportiSCAM <- function(iSCAMdir,
     OM@Obs[[1]][[nm]]@Survey@Selectivity <- 'Biomass'
 
   if (Populate) {
-    out <- try(PopulateOM(OM), silent = TRUE)
-    if (inherits(out, "om")) return(out)
-    cli::cli_warn("`PopulateOM(OM)` failed with error:\n\n{.val {as.character(out)}} \n \nReturning OM object")
+    out <- tryCatch(PopulateOM(OM), error = \(e) e)
+    if (inherits(out, "om"))
+      return(out)
+    cli::cli_warn(c("Populating the imported OM failed.", "i" = "Returning the unpopulated OM."),
+                  parent = out)
     return(OM)
   }
   OM
