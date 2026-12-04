@@ -100,3 +100,158 @@ test_that("a user-supplied comp Shift is kept for projection years when conditio
   expect_true(all(sh[, as.character(built$ProjYears), ] == 0.1))
   expect_s4_class(Project(Hist, 'CurrentCatch', silent = TRUE), 'mse')
 })
+
+# ---- statistical properties of the conditioned Shift and ESS ----
+
+# [nYear x nBin] proportions drawn with expected p * exp(Shift) and effective sample size ESS
+.DrawComps <- function(p, Shift, ESS, n) {
+  w <- p * exp(Shift)
+  w <- w / sum(w)
+  t(vapply(seq_along(ESS), \(t) .CompDraw(n[t], .CompConcentration(n[t], ESS[t]), w) / n[t],
+           numeric(length(p))))
+}
+
+.CompP     <- local({ p <- dnorm(1:12, 5, 2.5); p / sum(p) })
+.CompShift <- seq(-0.5, 0.5, length.out = 12)
+.CompCore  <- .CompP > 0.03
+.Centre    <- function(x) x - mean(x[.CompCore])
+
+test_that(".CompShiftESS recovers a systematic Shift and the ratio of ESS to sample size", {
+  set.seed(1)
+  nY <- 30
+  n  <- rep(200, nY)
+  Fits <- replicate(100, simplify = FALSE,
+                    .CompShiftESS(.DrawComps(.CompP, .CompShift, rep(50, nY), n),
+                                  matrix(.CompP, 12, nY), n, seq_len(nY)))
+  Shift <- rowMeans(vapply(Fits, \(f) .Centre(f$Shift), numeric(12)))
+  expect_lt(max(abs(Shift - .Centre(.CompShift))[.CompCore]), 0.05)
+  expect_lt(abs(mean(vapply(Fits, \(f) f$Ratio, numeric(1))) - 50 / 200), 0.03)
+})
+
+test_that(".CompShiftESS weights years by their effective sample size", {
+  set.seed(2)
+  nY <- 30
+  n  <- rep(200, nY)
+  Err <- replicate(50, {
+    o   <- .DrawComps(.CompP, .CompShift, c(rep(3, 20), rep(200, 10)), n)
+    Fit <- .CompShiftESS(o, matrix(.CompP, 12, nY), n, seq_len(nY))
+    Equal <- log(colSums(o)) - log(.CompP * nY)
+    c(Weighted = sqrt(mean((.Centre(Fit$Shift) - .Centre(.CompShift))[.CompCore]^2)),
+      Equal    = sqrt(mean((.Centre(Equal) - .Centre(.CompShift))[.CompCore]^2)))
+  })
+  expect_lt(mean(Err["Weighted", ]), 0.5 * mean(Err["Equal", ]))
+})
+
+test_that(".CompShiftESS uses only the years in the window", {
+  set.seed(3)
+  n  <- rep(200, 30)
+  o  <- rbind(.DrawComps(.CompP, -.CompShift, rep(20, 20), n[1:20]),
+              .DrawComps(.CompP, .CompShift, rep(100, 10), n[21:30]))
+  Fit <- .CompShiftESS(o, matrix(.CompP, 12, 30), n, 21:30)
+  expect_lt(max(abs(.Centre(Fit$Shift) - .Centre(.CompShift))[.CompCore]), 0.25)
+  expect_gt(Fit$Ratio, 0.4)
+  expect_lt(Fit$Ratio, 0.65)
+})
+
+test_that(".SampleComp() draws have the variance of a multinomial sample of Theta * ESS fish", {
+  set.seed(4)
+  x <- replicate(4000, .SampleComp(.CompP, 200, 100, 0.5, 0)) / 200
+  Core <- .CompP > 0.05
+  expect_equal(rowMeans(x)[Core], .CompP[Core], tolerance = 0.02)
+  expect_equal(apply(x, 1, var)[Core], (.CompP * (1 - .CompP) / 50)[Core], tolerance = 0.1)
+})
+
+test_that("compositions sampled from the OM condition to a near-zero Shift and their sampling ESS", {
+  data(SingleStockOM, envir = environment())
+  OM <- SingleStockOM
+  nSim(OM) <- 2
+  OM@Obs[[1]][[1]]@LandingsAtAge <- new('compobs')
+  set.seed(1)
+  H0 <- Simulate(OM, silent = TRUE)
+  HY <- Years(OM, 'Historical')
+  FleetName <- FleetNames(OM)
+  caa  <- apply(H0@LandingsAtAge[[1]][1, , , 1, , drop = FALSE], c(3, 2), sum)
+  Ages <- as.numeric(colnames(caa))
+  set.seed(5)
+  cnt <- t(apply(caa, 1, \(p) if (sum(p) > 0) rmultinom(1, 200, p / sum(p)) else rep(NA, length(p))))
+  Data(OM) <- Data(Name = 'Real', Years = HY,
+                   LandingsAtAge = CompData(Name = FleetName, Classes = Ages, Units = 'years',
+                                            Value = array(cnt, c(length(HY), 1, length(Ages)),
+                                                          list(Year = HY, Fleet = FleetName, Age = Ages))))
+  co <- Obs(Simulate(OM, silent = TRUE)@OM)[[1]][[1]]@LandingsAtAge
+  PY <- as.character(Years(OM, 'Projection'))
+
+  Shift <- co@Shift[1, , ]
+  expect_true(all(apply(Shift, 2, \(x) length(unique(x)) == 1)))
+  Last      <- caa[nrow(caa), ] / sum(caa[nrow(caa), ])
+  Core      <- Last > 0.02
+  LastResid <- log(cnt[nrow(cnt), ] / 200) - log(Last)
+  expect_lt(sd(Shift[PY[1], Core]), 0.6 * sd(LastResid[Core]))
+  expect_gt(co@ESS[1, PY[1]], 150)
+  expect_true(all(co@ESS[, PY] <= co@SampleSize[, PY] + 1e-8))
+})
+
+test_that("the conditioning window counts calendar years in a seasonal OM", {
+  set.seed(6)
+  Steps <- 2000 + seq(0, 20 * 12 - 1) / 12
+  nT  <- length(Steps)
+  n   <- 1000
+  Late <- Steps >= max(floor(Steps))
+  Counts <- t(vapply(seq_len(nT), \(t)
+    as.numeric(rmultinom(1, n, prop.table(.CompP * exp(if (Late[t]) .CompShift else -.CompShift)))),
+    numeric(12)))
+  Pred <- array(rep(.CompP, nT), c(1, 12, nT))
+  Bins <- as.character(1:12)
+  Fit <- .ConditionCompUnit(new('compobs'), Counts, Pred, Steps, 2020, c(Steps, 2020),
+                            Bins, 'Age', nSim = 1, RecentYears = 10)
+  # 9 of the 10 calendar years in the window have the negative Shift
+  expect_lt(cor(Fit@Shift[1, '2020', ], .CompShift), -0.9)
+})
+
+test_that("a conditioned ESS is not multiplied by Theta; a user ESS keeps it in projection years", {
+  set.seed(7)
+  Hist <- 2000:2019
+  Proj <- 2020:2024
+  Bins <- as.character(1:12)
+  Counts <- t(vapply(Hist, \(t) as.numeric(rmultinom(1, 500, .CompP)), numeric(12)))
+  Pred <- array(rep(.CompP, length(Hist)), c(2, 12, length(Hist)))
+  Condition <- \(co) .ConditionCompUnit(PopulateCompObs(co, 2, Hist, Proj, Bins = 1:12),
+                                        Counts, Pred, Hist, Proj, c(Hist, Proj), Bins, 'Age',
+                                        nSim = 2, Label = "Test")
+
+  expect_warning(Fit <- Condition(CompObs(Theta = 0.5)), "Theta")
+  expect_true(all(Fit@Theta == 1))
+  expect_equal(dim(Fit@Theta), c(2, length(c(Hist, Proj))))
+  expect_true(all(Fit@Misc$UserTheta == 0.5))
+
+  expect_warning(Fit <- Condition(CompObs(ESS = 40, Theta = 0.5)), "Theta")
+  expect_true(all(Fit@Theta[, as.character(Hist)] == 1))
+  expect_true(all(Fit@Theta[, as.character(Proj)] == 0.5))
+  expect_true(all(Fit@ESS[, as.character(Proj)] == 40))
+
+  expect_no_warning(Fit <- Condition(CompObs(ESS = 40)))
+  expect_true(all(Fit@Theta == 1))
+  expect_null(Fit@Misc$UserTheta)
+})
+
+# ---- compositions must be counts ----
+
+.CompArray <- function(Totals, nBin = 4) {
+  v <- outer(Totals, rep(1 / nBin, nBin))
+  array(v, c(length(Totals), 1, nBin),
+        list(Year = 2000 + seq_along(Totals), Fleet = 'F1', Class = seq_len(nBin)))
+}
+
+test_that("compositions supplied as proportions abort; mixed years warn; counts pass", {
+  expect_error(.CheckCompCounts(.CompArray(c(1, 1, NA, 1)), "x"), "not proportions")
+  expect_error(.CheckCompCounts(.CompArray(c(1, 1, -4)), "x"), "negative")
+  expect_warning(.CheckCompCounts(.CompArray(c(200, 1, 150)), "x"), "2002")
+  expect_no_condition(.CheckCompCounts(.CompArray(c(200.5, NA, 0, 37.25)), "x"))
+})
+
+test_that("Simulate() stops before conditioning when compositions are proportions", {
+  OM <- built$OM
+  caa <- OM@Data@LandingsAtAge@Value
+  OM@Data@LandingsAtAge@Value <- sweep(caa, 1:2, apply(caa, 1:2, sum), '/')
+  expect_error(Simulate(OM, silent = TRUE), "not proportions")
+})
