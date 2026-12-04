@@ -12,7 +12,8 @@
   stocks,
   i,
   type = c("LandingsAtAge", "DiscardsAtAge", "LandingsAtSize", "DiscardsAtSize",
-    "SurveyAtAge", "SurveyAtSize")
+    "SurveyAtAge", "SurveyAtSize"),
+  RecentYears = 10
 )
 }
 \arguments{
@@ -32,16 +33,20 @@ data.}
 \item{type}{Character; one of \code{"LandingsAtAge"}, \code{"DiscardsAtAge"},
 \code{"LandingsAtSize"}, \code{"DiscardsAtSize"}, \code{"SurveyAtAge"}, or
 \code{"SurveyAtSize"}.}
+
+\item{RecentYears}{Number of most recent calendar years with observed data
+used to estimate \code{Shift} and the projection \code{ESS}
+(\code{SimControl(CompRecentYears)}); all time steps of those years are used.}
 }
 \value{
-\code{Hist} with \code{SampleSize}, \code{Shift}, and \code{ESS} populated in the
+\code{Hist} with \code{SampleSize}, \code{Shift}, \code{ESS} and \code{Theta} populated in the
 relevant \link[=compobs-class]{compobs} slots of \code{Hist@OM@Obs[[i]]} for each fleet or
 survey where observed composition data are available.
 }
 \description{
 Internal function to condition \link[=compobs-class]{compobs} observation error parameters
 from observed age or size composition data. Populates \code{Shift} (per-bin
-log-proportion residual), \code{ESS} (effective sample size), and
+systematic log-proportion residual), \code{ESS} (effective sample size), and
 \code{SampleSize} for each fleet or survey where observed composition data are
 available.
 }
@@ -60,6 +65,33 @@ have no fish.
 
 Predicted proportions \eqn{\hat{p}_{s,t,b}} are computed by normalising
 within each simulation and year.
+}
+
+\subsection{Shift and ESS}{
+
+Per simulation, \code{Shift} is constant over years:
+\eqn{\mathrm{Shift}_b = \log(\sum_t w_t o_{t,b} / \sum_t w_t \hat{p}_{t,b})}
+over the last \code{RecentYears} years with observed data, where \eqn{o} are the
+observed proportions and \eqn{w_t} the effective sample size of year
+\eqn{t}. The effective sample size of each year is the McAllister-Ianelli
+estimate
+\eqn{\sum_b e_b (1 - e_b) / \sum_b (o_b - e_b)^2}, capped at the year's
+sample size, where \eqn{e} is the prediction tilted by \code{Shift}
+(\eqn{e_b \propto \hat{p}_b \exp(\mathrm{Shift}_b)}). \code{Shift} is first
+estimated with equal weights, then once more with the resulting effective
+sample sizes.
+
+\code{SampleSize} in projection years is the sample size of the last year with
+observed data. \code{ESS} in projection years is \code{SampleSize} times the ratio
+\eqn{r = \sum_t \sum_b e_{t,b} (1 - e_{t,b}) / n_t \, / \sum_t \sum_b (o_{t,b} - e_{t,b})^2}
+over the last \code{RecentYears} years with observed data (\eqn{n_t} the sample
+size), capped at 1. User-supplied \code{SampleSize}, \code{ESS},
+or \code{Shift} replace these values in projection years.
+
+\code{Theta} is set to 1 in every year where \code{ESS} is estimated, i.e. all
+historical years and, unless \code{ESS} is user-supplied, all projection years.
+A user \code{Theta} that is dropped is kept in \code{Misc$UserTheta} and reported as
+a warning.
 }
 
 \subsection{Stock-specific data}{

@@ -19,6 +19,7 @@ SimControl(
   CalcCatchAtSize = NA,
   CalcCatchAtSizeCpp = TRUE,
   DataCV = 0.2,
+  CompRecentYears = 10,
   ...
 )
 }
@@ -86,6 +87,12 @@ their observation-error CV instead (see \code{\link[=DataCV]{DataCV()}}). It set
 reported CV only; observation error is set by the observation model. Either a non-negative number for all data types, or a
 list named by data type (\code{"Effort"}, \code{"Landings"}, \code{"Discards"}, \code{"CPUE"},
 \code{"Survey"}), with \code{0.2} for types not named. Default \code{0.2}.}
+
+\item{CompRecentYears}{Positive whole number. Number of most recent
+calendar years with composition data (all their time steps) used to condition the composition observation
+model on real data (see \code{\link[=CompObs]{CompObs()}}): the composition \code{Shift} and the
+ratio of \code{ESS} to \code{SampleSize} for projection years are estimated from
+these years. Default \code{10}.}
 
 \item{...}{Additional named arguments. Any unrecognised names trigger a
 warning.}

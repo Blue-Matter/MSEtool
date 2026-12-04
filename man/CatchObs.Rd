@@ -124,6 +124,9 @@ of \code{Error} from the residuals between simulated and observed catch, and
 generates projection years from \code{CV} (see below).
 }
 
+Errors generated from \code{CV} are independent between years. Autocorrelated
+errors can be supplied directly in \code{Error}.
+
 \code{Bias} is expanded internally: a scalar input is treated as
 the CV of a lognormal from which one bias per simulation is drawn; a
 length-\code{nSim} input is used directly.
@@ -140,10 +143,13 @@ residuals between simulated and observed catch, so historical data match
 the observed catch. Values supplied by the user before conditioning are
 used for projection years:
 \itemize{
-\item \code{CV}: sets the lognormal error of projection years; otherwise \code{CV} is
-estimated from the historical residuals.
+\item \code{CV}: sets the lognormal error of projection years; otherwise
+\code{CV = sqrt(exp(s^2) - 1)}, where \code{s} is the standard deviation of the
+log historical errors of each simulation.
 \item \code{Bias}: used for all years; otherwise estimated as the mean ratio of
-observed to simulated catch.
+observed to simulated catch. A \code{Bias} that differs from the estimated
+value by more than 10\% in any simulation is reported as a warning in the
+log, and the estimated value is stored in \code{Misc$ConditionedBias}.
 \item \code{Error}: its projection years are used as-is.
 }
 

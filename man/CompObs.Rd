@@ -59,7 +59,9 @@ are identical to those for \code{SampleSize} above. \code{NULL} (default) uses
 \item{Theta}{\code{numeric} or \code{NULL}. Multiplier on \code{ESS}, in \verb{(0, 1]}. The
 effective sample size of the generated compositions is \code{Theta * ESS}.
 \code{NULL} (default) is \code{1}. Accepted input forms are identical to those for
-\code{SampleSize} above.}
+\code{SampleSize} above.
+When the compositions are conditioned on real data, \code{Theta} applies only
+to a user-supplied \code{ESS} (see "Conditioning mode").}
 
 \item{Years}{\code{numeric} vector or \code{NULL}. Calendar years of observed
 composition data to use during conditioning. Only
@@ -88,9 +90,9 @@ simulations and years.
 with change-point years: expanded to \verb{[nSim x nYear x nBin]} by
 \code{\link[=PopulateCompObs]{PopulateCompObs()}}.
 \item Full \verb{[nSim x nYear x nBin]} array.
-When conditioning on real data, \code{Shift} is set from the per-bin
-log-proportion residuals of the historical years; a \code{Shift} supplied
-here is used for projection years.
+When conditioning on real data, \code{Shift} is estimated from the
+observed and OM-predicted compositions of recent historical years (see
+Details); a \code{Shift} supplied here is used for projection years.
 }}
 
 \item{MaxGap}{\code{numeric(1)} or \code{NULL}. Largest number of calendar years
@@ -167,15 +169,26 @@ historical years specified in \code{Years}, and sets:
 \item \code{SampleSize}: the observed sample size in historical years. Projection
 years use a \code{SampleSize} supplied by the user before conditioning, or
 else the sample size of the last observed year.
-\item \code{ESS}: estimated in historical years and capped at the observed sample
-size. Projection years use an \code{ESS} supplied by the user, or else the
-last estimate, capped at a user-supplied \code{SampleSize}.
-\item \code{Shift}: the per-bin log-proportion residual in historical years.
-Projection years use a \code{Shift} supplied by the user, or else the
-residual of the last observed year.
+\item \code{Shift}: one value per simulation and bin for all years, the log ratio
+of the observed to the OM-predicted proportions summed over the most
+recent years with observed data (\code{SimControl(CompRecentYears)}, default
+\code{10}), each year weighted by its effective sample size. Projection years
+use a \code{Shift} supplied by the user instead.
+\item \code{ESS}: estimated in each historical year as
+\eqn{\sum_b w_b (1 - w_b) / \sum_b (o_b - w_b)^2}, where \eqn{o} are the
+observed and \eqn{\mathbf{w}} the expected proportions (OM-predicted and
+tilted by \code{Shift}), capped at the observed sample size. Projection years
+use an \code{ESS} supplied by the user, or else the projection \code{SampleSize}
+times the ratio of effective to observed sample size estimated jointly
+over the same recent years.
+\item \code{Theta}: set to 1 in all years where \code{ESS} is estimated, because the
+estimated \code{ESS} is already the realised effective sample size. With a
+user-supplied \code{ESS}, \code{Theta} multiplies it in projection years. A \code{Theta}
+below 1 that is not applied is reported as a warning in the log and kept
+in \code{Misc$UserTheta}.
 }
 
-\code{Theta} is not estimated. Values are recorded as user-supplied in
+Values are recorded as user-supplied in
 \code{Misc$UserSupplied} when the object is populated.
 
 Note: when observed compositions differ substantially from OM-predicted

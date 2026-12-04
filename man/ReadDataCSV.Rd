@@ -40,7 +40,7 @@ One row per observation, with columns:\tabular{lll}{
    \code{Year} \tab yes \tab Calendar year of the observation. Empty for \code{Metadata} \cr
    \code{Season} \tab seasonal \tab Season within the year, from 1 to \code{Seasons}. Only used when \code{Seasons > 1} \cr
    \code{Class} \tab comps \tab Age class (\verb{*AtAge}) or length-bin midpoint (\verb{*AtSize}). Empty for other slots \cr
-   \code{Value} \tab yes \tab Observed value. For \code{Metadata}, the field value \cr
+   \code{Value} \tab yes \tab Observed value: for composition slots, the number of fish sampled in the class (not a proportion). For \code{Metadata}, the field value \cr
    \code{CV} \tab no \tab Coefficient of variation of \code{Value} (catch, effort and index slots) \cr
    \code{Units} \tab no \tab Units of the series, e.g. \code{Biomass} or \code{Number} for catch and indices, \code{cm} for length compositions. One value per \code{Slot} and \code{Name} \cr
    \code{Timing} \tab no \tab Fraction of the time step when an index is observed (\code{CPUE}, \code{Survey}). Default 0 \cr
