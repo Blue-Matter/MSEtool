@@ -46,6 +46,7 @@ SurplusProduction(
   OnFail = c("hold", "trend"),
   FallbackYears = c(2, 3),
   Diagnostics = c("min", "none", "full"),
+  HCRSpec = NULL,
   plot = FALSE
 )
 }
@@ -179,6 +180,12 @@ estimates, a one-row summary, and a table of the indices used, used by
 parameter estimates only, used to start the next fit), or \code{'full'} (also
 the \code{spfit} object, without \code{Prep} and \code{Spict}; see \code{\link[=FitSP]{FitSP()}}). When the
 advice is set by \code{OnFail}, \code{'min'} is used. See Details, Diagnostics.}
+
+\item{HCRSpec}{\code{NULL} (default) or the value returned by \code{\link[=RecordSpec]{RecordSpec()}}
+(or a list of its arguments): the units in which the harvest control
+rule is specified, used to label the figures of \code{\link[=ReplayMP]{ReplayMP()}} and
+\code{plot = TRUE}. \code{NULL} labels them as \code{B/K}. See Details, Harvest control
+rule units.}
 
 \item{plot}{\code{TRUE} draws the figures of how the advice was calculated
 from \code{Data}, or a character vector of figure names (\code{'Index'},
@@ -339,6 +346,28 @@ object. The values used at each step, or the reason the advice was set by
 \code{OnFail}, are printed to the console.
 }
 
+\subsection{Harvest control rule units}{
+
+The control points \code{HCRControlPointsBiomass} are applied to the estimated
+\code{B/BMSY} of the fitted model. The estimated biomass relative to the model
+\code{K} is \verb{B/K = B/BMSY x BMSY/K}, with the \code{BMSY/K} of the fitted model
+(\code{0.5} for the Schaefer model, \code{exp(-1)} for the Fox model, and estimated
+with \code{EstShape = TRUE}). A rule specified as fractions of \code{SB0} is given
+in \code{B/BMSY} by dividing the control points by \code{BMSY/K}, which assumes that
+\code{K} stands in for \code{SB0}: e.g. a threshold at \verb{0.3 SB0} is \verb{0.6 B/BMSY}
+for the Schaefer model.
+
+The MP records this mapping for \code{\link[=ReplayMP]{ReplayMP()}} (see \code{RecordSpec()} in
+\code{\link[=RecordMP]{RecordMP()}}): by default as \code{B/K}, so the \code{HCR} figures of \code{\link[=ReplayMP]{ReplayMP()}}
+and of \code{plot = TRUE} have a top axis in \code{B/K}, and the \code{Biomass} figures a
+right axis in \code{B/K}. \code{HCRSpec} renames the units (e.g.
+\code{RecordSpec('SB/SB0')}) and names the control points; the multiplier stays
+the model \code{BMSY/K} unless \code{Mult} or \code{Fun} is given. The top axis is the
+model's own \code{B/K}, not the operating model \code{SB/SB0}. The \code{HCR} plot of
+\code{\link[=ReplayMP]{ReplayMP()}} marks the operating model \code{B/BMSY} next to the estimate.
+\code{HCRSpec} does not change the advice.
+}
+
 \subsection{Tuning}{
 
 \code{tunepar = 1} applies the MP as specified; larger values increase the
@@ -351,6 +380,10 @@ Adv <- SurplusProduction(Hist@Data[[1]][[1]], plot = TRUE)
 names(Adv@Misc$Plots)
 
 SP_Fox <- SetMPArgs(SurplusProduction, Shape = 1, FTarget = 0.8)
+
+# threshold at 0.4 SB0 and limit at 0.1 SB0, assuming K stands in for SB0
+SP_SB0 <- SetMPArgs(SurplusProduction, HCRControlPointsBiomass = c(0.1, 0.4) / 0.5,
+                    HCRSpec = RecordSpec('SB/SB0', Names = c('LRP', 'ThRP')))
 MSE <- Project(Hist, MPs = list(SP_Fox = SP_Fox))
 SPEstimates(MSE)
 

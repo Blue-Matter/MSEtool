@@ -13,9 +13,20 @@
 #'   the stock name for a complex of one stock).
 #' @param Years Management years to replay. `NULL` (default) replays every
 #'   management year of the projection.
-#' @param Status Biomass shown in the `Status` animation: `'SB'`
-#'   (spawning biomass, default) or `'B'` (total biomass). `NULL` leaves out
-#'   the `Status` animation.
+#' @param Status Biomass shown in the `Status` animation, relative to its
+#'   equilibrium unfished level: `'SB'` (spawning biomass, `SB/SB0`), `'B'`
+#'   (total biomass, `B/B0`), or both (default). `NULL` leaves out the
+#'   `Status` animation.
+#' @param StatusAxis Units of the right axis of the `Status` animation:
+#'   `'SB'` (`SB/SBMSY`), `'B'` (`B/BMSY`), or `NULL` for no right axis.
+#'   Defaults to the first of `Status`.
+#' @param RefPoints `NULL` (default) or a named list of management reference
+#'   points drawn as dashed lines in the `Status` animation. Each element is a
+#'   single positive number named by its units, one of `'SB/SB0'`,
+#'   `'SB/SBMSY'`, `'B/B0'`, and `'B/BMSY'`, e.g.
+#'   `list(LRP = c('SB/SB0' = 0.2), TRP = c('SB/SBMSY' = 1))`. Values relative
+#'   to `SBMSY` or `BMSY` are converted to the depletion axis with the
+#'   operating model `SBMSY/SB0` or `BMSY/B0` of the simulation.
 #' @param IndexCap For MPs that record an `IndexTarget` (e.g. [IndexRate()]
 #'   and [IndexTarget()]), the `Index` animation starts in the historical
 #'   year when the observed index last comes down to `IndexCap` times the
@@ -43,15 +54,16 @@
 #' objects: printing one renders it, [gganimate::animate()] sets the speed
 #' and renderer, and [gganimate::anim_save()] saves it.
 #' - `Status` and `Catch`, for every MP.
-#' - `Index`, `HCR`, and the estimated `B/BMSY` on the `Status` plot, from
-#'   the values the MP records with [RecordMP()]. [IndexRate()],
-#'   [IndexTarget()], and [SurplusProduction()] record the indices (with
-#'   their status and `IndexTarget`, or their fitted values), the harvest
-#'   control rule, and the estimated `B/BMSY` ([SurplusProduction()]). See
-#'   [RecordMP()] to add these to other MPs.
+#' - `Index`, `Biomass`, and `HCR`, from the values the MP records with
+#'   [RecordMP()]. [IndexRate()], [IndexTarget()], and [SurplusProduction()]
+#'   record the indices (with their status and `IndexTarget`, or their fitted
+#'   values), the harvest control rule, and the estimated `B/BMSY`
+#'   ([SurplusProduction()]). See [RecordMP()] to add these to other MPs.
 #'
 #' The columns of `Table` after `Recorded` are the `Values` and `TrialTAC`
 #' recorded by the MP.
+#'
+#' ## Index plot
 #'
 #' `Index` shows each index in its own panel. The orange bar is the status
 #' over the `RecentYears` window, the arrow the projected status when
@@ -61,26 +73,61 @@
 #' times its `IndexTarget`. The `HCR` point is the weighted mean of
 #' `status / IndexTarget` over the indices, as used by the MP.
 #'
-#' For [SurplusProduction()], the estimated `B/BMSY` at each decision (and
-#' its projection to and from the advice year) is drawn on the `Status` plot
-#' against the right axis, with the `B/BMSY` used by the harvest control
-#' rule as an orange point. In years when the model fit was not used (the
-#' fit failed or did not converge, or the advice was otherwise set by
-#' `OnFail`), the last `B/BMSY` estimate of a non-converged fit is shown as a
-#' red point, and the TAC as a red point in `Catch`; a red TAC also marks a
-#' non-finite trial TAC, when the previous TAC is kept. The `Converged`,
-#' `Fallback`, and `Constraint` columns of `Table` give the reason, and
-#' [SPEstimates()] and `Log(MSE, type = 'warning')` the model diagnostics. Without a `Status` plot (`Status = NULL`), these
-#' are shown in a separate `Biomass` plot with the operating model
-#' `B/BMSY`. With `Status = 'SB'`, the right axis compares the estimated
-#' `B/BMSY` with the operating model `SB/SBMSY`; use `Status = 'B'` to
-#' compare like with like.
+#' ## Harvest control rule and specification units
 #'
-#' `Status` shows the operating model depletion (`SB/SB0` or `B/B0`, with the
-#' equilibrium unfished `SB0` or `B0`) up to each management year, with a
-#' right axis in MSY units (`SB/SBMSY` or `B/BMSY`) and a dashed line at the
-#' MSY level. The right axis is scaled by the median ratio of `SBMSY/SB0` (or
-#' `BMSY/B0`) over the years. For a complex of several stocks (e.g. the two
+#' The control points of a harvest control rule are applied to the MP's own
+#' estimate of stock status: `B/BMSY` of the surplus production model for
+#' [SurplusProduction()], and the index relative to `IndexTarget` for
+#' [IndexRate()] and [IndexTarget()]. When the MP records how this status
+#' maps to the units in which managers specify the rule (see `RecordSpec()`
+#' in [RecordMP()], and the `HCRSpec` argument of these MPs), the `HCR` plot
+#' has a top axis in those units, and the control points are named when
+#' `Names` is given. [SurplusProduction()] records the mapping to
+#' `B/K` by default, with the `BMSY/K` of its fitted model (`0.5` for the
+#' Schaefer model). The top axis is a fixed rescaling of the status axis by
+#' the recorded mapping, the relationship the MP assumes between its estimate
+#' and the specification units (e.g. that the model `K` stands in for `SB0`).
+#' It is not calculated from the operating model, so it does not vary between
+#' simulations or years with the true relationship. Without a mapping, the
+#' `HCR` plot has the status axis only.
+#'
+#' ## Operating model status on the HCR plot
+#'
+#' The `HCR` plot marks the operating model status (open point) next to the
+#' estimate used by the rule (orange point), on the status axis and on the
+#' rule, when the status level or its specification units are an operating
+#' model ratio (`SB/SB0`, `SB/SBMSY`, `B/B0`, or `B/BMSY`). The status axis of
+#' [SurplusProduction()] is `B/BMSY`, compared with the operating model
+#' `B/BMSY`. For specification units, the operating model ratio is converted
+#' to the status level with the inverse of the mapping, e.g. `SB/SB0` divided
+#' by `Mult`. The operating model status is that of the year of the estimate:
+#' the year of the recorded `Biomass` estimate, or else the last year of data.
+#' The horizontal distance between the two points is the error of the
+#' estimate, and the vertical distance its effect on the output of the rule.
+#'
+#' ## Biomass plot
+#'
+#' For MPs that record their estimated biomass ([SurplusProduction()]),
+#' `Biomass` shows the estimated `B/BMSY`, the estimate used by the harvest
+#' control rule (orange point), and the operating model `B/BMSY`, with a
+#' right axis in specification units when the MP records them. In years when
+#' the model fit of [SurplusProduction()] was not used (the fit failed or did
+#' not converge, or the advice was otherwise set by `OnFail`), the last
+#' estimate of a non-converged fit is shown as a red point, and the TAC as a
+#' red point in `Catch`; a red TAC also marks a non-finite trial TAC, when
+#' the previous TAC is kept. The `Converged`, `Fallback`, and `Constraint`
+#' columns of `Table` give the reason, and [SPEstimates()] and
+#' `Log(MSE, type = 'warning')` the model diagnostics.
+#'
+#' ## Status and Catch plots
+#'
+#' `Status` shows the operating model depletion (`SB/SB0` and `B/B0`, with
+#' the equilibrium unfished `SB0` and `B0`, see `Status`) up to each
+#' management year, the management reference points in `RefPoints`, and a
+#' right axis in the operating model MSY units of `StatusAxis` (`SB/SBMSY` or
+#' `B/BMSY`). The right axis is scaled by the median ratio of `SBMSY/SB0` (or
+#' `BMSY/B0`) of the operating model over the years, and applies to the
+#' depletion of the same biomass. For a complex of several stocks (e.g. the two
 #' sexes of a stock), the biomass and its reference point are each summed over
 #' the stocks before dividing: `SB/SB0` and `SB/SBMSY` sum over the spawning
 #' stocks (the female stock of a two-sex complex), and `B/B0` and `B/BMSY` over
@@ -130,7 +177,9 @@
 #'   `Year`, the last time step of data available to the MP, `LastData`, the
 #'   time step the advice is calculated, `Calc`, and the last time step it
 #'   applies to, `Last`), `DataLag`, `Seasons`, `Boundaries`, the catch
-#'   `Units`, and the number of stock complexes, `nComplex`.
+#'   `Units`, the number of stock complexes, `nComplex`, and `HCRSpec`, the
+#'   specification units recorded by the MP in each management year (`NULL`
+#'   in years without).
 #'
 #' @examples
 #' \donttest{
@@ -147,10 +196,14 @@
 #'   [SurplusProduction()], [PPD()]
 #' @export
 ReplayMP <- function(MSE, MP = 1, Sim = 1, Stock = 1, Years = NULL,
-                     Status = 'SB', IndexCap = 1.5) {
+                     Status = c('SB', 'B'), StatusAxis = Status[1], RefPoints = NULL, IndexCap = 1.5) {
   .CheckClass(MSE, 'mse', 'MSE')
-  if (!is.null(Status) && !(is.character(Status) && length(Status) == 1 && Status %in% c('SB', 'B')))
-    cli::cli_abort("{.arg Status} must be {.val SB}, {.val B}, or {.code NULL}.")
+  if (!is.null(Status) && !(is.character(Status) && length(Status) %in% 1:2 && all(Status %in% c('SB', 'B')) &&
+                              !anyDuplicated(Status)))
+    cli::cli_abort("{.arg Status} must be {.val SB}, {.val B}, both, or {.code NULL}.")
+  if (!is.null(StatusAxis) && !(is.character(StatusAxis) && length(StatusAxis) == 1 && StatusAxis %in% c('SB', 'B')))
+    cli::cli_abort("{.arg StatusAxis} must be {.val SB}, {.val B}, or {.code NULL}.")
+  .ReplayCheckRefPoints(RefPoints)
   if (!is.numeric(IndexCap) || length(IndexCap) != 1 || is.na(IndexCap) || IndexCap <= 0)
     cli::cli_abort("{.arg IndexCap} must be a single positive number (or {.code Inf}).")
   CheckPackage('gganimate')
@@ -236,6 +289,8 @@ ReplayMP <- function(MSE, MP = 1, Sim = 1, Stock = 1, Years = NULL,
   P[Parts] <- lapply(Parts, \(nm) do.call(rbind, lapply(Rows, `[[`, nm)))
   P$Years  <- vapply(Rows, \(r) r$TACs$Year, numeric(1))
   P$Curves <- Filter(Negate(is.null), lapply(Rows, `[[`, 'Curve'))
+  P$Specs  <- stats::setNames(lapply(Rows, \(r) if (!is.null(r$Spec)) list(Spec = r$Spec, xlab = r$Curve$xlab)),
+                              P$Years)
   rm(Rows)
 
   Table <- P$Table
@@ -251,10 +306,18 @@ ReplayMP <- function(MSE, MP = 1, Sim = 1, Stock = 1, Years = NULL,
   P$Boundaries <- .ReplayBoundaries(P$YearLH, OM@MPStartYear, YearsProj)
   # annual OM values of a seasonal OM are shown for complete calendar years before each decision
   P$StatusLast <- if (Seasons > 1) .CalendarYear(P$Years) - 1 else P$Years
-  OMStatus <- if (length(Status)) .ReplayOMStatus(MSE, MPName, Sim, Stocks, Status)
-  # estimated B/BMSY goes on the Status plot when it has an MSY axis
-  HasBiomass  <- !is.null(P$Biomass) || !is.null(P$BPoint)
-  EstOnStatus <- HasBiomass && is.finite(attr(OMStatus, 'K') %||% NA)
+  RefTypes <- sub('/.*', '', .SpecCompact(unlist(lapply(RefPoints, names))))
+  OMStatus <- if (length(Status))
+    Filter(Negate(is.null), lapply(stats::setNames(nm = unique(c(Status, StatusAxis, RefTypes))), \(Type)
+      .ReplayOMStatus(MSE, MPName, Sim, Stocks, Type)))
+  HasBiomass <- !is.null(P$Biomass) || !is.null(P$BPoint)
+  # the operating model status in the year of the MP's estimate: the recorded biomass estimate, or the last data
+  EstYears <- stats::setNames(P$LastData, P$Years)
+  if (!is.null(P$BPoint)) EstYears[as.character(P$BPoint$Frame)] <- P$BPoint$Year
+  if (length(P$Curves))
+    P$True <- .ReplayTruePoints(P$Curves, EstYears, \(Basis)
+      .ReplayOMRelative(MSE, MPName, Sim, .ReplayStatusStocks(OM, Stocks, sub('/.*', '', Basis)),
+                        sub('/', '_', Basis)))
 
   Animations <- list()
   if (!is.null(P$Index)) {
@@ -262,12 +325,12 @@ ReplayMP <- function(MSE, MP = 1, Sim = 1, Stock = 1, Years = NULL,
     P$IndexLast <- if (AnnualIndex) .ReplayLastCompleteYear(P$LastData, Seasons) else P$LastData
     Animations$Index <- .ReplayAnimIndex(P, IndexCap, .ReplayOMIndex(MSE, MPName, Sim, StockName, D, AnnualIndex))
   }
-  if (HasBiomass && !EstOnStatus)
+  if (HasBiomass)
     Animations$Biomass <- .ReplayAnimBiomass(P, .ReplayOMBBMSY(MSE, MPName, Sim, Stocks))
-  if (!is.null(OMStatus))
-    Animations$Status <- .ReplayAnimStatus(OMStatus, P$Years,
-                                           if (EstOnStatus) list(Biomass = P$Biomass, Point = P$BPoint),
-                                           P$Boundaries, P$StatusLast)
+  Show <- intersect(Status, names(OMStatus))
+  if (length(Show))
+    Animations$Status <- .ReplayAnimStatus(OMStatus, Show, P$Years, StatusAxis,
+                                           .ReplayRefPoints(RefPoints, OMStatus), P$Boundaries, P$StatusLast)
   if (!is.null(P$Point))
     Animations$HCR <- .ReplayAnimHCR(P)
   Animations$Catch <- .ReplayAnimCatch(P)
@@ -280,7 +343,7 @@ ReplayMP <- function(MSE, MP = 1, Sim = 1, Stock = 1, Years = NULL,
   structure(list(MP = MPName, Sim = Sim, Stock = StockName, Table = Table,
                  Animations = Animations, Timing = Timing, DataLag = DataLag, Seasons = Seasons,
                  Boundaries = P$Boundaries, Units = attr(P$OMCatch, 'Units'),
-                 nComplex = length(PPDs[[Sim]])),
+                 nComplex = length(PPDs[[Sim]]), HCRSpec = P$Specs),
             class = 'mpreplay')
 }
 
@@ -381,6 +444,7 @@ print.mpreplay <- function(x, ...) {
   if (!is.null(Rec$HCR)) {
     Out$Point <- data.frame(Frame = Y, x = Rec$HCR$x, y = Rec$HCR$y)
     Out$Curve <- c(list(Frame = Y), unclass(Rec$HCR))
+    Out$Spec  <- Rec$HCR$Spec
   }
   B <- Rec$Biomass
   if (!is.null(B)) {
@@ -423,16 +487,82 @@ print.mpreplay <- function(x, ...) {
 .ReplayStatusColour <- '#1b6ca8'
 .ReplayUnusedColour <- '#d62728'
 
-# B/BMSY used by the HCR (orange), or of a fit that was not used (red)
-.ReplayBPointLayers <- function(BPoint, Years, Scale = 1) {
-  BPoint$Value <- BPoint$Value * Scale
-  BPoint$What  <- factor(ifelse(BPoint$Unused, 'B/BMSY (fit not used)', 'B/BMSY used by HCR'),
-                         levels = c('B/BMSY used by HCR', 'B/BMSY (fit not used)'))
+# estimate used by the HCR (orange), or of a fit that was not used (red)
+.ReplayBPointLayers <- function(BPoint, Years) {
+  BPoint$What  <- factor(ifelse(BPoint$Unused, 'Estimate (fit not used)', 'Estimate used by HCR'),
+                         levels = c('Estimate used by HCR', 'Estimate (fit not used)'))
   list(ggplot2::geom_point(data = .ReplayFrames(BPoint, Years),
                            ggplot2::aes(x = .data$Year, y = .data$Value, fill = .data$What),
                            shape = 21, colour = 'black', size = 3.5, inherit.aes = FALSE),
-       ggplot2::scale_fill_manual(values = c('B/BMSY used by HCR' = .MPColours[['Status']],
-                                             'B/BMSY (fit not used)' = .ReplayUnusedColour)))
+       ggplot2::scale_fill_manual(values = c('Estimate used by HCR' = .MPColours[['Status']],
+                                             'Estimate (fit not used)' = .ReplayUnusedColour)))
+}
+
+# the specification of every frame, when the frames share one mapping
+.ReplayCommonSpec <- function(Specs, xMax) {
+  Specs <- Filter(Negate(is.null), Specs)
+  if (!length(Specs)) return(NULL)
+  Grid <- seq(0, xMax, length.out = 25)
+  Ref  <- Specs[[length(Specs)]]
+  Same <- vapply(Specs, \(S) identical(S$Spec$Label, Ref$Spec$Label) &&
+                   isTRUE(all.equal(.SpecFun(S$Spec)(Grid), .SpecFun(Ref$Spec)(Grid))), logical(1))
+  if (all(Same)) Ref
+}
+
+# the HCR panel of one year with a top axis in the specification units of that year
+.ReplayHCRAxis <- function(p, S) {
+  if (is.null(S) || !.SpecHasAxis(S$Spec, S$xlab)) return(p)
+  suppressMessages(p + .SpecXScale(S$Spec, S$xlab))
+}
+
+# the Biomass panel of one year with a right axis in the specification units of that year
+.ReplayBiomassAxis <- function(p, S) {
+  if (is.null(S) || .SpecCompact(S$xlab) != 'B/BMSY' || !.SpecHasAxis(S$Spec, S$xlab)) return(p)
+  suppressMessages(p + .SpecYScale0(S$Spec, S$xlab))
+}
+
+.ReplayCheckRefPoints <- function(RefPoints) {
+  if (is.null(RefPoints)) return(invisible())
+  Ok <- is.list(RefPoints) && length(RefPoints) > 0 && !is.null(names(RefPoints)) &&
+    all(nzchar(names(RefPoints))) &&
+    all(vapply(RefPoints, \(r) is.numeric(r) && length(r) == 1 && is.finite(r) && r > 0 &&
+                 .SpecCompact(names(r) %||% '') %in% .ReplayRatioNames, logical(1)))
+  if (!Ok)
+    cli::cli_abort(c("{.arg RefPoints} must be a named list of single positive numbers, each named by its basis.",
+                     "i" = "Bases: {.val {(.ReplayRatioNames)}}.",
+                     "i" = "e.g. {.code list(LRP = c('SB/SB0' = 0.2), TRP = c('SB/SBMSY' = 1))}."))
+}
+
+# operating model ratio behind the HCR status level: its axis label, or else its specification units
+.ReplayTrueBasis <- function(H) {
+  x <- .SpecCompact(H$xlab %||% '')
+  if (x %in% .ReplayRatioNames) return(x)
+  L <- .SpecCompact(H$Spec$Label %||% '')
+  if (L %in% .ReplayRatioNames) L else NA_character_
+}
+
+.ReplayHCRAt <- function(H, x) {
+  y <- if (!is.null(H$Fun)) H$Fun(x) else
+    HockeyStickHCR(1, Est = x, Ref = 1, ControlPointsIndex = H$ControlPointsIndex,
+                   ControlPointsRate = H$ControlPointsRate, RampType = H$RampType)
+  H$Scale * y
+}
+
+# operating model status of the year of each estimate (EstYears) on the HCR status axis and the curve
+.ReplayTruePoints <- function(Curves, EstYears, OMRatio) {
+  Basis <- vapply(Curves, .ReplayTrueBasis, character(1))
+  if (all(is.na(Basis))) return(NULL)
+  Ratios <- lapply(stats::setNames(nm = unique(Basis[!is.na(Basis)])), OMRatio)
+  do.call(rbind, lapply(seq_along(Curves), \(i) {
+    H <- Curves[[i]]
+    if (is.na(Basis[i]) || is.null(Ratios[[Basis[i]]])) return(NULL)
+    R <- Ratios[[Basis[i]]]
+    v <- R$Value[match(.CalendarYear(EstYears[[as.character(H$Frame)]]), R$Year)]
+    if (!isTRUE(is.finite(v))) return(NULL)
+    x <- if (.SpecCompact(H$xlab) == Basis[i]) v else .SpecInverse(H$Spec, v)
+    if (!is.finite(x)) return(NULL)
+    data.frame(Frame = H$Frame, x = x, y = .ReplayHCRAt(H, x))
+  }))
 }
 .ReplayCatchColours <- c(Landings = '#264653', 'Dead discards' = '#9c6644', Removals = '#2a9d8f',
                          'Past TACs' = '#e67e22')
@@ -605,7 +735,8 @@ print.mpreplay <- function(x, ...) {
   Years  <- P$Years
   Points <- P$Point
   Rules  <- P$Curves
-  xMax   <- max(c(1.5, 1.25 * Rules[[1]]$ControlPointsIndex, 1.15 * Points$x), na.rm = TRUE)
+  True   <- P$True
+  xMax   <- max(c(1.5, 1.25 * Rules[[1]]$ControlPointsIndex, 1.15 * Points$x, 1.15 * True$x), na.rm = TRUE)
   Curve  <- do.call(rbind, lapply(Rules, \(H) {
     C <- if (!is.null(H$Fun)) {
       x <- seq(0, xMax, length.out = 400)
@@ -617,15 +748,36 @@ print.mpreplay <- function(x, ...) {
   }))
   Points$Year <- as.numeric(as.character(Points$Frame))
   Trail <- .ReplayTrail(Points[, c('Year', 'x', 'y')], Years)
+  CPs   <- do.call(rbind, lapply(Rules, \(H) {
+    C <- .SpecControlPoints(H$Spec, H$ControlPointsIndex, H$ControlPointsRate, H$Scale)
+    if (!is.null(C)) cbind(C, Frame = H$Frame)
+  }))
   p <- ggplot2::ggplot(mapping = ggplot2::aes(x = .data$x, y = .data$y))
   if (!is.null(Curve))
     p <- p + ggplot2::geom_line(data = .ReplayFrames(Curve, Years), linewidth = 1.2)
-  p +
+  p <- p +
     ggplot2::geom_path(data = .ReplayFrames(.ReplayLines(Trail), Years), colour = 'grey60', linewidth = 0.7) +
-    ggplot2::geom_point(data = .ReplayFrames(Trail, Years), colour = 'grey50', size = 1.8) +
-    ggplot2::geom_point(data = .ReplayFrames(Points, Years), colour = .MPColours[['Status']], size = 4) +
+    ggplot2::geom_point(data = .ReplayFrames(Trail, Years), colour = 'grey50', size = 1.8)
+  if (is.null(True)) {
+    p <- p + ggplot2::geom_point(data = .ReplayFrames(Points, Years), colour = .MPColours[['Status']], size = 4)
+  } else {
+    Now <- rbind(data.frame(Points[, c('Frame', 'x', 'y')], What = 'Estimate used by HCR'),
+                 data.frame(True[, c('Frame', 'x', 'y')], What = 'Operating model status'))
+    Now$What <- factor(Now$What, levels = names(.ReplayTrueStyle$colour))
+    p <- p +
+      ggplot2::geom_point(data = .ReplayFrames(Now, Years),
+                          ggplot2::aes(shape = .data$What, colour = .data$What, fill = .data$What, size = .data$What),
+                          stroke = 1.2) +
+      lapply(names(.ReplayTrueStyle), \(a)
+        ggplot2::scale_discrete_manual(a, values = .ReplayTrueStyle[[a]]))
+  }
+  if (!is.null(CPs))
+    p <- p + .SpecNameLayer(.ReplayFrames(CPs, Years))
+  Common <- .ReplayCommonSpec(P$Specs, xMax)
+  p +
     ggplot2::expand_limits(x = 0, y = 0) +
-    .MPXScale0() + .MPYScale0() +
+    (if (is.null(Common)) .MPXScale0() else .SpecXScale(Common$Spec, Common$xlab)) +
+    .SpecYScaleHCR(list(Names = unlist(lapply(P$Specs, \(S) S$Spec$Names)))) +
     ggplot2::labs(x = Rules[[1]]$xlab, y = Rules[[1]]$ylab, title = .ReplayTitle('Harvest control rule')) +
     .MPTheme() +
     gganimate::transition_manual(Frame)
@@ -678,50 +830,76 @@ print.mpreplay <- function(x, ...) {
     gganimate::transition_manual(Frame)
 }
 
-# depletion on the left axis, the same line in MSY units on the right axis;
-# Est: surplus production B/BMSY estimates, drawn against the right axis
-.ReplayAnimStatus <- function(S, Years, Est = NULL, Boundaries = NULL, Last = Years) {
-  Type <- attr(S, 'Type')
-  K    <- attr(S, 'K')
-  HasK <- is.finite(K) && K > 0
-  OMLabel <- paste0('Operating model ', Type, '/', Type, '0')
-  Shown <- .ReplayTrail(data.frame(Year = S$Year, Value = S$Value, Series = OMLabel), Years, Last)
-  Now   <- Shown[Shown$Year == stats::ave(Shown$Year, Shown$Frame, FUN = max), ]
-  Cols  <- stats::setNames('grey10', OMLabel)
-  Lty   <- stats::setNames('solid', OMLabel)
-  if (HasK && !is.null(Est$Biomass)) {
-    B <- Est$Biomass
-    B$Series <- ifelse(B$Series == 'Projected', 'Projected B/BMSY', 'Estimated B/BMSY')
-    B$Value  <- B$Value * K
-    Shown <- rbind(Shown, B[, names(Shown)])
-    Cols  <- c(Cols, 'Estimated B/BMSY' = .MPColours[['Fitted']], 'Projected B/BMSY' = .MPColours[['Projected']])
-    Lty   <- c(Lty, 'Estimated B/BMSY' = 'solid', 'Projected B/BMSY' = 'dashed')
-  }
-  Shown$Series <- factor(Shown$Series, levels = names(Cols))
+# depletion on the left axis, the same line in operating model MSY units on the right axis.
+# Est: the MP's estimates; with Specs, converted to the MP's specification units on the left axis,
+# with its control points; else B/BMSY estimates drawn against the right axis
+.ReplayAnimStatus <- function(OMStatus, Show, Years, Axis = NULL, RefPoints = NULL, Boundaries = NULL,
+                              Last = Years) {
+  Labels <- stats::setNames(paste0(Show, '/', Show, '0'), Show)
+  S <- do.call(rbind, lapply(Show, \(Type)
+    data.frame(Year = OMStatus[[Type]]$Year, Value = OMStatus[[Type]]$Value, Series = Labels[[Type]])))
+  Shown <- .ReplayTrail(S, Years, Last)
+  Now   <- Shown[Shown$Year == stats::ave(Shown$Year, Shown$Frame, Shown$Series, FUN = max), ]
+  Cols  <- stats::setNames(.ReplayStatusColours[Show], Labels)
+  Shown$Series <- factor(Shown$Series, levels = Labels)
+  Now$Series   <- factor(Now$Series, levels = Labels)
+  K <- if (!is.null(Axis)) attr(OMStatus[[Axis]], 'K') else NA_real_
   YScale <- ggplot2::scale_y_continuous(
     labels = .MPNumberLabels, expand = ggplot2::expansion(mult = c(0, 0.05)),
-    sec.axis = if (HasK) ggplot2::sec_axis(~ . / K, name = paste0(Type, '/', Type, 'MSY'),
-                                           labels = .MPNumberLabels) else ggplot2::waiver())
+    sec.axis = if (isTRUE(is.finite(K) && K > 0))
+      ggplot2::sec_axis(~ . / K, name = paste0(Axis, '/', Axis, 'MSY'), labels = .MPNumberLabels)
+    else ggplot2::waiver())
   p <- ggplot2::ggplot(mapping = ggplot2::aes(x = .data$Year, y = .data$Value)) +
     .ReplayBoundaryLayer(Boundaries)
-  if (HasK)
-    p <- p + ggplot2::geom_hline(yintercept = K, colour = .MPColours[['Target']], linetype = 'dashed',
-                                 linewidth = 0.8)
-  p <- p +
-    ggplot2::geom_line(data = .ReplayFrames(Shown, Years),
-                       ggplot2::aes(colour = .data$Series, linetype = .data$Series), linewidth = 1.2) +
-    ggplot2::geom_point(data = .ReplayFrames(Now, Years), colour = 'grey10', size = 3)
-  if (HasK && !is.null(Est$Point))
-    p <- p + .ReplayBPointLayers(Est$Point, Years, K)
+  if (!is.null(RefPoints)) {
+    p <- p +
+      ggplot2::geom_hline(data = RefPoints, ggplot2::aes(yintercept = .data$Value, linetype = 'Reference points'),
+                          colour = .MPColours[['Target']], linewidth = 0.8) +
+      ggplot2::geom_text(data = RefPoints, ggplot2::aes(x = min(S$Year), y = .data$Value, label = .data$Label),
+                         hjust = 0, vjust = -0.4, size = 3.2, colour = .MPColours[['Target']],
+                         inherit.aes = FALSE) +
+      ggplot2::scale_linetype_manual(values = c('Reference points' = 'dashed'))
+  }
   p +
-    ggplot2::scale_colour_manual(values = Cols) +
-    ggplot2::scale_linetype_manual(values = Lty) +
-    ggplot2::guides(colour = ggplot2::guide_legend(ncol = 1), linetype = ggplot2::guide_legend(ncol = 1)) +
+    ggplot2::geom_line(data = .ReplayFrames(Shown, Years), ggplot2::aes(colour = .data$Series), linewidth = 1.2) +
+    ggplot2::geom_point(data = .ReplayFrames(Now, Years), ggplot2::aes(colour = .data$Series), size = 3,
+                        show.legend = FALSE) +
+    ggplot2::scale_colour_manual(values = Cols, breaks = unname(Labels)) +
+    ggplot2::guides(colour = ggplot2::guide_legend(order = 1), linetype = ggplot2::guide_legend(order = 2)) +
     ggplot2::expand_limits(x = range(S$Year), y = 0) +
     .MPYearScale() + YScale +
-    ggplot2::labs(x = 'Year', y = paste0(Type, '/', Type, '0'), title = .ReplayTitle('Stock status')) +
+    ggplot2::labs(x = 'Year', y = if (length(Show) == 1) Labels[[1]] else 'Depletion',
+                  title = .ReplayTitle('Stock status')) +
     .MPTheme() +
     gganimate::transition_manual(Frame)
+}
+
+.ReplayStatusColours <- c(SB = 'grey10', B = '#7b5ea7')
+
+.ReplayTrueStyle <- list(
+  colour = c('Estimate used by HCR' = .MPColours[['Status']], 'Operating model status' = 'grey10'),
+  fill   = c('Estimate used by HCR' = .MPColours[['Status']], 'Operating model status' = 'white'),
+  shape  = c('Estimate used by HCR' = 21, 'Operating model status' = 21),
+  size   = c('Estimate used by HCR' = 4, 'Operating model status' = 3.5))
+
+.ReplayRatioNames <- c('SB/SB0', 'SB/SBMSY', 'B/B0', 'B/BMSY')
+
+# reference points on the depletion axis, converted with the operating model ratio of SBMSY/SB0 or BMSY/B0
+.ReplayRefPoints <- function(RefPoints, OMStatus) {
+  if (is.null(RefPoints)) return(NULL)
+  Out <- do.call(rbind, lapply(names(RefPoints), \(nm) {
+    Basis <- .SpecCompact(names(RefPoints[[nm]]))
+    v     <- unname(RefPoints[[nm]])
+    Type  <- sub('/.*', '', Basis)
+    Denom <- sub('.*/', '', Basis)
+    Mult  <- if (grepl('MSY$', Basis)) attr(OMStatus[[Type]], 'K') else 1
+    Label <- if (isTRUE(all.equal(v, 1))) Denom else paste(.MPFormat(v), Denom)
+    data.frame(Value = v * (Mult %||% NA_real_), Label = paste0(nm, ' (', Label, ')'))
+  }))
+  Drop <- !is.finite(Out$Value)
+  if (any(Drop))
+    cli::cli_warn("The operating model has no MSY reference points for {.val {Out$Label[Drop]}}: not shown.")
+  if (any(!Drop)) Out[!Drop, , drop = FALSE]
 }
 
 # operating model index population, revealed up to the last data year of each frame (Last)
@@ -798,9 +976,10 @@ print.mpreplay <- function(x, ...) {
   p
 }
 
-# estimated B/BMSY with the operating model B/BMSY, when there is no Status plot to draw it on
+# estimated B/BMSY with the operating model B/BMSY
 .ReplayAnimBiomass <- function(P, OMB) {
   Years <- P$Years
+  Common <- .ReplayCommonSpec(P$Specs, max(c(2, P$Biomass$Value), na.rm = TRUE))
   p <- ggplot2::ggplot(mapping = ggplot2::aes(x = .data$Year, y = .data$Value)) +
     .ReplayBoundaryLayer(P$Boundaries) +
     ggplot2::geom_hline(yintercept = 1, colour = 'grey50')
@@ -820,7 +999,9 @@ print.mpreplay <- function(x, ...) {
                                             Projected = .MPColours[['Projected']])) +
     ggplot2::scale_linetype_manual(values = c('Operating model' = 'dashed')) +
     ggplot2::expand_limits(y = 0) +
-    .MPYearScale() + .MPYScale0() +
+    .MPYearScale() +
+    (if (!is.null(Common) && .SpecCompact(Common$xlab) == 'B/BMSY') .SpecYScale0(Common$Spec, Common$xlab)
+     else .MPYScale0()) +
     ggplot2::labs(x = 'Year', y = 'B / BMSY', title = .ReplayTitle('Estimated biomass')) +
     .MPTheme() +
     gganimate::transition_manual(Frame)
@@ -858,7 +1039,13 @@ ReplayPanels <- function(Replay, Year, Panels = NULL) {
   if (length(Year) != 1 || !Year %in% Replay$Table$Year)
     cli::cli_abort(c("{.arg Year} must be one of the replayed management years.",
                      "i" = "Years: {.val {Replay$Table$Year}}."))
-  Out <- lapply(Replay$Animations[Panels], \(a) .ReplayStatic(a, Year))
+  Out <- lapply(stats::setNames(Panels, Panels), \(nm) {
+    p <- .ReplayStatic(Replay$Animations[[nm]], Year)
+    S <- Replay$HCRSpec[[as.character(Year)]]
+    if (nm == 'HCR') p <- .ReplayHCRAxis(p, S)
+    if (nm == 'Biomass') p <- .ReplayBiomassAxis(p, S)
+    p
+  })
   if (length(Out) == 1) Out[[1]] else Out
 }
 
@@ -938,6 +1125,10 @@ ReplayPanels <- function(Replay, Year, Panels = NULL) {
 #' `Status`, and `Catch` plots are shaded over the same grey and orange
 #' periods, and the TAC is drawn over the period it applies to in the `Catch`
 #' plot.
+#'
+#' When the MP records the units in which its harvest control rule is
+#' specified (see [ReplayMP()]), the `HCR` plot has a top axis, and the
+#' `Biomass` plot a right axis, in those units for the year shown.
 #'
 #' @return A `patchwork` object.
 #'

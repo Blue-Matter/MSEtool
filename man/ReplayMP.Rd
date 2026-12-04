@@ -10,7 +10,9 @@ ReplayMP(
   Sim = 1,
   Stock = 1,
   Years = NULL,
-  Status = "SB",
+  Status = c("SB", "B"),
+  StatusAxis = Status[1],
+  RefPoints = NULL,
   IndexCap = 1.5
 )
 }
@@ -27,9 +29,22 @@ the stock name for a complex of one stock).}
 \item{Years}{Management years to replay. \code{NULL} (default) replays every
 management year of the projection.}
 
-\item{Status}{Biomass shown in the \code{Status} animation: \code{'SB'}
-(spawning biomass, default) or \code{'B'} (total biomass). \code{NULL} leaves out
-the \code{Status} animation.}
+\item{Status}{Biomass shown in the \code{Status} animation, relative to its
+equilibrium unfished level: \code{'SB'} (spawning biomass, \code{SB/SB0}), \code{'B'}
+(total biomass, \code{B/B0}), or both (default). \code{NULL} leaves out the
+\code{Status} animation.}
+
+\item{StatusAxis}{Units of the right axis of the \code{Status} animation:
+\code{'SB'} (\code{SB/SBMSY}), \code{'B'} (\code{B/BMSY}), or \code{NULL} for no right axis.
+Defaults to the first of \code{Status}.}
+
+\item{RefPoints}{\code{NULL} (default) or a named list of management reference
+points drawn as dashed lines in the \code{Status} animation. Each element is a
+single positive number named by its units, one of \code{'SB/SB0'},
+\code{'SB/SBMSY'}, \code{'B/B0'}, and \code{'B/BMSY'}, e.g.
+\code{list(LRP = c('SB/SB0' = 0.2), TRP = c('SB/SBMSY' = 1))}. Values relative
+to \code{SBMSY} or \code{BMSY} are converted to the depletion axis with the
+operating model \code{SBMSY/SB0} or \code{BMSY/B0} of the simulation.}
 
 \item{IndexCap}{For MPs that record an \code{IndexTarget} (e.g. \code{\link[=IndexRate]{IndexRate()}}
 and \code{\link[=IndexTarget]{IndexTarget()}}), the \code{Index} animation starts in the historical
@@ -47,7 +62,9 @@ used by \code{\link[=ReplayPlot]{ReplayPlot()}}: \code{Timing} (a \code{data.fra
 \code{Year}, the last time step of data available to the MP, \code{LastData}, the
 time step the advice is calculated, \code{Calc}, and the last time step it
 applies to, \code{Last}), \code{DataLag}, \code{Seasons}, \code{Boundaries}, the catch
-\code{Units}, and the number of stock complexes, \code{nComplex}.
+\code{Units}, the number of stock complexes, \code{nComplex}, and \code{HCRSpec}, the
+specification units recorded by the MP in each management year (\code{NULL}
+in years without).
 }
 \description{
 Runs a management procedure again on the data it received in each
@@ -75,16 +92,16 @@ objects: printing one renders it, \code{\link[gganimate:animate]{gganimate::anim
 and renderer, and \code{\link[gganimate:anim_save]{gganimate::anim_save()}} saves it.
 \itemize{
 \item \code{Status} and \code{Catch}, for every MP.
-\item \code{Index}, \code{HCR}, and the estimated \code{B/BMSY} on the \code{Status} plot, from
-the values the MP records with \code{\link[=RecordMP]{RecordMP()}}. \code{\link[=IndexRate]{IndexRate()}},
-\code{\link[=IndexTarget]{IndexTarget()}}, and \code{\link[=SurplusProduction]{SurplusProduction()}} record the indices (with
-their status and \code{IndexTarget}, or their fitted values), the harvest
-control rule, and the estimated \code{B/BMSY} (\code{\link[=SurplusProduction]{SurplusProduction()}}). See
-\code{\link[=RecordMP]{RecordMP()}} to add these to other MPs.
+\item \code{Index}, \code{Biomass}, and \code{HCR}, from the values the MP records with
+\code{\link[=RecordMP]{RecordMP()}}. \code{\link[=IndexRate]{IndexRate()}}, \code{\link[=IndexTarget]{IndexTarget()}}, and \code{\link[=SurplusProduction]{SurplusProduction()}}
+record the indices (with their status and \code{IndexTarget}, or their fitted
+values), the harvest control rule, and the estimated \code{B/BMSY}
+(\code{\link[=SurplusProduction]{SurplusProduction()}}). See \code{\link[=RecordMP]{RecordMP()}} to add these to other MPs.
 }
 
 The columns of \code{Table} after \code{Recorded} are the \code{Values} and \code{TrialTAC}
 recorded by the MP.
+\subsection{Index plot}{
 
 \code{Index} shows each index in its own panel. The orange bar is the status
 over the \code{RecentYears} window, the arrow the projected status when
@@ -93,27 +110,66 @@ harvest control rule control points (dashed). With \code{IndexCap}, the panels
 start in the historical year when the index is closest to \code{IndexCap}
 times its \code{IndexTarget}. The \code{HCR} point is the weighted mean of
 \code{status / IndexTarget} over the indices, as used by the MP.
+}
 
-For \code{\link[=SurplusProduction]{SurplusProduction()}}, the estimated \code{B/BMSY} at each decision (and
-its projection to and from the advice year) is drawn on the \code{Status} plot
-against the right axis, with the \code{B/BMSY} used by the harvest control
-rule as an orange point. In years when the model fit was not used (the
-fit failed or did not converge, or the advice was otherwise set by
-\code{OnFail}), the last \code{B/BMSY} estimate of a non-converged fit is shown as a
-red point, and the TAC as a red point in \code{Catch}; a red TAC also marks a
-non-finite trial TAC, when the previous TAC is kept. The \code{Converged},
-\code{Fallback}, and \code{Constraint} columns of \code{Table} give the reason, and
-\code{\link[=SPEstimates]{SPEstimates()}} and \code{Log(MSE, type = 'warning')} the model diagnostics. Without a \code{Status} plot (\code{Status = NULL}), these
-are shown in a separate \code{Biomass} plot with the operating model
-\code{B/BMSY}. With \code{Status = 'SB'}, the right axis compares the estimated
-\code{B/BMSY} with the operating model \code{SB/SBMSY}; use \code{Status = 'B'} to
-compare like with like.
+\subsection{Harvest control rule and specification units}{
 
-\code{Status} shows the operating model depletion (\code{SB/SB0} or \code{B/B0}, with the
-equilibrium unfished \code{SB0} or \code{B0}) up to each management year, with a
-right axis in MSY units (\code{SB/SBMSY} or \code{B/BMSY}) and a dashed line at the
-MSY level. The right axis is scaled by the median ratio of \code{SBMSY/SB0} (or
-\code{BMSY/B0}) over the years. For a complex of several stocks (e.g. the two
+The control points of a harvest control rule are applied to the MP's own
+estimate of stock status: \code{B/BMSY} of the surplus production model for
+\code{\link[=SurplusProduction]{SurplusProduction()}}, and the index relative to \code{IndexTarget} for
+\code{\link[=IndexRate]{IndexRate()}} and \code{\link[=IndexTarget]{IndexTarget()}}. When the MP records how this status
+maps to the units in which managers specify the rule (see \code{RecordSpec()}
+in \code{\link[=RecordMP]{RecordMP()}}, and the \code{HCRSpec} argument of these MPs), the \code{HCR} plot
+has a top axis in those units, and the control points are named when
+\code{Names} is given. \code{\link[=SurplusProduction]{SurplusProduction()}} records the mapping to
+\code{B/K} by default, with the \code{BMSY/K} of its fitted model (\code{0.5} for the
+Schaefer model). The top axis is a fixed rescaling of the status axis by
+the recorded mapping, the relationship the MP assumes between its estimate
+and the specification units (e.g. that the model \code{K} stands in for \code{SB0}).
+It is not calculated from the operating model, so it does not vary between
+simulations or years with the true relationship. Without a mapping, the
+\code{HCR} plot has the status axis only.
+}
+
+\subsection{Operating model status on the HCR plot}{
+
+The \code{HCR} plot marks the operating model status (open point) next to the
+estimate used by the rule (orange point), on the status axis and on the
+rule, when the status level or its specification units are an operating
+model ratio (\code{SB/SB0}, \code{SB/SBMSY}, \code{B/B0}, or \code{B/BMSY}). The status axis of
+\code{\link[=SurplusProduction]{SurplusProduction()}} is \code{B/BMSY}, compared with the operating model
+\code{B/BMSY}. For specification units, the operating model ratio is converted
+to the status level with the inverse of the mapping, e.g. \code{SB/SB0} divided
+by \code{Mult}. The operating model status is that of the year of the estimate:
+the year of the recorded \code{Biomass} estimate, or else the last year of data.
+The horizontal distance between the two points is the error of the
+estimate, and the vertical distance its effect on the output of the rule.
+}
+
+\subsection{Biomass plot}{
+
+For MPs that record their estimated biomass (\code{\link[=SurplusProduction]{SurplusProduction()}}),
+\code{Biomass} shows the estimated \code{B/BMSY}, the estimate used by the harvest
+control rule (orange point), and the operating model \code{B/BMSY}, with a
+right axis in specification units when the MP records them. In years when
+the model fit of \code{\link[=SurplusProduction]{SurplusProduction()}} was not used (the fit failed or did
+not converge, or the advice was otherwise set by \code{OnFail}), the last
+estimate of a non-converged fit is shown as a red point, and the TAC as a
+red point in \code{Catch}; a red TAC also marks a non-finite trial TAC, when
+the previous TAC is kept. The \code{Converged}, \code{Fallback}, and \code{Constraint}
+columns of \code{Table} give the reason, and \code{\link[=SPEstimates]{SPEstimates()}} and
+\code{Log(MSE, type = 'warning')} the model diagnostics.
+}
+
+\subsection{Status and Catch plots}{
+
+\code{Status} shows the operating model depletion (\code{SB/SB0} and \code{B/B0}, with
+the equilibrium unfished \code{SB0} and \code{B0}, see \code{Status}) up to each
+management year, the management reference points in \code{RefPoints}, and a
+right axis in the operating model MSY units of \code{StatusAxis} (\code{SB/SBMSY} or
+\code{B/BMSY}). The right axis is scaled by the median ratio of \code{SBMSY/SB0} (or
+\code{BMSY/B0}) of the operating model over the years, and applies to the
+depletion of the same biomass. For a complex of several stocks (e.g. the two
 sexes of a stock), the biomass and its reference point are each summed over
 the stocks before dividing: \code{SB/SB0} and \code{SB/SBMSY} sum over the spawning
 stocks (the female stock of a two-sex complex), and \code{B/B0} and \code{B/BMSY} over
@@ -154,6 +210,7 @@ GIF, and \code{\link[=ReplayPanels]{ReplayPanels()}} returns the panels of a sin
 
 The MP is run with the version of MSEtool currently loaded. Multi-stock
 (\code{mmp}) MPs are not supported.
+}
 }
 \examples{
 \donttest{
