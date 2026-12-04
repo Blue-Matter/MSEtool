@@ -164,7 +164,7 @@ AOrAn <- function(x) {
   }
   
   if (inherits(x, 'numeric') || inherits(x, 'integer')) {
-    if (all(as.integer(x) != x, na.rm = TRUE)) {
+    if (all(round(x) != x, na.rm = TRUE)) {
       x <- signif(x, digits =digits )
     }
     cli::cli_text("{.var {name}}:  {.val {x}}")
