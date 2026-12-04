@@ -2,7 +2,7 @@
 #'
 #' Internal function to condition [compobs-class] observation error parameters
 #' from observed age or size composition data. Populates `Shift` (per-bin
-#' log-proportion residual), `ESS` (effective sample size), and
+#' systematic log-proportion residual), `ESS` (effective sample size), and
 #' `SampleSize` for each fleet or survey where observed composition data are
 #' available.
 #'
@@ -16,6 +16,9 @@
 #' @param type Character; one of `"LandingsAtAge"`, `"DiscardsAtAge"`,
 #'   `"LandingsAtSize"`, `"DiscardsAtSize"`, `"SurveyAtAge"`, or
 #'   `"SurveyAtSize"`.
+#' @param RecentYears Number of most recent calendar years with observed data
+#'   used to estimate `Shift` and the projection `ESS`
+#'   (`SimControl(CompRecentYears)`); all time steps of those years are used.
 #'
 #' @details
 #'
@@ -34,6 +37,32 @@
 #' Predicted proportions \eqn{\hat{p}_{s,t,b}} are computed by normalising
 #' within each simulation and year.
 #'
+#' ## Shift and ESS
+#'
+#' Per simulation, `Shift` is constant over years:
+#' \eqn{\mathrm{Shift}_b = \log(\sum_t w_t o_{t,b} / \sum_t w_t \hat{p}_{t,b})}
+#' over the last `RecentYears` years with observed data, where \eqn{o} are the
+#' observed proportions and \eqn{w_t} the effective sample size of year
+#' \eqn{t}. The effective sample size of each year is the McAllister-Ianelli
+#' estimate
+#' \eqn{\sum_b e_b (1 - e_b) / \sum_b (o_b - e_b)^2}, capped at the year's
+#' sample size, where \eqn{e} is the prediction tilted by `Shift`
+#' (\eqn{e_b \propto \hat{p}_b \exp(\mathrm{Shift}_b)}). `Shift` is first
+#' estimated with equal weights, then once more with the resulting effective
+#' sample sizes.
+#'
+#' `SampleSize` in projection years is the sample size of the last year with
+#' observed data. `ESS` in projection years is `SampleSize` times the ratio
+#' \eqn{r = \sum_t \sum_b e_{t,b} (1 - e_{t,b}) / n_t \, / \sum_t \sum_b (o_{t,b} - e_{t,b})^2}
+#' over the last `RecentYears` years with observed data (\eqn{n_t} the sample
+#' size), capped at 1. User-supplied `SampleSize`, `ESS`,
+#' or `Shift` replace these values in projection years.
+#'
+#' `Theta` is set to 1 in every year where `ESS` is estimated, i.e. all
+#' historical years and, unless `ESS` is user-supplied, all projection years.
+#' A user `Theta` that is dropped is kept in `Misc$UserTheta` and reported as
+#' a warning.
+#'
 #' ## Stock-specific data
 #'
 #' When the composition slot of `FisheryData` is a list named by the complex
@@ -44,7 +73,7 @@
 #' those elements: `SampleSize` and `ESS` are shared, and `Shift` is split back
 #' to each element.
 #'
-#' @return `Hist` with `SampleSize`, `Shift`, and `ESS` populated in the
+#' @return `Hist` with `SampleSize`, `Shift`, `ESS` and `Theta` populated in the
 #'   relevant [compobs-class] slots of `Hist@OM@Obs[[i]]` for each fleet or
 #'   survey where observed composition data are available.
 #'
@@ -57,7 +86,8 @@
                               i,
                               type = c('LandingsAtAge', 'DiscardsAtAge',
                                        'LandingsAtSize', 'DiscardsAtSize',
-                                       'SurveyAtAge', 'SurveyAtSize')) {
+                                       'SurveyAtAge', 'SurveyAtSize'),
+                              RecentYears = 10) {
 
   type     <- match.arg(type)
   Complex  <- names(Hist@OM@Complexes)[i]
@@ -109,7 +139,8 @@
       dimnames(ObsCounts) <- list(Year = CondYears, Bin = BinNames)
 
       UnitObs <- .ConditionCompUnit(CompObs, ObsCounts, PredAll, CondYears, ProjYears, YearsAll,
-                                    BinNames, BinDim, nSim)
+                                    BinNames, BinDim, nSim, RecentYears,
+                                    Label = paste(type, "of", nm))
       if (is.null(UnitObs)) next
 
       Split <- rep(Unit, nBin)
@@ -117,6 +148,8 @@
         ObsEl <- BaseObs[[el]]
         ObsEl@SampleSize <- UnitObs@SampleSize
         ObsEl@ESS        <- UnitObs@ESS
+        ObsEl@Theta      <- UnitObs@Theta
+        ObsEl@Misc$UserTheta <- UnitObs@Misc$UserTheta
         ObsEl@Shift      <- UnitObs@Shift[, , Split == el, drop = FALSE]
         if (length(Unit) > 1) ObsEl@Joint <- TRUE
         Conditioned[[el]] <- ObsEl
@@ -139,7 +172,8 @@
 # SampleSize, Shift and ESS of one sample of compositions:
 # ObsCounts [nCondYear x nBin], PredCatch [nSim x nBin x nCondYear]
 .ConditionCompUnit <- function(CompObs, ObsCounts, PredCatch, CondYears, ProjYears, YearsAll,
-                               BinNames, BinDim, nSim) {
+                               BinNames, BinDim, nSim, RecentYears = 10,
+                               Label = "Compositions") {
   nProjTS    <- length(ProjYears)
   nYearsAll  <- length(YearsAll)
   nCondYears <- length(CondYears)
@@ -160,76 +194,103 @@
   CompObs@SampleSize <- cbind(matrix(ObsTotals, nrow(ProjSS), nCondYears, byrow = TRUE), ProjSS)
   dimnames(CompObs@SampleSize) <- list(Sim = seq_len(nrow(ProjSS)), Year = c(CondYears, ProjYears))
 
-  ObsProp     <- ObsCounts / ObsTotals
+  ObsProp <- ObsCounts / ObsTotals
   ObsProp[ObsTotals == 0 | is.na(ObsTotals), ] <- NA
-  ObsPropSafe <- pmax(ObsProp, 1e-8)
-  ObsPropSafe <- AddDimension(ObsPropSafe, 'Sim', pos = 1) |>
-    ExtendSims(nSim = nSim) |> .Aperm(c(1,3,2))
 
-  # Predicted proportions [nSim x nBin x nCondYear]
-  PredTotals   <- apply(PredCatch, c(1,3), sum)
+  PredTotals <- apply(PredCatch, c(1, 3), sum)
   PredTotals[PredTotals <= 0 | !is.finite(PredTotals)] <- NA
-  PredProp     <- sweep(PredCatch, c(1,3), PredTotals, '/')
-  PredPropSafe <- pmax(PredProp, 1e-8)
+  PredProp   <- sweep(PredCatch, c(1, 3), PredTotals, '/')
 
-  # Shift: log(obs_prop[t,b]) - log(pred_prop[s,t,b])
-  Resid <- ExtendSims(log(ObsPropSafe), nSim = nSim) - log(PredPropSafe)
-  for (yr in seq_len(nCondYears)) {
-    if (!yr %in% valid_yrs) Resid[, , yr] <- NA
-    Resid[is.na(PredTotals[, yr]), , yr]  <- NA
+  Shift  <- matrix(NA_real_, nSim, nBin)
+  NHat   <- matrix(NA_real_, nSim, nCondYears)
+  ESSRat <- rep(NA_real_, nSim)
+  for (s in seq_len(nSim)) {
+    Use <- intersect(valid_yrs, which(!is.na(PredTotals[s, ])))
+    if (!length(Use)) next
+    YearOf <- .CalendarYear(as.numeric(CondYears[Use]))
+    Window <- Use[YearOf %in% utils::tail(unique(YearOf), RecentYears)]
+    Fit    <- .CompShiftESS(ObsProp[Use, , drop = FALSE],
+                            matrix(PredProp[s, , Use], nBin),
+                            ObsTotals[Use], match(Window, Use))
+    Shift[s, ]   <- Fit$Shift
+    NHat[s, Use] <- Fit$NHat
+    ESSRat[s]    <- Fit$Ratio
   }
 
-  # last conditioning year with observed data and a prediction, per sim
-  last_valid_idx <- vapply(seq_len(nSim), function(s) {
-    idx <- which((seq_len(nCondYears) %in% valid_yrs) & !is.na(PredTotals[s, ]))
-    if (length(idx) == 0) return(NA_integer_)
-    max(idx)
-  }, integer(1))
-
-  ShiftArray <- array(0, dim = c(nSim, nYearsAll, nBin),
-                      dimnames = stats::setNames(list(seq_len(nSim), YearsAll, BinNames),
-                                                 c('Sim', 'Year', BinDim)))
-  yr_ind_all <- match(as.character(CondYears), as.character(YearsAll))
-  ShiftArray[, yr_ind_all, ] <- .Aperm(Resid, c(1, 3, 2))
-
-  # Projection years and hist years beyond conditioning hold the last valid conditioning year
-  last_cond_col <- yr_ind_all[last_valid_idx]
-  last_shift <- t(vapply(seq_len(nSim), function(s) {
-    if (is.na(last_cond_col[s])) return(rep(NA_real_, nBin))
-    ShiftArray[s, last_cond_col[s], ]
-  }, numeric(nBin)))
-  fill_ind <- setdiff(seq_len(nYearsAll), yr_ind_all)
-  if (length(fill_ind) > 0)
-    ShiftArray[, fill_ind, ] <- aperm(array(last_shift, c(nSim, nBin, length(fill_ind))), c(1, 3, 2))
-
+  ShiftArray <- array(rep(Shift, each = nYearsAll), dim = c(nYearsAll, nSim, nBin)) |>
+    aperm(c(2, 1, 3))
+  dimnames(ShiftArray) <- stats::setNames(list(seq_len(nSim), YearsAll, BinNames),
+                                          c('Sim', 'Year', BinDim))
   ProjInd <- match(as.character(ProjYears), as.character(YearsAll))
   if (!is.null(UserShift))
     ShiftArray[, ProjInd, ] <- .PopulateObsShift(UserShift, nSim, YearsAll, BinNames,
                                                  BinDim)[, ProjInd, , drop = FALSE]
   CompObs@Shift <- ShiftArray
 
-  # ESS
-  ObsPropExp <- AddDimension(ObsProp, 'Sim', pos = 1) |>
-    ExtendSims(nSim = nSim) |> .Aperm(c(1, 3, 2))
-  HN_num <- apply(PredProp * (1 - PredProp), c(1, 3), sum, na.rm = TRUE)
-  HN_den <- apply((ObsPropExp - PredProp)^2, c(1, 3), sum, na.rm = TRUE)
-  NHat <- HN_num / HN_den
-  NHat[, !seq_len(nCondYears) %in% valid_yrs] <- NA
-  # Inf (exact fit) is kept so it caps at the sample size below
-  NHat[is.na(NHat) | NHat <= 0] <- NA
-  NHat <- pmin(NHat, matrix(rep(ObsTotals, each = nSim), nrow = nSim, ncol = nCondYears),
-               na.rm = FALSE)
-
+  yr_ind_all <- match(as.character(CondYears), as.character(YearsAll))
   ESSArray <- array(NA_real_, dim = c(nSim, nYearsAll),
                     dimnames = list(Sim = seq_len(nSim), Year = YearsAll))
   ESSArray[, yr_ind_all] <- NHat
   # Years without an estimate take the nearest earlier valid year, else the first valid year
   ESSArray[] <- t(apply(ESSArray, 1, \(ess) rev(.CarryForwardLOCF(rev(.CarryForwardLOCF(ess))))))
-  if (!is.null(UserESS)) {
-    ESSArray[, ProjInd] <- UserESS
-  } else if (!is.null(UserSS)) {
-    ESSArray[, ProjInd] <- pmin(ESSArray[, ProjInd, drop = FALSE], UserSS)
+  ESSArray[, ProjInd] <- if (!is.null(UserESS)) {
+    UserESS
+  } else {
+    ProjSS[pmin(seq_len(nSim), nrow(ProjSS)), , drop = FALSE] * ESSRat
   }
   CompObs@ESS <- ESSArray
+
+  # a conditioned ESS is already the realised effective sample size
+  Theta <- .PopulateObsScalar(CompObs@Theta %||% 1, nSim, YearsAll, "Theta")
+  Theta <- Theta[pmin(seq_len(nSim), nrow(Theta)), , drop = FALSE]
+  dimnames(Theta) <- list(Sim = seq_len(nSim), Year = YearsAll)
+  CondInd <- if (is.null(UserESS)) seq_len(nYearsAll) else setdiff(seq_len(nYearsAll), ProjInd)
+  if (any(Theta[, CondInd] != 1)) {
+    CompObs@Misc$UserTheta <- Theta
+    .WarnThetaDropped(Label)
+  }
+  Theta[, CondInd] <- 1
+  CompObs@Theta <- Theta
   CompObs
+}
+
+.WarnThetaDropped <- function(Label) {
+  cli::cli_warn(c(
+    "!" = "{Label}: {.field Theta} is not applied in years where {.field ESS} is estimated from the real data.",
+    "i" = "Supply {.field ESS} to set the effective sample size of projection years; {.field Theta} then multiplies it."
+  ))
+  invisible(TRUE)
+}
+
+# ObsProp [nYear x nBin], PredProp [nBin x nYear], N [nYear]; ESS-weighted Shift over `Window`
+.CompShiftESS <- function(ObsProp, PredProp, N, Window) {
+  Obs  <- t(ObsProp)
+  CalcShift <- function(w) {
+    w <- w[Window]
+    log(pmax(Obs[, Window, drop = FALSE] %*% w, 1e-8)) -
+      log(pmax(PredProp[, Window, drop = FALSE] %*% w, 1e-8))
+  }
+  CalcExp <- function(Shift) {
+    Exp <- PredProp * exp(as.numeric(Shift))
+    sweep(Exp, 2, colSums(Exp), '/')
+  }
+  CalcNHat <- function(Exp) {
+    NHat <- colSums(Exp * (1 - Exp)) / colSums((Obs - Exp)^2)
+    NHat[!is.na(NHat) & NHat <= 0] <- NA
+    pmin(NHat, N)
+  }
+  Shift <- CalcShift(rep(1, length(N)))
+  NHat  <- CalcNHat(CalcExp(Shift))
+  w     <- NHat
+  w[!is.finite(w)] <- 0
+  if (sum(w[Window]) > 0) {
+    Shift <- CalcShift(w)
+    NHat  <- CalcNHat(CalcExp(Shift))
+  }
+  # ratio of sums: the mean of per-year ratios is biased upward
+  Exp   <- CalcExp(Shift)[, Window, drop = FALSE]
+  Num   <- sum(colSums(Exp * (1 - Exp)) / N[Window], na.rm = TRUE)
+  Den   <- sum((Obs[, Window, drop = FALSE] - Exp)^2, na.rm = TRUE)
+  Ratio <- if (Den > 0) min(Num / Den, 1) else 1
+  list(Shift = as.numeric(Shift), NHat = NHat, Ratio = Ratio)
 }
