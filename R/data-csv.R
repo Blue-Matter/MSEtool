@@ -50,7 +50,7 @@
 #' | `Year` | yes | Calendar year of the observation. Empty for `Metadata` |
 #' | `Season` | seasonal | Season within the year, from 1 to `Seasons`. Only used when `Seasons > 1` |
 #' | `Class` | comps | Age class (`*AtAge`) or length-bin midpoint (`*AtSize`). Empty for other slots |
-#' | `Value` | yes | Observed value. For `Metadata`, the field value |
+#' | `Value` | yes | Observed value: for composition slots, the number of fish sampled in the class (not a proportion). For `Metadata`, the field value |
 #' | `CV` | no | Coefficient of variation of `Value` (catch, effort and index slots) |
 #' | `Units` | no | Units of the series, e.g. `Biomass` or `Number` for catch and indices, `cm` for length compositions. One value per `Slot` and `Name` |
 #' | `Timing` | no | Fraction of the time step when an index is observed (`CPUE`, `Survey`). Default 0 |
