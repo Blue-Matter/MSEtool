@@ -70,6 +70,10 @@ step the advice is calculated (triangle), and the period it applies to
 \code{Status}, and \code{Catch} plots are shaded over the same grey and orange
 periods, and the TAC is drawn over the period it applies to in the \code{Catch}
 plot.
+
+When the MP records the units in which its harvest control rule is
+specified (see \code{\link[=ReplayMP]{ReplayMP()}}), the \code{HCR} plot has a top axis, and the
+\code{Biomass} plot a right axis, in those units for the year shown.
 }
 \section{Functions}{
 \itemize{

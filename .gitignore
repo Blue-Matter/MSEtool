@@ -20,3 +20,4 @@ docs
 .positai
 
 /.claude
+tests/testthat/Rplots.pdf
