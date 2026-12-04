@@ -284,6 +284,10 @@ ImportSS <- function(SSDir,
   OM@DataLag   <- DataLag
   for (msg in Herm$Log)
     OM <- .CaptureLog(OM, string = msg, name = 'Herm', type = 'assumption')
+  if (isTRUE(RepList[[1]]$Maturity_option %in% c(4, 5)))
+    OM <- .CaptureLog(OM, string = paste("SS3 maturity option", RepList[[1]]$Maturity_option,
+                                         "reads fecundity-at-age; maturity set knife-edge at the first age with positive spawning output"),
+                      name = 'Maturity', type = 'assumption')
 
   # SS3 discard_option 3: all discarded fish die
   AllDead <- x$Misc$DiscardAllDead
@@ -317,15 +321,18 @@ ImportSS <- function(SSDir,
     OM@Misc$Assessment <- x$Misc$Reference
 
   if (Populate) {
-    out <- if (nStock > 1) {
-      try(StandardizeEffort(OM, populate = TRUE, record_assumption = FALSE), silent = TRUE)
-    } else {
-      try(PopulateOM(OM), silent = TRUE)
-    }
+    out <- tryCatch(
+      if (nStock > 1) {
+        StandardizeEffort(OM, populate = TRUE, record_assumption = FALSE)
+      } else {
+        PopulateOM(OM)
+      },
+      error = \(e) e)
     if (inherits(out, "om")) {
       return(out)
     }
-    cli::cli_warn("`Populate(OM)` failed with error:\n\n{.val {as.character(out)}} \n \nReturning OM object")
+    cli::cli_warn(c("Populating the imported OM failed.", "i" = "Returning the unpopulated OM."),
+                  parent = out)
     return(OM)
   }
   OM
@@ -947,10 +954,8 @@ ImportSS <- function(SSDir,
   if (length(seas) > 1)
     return(.GetSSMaturityAtAgeSeasonal(st, replist, YearsList, Ages))
 
-  if (any(endgrowth$Age_Mat < 0)) endgrowth$Age_Mat <- abs(endgrowth$Age_Mat) # Should all be 1's
-  if (any(endgrowth$Len_Mat < 0)) endgrowth$Len_Mat <- abs(endgrowth$Len_Mat)
   endgrowth <- endgrowth[endgrowth$Age_Beg %in% Ages@Classes, ]
-  Mat_age <- endgrowth$Len_Mat * endgrowth$Age_Mat
+  Mat_age <- .SSMaturityValue(endgrowth, replist)
   array(Mat_age,
     dim = c(length(Ages@Classes), 1),
     dimnames = list(
@@ -961,7 +966,7 @@ ImportSS <- function(SSDir,
 }
 
 .GetSSMaturityAtAgeSeasonal <- function(st, replist, YearsList, Ages) {
-  Age_Beg <- Len_Mat <- Age_Mat <- NULL # CRAN
+  Age_Beg <- NULL # CRAN
 
   endgrowth <- replist$endgrowth |> dplyr::filter(Sex == st)
 
@@ -973,17 +978,27 @@ ImportSS <- function(SSDir,
                  dimnames = list(Age = q_ages, Year = YearsList$YearsHist[1])))
   }
 
-  if (any(endgrowth$Age_Mat < 0)) endgrowth$Age_Mat <- abs(endgrowth$Age_Mat) # Should all be 1's
-  if (any(endgrowth$Len_Mat < 0)) endgrowth$Len_Mat <- abs(endgrowth$Len_Mat)
-
   YearsHist <- YearsList$YearsHist
   endgrowth |>
-    dplyr::mutate(Value = Len_Mat * Age_Mat) |>
+    dplyr::mutate(Value = .SSMaturityValue(endgrowth, replist)) |>
     dplyr::select(Age = Age_Beg, Value) |>
     dplyr::mutate(Year = YearsHist[1]) |>
     dplyr::arrange(Age, Year) |>
     dplyr::select(Age, Year, Value) |>
     DF2Array()
+}
+
+# Maturity options 4 and 5 read fecundity-at-age into Age_Mat (Len_Mat is a placeholder):
+# knife-edge maturity at the first age with positive spawning output
+.SSMaturityValue <- function(endgrowth, replist) {
+  if (!isTRUE(replist$Maturity_option %in% c(4, 5)))
+    return(abs(endgrowth$Len_Mat) * abs(endgrowth$Age_Mat))
+  Fec <- endgrowth[["Mat*Fecund"]]
+  if (is.null(Fec))
+    Fec <- endgrowth$Age_Mat
+  if (!any(Fec > 0))
+    return(rep(0, nrow(endgrowth)))
+  as.numeric(endgrowth$Age_Beg >= min(endgrowth$Age_Beg[Fec > 0]))
 }
 
 .SS2Maturity <- function(st, RepList, YearsList, Ages) {
