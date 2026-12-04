@@ -11,8 +11,12 @@
 #'   within -1 and 1, exclusive).
 #' @param Years Numeric vector of years for which residuals are generated.
 #' @param nSim Optional integer number of simulations (defaults to length(SD)).
-#' @param TruncSD Numeric scalar specifying how many standard deviations at
-#'   which to truncate the innovations. 
+#' @param TruncSD Numeric scalar. Number of standard deviations at which the
+#'   AR(1) innovations are truncated. `Inf` draws untruncated innovations.
+#'   The innovation distribution is rescaled so the returned residuals keep
+#'   the marginal standard deviation `SD`, autocorrelation `AC` and a mean of
+#'   1. With `AC` non-zero, a residual can exceed `TruncSD` marginal standard
+#'   deviations, because each residual sums several truncated innovations.
 #' @param nSeasons Number of seasons in the array (default 1).
 #' @param NA_Season Optional. List length `nSim` with each element containing integer vector
 #' indicating which (if any) seasons have NA values for all years
@@ -33,7 +37,7 @@ GenResiduals <- function(SD,
                          AC,
                          Years,
                          nSim = NULL,
-                         TruncSD = 2,
+                         TruncSD = 3,
                          nSeasons = 1,
                          NA_Season = list(),
                          LastError = NULL,
@@ -61,11 +65,11 @@ GenResiduals <- function(SD,
     cli::cli_abort("`NA_Season` must be a length {.val nSim ({nSim})}")
 
   SimResid <- function(s, n) {
-    x <- .Rtnorm(n, Innov$mu[s], Innov$sigma[s], Innov$lower[s], Innov$upper[s])
+    x <- if (Innov$sigma[s] > 0) .Rtnorm(n, Innov$mu[s], Innov$sigma[s], Innov$lower[s], Innov$upper[s]) else rep(0, n)
     if (length(NA_Season))
       x[.ExpandSeasons(NA_seas = NA_Season[[s]], nSeasons = nSeasons, nYear = n)] <- NA
     firstPos <- which(!is.na(x))[1]
-    if (is.na(LastError[s]) && !is.na(firstPos))
+    if (is.na(LastError[s]) && !is.na(firstPos) && Innov0$sigma[s] > 0)
       x[firstPos] <- .Rtnorm(1, Innov0$mu[s], Innov0$sigma[s], Innov0$lower[s], Innov0$upper[s])
     x
   }
@@ -79,6 +83,8 @@ GenResiduals <- function(SD,
 
 
 .TruncSDScale <- function(TruncSD) {
+  if (is.infinite(TruncSD))
+    return(1)
   sqrt(1 - 2 * TruncSD * dnorm(TruncSD) / (2 * pnorm(TruncSD) - 1))
 }
 
@@ -100,8 +106,8 @@ GenResiduals <- function(SD,
 
   list(mu    = mu,
        sigma = sigma,
-       lower = mu - TruncSD * sigma,
-       upper = mu + TruncSD * sigma)
+       lower = if (is.infinite(TruncSD)) rep(-Inf, length(mu)) else mu - TruncSD * sigma,
+       upper = if (is.infinite(TruncSD)) rep(Inf, length(mu)) else mu + TruncSD * sigma)
 }
 
 .TruncDevScale <- function(SD, TruncSD) {
