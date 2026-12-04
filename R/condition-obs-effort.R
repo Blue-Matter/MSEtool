@@ -49,7 +49,8 @@
     EffortObs <- Hist@OM@Obs[[i]][[fleet_name]]@Effort
 
     SimValue  <- SimEffort_All[, , fl, drop = FALSE] |> abind::adrop(3)  # Sim x Year
-    EffortObs <- .ConditionBiasError(EffortObs, ObservedEffort, SimValue, HistYears, ProjYears, nSim)
+    EffortObs <- .ConditionBiasError(EffortObs, ObservedEffort, SimValue, HistYears, ProjYears, nSim,
+                                     Label = paste("Effort of fleet", fleet_name))
     if (is.null(EffortObs)) next
 
     Hist@OM@Obs[[i]][[fleet_name]]@Effort <- EffortObs
