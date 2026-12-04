@@ -1,0 +1,46 @@
+---
+title: "`r Title`"
+date: "`r format(Sys.Date())`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 3
+    mathjax: null
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.width = 10, fig.height = if (IsMSE) 11 else 7.5)
+```
+
+## Summary
+
+Operating model: **`r OMName`**. Simulations: `r nSimOM`. Historical years: `r HistRange`. `r if (IsMSE) paste0("Projection years: ", ProjRange, ". Management procedure shown in the figures: **", MP, "**.") else "Projection-period panels and the Hist and Proj columns need an mse object from Project()."`
+
+```{r table}
+knitr::kable(Table, row.names = FALSE)
+```
+
+`Value` is the value used to generate data in the projection period; `Source` is where it came from: `conditioned` (estimated from the real data), `user` (set on the obs object), `fixed`, `estimated`, or `last observed`. `r if (IsMSE) "Hist is the statistic realised by the historical data in the conditioned years; Proj is the statistic realised by the data generated in the projection period (median [min, max] across simulations and management procedures)."`
+
+## Methods
+
+Each real data series is compared with the operating model prediction of the same quantity in the historical years that have observations.
+
+**Catch and effort.** Observed = Bias x operating model value x error, with lognormal errors of mean 1. `Bias` is the mean ratio of observed to operating model values over the conditioned years. `CV` is the coefficient of variation of the errors. Projection errors are independent (`AC` = 0).
+
+**Indices.** Observed = q x N^Beta x error, where N is the biomass or numbers selected by the index. `q` is fitted by log-linear regression and corrected so the historical errors have mean 1; `Beta` is fixed at 1 or estimated by regression. `CV` and `AC` come from the standard deviation and lag-1 autocorrelation of the log residuals, and projection errors are a lognormal AR(1) process with these values.
+
+**Compositions.** Compositions are sampled around the expected proportions e = p-hat x exp(Shift) (normalised), where p-hat is the operating model proportion in each bin and `Shift` is the systematic difference between the observed and predicted compositions. For each year, the effective sample size is N-hat = sum e (1 - e) / sum (p - e)^2, where p are the observed proportions, capped at the number of fish sampled. Projected compositions use the `SampleSize` and `ESS` shown in the table.
+
+For catch, effort and indices, the realised `CV` is sqrt(exp(SD^2) - 1), where SD is the standard deviation of log(observed / predicted); the realised `AC` is the lag-1 autocorrelation of the same residuals. For compositions, the realised `ESS` is the mean N-hat.
+
+## Data series
+
+```{r plots, results='asis'}
+for (nm in names(Plots)) {
+  cat('\n\n###', nm, '\n\n')
+  print(Plots[[nm]])
+}
+```
