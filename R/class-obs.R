@@ -263,8 +263,8 @@ setValidity("catchobs", function(object) {
 #'   catchability during projection years, one value per simulation. See
 #'   [IndicesObs()].
 #' @slot TruncSD `numeric(1)` or `NULL`. Number of standard deviations at
-#'   which to truncate the lognormal residual distribution when generating
-#'   projection errors. Default `2`. See [IndicesObs()].
+#'   which the log-scale innovations of the generated observation errors are
+#'   truncated. `NULL` is `3`; `Inf` is no truncation. See [IndicesObs()].
 #' @slot MaxGap `numeric(1)` or `NULL`. Largest number of calendar years
 #'   between the last historical observation and the last historical year for
 #'   which the index is generated in projection years. `NULL` is `5`. See
