@@ -293,8 +293,28 @@ test_that("a series with one conditioned year takes its CV from the reported dat
                                 DataCV = c(0.3, NA, NA, NA, NA, 0.5))
   expect_equal(as.numeric(Series@CV), rep(0.4, 3))
 
-  expect_warning(None <- .ConditionBiasError(new('catchobs'), x$Obs, x$Sim, x$HistYears, x$ProjYears, 3),
-                 'cannot be estimated')
+  expect_no_warning(None <- .ConditionBiasError(new('catchobs'), x$Obs, x$Sim, x$HistYears, x$ProjYears, 3))
   expect_equal(as.numeric(None@CV), rep(0, 3))
   expect_equal(None@Misc$CVSource, 'none')
+})
+
+test_that("Simulate() logs the CV of a one-year catch series as an assumption", {
+  data(SingleStockOM, envir = environment())
+  OM <- SingleStockOM
+  nSim(OM) <- 2
+  OM@Obs[[1]][[1]]@Landings@CV <- NULL
+  HistYears <- Years(OM, 'Historical')
+  FleetName <- FleetNames(OM)
+  L <- rep(0.001, length(HistYears))
+  L[length(L)] <- 1000
+  Data(OM) <- Data(Name = 'Real', Years = HistYears,
+                   Landings = CatchData(Name = FleetName, Units = 'Biomass',
+                                        Value = matrix(L, ncol = 1, dimnames = list(Year = HistYears, Fleet = FleetName))))
+  expect_no_warning(Hist <- Simulate(OM, silent = TRUE))
+  o <- Hist@OM@Obs[[1]][[1]]@Landings
+  expect_equal(as.numeric(o@Years), max(HistYears))
+  expect_equal(o@Misc$CVSource, 'none')
+  Msgs <- vapply(Hist@Log$assumption, .LogEntryMessage, character(1))
+  expect_true(any(grepl('Landings of fleet .*no CV reported', Msgs)))
+  expect_false(any(grepl('one year of real data', vapply(Hist@Log$warning, .LogEntryMessage, character(1)))))
 })
