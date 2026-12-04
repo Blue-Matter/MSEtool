@@ -85,7 +85,8 @@
       SimValue <- Sim_Catch_Number[,,fl, drop=FALSE] |> abind::adrop(3)  
     }
 
-    CatchObs <- .ConditionBiasError(CatchObs, ObservedCatch, SimValue, HistYears, ProjYears, nSim)
+    CatchObs <- .ConditionBiasError(CatchObs, ObservedCatch, SimValue, HistYears, ProjYears, nSim,
+                                    Label = paste(type, "of fleet", fleet_name))
     if (is.null(CatchObs)) next
     slot(Hist@OM@Obs[[i]][[fl]], type) <- CatchObs
   }
@@ -105,7 +106,8 @@
 }
 
 # Bias, CV and [Sim x Year] Error of a catch/effort obs object; NULL if no years to condition on
-.ConditionBiasError <- function(object, ObservedValue, SimValue, HistYears, ProjYears, nSim) {
+.ConditionBiasError <- function(object, ObservedValue, SimValue, HistYears, ProjYears, nSim,
+                                Label = class(object)[1]) {
   nHistTS  <- length(HistYears)
   SimValue <- .ArraySubsetYear(SimValue, HistYears)
   SimValue[SimValue < 0] <- 0
@@ -123,7 +125,10 @@
   Bias[!is.finite(Bias)] <- 1
 
   if (.UserSupplied(object, "Bias")) {
+    CondBias <- Bias
     Bias <- .SimValues(object@Bias, nSim)
+    object@Misc$ConditionedBias <- .NameSims(CondBias, nSim)
+    .WarnBiasMismatch(Bias, CondBias, Label)
   } else {
     object@Bias <- .NameSims(Bias, nSim)
   }
@@ -132,11 +137,9 @@
   ErrorHist[!is.finite(ErrorHist)] <- NA
   dimnames(ErrorHist) <- list(Sim = seq_len(nSim), Year = HistYears)
 
-  CondError <- ErrorHist[, CondInd, drop = FALSE]
-  row_mean <- rowMeans(CondError, na.rm = TRUE)
-  row_mean[!is.finite(row_mean) | row_mean == 0] <- NA_real_
-  StHistError <- CondError / row_mean
-  SD <- sqrt(rowMeans((StHistError - rowMeans(StHistError, na.rm = TRUE))^2, na.rm = TRUE)) # faster than `sd`
+  LogError <- log(ErrorHist[, CondInd, drop = FALSE])
+  LogError[!is.finite(LogError)] <- NA
+  SD <- apply(LogError, 1, stats::sd, na.rm = TRUE)
   SD[!is.finite(SD)] <- 1E-6
 
   if (.UserSupplied(object, "CV")) {
@@ -148,6 +151,20 @@
   ErrorProj <- .ProjObsError(object, SD, nSim, ProjYears)
   object@Error <- abind::abind(ErrorHist, ErrorProj, along = 2, use.dnns = TRUE)
   object
+}
+
+.BiasTolerance <- 0.1
+
+# a user Bias kept for projections changes the scale of the data from the conditioned history
+.WarnBiasMismatch <- function(UserBias, CondBias, Label, Tolerance = .BiasTolerance) {
+  Ratio <- UserBias / CondBias
+  Off   <- is.finite(Ratio) & abs(Ratio - 1) > Tolerance
+  if (!any(Off)) return(invisible(FALSE))
+  cli::cli_warn(c(
+    "!" = "{Label}: the user-supplied {.field Bias} differs from the {.field Bias} conditioned on the real data by more than {Tolerance * 100}% in {sum(Off)}/{length(Off)} simulation{?s} (median {signif(stats::median(UserBias[Off]), 3)} vs {signif(stats::median(CondBias[Off]), 3)}).",
+    "i" = "The user-supplied value is used for projection years, so projected data change scale from the historical data. Leave {.field Bias} empty to use the conditioned value."
+  ))
+  invisible(TRUE)
 }
 
 # projection-year catch/effort observation error: user-supplied `Error`, else lognormal with log-scale `SD`
