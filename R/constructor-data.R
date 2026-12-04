@@ -84,9 +84,9 @@ CatchData <- function(Name  = NULL,
 #' @param Name `character` or `NULL`. Fleet names, length `nFleet`.
 #'   Default `NULL`.
 #' @param Value `array` or `NULL`. Composition counts with dimensions
-#'   `[nYear x nFleet x nClass]`. Values represent counts scaled to sum to
-#'   `SampleSize` within each year and fleet — see [CompObs()] for the
-#'   simulation model. Default `NULL`.
+#'   `[nYear x nFleet x nClass]`: the number of fish sampled in each class,
+#'   not proportions. The total of each year and fleet is the observed
+#'   sample size; see [CompObs()] for the simulation model. Default `NULL`.
 #' @param Classes `numeric`, `list`, or `NULL`. The bins of the data, given
 #'   by their lower bounds. For age compositions, a numeric vector shared by
 #'   every fleet, length matching `dim(Value)[3]`. For size compositions, a
