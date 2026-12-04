@@ -96,6 +96,7 @@ PopulateOM <- function(OM,
     .PopulateImpList(silent = silent) |>
     .ProcessData() |>
     .CheckDataAgeBins() |>
+    .CheckDataCompCounts() |>
     .PopulateObsList(silent = silent) |>
     .ProcessDataNames() |>
     .UpdateSPFrom() |>
@@ -214,6 +215,54 @@ PopulateOM <- function(OM,
     }
   }
   OM
+}
+
+# compositions in OM@Data are counts: the yearly total is the observed sample size
+.CheckDataCompCounts <- function(OM) {
+  if (is.null(OM@Data)) return(OM)
+  for (i in seq_along(OM@Data)) {
+    Data <- OM@Data[[i]]
+    if (!isS4(Data) || i > length(OM@Complexes)) next
+    Complex <- names(OM@Complexes)[i]
+    for (sl in c("LandingsAtAge", "DiscardsAtAge", "LandingsAtSize", "DiscardsAtSize",
+                 "SurveyAtAge", "SurveyAtSize")) {
+      x <- slot(Data, sl)
+      for (el in names(.SlotElements(x, Complex))) {
+        cd <- .SlotElements(x, Complex)[[el]]
+        if (EmptyObject(cd) || is.null(cd@Value)) next
+        Where <- paste0("OM@Data[[", i, "]]@", sl, if (is.list(x)) paste0("[[\"", el, "\"]]"))
+        .CheckCompCounts(.AgeCompArray(cd), Where)
+      }
+    }
+  }
+  OM
+}
+
+.CheckCompCounts <- function(Value, Where) {
+  for (fl in seq_len(dim(Value)[2])) {
+    Counts <- matrix(Value[, fl, ], dim(Value)[1])
+    Fleet  <- dimnames(Value)[[2]][fl]
+    Years  <- dimnames(Value)[[1]]
+    Neg <- Years[apply(Counts < 0, 1, any, na.rm = TRUE)]
+    if (length(Neg))
+      cli::cli_abort(c(
+        "x" = "{.code {Where}} has negative counts for {.val {Fleet}} in {cli::qty(length(Neg))}year{?s} {.val {Neg}}."
+      ), call = NULL)
+    Obs    <- rowSums(!is.na(Counts)) > 0
+    Totals <- rowSums(Counts, na.rm = TRUE)[Obs]
+    Small  <- Totals > 0 & Totals <= 1 + 1e-6
+    if (!any(Small)) next
+    if (all(Small[Totals > 0]))
+      cli::cli_abort(c(
+        "x" = "{.code {Where}} for {.val {Fleet}} sums to at most 1 in every year: compositions must be counts, not proportions.",
+        "i" = "The yearly total is used as the observed sample size. Multiply the proportions of each year by its sample size."
+      ), call = NULL)
+    cli::cli_warn(c(
+      "!" = "{.code {Where}} for {.val {Fleet}} sums to at most 1 in {cli::qty(sum(Small))}year{?s} {.val {Years[Obs][Small]}}.",
+      "i" = "Compositions must be counts; the yearly total is used as the observed sample size."
+    ))
+  }
+  invisible(TRUE)
 }
 
 .CheckCompAgeBins <- function(Value, Ages, Where) {
