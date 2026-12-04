@@ -110,6 +110,15 @@ reference:
   - IndexFitTable
   - GenResiduals
 
+- subtitle: Conditioning Diagnostics
+  desc: >
+    Summarize the observation error conditioned on real data and compare the
+    data generated in projections with the historical data.
+  contents:
+  - ConditioningTable
+  - PlotConditioning
+  - ConditioningReport
+
 - subtitle: Implementation
   contents:
   - Imp
