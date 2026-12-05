@@ -61,8 +61,6 @@
 #'   \eqn{\hat{N}_t}; 100 replicates for up to 10 simulations). A `Hist`
 #'   value above it indicates persistent deviations.
 #'
-#' `Shift` is shown by [PlotConditioning()].
-#'
 #' The columns are:
 #' - `Value`: the value used to generate data in the projection period (median
 #'   `[min, max]` across simulations when it varies).
