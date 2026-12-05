@@ -191,8 +191,7 @@
     if (!.UserSupplied(Index_Obs, "CV"))
       Index_Obs@CV <- .NameSims(sqrt(exp(Stats$SD^2) - 1), nSim)
 
-    if (is.null(Index_Obs@TruncSD))
-      Index_Obs@TruncSD <- 2
+    Index_Obs@TruncSD <- Index_Obs@TruncSD %||% 3
 
     ProjSD <- if (.UserSupplied(Index_Obs, "CV")) sdconv(1, .SimValues(Index_Obs@CV, nSim)) else Stats$SD
     ProjAC <- if (.UserSupplied(Index_Obs, "AC")) .SimValues(Index_Obs@AC, nSim) else EstAC

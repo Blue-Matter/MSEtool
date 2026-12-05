@@ -13,9 +13,12 @@
 #' @param EstimateBeta Logical. Estimate the index hyperstability/
 #'   hyperdepletion parameter `Beta` by regression? If `FALSE` (default),
 #'   `Beta` is fixed at `1` for indices without a user-supplied `Beta`.
+#' @param CompRecentYears Number of most recent years with composition data
+#'   used for the composition `Shift` and projection `ESS`; see [SimControl()].
+#' @param CompShift `"AR1"` or `"constant"`; see [SimControl()].
 #'
 #' @keywords internal
-.ConditionObs <- function(Hist, silent=FALSE, EstimateBeta=FALSE) {
+.ConditionObs <- function(Hist, silent=FALSE, EstimateBeta=FALSE, CompRecentYears=10, CompShift='AR1') {
 
   HistYears <- Years(Hist,'H')
   ProjYears <- Years(Hist,'P')
@@ -65,7 +68,8 @@
 
     for (type in c('LandingsAtAge', 'DiscardsAtAge', 'LandingsAtSize', 'DiscardsAtSize',
                    'SurveyAtAge', 'SurveyAtSize'))
-      Hist <- .ConditionObsComp(Hist, FisheryData, HistYears, ProjYears, stocks, i, type)
+      Hist <- .ConditionObsComp(Hist, FisheryData, HistYears, ProjYears, stocks, i, type,
+                                RecentYears = CompRecentYears, ShiftMode = CompShift)
 
     if (show)
       cli::cli_progress_update(id=id)

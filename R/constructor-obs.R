@@ -84,6 +84,9 @@
 #'    of `Error` from the residuals between simulated and observed catch, and
 #'    generates projection years from `CV` (see below).
 #'
+#' Errors generated from `CV` are independent between years. Autocorrelated
+#' errors can be supplied directly in `Error`.
+#'
 #' `Bias` is expanded internally: a scalar input is treated as
 #' the CV of a lognormal from which one bias per simulation is drawn; a
 #' length-`nSim` input is used directly.
@@ -96,13 +99,19 @@
 #' When real catch data are provided (via `OM@Data`), [Simulate()]
 #' conditions the observation model. The historical years of `Error` are the
 #' residuals between simulated and observed catch, so historical data match
-#' the observed catch. Values supplied by the user before conditioning are
+#' the observed catch. Years in which the observed or simulated catch is
+#' below 1% of its mean over the observed years are left out of `Years` and of
+#' the estimates of `Bias` and `CV`. Values supplied by the user before conditioning are
 #' used for projection years:
 #'
-#' - `CV`: sets the lognormal error of projection years; otherwise `CV` is
-#'   estimated from the historical residuals.
+#' - `CV`: sets the lognormal error of projection years; otherwise
+#'   `CV = sqrt(exp(s^2) - 1)`, where `s` is the standard deviation of the
+#'   log historical errors of each simulation. With one conditioned year,
+#'   `CV` is the CV reported with the real data, or 0 if none is reported.
 #' - `Bias`: used for all years; otherwise estimated as the mean ratio of
-#'   observed to simulated catch.
+#'   observed to simulated catch. A `Bias` that differs from the estimated
+#'   value by more than 10% in any simulation is reported as a warning in the
+#'   log, and the estimated value is stored in `Misc$ConditionedBias`.
 #' - `Error`: its projection years are used as-is.
 #'
 #' Values are recorded as user-supplied in `Misc$UserSupplied` when the
@@ -185,6 +194,8 @@ CatchObs <- function(CV    = NULL,
 #'   effective sample size of the generated compositions is `Theta * ESS`.
 #'   `NULL` (default) is `1`. Accepted input forms are identical to those for
 #'   `SampleSize` above.
+#'   When the compositions are conditioned on real data, `Theta` applies only
+#'   to a user-supplied `ESS` (see "Conditioning mode").
 #'
 #' @param Years `numeric` vector or `NULL`. Calendar years of observed
 #'   composition data to use during conditioning. Only
@@ -212,9 +223,10 @@ CatchObs <- function(CV    = NULL,
 #'     with change-point years: expanded to `[nSim x nYear x nBin]` by
 #'     [PopulateCompObs()].
 #'   - Full `[nSim x nYear x nBin]` array.
-#'   When conditioning on real data, `Shift` is set from the per-bin
-#'   log-proportion residuals of the historical years; a `Shift` supplied
-#'   here is used for projection years.
+#'   When conditioning on real data, `Shift` is estimated from the observed
+#'   and OM-predicted compositions (see Details). A `Shift` supplied here
+#'   replaces the estimated `Shift` in all projection years. Historical years
+#'   always use the estimated `Shift`.
 #'
 #' @param MaxGap `numeric(1)` or `NULL`. Largest number of calendar years
 #'   between the fleet's last historical composition observation and the last
@@ -263,14 +275,42 @@ CatchObs <- function(CV    = NULL,
 #' - `SampleSize`: the observed sample size in historical years. Projection
 #'   years use a `SampleSize` supplied by the user before conditioning, or
 #'   else the sample size of the last observed year.
-#' - `ESS`: estimated in historical years and capped at the observed sample
-#'   size. Projection years use an `ESS` supplied by the user, or else the
-#'   last estimate, capped at a user-supplied `SampleSize`.
-#' - `Shift`: the per-bin log-proportion residual in historical years.
-#'   Projection years use a `Shift` supplied by the user, or else the
-#'   residual of the last observed year.
+#' - `Shift`: the sum of two parts, estimated for each simulation.
+#'   - Constant part: for each bin, the log ratio of the observed to the
+#'     OM-predicted proportions summed over the most recent years with
+#'     observed data (`SimControl(CompRecentYears)`, default `10`), each year
+#'     weighted by its effective sample size.
+#'   - Time-varying part: \eqn{s_t \mathbf{v}}, where \eqn{\mathbf{v}} is the
+#'     first principal component of the yearly log deviations of the observed
+#'     from the expected proportions, and \eqn{s_t} is its score in year
+#'     \eqn{t}, centred on its mean over the same recent years. In projection
+#'     years, \eqn{s_t} follows an AR(1) process that starts from the last
+#'     historical score and reverts to 0, with the lag-1 autocorrelation of
+#'     the historical scores (bounded to `[0, 0.95]`) and their standard
+#'     deviation in each season. Projected scores stay within the range of the
+#'     historical scores. This part is estimated only with
+#'     `SimControl(CompShift = "AR1")` (default) and at least 10 years of
+#'     observed data, and is otherwise 0.
 #'
-#' `Theta` is not estimated. Values are recorded as user-supplied in
+#'   The `Shift` slot holds the sum for each year. When there is a
+#'   time-varying part, both parts are also kept in `Misc$ShiftAR`. A `Shift`
+#'   supplied by the user replaces the estimated `Shift`, both parts, in all
+#'   projection years.
+#' - `ESS`: estimated in each historical year as
+#'   \eqn{\sum_b w_b (1 - w_b) / \sum_b (o_b - w_b)^2}, where \eqn{o} are the
+#'   observed and \eqn{\mathbf{w}} the expected proportions (OM-predicted and
+#'   tilted by the year's `Shift`), capped at the observed sample size. Projection years
+#'   use an `ESS` supplied by the user, or else the projection `SampleSize`
+#'   times the ratio of effective to observed sample size estimated jointly
+#'   over the same recent years.
+#'
+#' - `Theta`: set to 1 in all years where `ESS` is estimated, because the
+#'   estimated `ESS` is already the realised effective sample size. With a
+#'   user-supplied `ESS`, `Theta` multiplies it in projection years. A `Theta`
+#'   below 1 that is not applied is reported as a warning in the log and kept
+#'   in `Misc$UserTheta`.
+#'
+#' Values are recorded as user-supplied in
 #' `Misc$UserSupplied` when the object is populated.
 #'
 #' Note: when observed compositions differ substantially from OM-predicted
@@ -407,6 +447,9 @@ CompObs <- function(SampleSize = NULL,
 #'    expanded to length `nSim` internally — a length-2 input
 #'    triggers a stochastic draw of a unique CV per simulation.
 #'
+#' Errors generated from `CV` are independent between years. Autocorrelated
+#' errors can be supplied directly in `Error`.
+#'
 #' `Bias` is expanded internally: a scalar input is treated as
 #' the CV of a lognormal from which one bias per simulation is drawn; a
 #' length-`nSim` input is used directly.
@@ -419,13 +462,19 @@ CompObs <- function(SampleSize = NULL,
 #' When real effort data are provided (via `OM@Data`), [Simulate()]
 #' conditions the observation model. The historical years of `Error` are the
 #' residuals between simulated and observed effort, so historical data match
-#' the observed effort. Values supplied by the user before conditioning are
+#' the observed effort. Years in which the observed or simulated effort is
+#' below 1% of its mean over the observed years are left out of `Years` and of
+#' the estimates of `Bias` and `CV`. Values supplied by the user before conditioning are
 #' used for projection years:
 #'
-#' - `CV`: sets the lognormal error of projection years; otherwise `CV` is
-#'   estimated from the historical residuals.
+#' - `CV`: sets the lognormal error of projection years; otherwise
+#'   `CV = sqrt(exp(s^2) - 1)`, where `s` is the standard deviation of the
+#'   log historical errors of each simulation. With one conditioned year,
+#'   `CV` is the CV reported with the real data, or 0 if none is reported.
 #' - `Bias`: used for all years; otherwise estimated as the mean ratio of
-#'   observed to simulated effort.
+#'   observed to simulated effort. A `Bias` that differs from the estimated
+#'   value by more than 10% in any simulation is reported as a warning in the
+#'   log, and the estimated value is stored in `Misc$ConditionedBias`.
 #' - `Error`: its projection years are used as-is.
 #'
 #' Values are recorded as user-supplied in `Misc$UserSupplied` when the
@@ -645,9 +694,14 @@ ExploitationObs <- function(Selectivity      = list(),
 #'   [AddIndex()] adds an index and its selectivity to an operating model in
 #'   one step; [AddAgeIndices()] adds an age-disaggregated index as one index
 #'   per age class.
-#' @param TruncSD `numeric(1)`. Number of standard deviations at which to
-#'   truncate the lognormal residual distribution when generating observation
-#'   errors for projection years via [GenResiduals()]. Default `2`.
+#' @param TruncSD `numeric(1)`. Number of standard deviations at which the
+#'   log-scale innovations of generated observation errors are truncated, so
+#'   no single year draws an extreme error. Applies to errors generated from
+#'   `CV` in all years, and to projection errors generated when the index is
+#'   conditioned on real data. The errors keep the log-scale standard
+#'   deviation given by `CV`, the autocorrelation `AC` and a mean of 1. With
+#'   `AC` non-zero, an error can exceed `TruncSD` standard deviations. Default
+#'   `3`; `Inf` is no truncation. See [GenResiduals()].
 #' @param Ref `numeric` or `NULL`. Reference index value, reported in the
 #'   `Ref` slot of simulated index data. The reference value is the index
 #'   value expected when the total biomass of the stocks in the complex is at
@@ -770,8 +824,8 @@ ExploitationObs <- function(Selectivity      = list(),
 #'   from log-scale SD to CV via the inverse of [sdconv()]).
 #' - `Error`: the historical years are the residuals, with mean 1, so historical data
 #'   match the observed index. The projection years are taken from a
-#'   user-supplied `Error`, or else generated by [GenResiduals()] from `CV`
-#'   and `AC`, starting from the last historical residual.
+#'   user-supplied `Error`, or else generated by [GenResiduals()] from `CV`,
+#'   `AC` and `TruncSD`, starting from the last historical residual.
 #'
 #' `Stats` always holds the estimated residual statistics. Values are
 #' recorded as user-supplied in `Misc$UserSupplied` when the object is
@@ -831,7 +885,7 @@ IndicesObs <- function(CV          = NULL,
                        Areas       = NULL,
                        Units       = NULL,
                        Selectivity = NULL,
-                       TruncSD     = 2,
+                       TruncSD     = 3,
                        Ref         = NULL,
                        Beta        = NULL,
                        AC          = NULL,

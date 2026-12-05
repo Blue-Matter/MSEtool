@@ -361,13 +361,14 @@
                       upperOpen = FALSE,
                       na = c('none', 'all', 'any'),
                       len = NULL,
-                      whole = FALSE) {
+                      whole = FALSE,
+                      finite = TRUE) {
   na <- match.arg(na)
   if (is.null(x) || !length(x))
     return(NULL)
   if (is.list(x) && !is.data.frame(x))
     return(unlist(purrr::imap(x, \(el, i) .CheckNum(el, paste0(name, '[[', i, ']]'), lower, upper,
-                                                    lowerOpen, upperOpen, na, len, whole))))
+                                                    lowerOpen, upperOpen, na, len, whole, finite))))
   if (is.data.frame(x))
     return(NULL)
   AllNA <- all(is.na(x))
@@ -382,7 +383,7 @@
     return(paste0('`', name, '` contains `NA`',
                   if (na == 'all') ' (use `NULL` or all `NA` to leave it unset)', '.'))
   Vals <- x[!is.na(x)]
-  if (any(!is.finite(Vals)))
+  if (any(is.nan(Vals) | (finite & !is.finite(Vals))))
     return(paste0('`', name, '` must be finite.'))
   Tol <- 1e-8 * pmax(1, abs(Vals))
   Bad <- Vals[(!lowerOpen & Vals < lower - Tol) | (lowerOpen & Vals <= lower) |
@@ -751,7 +752,7 @@
     .CheckNum(object@AC, 'AC', -1, 1, TRUE, TRUE, na = 'all'),
     .CheckNum(object@Ref, 'Ref', 0, na = 'all'),
     .CheckNum(object@Efficiency, 'Efficiency', 0, lowerOpen = TRUE, na = 'all'),
-    .CheckNum(object@TruncSD, 'TruncSD', 0, lowerOpen = TRUE, len = 1),
+    .CheckNum(object@TruncSD, 'TruncSD', 0, lowerOpen = TRUE, len = 1, finite = FALSE),
     .CheckNum(object@Areas, 'Areas', 1, whole = TRUE),
     .CheckNum(object@Years, 'Years'),
     .CheckChoice(object@Units, 'Units', c('Biomass', 'Number', 'Recruitment')),

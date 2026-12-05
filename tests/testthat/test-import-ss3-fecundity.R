@@ -33,6 +33,32 @@ test_that("seasonal SS3 fecundity uses Mat*Fecund when Age_Mat is a -1 placehold
   expect_equal(as.numeric(Fec), replist$endgrowth[["Mat*Fecund"]][order(replist$endgrowth$Age_Beg)])
 })
 
+test_that("SS3 maturity option 4 gives knife-edge maturity at the first fecund age", {
+  replist <- MockSSFecundityReplist()
+  replist$Maturity_option <- 4
+  replist$endgrowth$Len_Mat <- 0.5
+  replist$endgrowth$Age_Mat <- c(0, 0.3, 4, 0)
+  replist$endgrowth[["Mat*Fecund"]] <- c(0, 0.3, 4, 0)
+  Ages <- Ages(MaxAge = 3, MinAge = 0, Units = "year")
+  Mat <- .GetSSMaturityAtAge(1, replist, list(YearsHist = 2000:2010), Ages)
+  expect_equal(as.numeric(Mat), c(0, 1, 1, 1))
+
+  replist <- MockSSFecundityReplist(nSeas = 4)
+  replist$Maturity_option <- 4
+  replist$endgrowth[["Mat*Fecund"]] <- c(0, 0, 4, 9.6)[replist$endgrowth$Age_Beg %/% 1 + 1]
+  Mat <- .GetSSMaturityAtAgeSeasonal(1, replist, list(YearsHist = 2000:2010), Ages)
+  expect_true(all(Mat %in% c(0, 1)))
+  expect_equal(as.numeric(Mat), as.numeric(sort(replist$endgrowth$Age_Beg) >= 2))
+})
+
+test_that("SS3 maturity from length and age maturity is unchanged for other options", {
+  replist <- MockSSFecundityReplist()
+  replist$Maturity_option <- 1
+  Ages <- Ages(MaxAge = 3, MinAge = 0, Units = "year")
+  Mat <- .GetSSMaturityAtAge(1, replist, list(YearsHist = 2000:2010), Ages)
+  expect_equal(as.numeric(Mat), c(0, 0.1, 0.6, 0.95))
+})
+
 .TestSSSP0 <- function(SSDir) {
   replist <- suppressMessages(r4ss::SS_output(SSDir, verbose = FALSE, printstats = FALSE,
                                               covar = FALSE, forecast = FALSE))

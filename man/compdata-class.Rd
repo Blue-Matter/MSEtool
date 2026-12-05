@@ -14,8 +14,8 @@ created via \code{\link[=CompData]{CompData()}}, which documents all parameters 
 \describe{
 \item{\code{Name}}{\code{character} or \code{NULL}. Fleet names, length \code{nFleet}.}
 
-\item{\code{Value}}{\code{array} or \code{NULL}. Composition counts with dimensions
-\verb{[nYear x nFleet x nClass]}. For age compositions the third dimension
+\item{\code{Value}}{\code{array} or \code{NULL}. Composition counts (not proportions) with
+dimensions \verb{[nYear x nFleet x nClass]}. For age compositions the third dimension
 indexes a class grid shared by every fleet (see \code{Classes}). For size
 compositions the third dimension is a \emph{fleet-relative position}, not a
 shared bin: fleets are not required to use the same size-class grid, so

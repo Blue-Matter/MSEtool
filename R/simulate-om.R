@@ -161,7 +161,9 @@
   # ---- observation conditioning & data generation ----
   Hist@OM@Control$DataCV <- control$DataCV %||% 0.2
   if (control$ConditionObs)
-    Hist <- .ConditionObs(Hist, silent, EstimateBeta = control$EstimateBeta %||NA% FALSE)
+    Hist <- .ConditionObs(Hist, silent, EstimateBeta = control$EstimateBeta %||NA% FALSE,
+                          CompRecentYears = control$CompRecentYears %||NA% 10,
+                          CompShift = control$CompShift %||% 'AR1')
 
   if (control$GenerateData)
     Hist <- .GenerateHistoricalData(Hist, parallel=parallel, silent=silent)

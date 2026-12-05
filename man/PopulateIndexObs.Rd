@@ -32,19 +32,17 @@ unchanged and no population is performed.
 Otherwise the following slots are populated in order:
 \itemize{
 \item \code{CV} — expanded to a named \verb{[nSim]} array.
-\item \code{Error} — generated as a lognormal draw from \code{CV} across all historical
-and projection years, producing a named \verb{[nSim x nYear]} array. If
-\code{Error} is already a fully-formed array it is
-validated and dimension names are applied. If \code{AC} is non-zero and
-\code{Error} was freshly generated (i.e. not already supplied by the user),
-the error series is subsequently transformed to an AR(1) process (see
-below). A user-supplied \code{Error} array is never transformed by \code{AC},
-since it may already encode its own autocorrelation structure.
+\item \code{TruncSD} — \code{NULL} is set to \code{3}.
 \item \code{AC} — expanded to a named \verb{[nSim]} array.
 Accepted inputs: scalar applied to all simulations, length-2 vector
 \code{c(lower, upper)} for a per-simulation Uniform draw, or a vector of
 length \code{nSim} used directly. Values must be within (-1, 1), exclusive.
 Defaults to 0 (no autocorrelation).
+\item \code{Error} — if not supplied, generated from \code{CV}, \code{AC} and \code{TruncSD} by
+\code{\link[=GenResiduals]{GenResiduals()}} across all historical and projection years, producing a
+named \verb{[nSim x nYear]} array (see below). A user-supplied \code{Error} is
+validated and dimension names are applied; it is never transformed by
+\code{AC}, since it may already encode its own autocorrelation structure.
 \item \code{Ref} — generated as a lognormal draw from a CV, producing a named
 \verb{[nSim]} reference level error array.
 \item \code{qInc} — expanded to a named \verb{[nSim]} array (scalar, length-2 uniform
@@ -54,25 +52,19 @@ range, or length-\code{nSim} vector); \code{NULL} if all values are 0.
 
 The following slots are used internally during the simulation and are not
 populated here: \code{Beta}, \code{Selectivity}, \code{Type}, \code{Efficiency}.
-\subsection{Autocorrelated index error}{
+\subsection{Generated index error}{
 
-When \code{AC} is non-zero and \code{Error} was freshly generated, the
-independently-drawn lognormal error series is transformed into a
-stationary AR(1) process on the log scale.
-Let \eqn{\varepsilon_t = \log(\mathrm{Error}_t)} be the raw log-errors
-drawn from \eqn{N(\mu, \sigma^2)}, where \eqn{\mu = -\sigma^2/2} and
-\eqn{\sigma} are derived from \code{CV}. The AR(1) series is constructed from
-the zero-mean errors as:
+The log-errors follow a stationary AR(1) process
 
-\deqn{z_t = \rho \, z_{t-1} +
-  \sqrt{1 - \rho^2} \, (\varepsilon_t - \mu)}
+\deqn{\log(\mathrm{Error}_t) = \rho \, \log(\mathrm{Error}_{t-1}) +
+  \sqrt{1 - \rho^2} \, \varepsilon_t}
 
-with \eqn{z_1 = \varepsilon_1 - \mu}, where \eqn{\rho} is the
-per-simulation lag-1 autocorrelation coefficient (\code{AC}). The error is then
-\eqn{\mathrm{Error}_t^* = \exp(z_t + \mu)}, so that
-\eqn{\log(\mathrm{Error}_t^*)} has mean \eqn{\mu} and standard deviation
-\eqn{\sigma}, and \eqn{E[\mathrm{Error}_t^*] = 1}, for all values of
-\eqn{\rho}.
+where \eqn{\rho} is the per-simulation lag-1 autocorrelation (\code{AC}) and
+the innovations \eqn{\varepsilon_t} are normal, truncated at \code{TruncSD}
+standard deviations. The innovation mean and standard deviation are set so
+that \eqn{\log(\mathrm{Error}_t)} has standard deviation
+\eqn{\sigma = \sqrt{\log(1 + CV^2)}} and \eqn{E[\mathrm{Error}_t] = 1}
+for all values of \eqn{\rho}.
 }
 }
 \seealso{

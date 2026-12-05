@@ -246,6 +246,7 @@ test_that("projected conditioned index errors have the estimated SD and AC and a
     AC <- io@Stats$AC
     expect_equal(as.numeric(io@CV), sqrt(exp(SD^2) - 1))
     expect_equal(as.numeric(io@AC), AC)
+    expect_equal(io@TruncSD, 3)
 
     # historical residuals are the conditioned estimates
     d <- .IndexResiduals(fx$mse, type, 1, rd$fl)
@@ -269,7 +270,7 @@ test_that("projected conditioned index errors have the estimated SD and AC and a
 test_that("user-supplied CV and AC replace the conditioned values for projected index errors", {
   skip_on_cran()
   rd <- .RealIndexData()
-  User <- list(CPUE = list(CV = 0.15, AC = 0.3), Survey = list(CV = 0.6, AC = 0.8))
+  User <- list(CPUE = list(CV = 0.15, AC = 0.3), Survey = list(CV = 0.6, AC = 0.8, TruncSD = Inf))
   om <- .ConditionedOM(rd, CPUEObs = do.call(IndicesObs, User$CPUE),
                        SurveyObs = do.call(IndicesObs, c(User$Survey, Beta = 1, Selectivity = "Biomass")))
   om@nSim <- 60
@@ -279,6 +280,7 @@ test_that("user-supplied CV and AC replace the conditioned values for projected 
     io  <- slot(fx$hist@OM@Obs[[1]][[rd$fl]], type)
     expect_equal(unique(as.numeric(io@CV)), inp$CV)
     expect_equal(unique(as.numeric(io@AC)), inp$AC)
+    expect_equal(io@TruncSD, inp$TruncSD %||% 3)
     expect_gt(abs(mean(io@Stats$SD) - sdconv(1, inp$CV)), 0.1)
 
     d <- .IndexResiduals(fx$mse, type, 1, rd$fl)

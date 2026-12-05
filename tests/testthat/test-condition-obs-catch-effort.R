@@ -8,6 +8,7 @@ skip_on_cran()
   OM <- SingleStockOM
   nSim(OM) <- 3
   OM@Obs[[1]][[1]]@Landings@Bias <- NULL
+  OM@Obs[[1]][[1]]@Landings@CV   <- NULL
 
   set.seed(101)
   H0 <- Simulate(OM, silent = TRUE)
@@ -175,4 +176,145 @@ test_that("real catch and effort supplied for projection years are used when Dat
     expect_equal(unname(d[[1]]@Landings@Value[as.character(PY), 1]), c(111, 222, 333))
     expect_equal(unname(d[[1]]@Effort@Value[as.character(PY), 1]), c(0.11, 0.22, 0.33))
   }
+})
+
+.BiasWarnings <- function(Hist) {
+  Msg <- vapply(Hist@Log$warning, \(e) e$message, character(1))
+  Msg[grepl("user-supplied Bias", Msg, fixed = TRUE)]
+}
+
+test_that("a user Bias that differs from the conditioned Bias is kept with a warning", {
+  OM <- .WithData(base$HistYears)
+  OM@Obs[[1]][[1]]@Landings@Bias <- rep(1, 3)
+  Hist <- Simulate(OM, silent = TRUE)
+  co <- Obs(Hist@OM)[[1]][[1]]@Landings
+  expect_equal(.SimValues(co@Bias, 3), rep(1, 3))
+  expect_equal(as.numeric(co@Misc$ConditionedBias)[1], 0.5, tolerance = 1e-6)
+  Warn <- .BiasWarnings(Hist)
+  expect_length(Warn, 1)
+  expect_match(Warn, "Landings of fleet")
+
+  OM@Obs[[1]][[1]]@Landings@Bias <- as.numeric(co@Misc$ConditionedBias) * 1.05
+  expect_length(.BiasWarnings(Simulate(OM, silent = TRUE)), 0)
+})
+
+# ---- conditioned CV ----
+
+# observed series and [nSim x nYear] simulated values whose errors are exp(LogError) * Scale
+.SyntheticCatch <- function(LogError, Scale = 1, Missing = integer(0)) {
+  nYear <- ncol(LogError)
+  Years <- 2000 + seq_len(nYear) - 1
+  Obs   <- 100 * exp(sin(seq_len(nYear)))
+  Sim   <- matrix(Obs, nrow(LogError), nYear, byrow = TRUE) / (Scale * exp(LogError))
+  Obs[Missing] <- NA
+  dimnames(Sim) <- list(Sim = seq_len(nrow(LogError)), Year = Years)
+  list(Obs = Obs, Sim = Sim, HistYears = Years, ProjYears = max(Years) + 1:40)
+}
+
+.Condition <- function(x, object = new('catchobs')) {
+  suppressWarnings(.ConditionBiasError(object, x$Obs, x$Sim, x$HistYears, x$ProjYears, nrow(x$Sim)))
+}
+
+test_that("conditioned catch CV is from the SD of the log historical errors", {
+  set.seed(1)
+  e <- matrix(rnorm(5 * 25, 0, 0.4), 5, 25)
+  x <- .SyntheticCatch(e, Scale = 0.5, Missing = c(3, 10))
+  Keep <- setdiff(seq_len(25), c(3, 10))
+  Expected <- sqrt(exp(apply(e[, Keep], 1, sd)^2) - 1)
+  expect_equal(as.numeric(.Condition(x)@CV), Expected, tolerance = 1e-10)
+
+  User <- new('catchobs', Bias = array(rep(2, 5), 5, list(Sim = 1:5)))
+  User@Misc$UserSupplied <- "Bias"
+  expect_equal(as.numeric(.Condition(x, User)@CV), Expected, tolerance = 1e-10)
+})
+
+test_that("conditioned catch errors have the generating log SD and projection errors match it", {
+  set.seed(2)
+  sigma <- sdconv(1, 0.6)
+  e   <- matrix(rnorm(200 * 40, -sigma^2 / 2, sigma), 200, 40)
+  x   <- .SyntheticCatch(e)
+  Obj <- .Condition(x)
+  SD  <- sdconv(1, as.numeric(Obj@CV))
+  se  <- sd(SD) / sqrt(length(SD))
+  expect_lt(abs(mean(SD) - sigma), 4 * se)
+
+  Proj <- log(Obj@Error[, as.character(x$ProjYears)])
+  ProjSD <- apply(Proj, 1, sd)
+  expect_lt(abs(mean(ProjSD / SD) - 1), 4 * sd(ProjSD / SD) / sqrt(length(SD)))
+  MeanExp <- rowMeans(exp(Proj))
+  expect_lt(abs(mean(MeanExp) - 1), 4 * sd(MeanExp) / sqrt(length(MeanExp)))
+})
+
+test_that("Simulate() conditions catch and effort CV on the log errors against the OM", {
+  o  <- Obs(built$Hist@OM)[[1]][[1]]
+  HY <- built$HY
+  SimL <- apply(built$Hist@Landings, c('Sim', 'Year'), sum)[, HY]
+  SimE <- built$Hist@Effort[, HY, 1]
+  .Expected <- function(obs, sim, bias) {
+    LogE <- log(matrix(obs, nrow(sim), ncol(sim), byrow = TRUE) / (sim * bias))
+    LogE[!is.finite(LogE)] <- NA
+    unname(sqrt(exp(apply(LogE, 1, sd, na.rm = TRUE)^2) - 1))
+  }
+  expect_equal(as.numeric(o@Landings@CV), .Expected(built$L, SimL, as.numeric(o@Landings@Bias)),
+               tolerance = 1e-8)
+  expect_equal(as.numeric(o@Effort@CV), .Expected(built$E, SimE, as.numeric(o@Effort@Bias)),
+               tolerance = 1e-8)
+})
+
+test_that("years with negligible observed or simulated values are not conditioned on", {
+  set.seed(3)
+  e <- matrix(rnorm(4 * 30, 0, 0.1), 4, 30)
+  x <- .SyntheticCatch(e)
+  Clean <- .Condition(x)
+  x$Obs[1] <- 0.001
+  x$Sim[, 2] <- 1e-5
+  Obj <- .Condition(x)
+  expect_equal(as.numeric(Obj@Years), x$HistYears[-(1:2)])
+  expect_equal(as.numeric(Obj@Bias), as.numeric(.Condition(within(x, Obs[1:2] <- NA))@Bias))
+  expect_equal(as.numeric(Obj@Bias), rep(1, 4), tolerance = 0.05)
+  expect_lt(max(abs(as.numeric(Obj@CV) / as.numeric(Clean@CV) - 1)), 0.2)
+  expect_equal(dim(Obj@Error), c(4, 30 + 40))
+  expect_true(all(is.finite(Obj@Error[, 1:2])))
+})
+
+test_that("a series with one conditioned year takes its CV from the reported data CV", {
+  e <- matrix(0, 3, 6)
+  x <- .SyntheticCatch(e)
+  x$Obs[-4] <- 0.001
+  DataCV <- c(NA, NA, NA, 0.25, NA, 0.4)
+  Obj <- .ConditionBiasError(new('catchobs'), x$Obs, x$Sim, x$HistYears, x$ProjYears, 3, DataCV = DataCV)
+  expect_equal(as.numeric(Obj@Years), x$HistYears[4])
+  expect_equal(as.numeric(Obj@CV), rep(0.25, 3))
+  expect_equal(Obj@Misc$CVSource, 'data CV')
+  ProjSD <- apply(log(Obj@Error[, as.character(x$ProjYears)]), 1, sd)
+  expect_equal(ProjSD, rep(sdconv(1, 0.25), 3), tolerance = 0.3, ignore_attr = TRUE)
+
+  Series <- .ConditionBiasError(new('catchobs'), x$Obs, x$Sim, x$HistYears, x$ProjYears, 3,
+                                DataCV = c(0.3, NA, NA, NA, NA, 0.5))
+  expect_equal(as.numeric(Series@CV), rep(0.4, 3))
+
+  expect_no_warning(None <- .ConditionBiasError(new('catchobs'), x$Obs, x$Sim, x$HistYears, x$ProjYears, 3))
+  expect_equal(as.numeric(None@CV), rep(0, 3))
+  expect_equal(None@Misc$CVSource, 'none')
+})
+
+test_that("Simulate() logs the CV of a one-year catch series as an assumption", {
+  data(SingleStockOM, envir = environment())
+  OM <- SingleStockOM
+  nSim(OM) <- 2
+  OM@Obs[[1]][[1]]@Landings@CV <- NULL
+  HistYears <- Years(OM, 'Historical')
+  FleetName <- FleetNames(OM)
+  L <- rep(0.001, length(HistYears))
+  L[length(L)] <- 1000
+  Data(OM) <- Data(Name = 'Real', Years = HistYears,
+                   Landings = CatchData(Name = FleetName, Units = 'Biomass',
+                                        Value = matrix(L, ncol = 1, dimnames = list(Year = HistYears, Fleet = FleetName))))
+  expect_no_warning(Hist <- Simulate(OM, silent = TRUE))
+  o <- Hist@OM@Obs[[1]][[1]]@Landings
+  expect_equal(as.numeric(o@Years), max(HistYears))
+  expect_equal(o@Misc$CVSource, 'none')
+  Msgs <- vapply(Hist@Log$assumption, .LogEntryMessage, character(1))
+  expect_true(any(grepl('Landings of fleet .*no CV reported', Msgs)))
+  expect_false(any(grepl('one year of real data', vapply(Hist@Log$warning, .LogEntryMessage, character(1)))))
 })

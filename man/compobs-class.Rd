@@ -66,8 +66,9 @@ directional bias between observed and OM-predicted compositions. Only
 differences in \code{Shift} between bins change the expected composition. After
 population by \code{\link[=PopulateCompObs]{PopulateCompObs()}}, stored as a named
 \verb{[nSim x nYear x nBin]} array. \code{NULL} (default) applies no shift. When
-conditioning on real data, the historical years are set from the per-bin
-log-proportion residuals. See \code{\link[=CompObs]{CompObs()}}.}
+conditioning on real data, \code{Shift} is estimated from the observed and
+OM-predicted compositions, and a user-supplied \code{Shift} replaces it in
+all projection years. See \code{\link[=CompObs]{CompObs()}}.}
 
 \item{\code{MaxGap}}{\code{numeric(1)} or \code{NULL}. Largest number of calendar years
 between the fleet's last historical observation and the last historical

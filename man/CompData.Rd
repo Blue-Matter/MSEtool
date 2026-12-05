@@ -19,9 +19,9 @@ CompData(
 Default \code{NULL}.}
 
 \item{Value}{\code{array} or \code{NULL}. Composition counts with dimensions
-\verb{[nYear x nFleet x nClass]}. Values represent counts scaled to sum to
-\code{SampleSize} within each year and fleet — see \code{\link[=CompObs]{CompObs()}} for the
-simulation model. Default \code{NULL}.}
+\verb{[nYear x nFleet x nClass]}: the number of fish sampled in each class,
+not proportions. The total of each year and fleet is the observed
+sample size; see \code{\link[=CompObs]{CompObs()}} for the simulation model. Default \code{NULL}.}
 
 \item{Classes}{\code{numeric}, \code{list}, or \code{NULL}. The bins of the data, given
 by their lower bounds. For age compositions, a numeric vector shared by

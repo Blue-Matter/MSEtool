@@ -9,7 +9,7 @@ GenResiduals(
   AC,
   Years,
   nSim = NULL,
-  TruncSD = 2,
+  TruncSD = 3,
   nSeasons = 1,
   NA_Season = list(),
   LastError = NULL,
@@ -27,8 +27,14 @@ within -1 and 1, exclusive).}
 
 \item{nSim}{Optional integer number of simulations (defaults to length(SD)).}
 
-\item{TruncSD}{Numeric scalar specifying how many standard deviations at
-which to truncate the innovations.}
+\item{TruncSD}{Numeric scalar. Number of standard deviations at which the
+AR(1) innovations are truncated. \code{Inf} draws untruncated innovations.
+The innovation distribution is rescaled so the returned residuals keep
+the marginal standard deviation \code{SD}, autocorrelation \code{AC} and a mean of
+\enumerate{
+\item With \code{AC} non-zero, a residual can exceed \code{TruncSD} marginal standard
+deviations, because each residual sums several truncated innovations.
+}}
 
 \item{nSeasons}{Number of seasons in the array (default 1).}
 

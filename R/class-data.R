@@ -144,8 +144,8 @@ setValidity("indicesdata", function(object) {
 #' created via [CompData()], which documents all parameters in detail.
 #'
 #' @slot Name `character` or `NULL`. Fleet names, length `nFleet`.
-#' @slot Value `array` or `NULL`. Composition counts with dimensions
-#'   `[nYear x nFleet x nClass]`. For age compositions the third dimension
+#' @slot Value `array` or `NULL`. Composition counts (not proportions) with
+#'   dimensions `[nYear x nFleet x nClass]`. For age compositions the third dimension
 #'   indexes a class grid shared by every fleet (see `Classes`). For size
 #'   compositions the third dimension is a *fleet-relative position*, not a
 #'   shared bin: fleets are not required to use the same size-class grid, so

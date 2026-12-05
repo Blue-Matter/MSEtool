@@ -420,6 +420,30 @@ ImportSSData <- function(SSDir,
   if (isAge) .GetSSAgeClasses(replist) else .GetSSLengthClasses(replist)
 }
 
+# SS3 reports each bin as (o + a) / (1 + n a), with `a` the fleet's addtocomp and n the
+# bins of the sample. A zero bin is the sample minimum, so `a` is the smallest
+# q / (1 - n q) of a fleet's sample minima, confirmed by at least two samples.
+.RemoveSSAddToComp <- function(DB, Tol = 1e-3) {
+  Keys   <- intersect(c('Yr', 'Seas', 'Fleet', 'Part', 'Sexes', 'Kind', 'Ageerr', 'Repl.'), names(DB))
+  Sample <- interaction(DB[Keys], drop = TRUE)
+  n      <- stats::ave(DB$Obs, Sample, FUN = length)
+  qMin   <- stats::ave(DB$Obs, Sample, FUN = min)
+  aSample <- ifelse(n * qMin < 1, qMin / (1 - n * qMin), NA_real_)
+  Obs <- DB$Obs
+  for (fl in unique(DB$Fleet)) {
+    Rows <- which(DB$Fleet == fl)
+    a    <- suppressWarnings(min(aSample[Rows], na.rm = TRUE))
+    Zero <- abs(aSample[Rows] / a - 1) < Tol
+    if (!is.finite(a) || a <= 0 || length(unique(Sample[Rows][Zero %in% TRUE])) < 2) next
+    # a sample without zero bins carries the fleet's addtocomp
+    Floor <- ifelse(Zero %in% TRUE, qMin[Rows], a / (1 + n[Rows] * a))
+    o <- pmax(DB$Obs[Rows] - Floor, 0)
+    o[o < Floor * Tol] <- 0
+    Obs[Rows] <- o / stats::ave(o, droplevels(Sample[Rows]), FUN = sum)
+  }
+  Obs
+}
+
 # Age or length compositions of SS3 fishing fleets (`Landings`, `Discards`) and
 # survey fleets (`Survey`). Each slot is a `compdata`, or a list named by the
 # complex and/or stocks when SS3 reports sex-specific compositions: `Sexes = 0`
@@ -445,6 +469,7 @@ ImportSSData <- function(SSDir,
   SurveyFl    <- which(!replist$IsFishFleet)
 
   nsamp_in_valid <- !is.null(DB$Nsamp_in) && any(DB$Nsamp_in > 1, na.rm = TRUE)
+  DB$Obs     <- .RemoveSSAddToComp(DB)
   DB$Count   <- DB$Obs * (if (nsamp_in_valid) DB$Nsamp_in else DB$Nsamp_adj)
   Sexed      <- replist$nsexes > 1 && !is.null(DB$Sexes)
   DB$Element <- if (Sexed) ifelse(DB$Sexes == 0, ComplexName, StockName[DB$Sex]) else ComplexName

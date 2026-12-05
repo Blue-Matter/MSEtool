@@ -157,7 +157,30 @@ test_that("SS3 compositions are imported in the SS3 data bins", {
 
   # every observed length bin with SS3 data is populated (no gaps from mapping)
   Obs <- RepList[[1]]$lendbase
+  Obs$Obs <- .RemoveSSAddToComp(Obs)
   Filled <- apply(D@LandingsAtSize[[1]]@Value[, 1, ], 2, \(x) any(x > 0, na.rm = TRUE))
   expect_true(all(Filled[match(unique(Obs$Bin[Obs$Fleet == 1 & Obs$Obs > 0 & Obs$Sex == 1]),
                                RepList[[1]]$lbins)]))
+  expect_false(any(D@LandingsAtSize[[1]]@Value > 0 & D@LandingsAtSize[[1]]@Value < 1e-3, na.rm = TRUE))
+})
+
+# SS3 report rows of compositions with addtocomp `a` added to each bin and renormalised
+.SSCompRows <- function(Props, a, Fleet = 1) {
+  purrr::imap_dfr(Props, \(p, yr) data.frame(Yr = as.numeric(yr), Seas = 1, Fleet = Fleet, Part = 0, Sexes = 0,
+                                             Kind = 'LEN', Bin = seq_along(p), Obs = (p + a) / (1 + length(p) * a)))
+}
+
+test_that("SS3 addtocomp is removed so observed zeros are zero", {
+  Props <- list(`2000` = c(0, 0.2, 0.5, 0.3, 0), `2001` = c(0.1, 0, 0.6, 0.3, 0), `2002` = c(0.1, 0.2, 0.4, 0.2, 0.1))
+  DB <- rbind(.SSCompRows(Props, 0.001), .SSCompRows(Props[3], 0, Fleet = 2))
+  Obs <- .RemoveSSAddToComp(DB)
+  expect_equal(Obs[DB$Fleet == 1], unlist(Props, use.names = FALSE), tolerance = 1e-10)
+  expect_equal(Obs[DB$Fleet == 2], Props[[3]])
+
+  Tiny <- .SSCompRows(Props[1:2], 1e-7)
+  expect_equal(.RemoveSSAddToComp(Tiny), unlist(Props[1:2], use.names = FALSE), tolerance = 1e-10)
+
+  # a single sample with zeros does not identify addtocomp
+  One <- .SSCompRows(Props[1], 0.001)
+  expect_equal(.RemoveSSAddToComp(One), One$Obs)
 })

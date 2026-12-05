@@ -63,8 +63,8 @@ catchability during projection years, one value per simulation. See
 \code{\link[=IndicesObs]{IndicesObs()}}.}
 
 \item{\code{TruncSD}}{\code{numeric(1)} or \code{NULL}. Number of standard deviations at
-which to truncate the lognormal residual distribution when generating
-projection errors. Default \code{2}. See \code{\link[=IndicesObs]{IndicesObs()}}.}
+which the log-scale innovations of the generated observation errors are
+truncated. \code{NULL} is \code{3}; \code{Inf} is no truncation. See \code{\link[=IndicesObs]{IndicesObs()}}.}
 
 \item{\code{MaxGap}}{\code{numeric(1)} or \code{NULL}. Largest number of calendar years
 between the last historical observation and the last historical year for

@@ -225,15 +225,14 @@
   array(AC, dim = nSim, dimnames = list(Sim = seq_len(nSim)))
 }
 
-# AR(1) on the zero-mean log errors, so E[Error] = 1 and the log-scale SD is kept for any AC
-.ApplyObsAC <- function(Error, AC, CV) {
-  if (!length(Error) || all(AC == 0))
-    return(Error)
-  
-  nSim <- nrow(Error)
-  .CheckObsAC(AC)
-  Mean <- exp(mconv(1, rep_len(as.numeric(CV), nSim)))
-  ApplyAC(Error / Mean, AC = .SimValues(AC, nSim), LastError = rep(NA_real_, nSim)) * Mean
+.PopulateIndexError <- function(Index, nSim, Years) {
+  if (length(Index@Error) || is.null(Index@CV))
+    return(.PopulateObsError(Index, nSim, Years))
+  GenResiduals(SD = sdconv(1, .SimValues(Index@CV, nSim)),
+               AC = .SimValues(Index@AC, nSim),
+               Years = Years,
+               nSim = nSim,
+               TruncSD = Index@TruncSD)
 }
 
 
