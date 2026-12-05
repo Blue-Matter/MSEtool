@@ -41,9 +41,10 @@ ConditioningReport <- function(object, file = 'Conditioning-Report.html', Sim = 
   if (is.null(Table))
     return(invisible(NULL))
 
-  Plots <- suppressWarnings(PlotConditioning(object, Sim = Sim, MP = MP))
+  Series <- .CondSeries(.CondObjects(object)$Hist@OM)
+  Plots  <- suppressWarnings(PlotConditioning(object, Sim = Sim, MP = MP))
   if (!is.list(Plots) || inherits(Plots, 'gg'))
-    Plots <- stats::setNames(list(Plots), .CondSeriesTitle(.CondSeries(.CondObjects(object)$Hist@OM)))
+    Plots <- stats::setNames(list(Plots), .CondSeriesTitle(Series))
 
   OM     <- object@OM
   IsMSE  <- methods::is(object, 'mse')
@@ -58,6 +59,8 @@ ConditioningReport <- function(object, file = 'Conditioning-Report.html', Sim = 
   Env$MP        <- if (IsMSE) MP %||% dimnames(object@Landings)$MP[1] else NULL
   Env$Table     <- Table
   Env$Plots     <- Plots
+  Env$Captions  <- .CondCaptions(Series, IsMSE, Env$MP, Sim)
+  Env$Heights   <- .CondFigHeights(Series, IsMSE)
 
   Template <- system.file('Rmd', 'Conditioning', 'ConditioningReport.Rmd', package = 'MSEtool')
   Dir <- tempfile('ConditioningReport')
@@ -73,4 +76,35 @@ ConditioningReport <- function(object, file = 'Conditioning-Report.html', Sim = 
   if (open)
     utils::browseURL(Out)
   invisible(Out)
+}
+
+# figure height of each data series in the report, from its number of panel rows
+.CondFigHeights <- function(Series, IsMSE) {
+  Comp <- vapply(Series$Type, .CondClass, character(1), USE.NAMES = FALSE) == 'comp'
+  Rows <- ifelse(Comp, 1, 2) + IsMSE
+  1 + 3.3 * Rows
+}
+
+# figure caption of each data series in the report
+.CondCaptions <- function(Series, IsMSE, MP, Sim) {
+  vapply(seq_len(nrow(Series)), \(r) {
+    s <- Series[r, ]
+    Title <- paste0(.CondSeriesTitle(s), ', simulation ', Sim, '.')
+    Cl <- .CondClass(s$Type)
+    Text <- if (Cl == 'comp') {
+      c('(a) Mean observed proportions, operating model proportions, and operating model proportions multiplied by exp(Shift), with one panel per stock when the composition covers more than one.',
+        '(b) Log residuals of the observed to the operating model proportions by year and class.',
+        if (IsMSE) paste0('(c) Mean projected composition under ', MP,
+                          ' with the operating model proportions with and without Shift.'))
+    } else {
+      c('(a) Observed data and the operating model prediction on the observation scale. Filled points are the years used for conditioning.',
+        '(b) Log residuals in the conditioned years with plus and minus one standard deviation.',
+        '(c) Distribution of the log residuals with the normal density of the same mean and standard deviation.',
+        '(d) Each residual against the previous one. The slope of the line is the lag-1 autocorrelation.',
+        if (Cl == 'catch') 'Errors of generated catch and effort data are independent between years, so the autocorrelation in (d) is not applied in projections.',
+        if (IsMSE) paste0('(e) Historical data and the data generated under ', MP,
+                          ' with the true operating model value on the observation scale. (f) Log residuals of the historical and projection periods.'))
+    }
+    paste(c(Title, Text), collapse = ' ')
+  }, character(1))
 }

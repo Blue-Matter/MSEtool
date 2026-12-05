@@ -59,6 +59,12 @@
 #'   model on real data (see [CompObs()]): the composition `Shift` and the
 #'   ratio of `ESS` to `SampleSize` for projection years are estimated from
 #'   these years. Default `10`.
+#' @param CompShift Character. How the composition `Shift` varies over years
+#'   when conditioned on real data (see [CompObs()]). `"AR1"` (default): the
+#'   yearly deviations of the observed from the operating model compositions
+#'   are summarised by their first principal component, whose score follows
+#'   an AR(1) process into the projection years. `"constant"`: one `Shift`
+#'   per simulation in all years.
 #' @param ... Additional named arguments. Any unrecognised names trigger a
 #'   warning.
 #'
@@ -100,6 +106,7 @@ SimControl <- function(DynamicUnfished    = TRUE,
                        CalcCatchAtSizeCpp = TRUE,
                        DataCV             = 0.2,
                        CompRecentYears    = 10,
+                       CompShift          = c("AR1", "constant"),
                        ...) {
   dots <- list(...)
   if (length(dots) > 0) {
@@ -112,6 +119,7 @@ SimControl <- function(DynamicUnfished    = TRUE,
   if (!is.numeric(CompRecentYears) || length(CompRecentYears) != 1 || is.na(CompRecentYears) ||
       CompRecentYears < 1 || CompRecentYears != round(CompRecentYears))
     cli::cli_abort("{.arg CompRecentYears} must be a positive whole number.")
+  CompShift <- match.arg(CompShift)
 
   list(
     DynamicUnfished    = DynamicUnfished,
@@ -128,7 +136,8 @@ SimControl <- function(DynamicUnfished    = TRUE,
     CalcCatchAtSize    = CalcCatchAtSize,
     CalcCatchAtSizeCpp = CalcCatchAtSizeCpp,
     DataCV             = DataCV,
-    CompRecentYears    = CompRecentYears
+    CompRecentYears    = CompRecentYears,
+    CompShift          = CompShift
   )
 }
 

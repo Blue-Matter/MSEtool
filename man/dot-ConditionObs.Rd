@@ -4,7 +4,13 @@
 \alias{.ConditionObs}
 \title{Condition Observation Error for Fishery Data}
 \usage{
-.ConditionObs(Hist, silent = FALSE, EstimateBeta = FALSE, CompRecentYears = 10)
+.ConditionObs(
+  Hist,
+  silent = FALSE,
+  EstimateBeta = FALSE,
+  CompRecentYears = 10,
+  CompShift = "AR1"
+)
 }
 \arguments{
 \item{Hist}{Operating model history object}
@@ -17,6 +23,8 @@ hyperdepletion parameter \code{Beta} by regression? If \code{FALSE} (default),
 
 \item{CompRecentYears}{Number of most recent years with composition data
 used for the composition \code{Shift} and projection \code{ESS}; see \code{\link[=SimControl]{SimControl()}}.}
+
+\item{CompShift}{\code{"AR1"} or \code{"constant"}; see \code{\link[=SimControl]{SimControl()}}.}
 }
 \description{
 Internal wrapper to condition all observed fishery data associated with

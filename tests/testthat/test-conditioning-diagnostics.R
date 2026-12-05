@@ -112,6 +112,30 @@ test_that("composition predictions recovered from Shift give the conditioned ESS
   expect_true(all(Pr$NHat$SampleSize > 0))
 })
 
+test_that("a time-varying composition Shift is reported with its AC", {
+  s  <- .CondSeries(fx$MSE@OM, type = 'LandingsAtAge')
+  AR <- .CondShiftAR(fx$MSE@OM, s)
+  expect_false(is.null(AR))
+  Tab <- ConditioningTable(fx$MSE, type = 'LandingsAtAge')
+  expect_equal(Tab$Statistic, c('SampleSize', 'ESS', 'Shift AC', 'Shift AC noise 95%'))
+  expect_equal(.Stat(Tab, 'LandingsAtAge', 'Shift AC'), .SummarizeParam(AR$AC))
+  expect_false(is.na(.Stat(Tab, 'LandingsAtAge', 'Shift AC', 'Hist')))
+  expect_false(is.na(.Stat(Tab, 'LandingsAtAge', 'Shift AC', 'Proj')))
+  Noise <- .Num(.Stat(Tab, 'LandingsAtAge', 'Shift AC noise 95%'))
+  expect_gt(Noise, 0)
+  expect_lt(Noise, 1)
+
+  # scores of the generated data on the loading recover the generating scores
+  Pr <- .CondCompProj(fx$MSE, s, .CondProjObjects(fx$MSE))
+  P1 <- Pr$NHat[Pr$NHat$Sim == 1, ]
+  expect_gt(stats::cor(P1$Score, AR$Scores[1, as.character(P1$Year)]), 0.5)
+
+  expect_length(PlotConditioning(fx$Hist, type = 'LandingsAtAge')$patches$plots, 1)
+  expect_length(PlotConditioning(fx$MSE, type = 'LandingsAtAge')$patches$plots, 2)
+  Cap <- .CondCaptions(s, TRUE, 'CurrentEffort', 1)
+  expect_match(Cap, '(c) Mean projected composition', fixed = TRUE)
+})
+
 test_that("PlotConditioning builds figures for hist and mse objects", {
   p <- PlotConditioning(fx$Hist, type = 'CPUE')
   expect_s3_class(p, 'patchwork')
@@ -133,7 +157,11 @@ test_that("ConditioningReport writes an HTML report", {
   on.exit(unlink(f))
   out <- ConditioningReport(fx$MSE, f, open = FALSE)
   expect_true(file.exists(f))
-  expect_match(paste(readLines(f, warn = FALSE), collapse = ''), 'LandingsAtAge')
+  Html <- paste(readLines(f, warn = FALSE), collapse = '')
+  expect_match(Html, 'LandingsAtAge')
+  expect_equal(lengths(regmatches(Html, gregexpr('data:image/png;base64', Html))),
+               nrow(.CondSeries(fx$MSE@OM)))
+  expect_equal(.CondFigHeights(data.frame(Type = c('Landings', 'LandingsAtAge')), FALSE), c(7.6, 4.3))
 })
 
 test_that("effective sample sizes keep one row per simulation with a single year", {
@@ -142,4 +170,19 @@ test_that("effective sample sizes keep one row per simulation with a single year
   NHat <- .CondCompNHatSims(Obs, Exp, 100)
   expect_equal(dim(NHat), c(2, 1))
   expect_equal(NHat[2, 1], .CondNHat(Obs, matrix(Exp[2, , ], 1), 100))
+})
+
+test_that("composition bins carry the classes of the data and report captions match the figures", {
+  s <- .CondSeries(fx$Hist@OM, type = 'LandingsAtAge')
+  H <- .CondCompHist(fx$Hist, s)
+  D <- .CondData(fx$Hist@OM, s)
+  expect_equal(H$BinInfo$Class, format(.CompClasses(D, s$Fleet)[seq_len(nrow(H$BinInfo))], trim = TRUE))
+  expect_null(.CondStockFacet(H$BinInfo))
+  expect_s3_class(.CondStockFacet(data.frame(Element = c('Female', 'Male'), Class = c('1', '1'))), 'FacetWrap')
+
+  Series <- .CondSeries(fx$MSE@OM)
+  Cap <- .CondCaptions(Series, TRUE, 'CurrentEffort', 1)
+  expect_length(Cap, nrow(Series))
+  expect_false(any(grepl(';', Cap)))
+  expect_match(Cap[Series$Type == 'Landings'], 'independent between years')
 })

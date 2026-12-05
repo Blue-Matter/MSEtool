@@ -179,11 +179,11 @@ skip_on_cran()
     ok  <- apply(Obs, 1, \(x) all(is.finite(x)) && sum(x) > 0) & rowSums(q) > 0
     Obs <- Obs[ok, , drop = FALSE]
     q   <- q[ok, , drop = FALSE]
-    P1  <- .MatchYear(yrs[ok][1], dimnames(co@Shift)$Year)
-    w   <- q * exp(matrix(co@Shift[s, P1, ], nrow(q), ncol(q), byrow = TRUE))
+    Sh  <- matrix(co@Shift[s, .MatchYear(yrs[ok], dimnames(co@Shift)$Year), ], nrow(q))
+    w   <- q * exp(Sh)
     w   <- w / rowSums(w)
     n   <- rowSums(Obs)
-    list(o = Obs / n, w = w, n = n, q = q,
+    list(o = Obs / n, w = w, n = n, q = q, Shift = Sh,
          Target = min(co@ESS[s, .MatchYear(yrs[ok][1], colnames(co@ESS))] /
                         co@SampleSize[min(s, nrow(co@SampleSize)),
                                       .MatchYear(yrs[ok][1], colnames(co@SampleSize))], 1))
@@ -191,11 +191,11 @@ skip_on_cran()
 }
 
 # log ratio of summed observed to summed true proportions [Bin], and the realised
-# ESS / sample size around the true proportions tilted by it
-.CompStats <- function(o, q, n) {
+# ESS / sample size around the true proportions tilted by each year's conditioned Shift [Year x Bin]
+.CompStats <- function(o, q, n, YearShift) {
   q <- q / rowSums(q)
   Shift <- log(colSums(o) / colSums(q))
-  w <- q * exp(matrix(Shift, nrow(q), ncol(q), byrow = TRUE))
+  w <- q * exp(YearShift)
   w <- w / rowSums(w)
   list(Shift = Shift, Ratio = sum(rowSums(w * (1 - w)) / n) / sum((o - w)^2))
 }
@@ -210,13 +210,15 @@ skip_on_cran()
   Cal  <- floor(fx$rd$HY[Rows] + 1e-6)
   Rows <- Rows[Cal %in% utils::tail(unique(Cal), nYear)]
   cp <- .CompProjection(fx)
+  co <- Obs(hist@OM)[[1]][[1]]@LandingsAtAge
   lapply(seq_along(cp), \(s) {
     qH <- .TrueCAA(hist@LandingsAtAge, Ages, s, fx$rd$HY[Rows])
     ok <- rowSums(qH) > 0
     oH <- Real[Rows[ok], , drop = FALSE]
     nH <- rowSums(oH)
-    list(Hist = .CompStats(oH / nH, qH[ok, , drop = FALSE], nH),
-         Proj = .CompStats(cp[[s]]$o, cp[[s]]$q, cp[[s]]$n))
+    ShH <- co@Shift[s, .MatchYear(fx$rd$HY[Rows[ok]], dimnames(co@Shift)$Year), ]
+    list(Hist = .CompStats(oH / nH, qH[ok, , drop = FALSE], nH, matrix(ShH, sum(ok))),
+         Proj = .CompStats(cp[[s]]$o, cp[[s]]$q, cp[[s]]$n, cp[[s]]$Shift))
   })
 }
 
@@ -238,7 +240,7 @@ skip_on_cran()
   wbar <- colMeans(w)
   Core <- wbar > 0.03
   SE   <- sqrt((1 - wbar) / (wbar * .Gen$Comp$ESS * length(Rows)))
-  Est  <- co@Shift[1, .MatchYear(PY1, dimnames(co@Shift)$Year), ]
+  Est  <- co@Misc$ShiftAR$Constant[1, ] %||% co@Shift[1, .MatchYear(PY1, dimnames(co@Shift)$Year), ]
   Err  <- (Est - Gen - stats::weighted.mean((Est - Gen)[Core], wbar[Core]))[Core]
   expect_true(all(abs(Err) < 4 * SE[Core]),
               label = sprintf("recovered Shift within 4 SE (max |error| / SE = %.2f)",

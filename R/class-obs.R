@@ -381,8 +381,9 @@ setValidity("indicesobs", function(object) {
 #'   differences in `Shift` between bins change the expected composition. After
 #'   population by [PopulateCompObs()], stored as a named
 #'   `[nSim x nYear x nBin]` array. `NULL` (default) applies no shift. When
-#'   conditioning on real data, the historical years are set from the per-bin
-#'   log-proportion residuals. See [CompObs()].
+#'   conditioning on real data, `Shift` is estimated from the observed and
+#'   OM-predicted compositions, and a user-supplied `Shift` replaces it in
+#'   all projection years. See [CompObs()].
 #'
 #' @slot MaxGap `numeric(1)` or `NULL`. Largest number of calendar years
 #'   between the fleet's last historical observation and the last historical

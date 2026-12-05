@@ -64,24 +64,21 @@ values on the observation scale, and the log residuals of both periods with
 the \code{CV} and \code{AC} of each (the projection values are the median across
 simulations).
 
-\strong{Compositions.} Four panels show the historical period:
+\strong{Compositions.} Two panels show the historical period, with the classes
+of the data and one facet per stock when the composition covers more than
+one:
 \itemize{
-\item \emph{Mean composition}: observed, predicted and expected (predicted
-multiplied by \code{exp(Shift)}) proportions averaged over the conditioned
-years.
-\item \emph{Effective sample size}: \eqn{\hat{N}_t} of each year (see
-\code{\link[=ConditioningTable]{ConditioningTable()}}), the number of fish sampled, and the \code{ESS} used in
-projection years.
+\item \emph{Mean composition}: the observed proportions, the operating model
+proportions, and the operating model proportions multiplied by
+\code{exp(Shift)}, averaged over the conditioned years. Projected compositions
+are sampled around the operating model proportions multiplied by
+\code{exp(Shift)}.
 \item \emph{Log residuals}: \eqn{\log(p_{t,b}/\hat{p}_{t,b})} of observed to
-predicted proportions by year and bin.
-\item \emph{Shift used in projections}: the \code{Shift} applied to the predicted
-composition of projection years.
+operating model proportions by year and class.
 }
 
-With an \link[=mse-class]{mse} object, the effective sample size panel adds the
-\eqn{\hat{N}_t} of the projected compositions, calculated in the same way,
-and a further panel compares the mean projected composition with the
-predicted and expected compositions.
+With an \link[=mse-class]{mse} object, a further panel compares the mean generated
+composition with the operating model proportions with and without \code{Shift}.
 }
 \examples{
 \dontrun{

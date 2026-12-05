@@ -181,12 +181,12 @@ test_that("compositions sampled from the OM condition to a near-zero Shift and t
   co <- Obs(Simulate(OM, silent = TRUE)@OM)[[1]][[1]]@LandingsAtAge
   PY <- as.character(Years(OM, 'Projection'))
 
-  Shift <- co@Shift[1, , ]
-  expect_true(all(apply(Shift, 2, \(x) length(unique(x)) == 1)))
+  Const     <- co@Misc$ShiftAR$Constant[1, ]
   Last      <- caa[nrow(caa), ] / sum(caa[nrow(caa), ])
   Core      <- Last > 0.02
   LastResid <- log(cnt[nrow(cnt), ] / 200) - log(Last)
-  expect_lt(sd(Shift[PY[1], Core]), 0.6 * sd(LastResid[Core]))
+  expect_lt(sd(Const[Core]), 0.6 * sd(LastResid[Core]))
+  expect_lt(co@Misc$ShiftAR$AC[1], 0.6)
   expect_gt(co@ESS[1, PY[1]], 150)
   expect_true(all(co@ESS[, PY] <= co@SampleSize[, PY] + 1e-8))
 })
@@ -203,9 +203,106 @@ test_that("the conditioning window counts calendar years in a seasonal OM", {
   Pred <- array(rep(.CompP, nT), c(1, 12, nT))
   Bins <- as.character(1:12)
   Fit <- .ConditionCompUnit(new('compobs'), Counts, Pred, Steps, 2020, c(Steps, 2020),
-                            Bins, 'Age', nSim = 1, RecentYears = 10)
+                            Bins, 'Age', nSim = 1, RecentYears = 10, ShiftMode = 'constant')
   # 9 of the 10 calendar years in the window have the negative Shift
   expect_lt(cor(Fit@Shift[1, '2020', ], .CompShift), -0.9)
+})
+
+# ---- time-varying Shift ----
+
+# counts of n fish per year from a population selected with a logistic curve whose L50 drifts as an
+# AR(1) process; the prediction keeps the mean L50 [nSim x Bin x Year]
+.DriftComps <- function(nY, rho = 0.8, sd = 0.5, n = 500, nSim = 1, seed = 1) {
+  set.seed(seed)
+  Bins <- 1:12
+  Pop  <- dnorm(Bins, 6, 3)
+  Prop <- function(L50) prop.table(Pop / (1 + exp(-(Bins - L50) / 0.8)))
+  Drift  <- as.numeric(stats::arima.sim(list(ar = rho), nY, sd = sd))
+  Counts <- t(vapply(Drift, \(x) as.numeric(stats::rmultinom(1, n, Prop(4 + x))), numeric(12)))
+  list(Counts = Counts, Pred = array(rep(Prop(4), each = nSim), c(nSim, 12, nY)), Drift = Drift)
+}
+
+.FitDrift <- function(dc, ShiftMode = 'AR1', CompObs = new('compobs'), Key = 'test', nProj = 20) {
+  nY <- nrow(dc$Counts)
+  HY <- 1980 + seq_len(nY)
+  PY <- max(HY) + seq_len(nProj)
+  .ConditionCompUnit(CompObs, dc$Counts, dc$Pred, HY, PY, c(HY, PY), as.character(1:12), 'Age',
+                     nSim = dim(dc$Pred)[1], ShiftMode = ShiftMode, Key = Key)
+}
+
+test_that("a drifting selectivity is conditioned as an AR(1) time-varying Shift", {
+  dc  <- .DriftComps(60)
+  Fit <- .FitDrift(dc)
+  AR  <- Fit@Misc$ShiftAR
+  HY  <- as.character(1980 + 1:60)
+  PY  <- as.character(2040 + 1:20)
+  expect_gt(stats::cor(AR$Scores[1, HY], dc$Drift), 0.9)
+  expect_gt(AR$AC[1], 0.5)
+  expect_lt(AR$AC[1], 0.95)
+
+  # each year is the constant part plus its score times the loading
+  Built <- outer(AR$Scores[1, c(HY, PY)], AR$Loading[1, ]) + rep(AR$Constant[1, ], each = 80)
+  expect_equal(unname(Fit@Shift[1, c(HY, PY), ]), unname(Built), tolerance = 1e-10)
+  expect_true(all(range(AR$Scores[1, PY]) >= min(AR$Scores[1, HY]) - 1e-10 &
+                    range(AR$Scores[1, PY]) <= max(AR$Scores[1, HY]) + 1e-10))
+
+  Const <- .FitDrift(dc, 'constant')
+  expect_gt(mean(Fit@ESS[1, HY]), 1.2 * mean(Const@ESS[1, HY]))
+  expect_gt(Fit@ESS[1, PY[1]], Const@ESS[1, PY[1]])
+})
+
+test_that("projected Shift scores continue the AR(1) process from the last historical score", {
+  dc <- .DriftComps(60)
+  Scores <- vapply(1:400, \(k) .FitDrift(dc, Key = k, nProj = 3)@Misc$ShiftAR$Scores[1, ], numeric(63))
+  AR <- .FitDrift(dc, nProj = 3)@Misc$ShiftAR
+  Last <- Scores[60, 1]
+  expect_true(all(Scores[1:60, ] == Scores[1:60, 1]))
+  expect_lt(abs(mean(Scores[61, ]) - AR$AC[1] * Last), 4 * AR$SD[1] / sqrt(400))
+  expect_equal(stats::sd(Scores[61, ]), AR$SD[1] * sqrt(1 - AR$AC[1]^2), tolerance = 0.15)
+})
+
+test_that("a constant Shift is kept with CompShift = 'constant' or fewer than 10 years", {
+  dc    <- .DriftComps(60)
+  Const <- .FitDrift(dc, 'constant')
+  expect_null(Const@Misc$ShiftAR)
+  expect_true(all(apply(Const@Shift[1, , ], 2, \(x) length(unique(x)) == 1)))
+
+  expect_equal(SimControl()$CompShift, 'AR1')
+  expect_error(SimControl(CompShift = 'linear'), 'should be one of')
+
+  Short <- .FitDrift(.DriftComps(9))
+  expect_null(Short@Misc$ShiftAR)
+  expect_true(all(apply(Short@Shift[1, , ], 2, \(x) length(unique(x)) == 1)))
+})
+
+test_that("a user Shift replaces the time-varying Shift in projection years", {
+  co <- new('compobs')
+  co@Shift <- 0.1
+  co@Misc$UserSupplied <- 'Shift'
+  Fit <- .FitDrift(.DriftComps(60), CompObs = co)
+  PY  <- as.character(2040 + 1:20)
+  expect_true(all(Fit@Shift[1, PY, ] == 0.1))
+  expect_true(all(is.na(Fit@Misc$ShiftAR$Scores[1, PY])))
+  expect_false(all(Fit@Shift[1, '1981', ] == Fit@Shift[1, '2000', ]))
+})
+
+test_that("time-varying Shift draws are keyed: reproducible and the same for any number of simulations", {
+  One <- .FitDrift(.DriftComps(60))
+  expect_identical(One@Shift, .FitDrift(.DriftComps(60))@Shift)
+  Two <- .FitDrift(.DriftComps(60, nSim = 2))
+  expect_equal(Two@Shift[1, , ], One@Shift[1, , ])
+  expect_false(identical(.FitDrift(.DriftComps(60), Key = 'other')@Shift, One@Shift))
+})
+
+test_that("the time-varying Shift terms of a joint sample are split to each element's bins", {
+  AR <- list(Constant = matrix(1:6, 1), Loading = matrix(7:12, 1), Center = matrix(13:18, 1),
+             Weight = matrix(1, 1, 6),
+             Scores = matrix(1:3, 1), AC = 0.5, SD = matrix(1, 1))
+  Split <- .SplitShiftAR(AR, c(FALSE, FALSE, TRUE, TRUE, TRUE, FALSE))
+  expect_equal(Split$Loading, matrix(9:11, 1))
+  expect_equal(Split$Constant, matrix(3:5, 1))
+  expect_equal(Split$Scores, AR$Scores)
+  expect_null(.SplitShiftAR(NULL, TRUE))
 })
 
 test_that("a conditioned ESS is not multiplied by Theta; a user ESS keeps it in projection years", {

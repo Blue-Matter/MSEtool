@@ -42,7 +42,7 @@
 #'   lognormal AR(1) process with these values.
 #'
 #' **Compositions**. Projected compositions are sampled around the expected
-#' proportions \eqn{e_{t,b} \propto \hat{p}_{t,b} \exp(\mathrm{Shift}_b)},
+#' proportions \eqn{e_{t,b} \propto \hat{p}_{t,b} \exp(\mathrm{Shift}_{t,b})},
 #' where \eqn{\hat{p}_{t,b}} is the operating model proportion in bin \eqn{b}
 #' (see [CompObs()]). For each year with observations, the effective sample
 #' size is \eqn{\hat{N}_t = \sum_b e_{t,b}(1-e_{t,b}) / \sum_b (p_{t,b} -
@@ -50,6 +50,16 @@
 #' observed proportions, capped at the number of fish sampled.
 #' - `SampleSize`: number of fish sampled.
 #' - `ESS`: effective sample size.
+#' - `Shift AC` (time-varying `Shift` only; see [CompObs()]): lag-1
+#'   autocorrelation of the scores of the yearly deviations on the `Shift`
+#'   loading. `Value` is the AR(1) coefficient used for projection years,
+#'   `Hist` the autocorrelation of the historical scores, and `Proj` that of
+#'   the scores of the generated compositions on the same loading.
+#' - `Shift AC noise 95%`: 95th percentile of the autocorrelation of the
+#'   first principal component scores of compositions resampled with no time
+#'   variation (around the constant `Shift` with each year's
+#'   \eqn{\hat{N}_t}; 100 replicates for up to 10 simulations). A `Hist`
+#'   value above it indicates persistent deviations.
 #'
 #' `Shift` is shown by [PlotConditioning()].
 #'
@@ -458,6 +468,14 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
   unlist(purrr::imap(Counts, \(x, el) paste(el, colnames(x))), use.names = FALSE)
 }
 
+# element (stock) and data class of each bin
+.CondCompBinInfo <- function(OM, s, Counts) {
+  purrr::imap_dfr(Counts, \(x, el) {
+    Classes <- .CompClasses(.CondData(OM, s, el), s$Fleet) %||% colnames(x)
+    data.frame(Element = el, Class = format(Classes[seq_len(ncol(x))], trim = TRUE))
+  })
+}
+
 # proportions of each row; years with no fish are NA
 .CondCompProp <- function(Counts) {
   Totals <- rowSums(Counts, na.rm = TRUE)
@@ -524,10 +542,56 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
   Exp   <- .CondCompExpected(Pred, .CondCompShift(OM, s, Years))
   NHat  <- .CondCompNHatSims(Obs, Exp, Op$Totals[Valid])
   dimnames(NHat) <- list(Sim = seq_len(nrow(NHat)), Year = Years)
-  ProjShift <- .CondCompShift(OM, s, Years(Hist, 'P')[1])
-  list(Years = Years, Bins = Bins, Obs = Obs, Pred = Pred, Exp = Exp, NHat = NHat,
+  ShiftAR <- .CondShiftAR(OM, s)
+  list(Years = Years, Bins = Bins, BinInfo = .CondCompBinInfo(OM, s, Counts),
+       Obs = Obs, Pred = Pred, Exp = Exp, NHat = NHat,
        SampleSize = Op$Totals[Valid], O = .CondObs(OM, s, els[1]),
-       ProjShift = matrix(ProjShift[, 1, ], dim(ProjShift)[1]))
+       ShiftAR = ShiftAR)
+}
+
+# AR(1) terms of a time-varying Shift with the bins of all elements of the sample; NULL for a constant Shift
+.CondShiftAR <- function(OM, s) {
+  AR <- lapply(.CondElements(s), \(el) .CondObs(OM, s, el)@Misc$ShiftAR)
+  if (any(vapply(AR, is.null, logical(1)))) return(NULL)
+  Out <- AR[[1]]
+  for (nm in c('Constant', 'Loading', 'Center', 'Weight'))
+    Out[[nm]] <- do.call(cbind, lapply(AR, `[[`, nm))
+  Out
+}
+
+# score of each year's log deviation from the constant-Shift expectation on the Shift loading
+.CondShiftScore <- function(Obs, Pred, Totals, ShiftAR, x) {
+  x   <- min(x, nrow(ShiftAR$Loading))
+  Exp <- t(.CompExpected(t(Pred), ShiftAR$Constant[x, ]))
+  Bins <- ShiftAR$Loading[x, ] != 0
+  Dev <- .CompShiftDev(Obs, Exp, Totals, Bins)
+  Dev[!is.finite(Dev)] <- 0
+  w <- ShiftAR$Weight[x, Bins]
+  as.numeric(sweep(Dev, 2, ShiftAR$Center[x, Bins]) %*% (ShiftAR$Loading[x, Bins] * w^2))
+}
+
+.CondLagAC <- function(x, nSeasons = 1)
+  suppressWarnings(CalcResidualStats(matrix(x, 1), nSeasons)$AC)
+
+# 95th percentile of the lag-1 AC of the first principal component score of compositions sampled
+# with no time variation: around the constant-Shift expectation with each year's N-hat
+.CondShiftNoiseAC <- function(H, Sims, nRep = 100) {
+  .SimDraws(\(i, n) {
+    x  <- Sims[i]
+    Ok <- which(stats::complete.cases(matrix(H$Pred[x, , ], length(H$Years))))
+    if (length(Ok) < 10) return(rep(NA_real_, n))
+    Pred <- matrix(H$Pred[x, Ok, ], length(Ok))
+    Exp  <- t(.CompExpected(t(Pred), H$ShiftAR$Constant[min(x, nrow(H$ShiftAR$Constant)), ]))
+    N    <- pmax(round(.CondNHat(H$Obs[Ok, , drop = FALSE], Exp, H$SampleSize[Ok])), 2)
+    N[!is.finite(N)] <- 2
+    vapply(seq_len(n), \(r) {
+      Sim <- t(vapply(seq_along(Ok), \(t) as.numeric(stats::rmultinom(1, N[t], Exp[t, ])) / N[t],
+                      numeric(ncol(Exp))))
+      PC <- .CompShiftPC(Sim, Exp, N)
+      if (is.null(PC)) NA_real_ else .CondLagAC(PC$Scores)
+    }, numeric(1))
+  }, length(Sims), nRep, Key = 'CondShiftNoise', Sims = Sims) |>
+    apply(1, stats::quantile, probs = 0.95, na.rm = TRUE)
 }
 
 # realised effective sample size of the projected compositions of every MP
@@ -538,6 +602,7 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
   PPD       <- .DropPaddedPPDYears(MSE@PPD)
   nSim      <- nSim(MSE)
   Shift     <- .CondCompShift(OM, s, ProjYears)
+  ShiftAR   <- .CondShiftAR(OM, s)
 
   Res <- purrr::imap(ProjObjects, \(P, mp) {
     Rows <- list()
@@ -558,7 +623,9 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
       Rows[[length(Rows) + 1]] <- data.frame(
         Sim = x, Year = ProjYears[Valid], MP = mp,
         NHat = .CondNHat(Obs, matrix(Exp[1, , ], length(Valid)), Op$Totals[Valid]),
-        SampleSize = Op$Totals[Valid])
+        SampleSize = Op$Totals[Valid],
+        Score = if (is.null(ShiftAR)) NA_real_ else
+          .CondShiftScore(Obs, matrix(Pred[1, , ], length(Valid)), Op$Totals[Valid], ShiftAR, x))
       SumObs  <- SumObs + colSums(Obs)
       SumPred <- SumPred + colSums(matrix(Pred[1, , ], length(Valid)))
       SumExp  <- SumExp + colSums(matrix(Exp[1, , ], length(Valid)))
@@ -590,17 +657,27 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
   ProjSS  <- rowMeans(.ArraySubsetYear(O@SampleSize, ProjYears), na.rm = TRUE)
   ProjESS <- rowMeans(.ArraySubsetYear(O@ESS, ProjYears), na.rm = TRUE)
 
+  AR <- H$ShiftAR
   HistRows <- c(.SummarizeParam(mean(H$SampleSize)), .SummarizeParam(rowMeans(H$NHat, na.rm = TRUE)))
   ProjRows <- c(NA_character_, NA_character_)
+  HistAC <- ProjAC <- NA_character_
+  if (!is.null(AR)) {
+    HistYears <- as.character(Years(Hist, 'H'))
+    HistAC <- .SummarizeParam(apply(AR$Scores[, HistYears, drop = FALSE], 1, .CondLagAC,
+                                    nSeasons = Seasons(Hist)))
+  }
   if (!is.null(Cond$MSE)) {
     Pr <- .CondCompProj(Cond$MSE, s, .CondProjObjects(Cond$MSE))
     if (!is.null(Pr)) {
       ByRun <- split(Pr$NHat, interaction(Pr$NHat$Sim, Pr$NHat$MP, drop = TRUE))
       ProjRows <- c(.SummarizeParam(vapply(ByRun, \(g) mean(g$SampleSize), numeric(1))),
                     .SummarizeParam(vapply(ByRun, \(g) mean(g$NHat, na.rm = TRUE), numeric(1))))
+      if (!is.null(AR))
+        ProjAC <- .SummarizeParam(vapply(ByRun, \(g) .CondLagAC(g$Score[order(g$Year)]),
+                                         numeric(1)))
     }
   }
-  data.frame(
+  Out <- data.frame(
     Years = .CondYearsLabel(H$Years),
     Statistic = c('SampleSize', 'ESS'),
     Value  = c(.SummarizeParam(ProjSS), .SummarizeParam(ProjESS)),
@@ -608,4 +685,14 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
     Hist = HistRows, Proj = ProjRows,
     stringsAsFactors = FALSE
   )
+  if (is.null(AR)) return(Out)
+  Noise <- .CondShiftNoiseAC(H, which(!is.na(AR$AC))[seq_len(min(sum(!is.na(AR$AC)), 10))])
+  rbind(Out, data.frame(
+    Years = .CondYearsLabel(H$Years),
+    Statistic = c('Shift AC', 'Shift AC noise 95%'),
+    Value  = c(.SummarizeParam(AR$AC[!is.na(AR$AC)]), .SummarizeParam(Noise)),
+    Source = c(if (.UserSupplied(O, 'Shift')) 'user' else 'conditioned', 'bootstrap'),
+    Hist = c(HistAC, NA_character_), Proj = c(ProjAC, NA_character_),
+    stringsAsFactors = FALSE
+  ))
 }

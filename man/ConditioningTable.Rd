@@ -64,7 +64,7 @@ lognormal AR(1) process with these values.
 }
 
 \strong{Compositions}. Projected compositions are sampled around the expected
-proportions \eqn{e_{t,b} \propto \hat{p}_{t,b} \exp(\mathrm{Shift}_b)},
+proportions \eqn{e_{t,b} \propto \hat{p}_{t,b} \exp(\mathrm{Shift}_{t,b})},
 where \eqn{\hat{p}_{t,b}} is the operating model proportion in bin \eqn{b}
 (see \code{\link[=CompObs]{CompObs()}}). For each year with observations, the effective sample
 size is \eqn{\hat{N}_t = \sum_b e_{t,b}(1-e_{t,b}) / \sum_b (p_{t,b} -
@@ -73,6 +73,16 @@ observed proportions, capped at the number of fish sampled.
 \itemize{
 \item \code{SampleSize}: number of fish sampled.
 \item \code{ESS}: effective sample size.
+\item \verb{Shift AC} (time-varying \code{Shift} only; see \code{\link[=CompObs]{CompObs()}}): lag-1
+autocorrelation of the scores of the yearly deviations on the \code{Shift}
+loading. \code{Value} is the AR(1) coefficient used for projection years,
+\code{Hist} the autocorrelation of the historical scores, and \code{Proj} that of
+the scores of the generated compositions on the same loading.
+\item \verb{Shift AC noise 95\%}: 95th percentile of the autocorrelation of the
+first principal component scores of compositions resampled with no time
+variation (around the constant \code{Shift} with each year's
+\eqn{\hat{N}_t}; 100 replicates for up to 10 simulations). A \code{Hist}
+value above it indicates persistent deviations.
 }
 
 \code{Shift} is shown by \code{\link[=PlotConditioning]{PlotConditioning()}}.

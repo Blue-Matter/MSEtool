@@ -13,7 +13,8 @@
   i,
   type = c("LandingsAtAge", "DiscardsAtAge", "LandingsAtSize", "DiscardsAtSize",
     "SurveyAtAge", "SurveyAtSize"),
-  RecentYears = 10
+  RecentYears = 10,
+  ShiftMode = c("AR1", "constant")
 )
 }
 \arguments{
@@ -37,6 +38,8 @@ data.}
 \item{RecentYears}{Number of most recent calendar years with observed data
 used to estimate \code{Shift} and the projection \code{ESS}
 (\code{SimControl(CompRecentYears)}); all time steps of those years are used.}
+
+\item{ShiftMode}{\code{"AR1"} or \code{"constant"} (\code{SimControl(CompShift)}).}
 }
 \value{
 \code{Hist} with \code{SampleSize}, \code{Shift}, \code{ESS} and \code{Theta} populated in the
@@ -69,7 +72,7 @@ within each simulation and year.
 
 \subsection{Shift and ESS}{
 
-Per simulation, \code{Shift} is constant over years:
+Per simulation, the constant part of \code{Shift} is
 \eqn{\mathrm{Shift}_b = \log(\sum_t w_t o_{t,b} / \sum_t w_t \hat{p}_{t,b})}
 over the last \code{RecentYears} years with observed data, where \eqn{o} are the
 observed proportions and \eqn{w_t} the effective sample size of year
@@ -81,12 +84,36 @@ sample size, where \eqn{e} is the prediction tilted by \code{Shift}
 estimated with equal weights, then once more with the resulting effective
 sample sizes.
 
+With \code{ShiftMode = "AR1"} and at least 10 years with observed data, the
+yearly deviations
+\eqn{\delta_{t,b} = \log((o_{t,b} + \epsilon_t) / (e_{t,b} + \epsilon_t))},
+\eqn{\epsilon_t = 0.5 / n_t}, over bins with mean \eqn{e} above 0.005 and
+mean \eqn{o} above 0.002, each weighted by \eqn{\sqrt{\bar{e}_b}}, are
+summarised by their first principal component: loading \eqn{\mathbf{v}}
+(on the log scale) and scores \eqn{s_t}. The constant part is then
+estimated again as above with the prediction tilted by each year's
+\eqn{\exp(s_t \mathbf{v})}. Historical years of \code{Shift} hold
+\eqn{\mathrm{Shift}_b + s_t v_b}, and the effective sample sizes and ratio
+\eqn{r} are estimated around these year-specific expected proportions. The
+scores are centred on their mean over the last \code{RecentYears} years, and
+that mean is added to the constant part. Projected scores continue from the
+last historical score as an AR(1) process around 0 with \eqn{\rho}, the
+lag-1 autocorrelation of the scores
+standardised by their standard deviation in each season (see
+\code{\link[=CalcResidualStats]{CalcResidualStats()}}), bounded to \verb{[0, 0.95]}, and are bounded to the
+range of the historical scores. The draws are keyed to the OM seed and the
+series. Diagnostics are kept in \code{Misc$ShiftAR} (\code{Constant}, \code{Loading},
+\code{Center}, \code{Weight}, \code{Scores}, \code{AC}, \code{SD}). Years and simulations without a fit keep
+the constant \code{Shift}.
+
 \code{SampleSize} in projection years is the sample size of the last year with
 observed data. \code{ESS} in projection years is \code{SampleSize} times the ratio
 \eqn{r = \sum_t \sum_b e_{t,b} (1 - e_{t,b}) / n_t \, / \sum_t \sum_b (o_{t,b} - e_{t,b})^2}
 over the last \code{RecentYears} years with observed data (\eqn{n_t} the sample
-size), capped at 1. User-supplied \code{SampleSize}, \code{ESS},
-or \code{Shift} replace these values in projection years.
+size), capped at 1. A user-supplied \code{SampleSize} or \code{ESS} replaces these
+values in projection years. A user-supplied \code{Shift} replaces the estimated
+\code{Shift}, both its constant and time-varying parts, in all projection years,
+and the projected scores in \code{Misc$ShiftAR} are then \code{NA}.
 
 \code{Theta} is set to 1 in every year where \code{ESS} is estimated, i.e. all
 historical years and, unless \code{ESS} is user-supplied, all projection years.

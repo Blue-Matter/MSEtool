@@ -38,22 +38,19 @@
 #' the `CV` and `AC` of each (the projection values are the median across
 #' simulations).
 #'
-#' **Compositions.** Four panels show the historical period:
-#' - *Mean composition*: observed, predicted and expected (predicted
-#'   multiplied by `exp(Shift)`) proportions averaged over the conditioned
-#'   years.
-#' - *Effective sample size*: \eqn{\hat{N}_t} of each year (see
-#'   [ConditioningTable()]), the number of fish sampled, and the `ESS` used in
-#'   projection years.
+#' **Compositions.** Two panels show the historical period, with the classes
+#' of the data and one facet per stock when the composition covers more than
+#' one:
+#' - *Mean composition*: the observed proportions, the operating model
+#'   proportions, and the operating model proportions multiplied by
+#'   `exp(Shift)`, averaged over the conditioned years. Projected compositions
+#'   are sampled around the operating model proportions multiplied by
+#'   `exp(Shift)`.
 #' - *Log residuals*: \eqn{\log(p_{t,b}/\hat{p}_{t,b})} of observed to
-#'   predicted proportions by year and bin.
-#' - *Shift used in projections*: the `Shift` applied to the predicted
-#'   composition of projection years.
+#'   operating model proportions by year and class.
 #'
-#' With an [mse-class] object, the effective sample size panel adds the
-#' \eqn{\hat{N}_t} of the projected compositions, calculated in the same way,
-#' and a further panel compares the mean projected composition with the
-#' predicted and expected compositions.
+#' With an [mse-class] object, a further panel compares the mean generated
+#' composition with the operating model proportions with and without `Shift`.
 #'
 #' @return A `patchwork` object for a single data series, otherwise a named
 #'   list of them. `NULL` invisibly if no data series were conditioned.
@@ -228,116 +225,92 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
 
 # ---- compositions ----
 
-.CondBinScale <- function(Bins, n = 6) {
-  Breaks <- Bins[unique(round(seq(1, length(Bins), length.out = min(n, length(Bins)))))]
-  list(ggplot2::scale_x_discrete(breaks = Breaks),
-       ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 30, hjust = 1)))
+.CondCompLabels <- c(Observed = 'Observed', Predicted = 'Operating model', Expected = 'Operating model x exp(Shift)')
+
+.CondBinScale <- function(Classes, n = 6) {
+  Lev <- unique(Classes)
+  Breaks <- Lev[unique(round(seq(1, length(Lev), length.out = min(n, length(Lev)))))]
+  ggplot2::scale_x_discrete(breaks = Breaks)
 }
 
 .CondBinLabel <- function(type) if (.CompIsAge(type)) 'Age' else 'Size class'
 
-.CondMeanCompDF <- function(Bins, ...) {
-  Series <- list(...)
-  data.frame(Bin = factor(rep(Bins, length(Series)), Bins),
-             Value = unlist(Series, use.names = FALSE),
-             Series = factor(rep(names(Series), each = length(Bins)), names(Series)))
+# one facet per stock when the composition covers more than one
+.CondStockFacet <- function(BinInfo) {
+  if (length(unique(BinInfo$Element)) < 2) return(NULL)
+  ggplot2::facet_wrap(ggplot2::vars(.data$Element), scales = 'free_x')
 }
 
-.CondMeanCompPlot <- function(df, BinLab, Bins, title, subtitle, Colours) {
-  ggplot2::ggplot(df, ggplot2::aes(x = .data$Bin, y = .data$Value, colour = .data$Series,
+.CondClassFactor <- function(BinInfo) factor(BinInfo$Class, unique(BinInfo$Class))
+
+.CondMeanCompDF <- function(BinInfo, Series, Labels) {
+  data.frame(Element = rep(BinInfo$Element, length(Series)),
+             Class = rep(.CondClassFactor(BinInfo), length(Series)),
+             Value = unlist(Series, use.names = FALSE),
+             Series = factor(rep(Labels, each = nrow(BinInfo)), Labels))
+}
+
+.CondMeanCompPlot <- function(df, BinLab, BinInfo, title, subtitle, Colours) {
+  ggplot2::ggplot(df, ggplot2::aes(x = .data$Class, y = .data$Value, colour = .data$Series,
                                    group = .data$Series)) +
     ggplot2::geom_line(na.rm = TRUE) +
     ggplot2::geom_point(size = 1, na.rm = TRUE) +
     ggplot2::scale_colour_manual(NULL, values = Colours) +
-    .CondBinScale(Bins) +
+    .CondBinScale(BinInfo$Class) +
+    .CondStockFacet(BinInfo) +
     ggplot2::labs(x = BinLab, y = 'Proportion', title = title, subtitle = subtitle) +
-    .CondTheme()
+    .CondTheme() +
+    ggplot2::guides(colour = ggplot2::guide_legend(nrow = 2))
 }
 
 .PlotCondComp <- function(Cond, s, Sim, ProjObjects) {
   Hist <- Cond$Hist
   H    <- .CondCompHist(Hist, s)
   x    <- min(Sim, dim(H$Pred)[1])
-  Bins <- H$Bins
+  BinInfo <- H$BinInfo
   BinLab <- .CondBinLabel(s$Type)
-  LastHist <- max(Years(Hist, 'H'))
-  Colours <- c(Observed = 'black', Predicted = 'steelblue', Expected = 'purple')
+  Colours <- stats::setNames(c('black', 'steelblue', 'darkorange'), .CondCompLabels)
 
   PredX <- matrix(H$Pred[x, , ], length(H$Years))
   ExpX  <- matrix(H$Exp[x, , ], length(H$Years))
   # years with zero operating model catch have no prediction
   Ok <- stats::complete.cases(PredX)
-  pA <- .CondMeanCompDF(Bins, Observed = colMeans(H$Obs[Ok, , drop = FALSE]),
-                        Predicted = colMeans(PredX[Ok, , drop = FALSE]),
-                        Expected = colMeans(ExpX[Ok, , drop = FALSE])) |>
-    .CondMeanCompPlot(BinLab, Bins, 'Mean composition',
-                      sprintf('Conditioned years %s; expected = predicted x exp(Shift)', .CondYearsLabel(H$Years[Ok])),
-                      Colours)
-
-  ESSAll <- H$O@ESS[min(x, nrow(H$O@ESS)), ]
-  ESS <- data.frame(Year = as.numeric(names(ESSAll)), ESS = as.numeric(ESSAll))
-  NH  <- data.frame(Year = H$Years, NHat = H$NHat[x, ], SampleSize = H$SampleSize)
-  ProjESS <- mean(ESS$ESS[ESS$Year > LastHist])
-  pB <- ggplot2::ggplot(mapping = ggplot2::aes(x = .data$Year)) +
-    ggplot2::geom_line(data = NH, ggplot2::aes(y = .data$SampleSize, linetype = 'Sample size'), colour = 'grey40',
-                       na.rm = TRUE) +
-    ggplot2::geom_point(data = NH, ggplot2::aes(y = .data$NHat, colour = 'Historical'), na.rm = TRUE) +
-    ggplot2::scale_linetype_manual(NULL, values = c(`Sample size` = 2, `Projection ESS` = 1)) +
-    ggplot2::scale_colour_manual(NULL, values = c(Historical = 'black', Projection = 'darkorange')) +
-    ggplot2::expand_limits(y = 0) +
-    ggplot2::labs(y = 'Effective sample size', title = 'Effective sample size',
-                  subtitle = sprintf('Mean N-hat = %s; projection ESS = %s',
-                                     format(signif(mean(H$NHat[x, ], na.rm = TRUE), 3)),
-                                     format(signif(ProjESS, 3)))) +
-    .CondTheme()
+  pA <- list(colMeans(H$Obs[Ok, , drop = FALSE]), colMeans(PredX[Ok, , drop = FALSE]),
+             colMeans(ExpX[Ok, , drop = FALSE])) |>
+    .CondMeanCompDF(BinInfo = BinInfo, Labels = .CondCompLabels) |>
+    .CondMeanCompPlot(BinLab, BinInfo, 'Mean composition',
+                      sprintf('Mean over the conditioned years %s', .CondYearsLabel(H$Years[Ok])), Colours)
 
   Resid <- log(pmax(H$Obs, 1e-8) / pmax(PredX, 1e-8))
   Resid[H$Obs == 0] <- NA
-  Re <- data.frame(Year = rep(H$Years, length(Bins)), Bin = factor(rep(Bins, each = length(H$Years)), Bins),
-                   Residual = as.numeric(Resid))
+  nY <- length(H$Years)
+  Re <- data.frame(Year = rep(H$Years, nrow(BinInfo)), Element = rep(BinInfo$Element, each = nY),
+                   Class = rep(.CondClassFactor(BinInfo), each = nY), Residual = as.numeric(Resid))
   Lim <- max(stats::quantile(abs(Re$Residual), 0.95, na.rm = TRUE), 0.1)
-  pC <- ggplot2::ggplot(Re, ggplot2::aes(x = .data$Bin, y = .data$Year,
+  pC <- ggplot2::ggplot(Re, ggplot2::aes(x = .data$Class, y = .data$Year,
                                          fill = pmax(pmin(.data$Residual, Lim), -Lim))) +
     ggplot2::geom_tile() +
     ggplot2::scale_fill_gradient2('Residual', low = 'firebrick', mid = 'white', high = 'steelblue',
                                   limits = c(-Lim, Lim), na.value = 'grey85') +
-    .CondBinScale(Bins) +
-    ggplot2::labs(x = BinLab, title = 'Log residuals', subtitle = 'log(observed / predicted proportion); grey: none observed') +
+    .CondBinScale(BinInfo$Class) +
+    .CondStockFacet(BinInfo) +
+    ggplot2::labs(x = BinLab, title = 'Log residuals',
+                  subtitle = 'log(observed / operating model proportion). Grey: none observed.') +
     .CondTheme() + ggplot2::theme(legend.position = 'right')
 
-  PS <- data.frame(Bin = factor(Bins, Bins), Shift = H$ProjShift[min(x, nrow(H$ProjShift)), ])
-  pD <- ggplot2::ggplot(PS, ggplot2::aes(x = .data$Bin, y = .data$Shift)) +
-    ggplot2::geom_col(ggplot2::aes(fill = .data$Shift > 0), show.legend = FALSE) +
-    ggplot2::geom_hline(yintercept = 0) +
-    ggplot2::scale_fill_manual(values = c(`TRUE` = 'steelblue', `FALSE` = 'firebrick')) +
-    .CondBinScale(Bins) +
-    ggplot2::labs(x = BinLab, y = 'Shift', title = 'Shift used in projections',
-                  subtitle = 'Expected composition = predicted x exp(Shift)') +
-    .CondTheme()
-
-  Panels <- list(pA, pB, pC, pD)
+  Panels <- list(pA, pC)
   if (!is.null(ProjObjects)) {
     Pr <- .CondCompProj(Cond$MSE, s, ProjObjects)
     if (!is.null(Pr)) {
       mp <- names(ProjObjects)
-      PN <- Pr$NHat[Pr$NHat$Sim == Sim, ]
-      Panels[[2]] <- pB +
-        ggplot2::geom_line(data = ESS[ESS$Year > LastHist, ], ggplot2::aes(y = .data$ESS, linetype = 'Projection ESS'),
-                           colour = 'darkorange', na.rm = TRUE) +
-        ggplot2::geom_line(data = PN, ggplot2::aes(y = .data$SampleSize, linetype = 'Sample size'), colour = 'grey40',
-                           na.rm = TRUE) +
-        ggplot2::geom_point(data = PN, ggplot2::aes(y = .data$NHat, colour = 'Projection'), na.rm = TRUE) +
-        ggplot2::geom_vline(xintercept = LastHist + 0.5, linetype = 3) +
-        ggplot2::labs(subtitle = sprintf('Mean N-hat: historical %s, projection %s; projection ESS = %s',
-                                         format(signif(mean(H$NHat[x, ], na.rm = TRUE), 3)),
-                                         format(signif(mean(Pr$NHat$NHat, na.rm = TRUE), 3)),
-                                         format(signif(ProjESS, 3))))
       PM <- Pr$Mean
-      pE <- .CondMeanCompDF(Bins[PM$Bin], Observed = PM$Observed, Predicted = PM$Predicted,
-                            Expected = PM$Expected) |>
-        .CondMeanCompPlot(BinLab, Bins[PM$Bin], sprintf('Mean projected composition (%s)', mp),
+      PI <- BinInfo[PM$Bin, ]
+      ProjLabels <- c('Generated data', .CondCompLabels[2:3])
+      pE <- list(PM$Observed, PM$Predicted, PM$Expected) |>
+        .CondMeanCompDF(BinInfo = PI, Labels = ProjLabels) |>
+        .CondMeanCompPlot(BinLab, PI, sprintf('Mean projected composition (%s)', mp),
                           'Mean over simulations and projection years',
-                          c(Observed = 'darkorange', Predicted = 'steelblue', Expected = 'purple'))
+                          stats::setNames(c('grey40', 'steelblue', 'darkorange'), ProjLabels))
       Panels <- c(Panels, list(pE))
     }
   }

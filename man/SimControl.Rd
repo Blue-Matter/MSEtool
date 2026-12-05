@@ -20,6 +20,7 @@ SimControl(
   CalcCatchAtSizeCpp = TRUE,
   DataCV = 0.2,
   CompRecentYears = 10,
+  CompShift = c("AR1", "constant"),
   ...
 )
 }
@@ -93,6 +94,13 @@ calendar years with composition data (all their time steps) used to condition th
 model on real data (see \code{\link[=CompObs]{CompObs()}}): the composition \code{Shift} and the
 ratio of \code{ESS} to \code{SampleSize} for projection years are estimated from
 these years. Default \code{10}.}
+
+\item{CompShift}{Character. How the composition \code{Shift} varies over years
+when conditioned on real data (see \code{\link[=CompObs]{CompObs()}}). \code{"AR1"} (default): the
+yearly deviations of the observed from the operating model compositions
+are summarised by their first principal component, whose score follows
+an AR(1) process into the projection years. \code{"constant"}: one \code{Shift}
+per simulation in all years.}
 
 \item{...}{Additional named arguments. Any unrecognised names trigger a
 warning.}

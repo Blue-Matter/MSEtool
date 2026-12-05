@@ -90,9 +90,10 @@ simulations and years.
 with change-point years: expanded to \verb{[nSim x nYear x nBin]} by
 \code{\link[=PopulateCompObs]{PopulateCompObs()}}.
 \item Full \verb{[nSim x nYear x nBin]} array.
-When conditioning on real data, \code{Shift} is estimated from the
-observed and OM-predicted compositions of recent historical years (see
-Details); a \code{Shift} supplied here is used for projection years.
+When conditioning on real data, \code{Shift} is estimated from the observed
+and OM-predicted compositions (see Details). A \code{Shift} supplied here
+replaces the estimated \code{Shift} in all projection years. Historical years
+always use the estimated \code{Shift}.
 }}
 
 \item{MaxGap}{\code{numeric(1)} or \code{NULL}. Largest number of calendar years
@@ -169,15 +170,33 @@ historical years specified in \code{Years}, and sets:
 \item \code{SampleSize}: the observed sample size in historical years. Projection
 years use a \code{SampleSize} supplied by the user before conditioning, or
 else the sample size of the last observed year.
-\item \code{Shift}: one value per simulation and bin for all years, the log ratio
-of the observed to the OM-predicted proportions summed over the most
-recent years with observed data (\code{SimControl(CompRecentYears)}, default
-\code{10}), each year weighted by its effective sample size. Projection years
-use a \code{Shift} supplied by the user instead.
+\item \code{Shift}: the sum of two parts, estimated for each simulation.
+\itemize{
+\item Constant part: for each bin, the log ratio of the observed to the
+OM-predicted proportions summed over the most recent years with
+observed data (\code{SimControl(CompRecentYears)}, default \code{10}), each year
+weighted by its effective sample size.
+\item Time-varying part: \eqn{s_t \mathbf{v}}, where \eqn{\mathbf{v}} is the
+first principal component of the yearly log deviations of the observed
+from the expected proportions, and \eqn{s_t} is its score in year
+\eqn{t}, centred on its mean over the same recent years. In projection
+years, \eqn{s_t} follows an AR(1) process that starts from the last
+historical score and reverts to 0, with the lag-1 autocorrelation of
+the historical scores (bounded to \verb{[0, 0.95]}) and their standard
+deviation in each season. Projected scores stay within the range of the
+historical scores. This part is estimated only with
+\code{SimControl(CompShift = "AR1")} (default) and at least 10 years of
+observed data, and is otherwise 0.
+}
+
+The \code{Shift} slot holds the sum for each year. When there is a
+time-varying part, both parts are also kept in \code{Misc$ShiftAR}. A \code{Shift}
+supplied by the user replaces the estimated \code{Shift}, both parts, in all
+projection years.
 \item \code{ESS}: estimated in each historical year as
 \eqn{\sum_b w_b (1 - w_b) / \sum_b (o_b - w_b)^2}, where \eqn{o} are the
 observed and \eqn{\mathbf{w}} the expected proportions (OM-predicted and
-tilted by \code{Shift}), capped at the observed sample size. Projection years
+tilted by the year's \code{Shift}), capped at the observed sample size. Projection years
 use an \code{ESS} supplied by the user, or else the projection \code{SampleSize}
 times the ratio of effective to observed sample size estimated jointly
 over the same recent years.
