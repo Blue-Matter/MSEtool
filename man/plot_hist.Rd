@@ -21,7 +21,7 @@
 \usage{
 PlotNumber(
   object,
-  byStock = FALSE,
+  byStock = NULL,
   probs = c(0.05, 0.95),
   nsim = 0,
   Years = NULL,
@@ -35,7 +35,7 @@ PlotNumber(
 
 PlotRecruits(
   object,
-  byStock = FALSE,
+  byStock = NULL,
   probs = c(0.05, 0.95),
   nsim = 0,
   Years = NULL,
@@ -49,7 +49,7 @@ PlotRecruits(
 
 PlotBiomass(
   object,
-  byStock = FALSE,
+  byStock = NULL,
   probs = c(0.05, 0.95),
   nsim = 0,
   Years = NULL,
@@ -65,7 +65,7 @@ PlotBiomass(
 
 PlotSBiomass(
   object,
-  byStock = FALSE,
+  byStock = NULL,
   byFemale = TRUE,
   probs = c(0.05, 0.95),
   nsim = 0,
@@ -82,7 +82,7 @@ PlotSBiomass(
 
 PlotSProduction(
   object,
-  byStock = FALSE,
+  byStock = NULL,
   byFemale = TRUE,
   probs = c(0.05, 0.95),
   nsim = 0,
@@ -115,7 +115,7 @@ PlotF(
 
 PlotVBiomass(
   object,
-  byStock = FALSE,
+  byStock = NULL,
   byFleet = NULL,
   probs = c(0.05, 0.95),
   nsim = 0,
@@ -131,7 +131,7 @@ PlotVBiomass(
 
 PlotLandings(
   object,
-  byStock = FALSE,
+  byStock = NULL,
   byFleet = NULL,
   probs = c(0.05, 0.95),
   nsim = 0,
@@ -147,7 +147,7 @@ PlotLandings(
 
 PlotDiscards(
   object,
-  byStock = FALSE,
+  byStock = NULL,
   byFleet = NULL,
   probs = c(0.05, 0.95),
   nsim = 0,
@@ -163,7 +163,7 @@ PlotDiscards(
 
 PlotInteractions(
   object,
-  byStock = FALSE,
+  byStock = NULL,
   byFleet = NULL,
   probs = c(0.05, 0.95),
   nsim = 0,
@@ -177,7 +177,7 @@ PlotInteractions(
 
 PlotRemovals(
   object,
-  byStock = FALSE,
+  byStock = NULL,
   byFleet = NULL,
   probs = c(0.05, 0.95),
   nsim = 0,
@@ -193,7 +193,7 @@ PlotRemovals(
 
 PlotCatch(
   object,
-  byStock = FALSE,
+  byStock = NULL,
   byFleet = NULL,
   probs = c(0.05, 0.95),
   nsim = 0,
@@ -209,7 +209,7 @@ PlotCatch(
 
 PlotDynamics(
   object,
-  byStock = FALSE,
+  byStock = NULL,
   byFleet = FALSE,
   byFemale = TRUE,
   byMP = FALSE,
@@ -236,14 +236,16 @@ described in \link{plot_data}; other arguments (\code{probs}, \code{nsim}, \code
 \code{free_y}, \code{IncHist}, \code{byMP}) have no effect in that case. For \code{PlotRemovals()}, the \code{data}-class series is
 \code{Landings + Discards} summed together.}
 
-\item{byStock}{One of \code{FALSE} (default), \code{TRUE}, or \code{'sum'}. \code{FALSE}
+\item{byStock}{One of \code{NULL}, \code{FALSE}, \code{TRUE}, or \code{'sum'}. \code{FALSE}
 draws each stock as its own colored line on a single panel. \code{TRUE}
 facets by stock. \code{'sum'} sums across stocks into a single line; for
 relative time series (\code{relative != 'none'}, see \code{relative}) the
 numerator and denominator are summed across stocks separately before
 dividing, giving an aggregate ratio (e.g. overall depletion). With
 \code{FALSE} and more than one MP, MPs are faceted, since stock uses the
-color channel.}
+color channel. \code{NULL} (default) is \code{'sum'} for an \link[=mse-class]{mse} object
+with more than one stock, so each MP is a colored line, and \code{FALSE}
+otherwise. \code{PlotF()} defaults to \code{FALSE}.}
 
 \item{probs}{Numeric vector of length 2. Lower and upper quantiles of the
 shaded ribbon across simulations. Default \code{c(0.05, 0.95)}.}

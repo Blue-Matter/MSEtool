@@ -530,24 +530,24 @@ Subset <- function(object,
   object
 }
 
-# drops Year rows after MaxYear from every year-indexed array; Misc untouched
-.DropDataYearsAfter <- function(object, MaxYear) {
+# drops Year rows after MaxYear (up to and including Until) from every year-indexed array; Misc untouched
+.DropDataYearsAfter <- function(object, MaxYear, Until = Inf) {
   if (isS4(object)) {
     for (s in setdiff(slotNames(object), 'Misc')) {
       val <- slot(object, s)
       if (!is.null(val) && (isS4(val) || is.list(val) || is.array(val)))
-        slot(object, s) <- .DropDataYearsAfter(val, MaxYear)
+        slot(object, s) <- .DropDataYearsAfter(val, MaxYear, Until)
     }
     return(object)
   }
   if (is.list(object)) {
     for (j in seq_along(object))
       if (!is.null(object[[j]]))
-        object[[j]] <- .DropDataYearsAfter(object[[j]], MaxYear)
+        object[[j]] <- .DropDataYearsAfter(object[[j]], MaxYear, Until)
     return(object)
   }
   if (!is.array(object) || is.null(dimnames(object)[["Year"]])) return(object)
-  .DropYearsAfter(object, MaxYear + 1e-8)
+  .DropYearsAfter(object, MaxYear + 1e-8, Until + 1e-8)
 }
 
 # Extend = FALSE: years after the last year of a multi-year array are dropped, not imputed
@@ -599,10 +599,12 @@ Subset <- function(object,
   do.call(`[`, c(list(x), .MakeDimIndex(idx, x, TSind), list(drop = FALSE)))
 }
 
-.DropYearsAfter <- function(array, LastYear) {
+# `Until`: years after it are kept
+.DropYearsAfter <- function(array, LastYear, Until = Inf) {
   TSind <- match("Year", names(dimnames(array)))
   if (is.na(TSind)) return(array)
-  idx <- as.numeric(dimnames(array)[[TSind]]) <= LastYear
+  Yrs <- as.numeric(dimnames(array)[[TSind]])
+  idx <- Yrs <= LastYear | Yrs > Until
   if (all(idx)) return(array)
   do.call(`[`, c(list(array), .MakeDimIndex(idx, array, TSind),
                  list(drop = FALSE)))

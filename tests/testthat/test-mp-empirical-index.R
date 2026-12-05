@@ -256,6 +256,18 @@ test_that(".ResolveIndexTarget keeps supplied values and falls back past trailin
                                    LHInd = 5, Smooth = FALSE, ENPMult = 0.3, RecentYears = 1), 3)
 })
 
+test_that("index MPs use an index unsmoothed when it is too sparse to smooth", {
+  Sparse <- c(rep(NA, 17), 1, 0, 2)
+  Hist <- rbind(seq(1, 2, length.out = 20), Sparse)
+  Smoothed <- .SmoothIndices(Hist, Smooth = TRUE, ENPMult = 0.3)
+  expect_equal(Smoothed[1, ], SmoothSeries(Hist[1, ], ENPMult = 0.3))
+  expect_identical(Smoothed[2, ], Sparse)
+
+  D <- .AnnualIndexData(Sparse)
+  for (MP in list(IndexRate, IndexTarget))
+    expect_equal(MP(D)@TAC, MP(D, Smooth = FALSE)@TAC)
+})
+
 test_that("seasonal MPs match the same MP applied to AnnualData()", {
   D <- .SeasonalIndexData()
 

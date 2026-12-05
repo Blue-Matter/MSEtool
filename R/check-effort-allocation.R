@@ -44,6 +44,7 @@
                        type = 'assumption'
       )
 
+      Hist <- .MarkDerivedAllocation(Hist, 'EffortAllocation', ComplexNames[cx])
       if (is.null(DefaultEffortAllocation)) {
         effort <- Hist@Effort[, seq_along(HistYears), , drop = FALSE]
         Recent <- .RecentShare(effort)

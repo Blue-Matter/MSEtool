@@ -163,6 +163,12 @@ reference:
 - title: Import Operating Models
   desc: Import operating model parameters from stock assessment software.
 
+- subtitle: General
+  contents:
+  - Import
+  - CompareImport
+  - ImportAssess
+
 - subtitle: Beaufort Assessment Model (BAM)
   contents:
   - BAMFleetNames
@@ -187,6 +193,14 @@ reference:
 - subtitle: WHAM
   contents:
   - ImportWHAM
+
+- subtitle: frasam
+  contents:
+  - ImportFRASAM
+
+- subtitle: JJM
+  contents:
+  - ImportJJM
 
 
 - title: Data
@@ -221,6 +235,7 @@ reference:
   - Hist
   - hist-class
   - Project
+  - Backtest
   - mse-class
   - SimControl
   - CombineMSE
@@ -300,6 +315,7 @@ reference:
   - CalcMGT
   - relative_ref
   - CalcInnovationCov
+  - RefChangeYears
   - reference-class
   - refpointsMSY-class
   - unfished-class

@@ -47,7 +47,8 @@ stock/complex.
 }
 \details{
 Simulated values are multiplied by \code{(1 + qInc / 100)^(DataYear - t_H)},
-where \code{t_H} is the last historical time step, when the index's
+where \code{t_H} is the last historical time step (of the original object for a
+backtested one, see \code{\link[=Backtest]{Backtest()}}), when the index's
 \link[=indicesobs-class]{indicesobs} \code{qInc} is set.
 
 The existing objects are returned unchanged if the index data of

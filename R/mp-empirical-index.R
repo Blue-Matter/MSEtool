@@ -136,8 +136,9 @@
 #'   to its target, so they are independent of the index units or scale.
 #' @param Smooth Logical. Whether to smooth each selected index with
 #'   [SmoothSeries()] before calculating its status and trend. `TRUE`
-#'   (default). `FALSE` uses the observed index values, e.g. for a series too
-#'   short for a stable loess fit.
+#'   (default). `FALSE` uses the observed index values. An index with fewer
+#'   than 4 positive values, or for which the loess fit fails, is used
+#'   unsmoothed.
 #' @param ENPMult Fraction. Smoothing parameter for [SmoothSeries()]: the
 #'   number of effective parameters is `length(index) x ENPMult`. Larger
 #'   values mean less smoothing. Ignored when `Smooth = FALSE`.
@@ -674,11 +675,22 @@ class(IndexTarget) <- 'mp'
 #' @param Smooth Logical; see [IndexRate()].
 #' @param ENPMult Passed to [SmoothSeries()]; see [IndexRate()].
 #' @return A `[nSelected x nYear]` matrix, smoothed row-wise when
-#'   `Smooth = TRUE`, otherwise `IndexHist` unchanged.
+#'   `Smooth = TRUE`, otherwise `IndexHist` unchanged. Rows with fewer than 4
+#'   positive values, or whose loess fit fails, are returned unsmoothed.
 #' @keywords internal
 .SmoothIndices <- function(IndexHist, Smooth, ENPMult) {
   if (!Smooth) return(IndexHist)
-  t(apply(IndexHist, 1, SmoothSeries, ENPMult = ENPMult))
+  Smoothed <- IndexHist
+  for (i in seq_len(nrow(IndexHist))) {
+    x <- IndexHist[i, ]
+    Pos <- !is.na(x) & x > 0
+    if (sum(Pos) < 4) next
+    x[!Pos] <- NA
+    Fit <- tryCatch(suppressWarnings(SmoothSeries(x, ENPMult = ENPMult)), error = \(e) NULL)
+    if (is.null(Fit) || !all(is.finite(Fit[Pos]))) next
+    Smoothed[i, Pos] <- Fit[Pos]
+  }
+  Smoothed
 }
 
 #' Average the Most Recent Years of an Index Matrix into a Status Vector
