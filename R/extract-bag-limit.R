@@ -29,6 +29,7 @@
 #'
 #' @seealso [Advice()], [AggregateBagLimit()], [TACAttainment()], [EffortAttainment()]
 #' @export
+#' @seealso openMSE Technical Manual: [Bag-Limit Regulations](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-baglimit)
 BagLimitEffect <- function(MSE) {
   .CheckClass(MSE, 'mse', 'MSE')
 

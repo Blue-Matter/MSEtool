@@ -60,4 +60,6 @@ dyn  <- Dynamic(unf)
 }
 \seealso{
 \link[=popdynamics-class]{popdynamics}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-unfished.html}{Unfished Conditions}
 }

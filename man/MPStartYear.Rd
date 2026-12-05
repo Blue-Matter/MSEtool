@@ -65,6 +65,8 @@ management timeline.
 \item \code{\link[=OM]{OM()}} for the accessors of the other \code{OM} slots.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-advice-implementation.html}{Implementing Management Advice}, \href{https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-intervals}{Management Intervals and Interim Years}
+
 Other om:
 \code{\link[=CatchFrac]{CatchFrac()}},
 \code{\link{ComplexOM}},

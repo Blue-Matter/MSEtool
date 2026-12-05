@@ -83,4 +83,6 @@ plot(Weight, M_weight_lor, type = "l", lwd = 2, col = "purple",
 }
 \seealso{
 \code{\link[=Ages]{Ages()}}, \code{\link[=Length]{Length()}}, \code{\link[=Weight]{Weight()}}, \code{\link[=Stock]{Stock()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-m}{Natural Mortality}
 }

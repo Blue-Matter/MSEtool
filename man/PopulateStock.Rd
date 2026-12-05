@@ -85,4 +85,6 @@ Stock <- PopulateStock(
 }
 \seealso{
 \code{\link[=Populate]{Populate()}}, \code{\link[=PopulateOM]{PopulateOM()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-populate.html}{Populating an Operating Model}, \href{https://docs.openmse.com/tech-life-history.html}{Life History Schedules}
 }

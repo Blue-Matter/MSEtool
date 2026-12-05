@@ -35,6 +35,7 @@
 #'
 #' @seealso [CalcSPR0()], [reference-class]
 #' @export
+#' @seealso openMSE Technical Manual: [Reference Points](https://docs.openmse.com/concept-ref-points.html), [Mean Generation Time](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-mgt)
 CalcMGT <- function(OM, Years = NULL, silent = FALSE) {
 
   .CheckClass(OM, c('om', 'hist'))

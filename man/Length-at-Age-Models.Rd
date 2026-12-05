@@ -87,4 +87,6 @@ legend("bottomright", legend = colnames(df)[-1],
 }
 \seealso{
 \code{\link[=Ages]{Ages()}}, \code{\link[=Length]{Length()}}, \code{\link[=Stock]{Stock()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-laa}{Length-at-Age}
 }

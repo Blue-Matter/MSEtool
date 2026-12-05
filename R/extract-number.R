@@ -26,6 +26,7 @@
 #' Number(Hist)
 #' Number(Hist, byAge = TRUE)
 #' Number(Hist, byAge = TRUE, byArea = TRUE)
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
 Number <- function(object, df = TRUE, byAge = FALSE, byArea = FALSE) {
   .CheckClass(object, c('hist', 'mse', 'timeseries'), 'object')
   

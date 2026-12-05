@@ -51,6 +51,7 @@
 #' @include class-unions.R
 #' @export
 #' @name equilibrium-class
+#' @seealso openMSE Technical Manual: [Equilibrium Recruitment](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-rec)
 setClass('equilibrium',
          slots = c(
            apicalF     = 'numeric',

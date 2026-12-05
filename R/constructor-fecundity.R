@@ -168,6 +168,7 @@
 #' @example man-examples/class-Fecundity.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Fecundity-at-Age](https://docs.openmse.com/tech-life-history.html#sec-tech-fecundity)
 Fecundity <- function(Pars = list(),
                       Model = NULL,
                       Units = "eggs",

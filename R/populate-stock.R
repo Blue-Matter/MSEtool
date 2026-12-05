@@ -54,6 +54,7 @@
 #' )
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Life History Schedules](https://docs.openmse.com/tech-life-history.html)
 PopulateStock <- function(Stock,
                           nYear,
                           pYear,

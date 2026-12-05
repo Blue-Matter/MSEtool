@@ -106,6 +106,7 @@
 #' @family slot-accessors
 #'
 #' @name RefPoint-accessors
+#' @seealso openMSE Technical Manual: [Reference Points](https://docs.openmse.com/concept-ref-points.html), [Reference Points (technical)](https://docs.openmse.com/tech-reference-points.html)
 NULL
 
 #' @rdname RefPoint-accessors

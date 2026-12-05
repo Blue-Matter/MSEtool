@@ -571,6 +571,7 @@ methods::setClassUnion("CompObsList", c("compobs", "list"))
 #' @include class-unions.R
 #' @name obs-class
 #' @rdname obs-class
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html), [Fishery Data and Observations](https://docs.openmse.com/tech-observations.html)
 setClass(
   "obs",
   slots = c(

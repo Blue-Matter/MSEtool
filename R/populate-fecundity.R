@@ -59,6 +59,7 @@
 #' )
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Fecundity-at-Age](https://docs.openmse.com/tech-life-history.html#sec-tech-fecundity)
 PopulateFecundity <- function(Fecundity,
                               Ages = NULL,
                               Length = NULL,

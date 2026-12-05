@@ -79,6 +79,7 @@
 #' )
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Running the Simulation](https://docs.openmse.com/concept-simulate-project.html), [Historical Population Dynamics](https://docs.openmse.com/tech-historical.html)
 Simulate <- function(OM           = NULL,
                      parallel     = FALSE,
                      silent       = FALSE,

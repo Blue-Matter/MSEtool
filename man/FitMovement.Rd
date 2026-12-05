@@ -44,4 +44,6 @@ object.
 \item \code{\link[=Spatial]{Spatial()}} for the constructor and full spatial specification.
 \item \code{\link[=Populate]{Populate()}} which calls this function internally.
 }
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-historical.html#sec-tech-movement-derivation}{Movement Matrix Derivation}
 }

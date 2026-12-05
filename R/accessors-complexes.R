@@ -28,6 +28,7 @@
 #' @family om
 #'
 #' @name Complexes
+#' @seealso openMSE Technical Manual: [Stock Complexes](https://docs.openmse.com/concept-complexes.html)
 NULL
 
 #' @rdname Complexes

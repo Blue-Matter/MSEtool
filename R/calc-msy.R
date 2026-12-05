@@ -61,6 +61,7 @@
 #'   [SetupParallel()]
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Reference Points](https://docs.openmse.com/concept-ref-points.html), [MSY Reference Points](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-msy)
 CalcMSY <- function(Hist,
                     Years = NULL,
                     type = c('Removals', 'Landings'),

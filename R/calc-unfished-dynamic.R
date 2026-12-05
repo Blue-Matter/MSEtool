@@ -29,6 +29,7 @@
 #' @seealso [CalcUnfished_Equilibrium()]
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Equilibrium vs Dynamic Unfished](https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-eq-vs-dyn)
 CalcUnfished_Dynamic <- function(Hist, IdenticalHist=NULL, silent=FALSE) {
 
   .MsgStep("Calculating dynamic unfished conditions",

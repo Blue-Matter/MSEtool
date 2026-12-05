@@ -25,6 +25,7 @@
 #' * `Years()` for extracting available years
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Data Passed to the MP](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-datayear)
 DataTrim <- function(Data, Year) {
   .CheckClass(Data, 'data', 'Data')
   Data <- UpdateObject(Data)

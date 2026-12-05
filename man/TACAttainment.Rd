@@ -58,4 +58,6 @@ season is not carried over to later seasons.
 \seealso{
 \code{\link[=TACs]{TACs()}}, \code{\link[=PM_TACAttained]{PM_TACAttained()}}, \code{\link[=SummarizeConvergence]{SummarizeConvergence()}},
 \code{\link[=EffortAttainment]{EffortAttainment()}}, \code{\link[=MaxFEffect]{MaxFEffect()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-diagnostics.html}{Checking Simulations and MSE Results}, \href{https://docs.openmse.com/tech-advice-implementation.html}{Implementing Management Advice (technical)}
 }

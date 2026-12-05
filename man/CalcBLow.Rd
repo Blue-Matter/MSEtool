@@ -48,4 +48,6 @@ repeated per simulation and stock) and is not included by
 }
 \seealso{
 \code{\link[=CalcMGT]{CalcMGT()}}, \code{\link[=CalcMSY]{CalcMSY()}}, \code{\link[=CalcRefPoints]{CalcRefPoints()}}, \link[=reference-class]{reference}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-ref-points.html}{Reference Points}, \href{https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-blow}{B_Low}
 }

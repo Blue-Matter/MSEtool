@@ -86,4 +86,6 @@ deviations. Seasons in which a stock's historical deviations are all zero
 }
 \seealso{
 \code{\link[=GenRecDevs]{GenRecDevs()}}, \code{\link[=CalcInnovationCov]{CalcInnovationCov()}}, \link{OMControl}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-recdevs}{Recruitment Deviations}
 }

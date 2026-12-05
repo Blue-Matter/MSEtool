@@ -197,4 +197,6 @@ named \verb{<parameter>_CV}, e.g. \code{Linf_CV}. A component with values in
 }
 \seealso{
 \link[=data-class]{data}, \code{\link[=LastTAC]{LastTAC()}}, \code{\link[=LastHistYearInd]{LastHistYearInd()}}, \code{\link[=ProjectionYear]{ProjectionYear()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/object-data.html}{The Data Object}, \href{https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data}{The Operating Model: Data}
 }

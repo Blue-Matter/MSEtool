@@ -114,6 +114,7 @@
 #'   seed = 42
 #' )
 #'
+#' @seealso openMSE Technical Manual: [Example Stock Objects](https://docs.openmse.com/om-built-in.html#sec-examplestocks)
 "AlbacoreExStock"
 
 
@@ -228,6 +229,7 @@
 #'   seed = 42
 #' )
 #'
+#' @seealso openMSE Technical Manual: [Example Stock Objects](https://docs.openmse.com/om-built-in.html#sec-examplestocks)
 "ButterfishExStock"
 
 
@@ -365,6 +367,7 @@
 #'   seed  = 42
 #' )
 #'
+#' @seealso openMSE Technical Manual: [Example Stock Objects](https://docs.openmse.com/om-built-in.html#sec-examplestocks)
 "SeasonalSpatialExStock"
 
 
@@ -415,6 +418,7 @@
 #'
 #' @name GrouperExStock
 #' @aliases GrouperFemaleExStock GrouperMaleExStock
+#' @seealso openMSE Technical Manual: [Example Stock Objects](https://docs.openmse.com/om-built-in.html#sec-examplestocks)
 "GrouperFemaleExStock"
 
 #' @rdname GrouperExStock

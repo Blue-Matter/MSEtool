@@ -105,4 +105,6 @@ result to \code{\link[=Project]{Project()}}.
 }
 \seealso{
 \code{\link[=Simulate]{Simulate()}}, \code{\link[=Project]{Project()}}, \link{OMControl}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-simulate-project.html}{Running the Simulation}
 }

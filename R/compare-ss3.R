@@ -65,6 +65,7 @@
 #' @seealso [ImportSSReport()], [Simulate()], [Number()], [Biomass()],
 #'   [Landings()], [Discards()], [CompareBAM()]
 #' @export
+#' @seealso openMSE Technical Manual: [Import OM from SS3](https://docs.openmse.com/om-import-ss3.html)
 CompareSS <- function(SSDir, Hist, sim = 1, plot = FALSE, thresh = 1,
                       save_plots = FALSE, outdir = 'figures/diagnostics/SS3',
                       width = NULL, height = NULL, silent = FALSE, ...) {

@@ -532,6 +532,8 @@ mortality.
 expanded across simulations and years.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-historical.html#sec-tech-historical-effort}{Spatial Distribution of Effort}, \href{https://docs.openmse.com/concept-spatial.html#sec-spatial-effort}{Spatial Effort Allocation}
+
 Other fleet:
 \code{\link[=Bioeconomic]{Bioeconomic()}},
 \code{\link[=Catchability]{Catchability()}},

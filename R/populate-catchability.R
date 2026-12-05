@@ -40,6 +40,7 @@
 #' )
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Fishing Mortality](https://docs.openmse.com/tech-historical.html#sec-tech-historical-f)
 PopulateCatchability <- function(Catchability,
                                  nSim = 5,
                                  HistYears = NULL,

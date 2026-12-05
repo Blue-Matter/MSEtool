@@ -119,4 +119,6 @@ CalcYears(nYear=20, pYear=10, CurrentYear=2026, Period="H")
 }
 \seealso{
 \code{\link[=CalcTSUnits]{CalcTSUnits()}}, \link[=om-class]{om}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-populate-om.html#sec-tech-dimensions}{Simulation Dimensions}
 }

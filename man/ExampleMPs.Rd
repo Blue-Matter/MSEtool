@@ -102,4 +102,6 @@ MSE <- runMSE(SingleStockOM, MPs = ExampleMPs())
 }
 \seealso{
 \code{\link[=Advice]{Advice()}}, \code{\link[=CheckCatch]{CheckCatch()}}, \link[=data-class]{data}, \link[=advice-class]{advice}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/example-mps.html}{Example Management Procedures}
 }

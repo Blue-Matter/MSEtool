@@ -40,4 +40,6 @@ operating model, so they are the same for all management procedures.
 }
 \seealso{
 \code{\link[=CalcUnfished_Equilibrium]{CalcUnfished_Equilibrium()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-eq-vs-dyn}{Equilibrium vs Dynamic Unfished}
 }

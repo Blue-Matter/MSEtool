@@ -30,6 +30,7 @@
 #'   extensions. Not used internally.
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Stock Targeting](https://docs.openmse.com/tech-stock-targeting.html)
 setClass("stocktargeting", representation(
   Mean       = "array.null",  # [sim, stock, fleet]
   Covariance = "array.null",  # [sim, stock_i, stock_j, fleet]

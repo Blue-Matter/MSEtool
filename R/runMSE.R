@@ -76,6 +76,7 @@
 #' @seealso [Simulate()], [Project()], [OMControl]
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Running the Simulation](https://docs.openmse.com/concept-simulate-project.html)
 runMSE <- function(OM = NULL,
                    MPs = NULL,
                    Hist = FALSE,

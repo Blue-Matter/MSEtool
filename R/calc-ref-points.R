@@ -78,6 +78,7 @@
 #' @seealso [CalcPerRecruit()], [CalcMSY()], [CalcBLow()], [reference-class],
 #'   [F01()], [FMax()], [FSPR()], [FMed()], [FCrash()], [SPRcrash()]
 #' @export
+#' @seealso openMSE Technical Manual: [Reference Points](https://docs.openmse.com/concept-ref-points.html), [Reference Points (technical)](https://docs.openmse.com/tech-reference-points.html)
 CalcRefPoints <- function(Hist,
                           Years     = NULL,
                           SPRTarget = c(0.3, 0.4, 0.5),

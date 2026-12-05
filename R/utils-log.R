@@ -33,6 +33,7 @@
 #' @seealso [DeleteLogs()]
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Checking Simulations and MSE Results](https://docs.openmse.com/concept-diagnostics.html)
 Log <- function(object, type = NULL) {
 
   if (!'Log' %in% slotNames(object))

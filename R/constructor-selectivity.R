@@ -155,6 +155,7 @@
 #' @example man-examples/class-Selectivity.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Selectivity](https://docs.openmse.com/tech-fleet-schedules.html#sec-tech-selectivity)
 Selectivity <- function(Pars         = list(),
                         Model        = NULL,
                         MeanAtAge    = NULL,

@@ -109,4 +109,5 @@
 #' MSE <- runMSE(HermOM, MPs = ExampleMPs())
 #' }
 #'
+#' @seealso openMSE Technical Manual: [Example OM Objects](https://docs.openmse.com/om-built-in.html#sec-exampleOM)
 "HermOM"

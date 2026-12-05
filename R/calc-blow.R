@@ -36,6 +36,7 @@
 #'
 #' @seealso [CalcMGT()], [CalcMSY()], [CalcRefPoints()], [reference-class]
 #' @export
+#' @seealso openMSE Technical Manual: [Reference Points](https://docs.openmse.com/concept-ref-points.html), [B_Low](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-blow)
 CalcBLow <- function(Hist, HZN = 2, Bfrac = 0.5, silent = FALSE) {
 
   .CheckClass(Hist, c('om', 'hist'))

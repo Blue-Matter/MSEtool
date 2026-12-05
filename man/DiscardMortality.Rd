@@ -205,6 +205,8 @@ documentation.
 \item \code{\link[=PopulateDiscardMortality]{PopulateDiscardMortality()}} for population details.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-fleet-schedules.html#sec-tech-discard-mortality}{Discard Mortality}
+
 Other fleet:
 \code{\link[=Bioeconomic]{Bioeconomic()}},
 \code{\link[=Catchability]{Catchability()}},

@@ -80,4 +80,6 @@ direct user access.}
 
 \seealso{
 \code{\link[=Advice]{Advice()}}, \code{\link[=Selectivity]{Selectivity()}}, \code{\link[=Retention]{Retention()}}, \code{\link[=DiscardMortality]{DiscardMortality()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/object-advice.html}{The Advice Object}
 }

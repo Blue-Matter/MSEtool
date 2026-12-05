@@ -44,4 +44,6 @@ which the parameters affecting them change (see \code{\link[=RefChangeYears]{Ref
 }
 \seealso{
 \code{\link[=CalcUnfished_Dynamic]{CalcUnfished_Dynamic()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-eq-vs-dyn}{Equilibrium vs Dynamic Unfished}
 }

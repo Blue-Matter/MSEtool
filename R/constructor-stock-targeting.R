@@ -45,6 +45,7 @@
 #' st <- StockTargeting(MultiStockOM)
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Stock Targeting](https://docs.openmse.com/tech-stock-targeting.html)
 StockTargeting <- function(Mean       = NULL,
                            Covariance = NULL,
                            AC         = NULL,

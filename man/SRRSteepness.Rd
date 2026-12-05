@@ -58,4 +58,6 @@ SRR(Pars = list(alpha = ab$alpha, beta = ab$beta), Model = "BevertonHolt")
 }
 \seealso{
 \code{\link[=SRR]{SRR()}}, \code{\link[=SRRModels]{SRRModels()}}, \code{\link[=CalcSPR0]{CalcSPR0()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-srr}{Stock-Recruitment}
 }

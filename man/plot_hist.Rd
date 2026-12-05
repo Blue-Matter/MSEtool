@@ -497,4 +497,6 @@ PlotSBiomass(MHist, Stocks = 'Example Butterfish Stock')
 \code{\link[=FDead]{FDead()}}, \code{\link[=FInteract]{FInteract()}}, \code{\link[=FRetain]{FRetain()}}, \code{\link[=VBiomass]{VBiomass()}}, \code{\link[=Landings]{Landings()}},
 \code{\link[=Discards]{Discards()}}, \code{\link[=Interactions]{Interactions()}}, \code{\link[=Removals]{Removals()}}, \code{\link[=Effort]{Effort()}}, \code{\link[=B_B0]{B_B0()}},
 \code{\link[=B_BMSY]{B_BMSY()}}, \code{\link[=F_FMSY]{F_FMSY()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}
 }

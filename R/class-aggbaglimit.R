@@ -26,6 +26,7 @@
 #'
 #' @include class-unions.R
 #' @name aggbaglimit-class
+#' @seealso openMSE Technical Manual: [Bag-Limit Regulations](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-baglimit)
 setClass(
   "aggbaglimit",
   slots = c(

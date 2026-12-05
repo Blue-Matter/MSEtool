@@ -51,4 +51,6 @@ in the final year equals 1.
 }
 \seealso{
 \code{\link[=Effort]{Effort()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-historical.html#sec-tech-historical-effort}{Spatial Distribution of Effort}
 }

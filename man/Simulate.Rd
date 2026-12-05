@@ -108,4 +108,6 @@ hist <- Simulate(
 }
 \seealso{
 \code{\link[=OM]{OM()}}, \code{\link[=runMSE]{runMSE()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-simulate-project.html}{Running the Simulation}, \href{https://docs.openmse.com/tech-historical.html}{Historical Population Dynamics}
 }

@@ -219,6 +219,7 @@
 #' @example man-examples/class-Maturity.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Maturity-at-Age](https://docs.openmse.com/tech-life-history.html#sec-tech-maturity)
 Maturity <- function(Pars = list(),
                      Model = NULL,
                      MeanAtAge = NULL,

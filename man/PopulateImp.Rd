@@ -24,4 +24,6 @@ an \link[=imp-class]{imp} object across simulation replicates and years.
 }
 \seealso{
 \code{\link[=PopulateImpSlot]{PopulateImpSlot()}}, \link[=imp-class]{imp}, \link[=impslot-class]{impslot}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-populate.html}{Populating an Operating Model}, \href{https://docs.openmse.com/concept-advice-implementation.html}{Implementing Management Advice}
 }

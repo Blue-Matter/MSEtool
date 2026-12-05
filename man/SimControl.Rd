@@ -135,4 +135,6 @@ SimControl(DataCV = list(Landings = 0.05, Survey = 0.3))
 \seealso{
 \code{\link[=Simulate]{Simulate()}}, \code{\link[=CalcRefPoints]{CalcRefPoints()}}, \code{\link[=CalcMSY]{CalcMSY()}}, \code{\link[=CalcMGT]{CalcMGT()}},
 \code{\link[=CalcBLow]{CalcBLow()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-simulate-project.html}{Running the Simulation}
 }

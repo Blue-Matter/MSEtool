@@ -141,6 +141,7 @@
 #' @example man-examples/class-Fleet.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html), [Fleet Schedules](https://docs.openmse.com/tech-fleet-schedules.html)
 Fleet <- function(Name = NULL,
                   Effort = new("effort"),
                   Catchability = new("catchability"),

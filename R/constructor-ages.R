@@ -88,6 +88,7 @@
 #' @example man-examples/Ages.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html), [Life History Schedules](https://docs.openmse.com/tech-life-history.html)
 Ages <- function(MaxAge,
                  MinAge = 0,
                  Units = "year",

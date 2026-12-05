@@ -98,4 +98,6 @@ plot(Weight, M_weight, type = "l", lwd = 2,
 }
 \seealso{
 \code{\link[=Ages]{Ages()}}, \code{\link[=Length]{Length()}}, \code{\link[=Maturity]{Maturity()}}, \code{\link[=Weight]{Weight()}}, \code{\link[=Stock]{Stock()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-maturity}{Maturity-at-Age}
 }

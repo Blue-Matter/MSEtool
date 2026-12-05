@@ -353,6 +353,8 @@ constructors and their pass-through accessors.
 \item \code{\link[=ConvertOM]{ConvertOM()}}, \code{\link[=ConvertMOM]{ConvertMOM()}} for converting legacy objects.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html}{The Operating Model: Classes and Components}, \href{https://docs.openmse.com/concept-populate.html}{Populating an Operating Model}
+
 Other om:
 \code{\link[=CatchFrac]{CatchFrac()}},
 \code{\link{ComplexOM}},

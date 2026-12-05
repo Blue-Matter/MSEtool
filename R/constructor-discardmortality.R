@@ -99,6 +99,7 @@
 #' @example man-examples/class-DiscardMortality.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Discard Mortality](https://docs.openmse.com/tech-fleet-schedules.html#sec-tech-discard-mortality)
 DiscardMortality <- function(MeanAtAge    = NULL,
                              MeanAtLength = NULL,
                              Classes      = NULL,

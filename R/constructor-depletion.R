@@ -149,6 +149,7 @@
 #' @example man-examples/class-Depletion.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Initial Conditions](https://docs.openmse.com/tech-historical.html#sec-tech-historical-init), [Depletion and Stock Status](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-depletion)
 Depletion <- function(Initial = NULL,
                       Final = NULL,
                       Reference = "B0") {

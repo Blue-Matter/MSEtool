@@ -41,4 +41,6 @@ Observed effort data generated in the projection are based on trips.
 }
 \seealso{
 \code{\link[=Advice]{Advice()}}, \code{\link[=AggregateBagLimit]{AggregateBagLimit()}}, \code{\link[=TACAttainment]{TACAttainment()}}, \code{\link[=EffortAttainment]{EffortAttainment()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-baglimit}{Bag-Limit Regulations}
 }

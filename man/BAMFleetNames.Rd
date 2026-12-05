@@ -54,4 +54,6 @@ FixFleetNames(c('L.cHL', 'D.rHB', 'cPT'))
 }
 \seealso{
 \code{\link[=GetBAMOutput]{GetBAMOutput()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/om-import-bam.html}{Import OM from BAM}
 }

@@ -105,4 +105,6 @@ spawning-per-recruit or yield-per-recruit.
 \seealso{
 \code{\link[=CalcPerRecruit]{CalcPerRecruit()}}, \code{\link[=CalcMSY]{CalcMSY()}}, \code{\link[=CalcBLow]{CalcBLow()}}, \link[=reference-class]{reference},
 \code{\link[=F01]{F01()}}, \code{\link[=FMax]{FMax()}}, \code{\link[=FSPR]{FSPR()}}, \code{\link[=FMed]{FMed()}}, \code{\link[=FCrash]{FCrash()}}, \code{\link[=SPRcrash]{SPRcrash()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-ref-points.html}{Reference Points}, \href{https://docs.openmse.com/tech-reference-points.html}{Reference Points (technical)}
 }

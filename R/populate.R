@@ -51,6 +51,7 @@
 #' @example man-examples/populate.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Populating the Operating Model (technical)](https://docs.openmse.com/tech-populate-om.html)
 Populate <- function(object, ...) {
   
   object <- UpdateObject(object)

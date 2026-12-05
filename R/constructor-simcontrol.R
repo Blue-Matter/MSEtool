@@ -91,6 +91,7 @@
 #' @seealso [Simulate()], [CalcRefPoints()], [CalcMSY()], [CalcMGT()],
 #'   [CalcBLow()]
 #' @export
+#' @seealso openMSE Technical Manual: [Running the Simulation](https://docs.openmse.com/concept-simulate-project.html)
 SimControl <- function(DynamicUnfished    = TRUE,
                        RefLandings        = FALSE,
                        RefRemovals        = FALSE,

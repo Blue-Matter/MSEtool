@@ -21,6 +21,7 @@
 #' Sim, Age, and Year
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Unfished Number-at-Age](https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-number)
 CalcUnfishedNumber <- function(OM, SP = FALSE, Years = NULL) {
 
   if (OM@Seasons > 1)

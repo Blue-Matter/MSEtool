@@ -23,6 +23,7 @@
 #'
 #' @example man-examples/calc-age-size-key.R
 #' @export
+#' @seealso openMSE Technical Manual: [Age-Length and Age-Weight Keys](https://docs.openmse.com/tech-life-history.html#sec-tech-alk)
 CalcAgeSizeKey <- function(MeanAtAge,
                            CVatAge,
                            Classes,

@@ -344,6 +344,8 @@ spawning biomass calculation.
 \item \code{\link[=SRR]{SRR()}} for spawning timing within the time step.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-fecundity}{Fecundity-at-Age}
+
 Other fecundity:
 \code{\link{fecundity-class}}
 }

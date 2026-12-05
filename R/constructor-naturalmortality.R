@@ -163,6 +163,7 @@
 #' @example man-examples/class-NaturalMortality.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Natural Mortality](https://docs.openmse.com/tech-life-history.html#sec-tech-m)
 NaturalMortality <- function(Pars = list(),
                              Model = NULL,
                              Units = "year",

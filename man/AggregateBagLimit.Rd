@@ -75,4 +75,6 @@ objects (one per pooled regulation) alongside the ordinary per-stock
 \seealso{
 \link[=aggbaglimit-class]{aggbaglimit} for the class definition. \code{\link[=Advice]{Advice()}} for
 the per-stock advice object aggregate bag limits complement.
+
+openMSE Technical Manual: \href{https://docs.openmse.com/object-advice.html}{The Advice Object}, \href{https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-baglimit}{Bag-Limit Regulations}
 }

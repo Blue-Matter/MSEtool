@@ -38,4 +38,6 @@ SPR0 is computed as the element-wise ratio of unfished spawning production
 }
 \seealso{
 \code{\link[=SP0]{SP0()}}, \code{\link[=R0]{R0()}}, \code{\link[=ArrayDivide]{ArrayDivide()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-perrecruit}{Per-Recruit Framework}
 }

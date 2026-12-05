@@ -72,4 +72,6 @@ Array (\verb{Sim × Stock × Year × F}).}
 
 \seealso{
 \code{\link[=CalcEquilibrium]{CalcEquilibrium()}}, \link[=perrecruit-class]{perrecruit}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-rec}{Equilibrium Recruitment}
 }

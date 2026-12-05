@@ -511,6 +511,8 @@ parameters.
 accepted \code{Pars}, \code{R0}, \code{SD}, and \code{AC} input formats.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-srr}{Stock-Recruitment}
+
 Other srr:
 \code{\link{srr-class}}
 }

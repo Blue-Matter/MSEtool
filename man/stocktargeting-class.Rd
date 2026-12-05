@@ -38,3 +38,6 @@ preferential targeting; values less than 1 indicate avoidance.}
 extensions. Not used internally.}
 }}
 
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-stock-targeting.html}{Stock Targeting}
+}

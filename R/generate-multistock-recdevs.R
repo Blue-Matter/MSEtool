@@ -68,6 +68,7 @@
 #'
 #' @seealso [GenRecDevs()], [CalcInnovationCov()], [OMControl]
 #' @export
+#' @seealso openMSE Technical Manual: [Recruitment Deviations](https://docs.openmse.com/tech-life-history.html#sec-tech-recdevs)
 GenMultiStockRecDevs <- function(OM, TruncSD = NULL, silent = FALSE, overwrite = NULL,
                                  Correlated = OM@Control$CorrelatedRecDevs) {
 

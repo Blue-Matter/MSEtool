@@ -32,6 +32,7 @@
 #' @family slot-accessors
 #'
 #' @name Data-accessors
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html)
 NULL
 
 #' @rdname Data-accessors

@@ -45,4 +45,6 @@ fishery parameters were evaluated.
 
 \seealso{
 \link[=perrecruit-class]{perrecruit}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-msy}{MSY Reference Points}
 }

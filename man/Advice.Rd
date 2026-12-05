@@ -490,4 +490,6 @@ sub-objects.
 angler-scaling parameters consumed by the bag limit model.
 \item \code{\link[=Theta]{Theta()}} for the within-trip catch overdispersion parameter.
 }
+
+openMSE Technical Manual: \href{https://docs.openmse.com/object-advice.html}{The Advice Object}, \href{https://docs.openmse.com/management-procedures.html}{Management Procedures}
 }

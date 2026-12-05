@@ -105,6 +105,8 @@ sub-object constructors.
 \item \code{\link[=ConvertObs]{ConvertObs()}} for converting legacy \link[=Obs-legacy-class]{Obs-legacy} objects.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html}{The Operating Model: Classes and Components}, \href{https://docs.openmse.com/tech-observations.html}{Fishery Data and Observations}
+
 Other obs:
 \code{\link[=CatchObs]{CatchObs()}},
 \code{\link[=CompObs]{CompObs()}},

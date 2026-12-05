@@ -387,6 +387,8 @@ at-length maturity models.
 at-weight maturity models.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-maturity}{Maturity-at-Age}
+
 Other maturity:
 \code{\link{maturity-class}}
 }

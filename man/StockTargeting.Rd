@@ -75,6 +75,8 @@ st <- StockTargeting(MultiStockOM)
 \link[=stocktargeting-class]{stocktargeting}, \code{\link[=GenerateStockTargeting]{GenerateStockTargeting()}},
 \code{\link[=FitStockTargeting]{FitStockTargeting()}}, \code{\link[=StockTargetingLambda]{StockTargetingLambda()}}
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-stock-targeting.html}{Stock Targeting}
+
 Other om:
 \code{\link[=CatchFrac]{CatchFrac()}},
 \code{\link{ComplexOM}},

@@ -80,6 +80,8 @@ cd <- CatchData(Name  = fleets,
 \link[=catchdata-class]{catchdata} objects during simulation.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/object-data.html}{The Data Object}
+
 Other data:
 \code{\link[=CompData]{CompData()}},
 \code{\link[=EffortData]{EffortData()}},

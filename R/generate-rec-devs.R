@@ -63,6 +63,7 @@
 #' )
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Recruitment Deviations](https://docs.openmse.com/tech-life-history.html#sec-tech-recdevs)
 GenRecDevs <- function(SD = 0.2, 
                        AC = 0,
                        TruncSD = 3,

@@ -157,4 +157,6 @@ reproduces the assessment.
 }
 \seealso{
 \code{\link[=Import]{Import()}}, \code{\link[=CompareImport]{CompareImport()}}, \code{\link[=ImportBAMData]{ImportBAMData()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/om-import-bam.html}{Import OM from BAM}
 }

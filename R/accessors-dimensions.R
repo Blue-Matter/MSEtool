@@ -69,6 +69,7 @@
 #' AgeClasses(SingleStockOM)
 #'
 #' @name Dimensions
+#' @seealso openMSE Technical Manual: [Simulation Dimensions](https://docs.openmse.com/tech-populate-om.html#sec-tech-dimensions)
 NULL
 
 #' @rdname Dimensions

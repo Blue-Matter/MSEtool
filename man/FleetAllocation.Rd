@@ -82,6 +82,8 @@ TAC or Effort is further split across seasons.
 \item \code{\link[=OM]{OM()}} for the accessors of the other \code{OM} slots.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-advice-multifleet.html#sec-tech-advice-multifleet-allocation}{TAC Allocation Across Fleets}
+
 Other om:
 \code{\link{ComplexOM}},
 \code{\link[=Complexes]{Complexes()}},

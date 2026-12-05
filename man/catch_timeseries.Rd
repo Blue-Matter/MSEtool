@@ -213,3 +213,6 @@ obs <- Obs(Landings = CatchObs(CV = 0.2))
 Landings(obs)
 Landings(obs) <- CatchObs(CV = 0.3)
 }
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}, \href{https://docs.openmse.com/tech-historical.html#sec-tech-historical-catch}{Catch}
+}

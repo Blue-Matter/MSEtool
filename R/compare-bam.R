@@ -39,6 +39,7 @@
 #'
 #' @seealso [ImportBAM()], [GetBAMOutput()]
 #' @export
+#' @seealso openMSE Technical Manual: [Import OM from BAM](https://docs.openmse.com/om-import-bam.html)
 CompareBAM <- function(Stock, OM = NULL, plot = FALSE, thresh = 1,
                        save_plots = FALSE, outdir = 'figures/diagnostics/BAM',
                        width = NULL, height = NULL) {

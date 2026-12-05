@@ -39,6 +39,7 @@
 #' LandingsAtAge(AgeStructuredObs)
 #' DiscardsAtAge(AgeStructuredObs)
 #'
+#' @seealso openMSE Technical Manual: [Example Obs Objects](https://docs.openmse.com/om-built-in.html#sec-exampleobs)
 "AgeStructuredObs"
 
 
@@ -77,6 +78,7 @@
 #' Landings(CatchAndSurveyObs)
 #' Survey(CatchAndSurveyObs)
 #'
+#' @seealso openMSE Technical Manual: [Example Obs Objects](https://docs.openmse.com/om-built-in.html#sec-exampleobs)
 "CatchAndSurveyObs"
 
 #' Commercial-Fleet Observation Model
@@ -113,6 +115,7 @@
 #' Effort(CommercialFleetObs)
 #' CPUE(CommercialFleetObs)
 #'
+#' @seealso openMSE Technical Manual: [Example Obs Objects](https://docs.openmse.com/om-built-in.html#sec-exampleobs)
 "CommercialFleetObs"
 
 
@@ -164,6 +167,7 @@
 #' LandingsAtAge(DataRichObs)
 #' DiscardsAtSize(DataRichObs)
 #'
+#' @seealso openMSE Technical Manual: [Example Obs Objects](https://docs.openmse.com/om-built-in.html#sec-exampleobs)
 "DataRichObs"
 
 
@@ -208,4 +212,5 @@
 #' LandingsAtSize(LengthStructuredObs)
 #' DiscardsAtSize(LengthStructuredObs)
 #'
+#' @seealso openMSE Technical Manual: [Example Obs Objects](https://docs.openmse.com/om-built-in.html#sec-exampleobs)
 "LengthStructuredObs"

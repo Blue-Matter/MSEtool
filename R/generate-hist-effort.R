@@ -40,6 +40,7 @@
 #' @seealso [Effort()]
 #' 
 #' @export
+#' @seealso openMSE Technical Manual: [Spatial Distribution of Effort](https://docs.openmse.com/tech-historical.html#sec-tech-historical-effort)
 GenHistEffort <- function(Effort, nSim=5, Years=NULL) {
   if (!methods::is(Effort, 'data.frame')) {
     cli::cli_abort('`Effort` must be a data.frame')

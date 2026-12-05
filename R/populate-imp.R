@@ -12,6 +12,7 @@
 #'
 #' @seealso [PopulateImpSlot()], [imp-class], [impslot-class]
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Implementing Management Advice](https://docs.openmse.com/concept-advice-implementation.html)
 PopulateImp <- function(Imp, nSim, HistYears, ProjYears) {
   .CheckClass(Imp, 'imp', 'Imp')
   .CheckInputs(Imp)

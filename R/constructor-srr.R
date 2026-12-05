@@ -271,6 +271,7 @@
 #' @example man-examples/class-SRR.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Stock-Recruitment](https://docs.openmse.com/tech-life-history.html#sec-tech-srr)
 SRR <- function(Pars = list(h = NA),
                 Model = "BevertonHolt",
                 R0 = NULL,

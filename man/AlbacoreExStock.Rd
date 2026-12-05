@@ -142,5 +142,7 @@ PopulatedStock <- PopulateStock(
 \seealso{
 \link{ButterfishExStock}, \code{\link[=SeasonalSpatialExStock]{SeasonalSpatialExStock()}}, \code{\link[=Stock]{Stock()}},
 \code{\link[=PopulateStock]{PopulateStock()}}, \code{\link[=Populate]{Populate()}}, \link[=stock-class]{stock}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/om-built-in.html#sec-examplestocks}{Example Stock Objects}
 }
 \keyword{datasets}

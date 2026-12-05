@@ -245,6 +245,7 @@
 #' Years(om)
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html), [Populating an Operating Model](https://docs.openmse.com/concept-populate.html)
 OM <- function(Name        = "A new OM object",
                Agency      = "",
                Author      = "",
@@ -586,6 +587,7 @@ RefEffortYears <- function(x) .IsHist(x, "RefEffortYears")
 #'
 #' @rdname DataLag
 #' @export
+#' @seealso openMSE Technical Manual: [Management Intervals and Interim Years](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-intervals), [Data Passed to the MP](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-datayear)
 DataLag <- function(x) {
   .IsHist(x, "DataLag")
 }
@@ -658,6 +660,7 @@ DataLag <- function(x) {
 #'
 #' @rdname FleetAllocation
 #' @export
+#' @seealso openMSE Technical Manual: [TAC Allocation Across Fleets](https://docs.openmse.com/tech-advice-multifleet.html#sec-tech-advice-multifleet-allocation)
 CatchFrac <- function(x) .IsHist(x, "CatchFrac")
 
 #' @rdname FleetAllocation
@@ -873,6 +876,7 @@ EffortAllocation <- function(x) .IsHist(x, "EffortAllocation")
 #'
 #' @rdname Interval
 #' @export
+#' @seealso openMSE Technical Manual: [Management Intervals and Interim Years](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-intervals)
 Interval <- function(x) {
   if (inherits(x, "mse"))
     return(vapply(names(x@MPs), \(mp) .MSEInterval(x, mp), numeric(1)))
@@ -935,6 +939,7 @@ Interval <- function(x) {
 #'
 #' @rdname MPStartYear
 #' @export
+#' @seealso openMSE Technical Manual: [Implementing Management Advice](https://docs.openmse.com/concept-advice-implementation.html), [Management Intervals and Interim Years](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-intervals)
 MPStartYear <- function(x) .IsHist(x, "MPStartYear")
 
 #' @rdname MPStartYear
@@ -1052,6 +1057,7 @@ MPStartYear <- function(x) .IsHist(x, "MPStartYear")
 #'
 #' @rdname InterimAdvice
 #' @export
+#' @seealso openMSE Technical Manual: [Implementing Management Advice](https://docs.openmse.com/concept-advice-implementation.html), [Management Intervals and Interim Years](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-intervals)
 InterimAdvice <- function(x) .IsHist(x, "InterimAdvice")
 
 #' @rdname InterimAdvice

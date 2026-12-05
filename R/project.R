@@ -69,6 +69,7 @@
 #' @seealso [Simulate()], [runMSE()], [OMControl]
 #' 
 #' @export
+#' @seealso openMSE Technical Manual: [Running the Simulation](https://docs.openmse.com/concept-simulate-project.html), [Projection Period](https://docs.openmse.com/tech-historical.html#sec-tech-historical-projection), [Implementing Management Advice (technical)](https://docs.openmse.com/tech-advice-implementation.html)
 Project <- function(Hist,
                     MPs = NULL, 
                     parallel=FALSE, 

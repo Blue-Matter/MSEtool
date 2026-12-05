@@ -60,6 +60,7 @@
 #'
 #' @seealso [Spatial()], [CalcUnfishedDist()]
 #' @export
+#' @seealso openMSE Technical Manual: [Unfished Spatial Distribution](https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-spatial)
 CalcAsymDist <- function(Movement, method=c('la', 'mc'), tol=1e-10, maxiter=1e4) {
   if (!is.matrix(Movement) || nrow(Movement) != ncol(Movement))
     cli::cli_abort("{.arg Movement} must be a square matrix.")

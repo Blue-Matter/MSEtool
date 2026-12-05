@@ -84,4 +84,6 @@ therefore need not give \code{SB/SBMSY = 1} or a yield of \code{MSY}.
 \seealso{
 \code{\link[=CalcPerRecruit]{CalcPerRecruit()}}, \code{\link[=CalcSPR0]{CalcSPR0()}}, \link[=refpointsMSY-class]{refpointsMSY},
 \code{\link[=SetupParallel]{SetupParallel()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-ref-points.html}{Reference Points}, \href{https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-msy}{MSY Reference Points}
 }

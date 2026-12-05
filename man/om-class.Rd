@@ -214,6 +214,8 @@ constructors and their pass-through accessors.
 \item \code{\link[=runMSE]{runMSE()}}, \code{\link[=PopulateOM]{PopulateOM()}} for downstream use of the operating model.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html}{The Operating Model: Classes and Components}
+
 Other om:
 \code{\link[=CatchFrac]{CatchFrac()}},
 \code{\link{ComplexOM}},

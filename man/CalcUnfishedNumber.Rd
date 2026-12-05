@@ -30,3 +30,6 @@ but does NOT account for expected recruitment from the stock-recruit relationshi
 Any changes in \code{R0} due to time-varying biology (Fecundity-at-Age changes over time)
 should be accounted for in \code{R0}.
 }
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-number}{Unfished Number-at-Age}
+}

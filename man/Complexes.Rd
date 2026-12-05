@@ -49,6 +49,8 @@ replaced in \link[=om-class]{om} objects.
 \seealso{
 \code{\link[=ComplexNames]{ComplexNames()}}, \code{\link[=nComplex]{nComplex()}}, \code{\link[=Herm]{Herm()}}, \code{\link[=StockTargeting]{StockTargeting()}}
 
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-complexes.html}{Stock Complexes}
+
 Other om:
 \code{\link[=CatchFrac]{CatchFrac()}},
 \code{\link{ComplexOM}},

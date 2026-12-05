@@ -69,6 +69,7 @@
 #' @seealso [CalcTSUnits()], [om-class]
 #' @name Years
 #' @export
+#' @seealso openMSE Technical Manual: [Simulation Dimensions](https://docs.openmse.com/tech-populate-om.html#sec-tech-dimensions)
 CalcYears <- function(nYear, pYear, CurrentYear, Seasons=1, Period=NULL) {
 
   key <- paste(nYear, pYear, CurrentYear, Seasons, Period %||NA% "NULL", sep = "|")

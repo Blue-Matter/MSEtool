@@ -34,6 +34,7 @@
 #'
 #' @name Length-at-Age-Models
 #' @rdname Length-at-Age-Models
+#' @seealso openMSE Technical Manual: [Length-at-Age](https://docs.openmse.com/tech-life-history.html#sec-tech-laa)
 NULL
 
 

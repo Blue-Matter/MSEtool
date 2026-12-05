@@ -54,6 +54,7 @@
 #' )
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Maturity-at-Age](https://docs.openmse.com/tech-life-history.html#sec-tech-maturity)
 PopulateMaturity <- function(Maturity,
                              Ages = NULL,
                              Length = NULL,

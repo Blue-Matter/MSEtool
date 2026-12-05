@@ -185,4 +185,6 @@ legend("bottomright", legend=c("Logistic","Double-Normal"),
 \seealso{
 \code{\link[=Selectivity]{Selectivity()}}, \code{\link[=Retention]{Retention()}}, \code{\link[=Ages]{Ages()}}, \code{\link[=Length]{Length()}}, \code{\link[=Weight]{Weight()}},
 \code{\link[=Fleet]{Fleet()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-fleet-schedules.html#sec-tech-selectivity}{Selectivity}
 }

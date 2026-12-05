@@ -120,6 +120,8 @@ and management procedures; \link{Years} for the number of historical and
 projection years and seasons; \code{\link[=Classes]{Classes()}} for the \code{Classes} slot of a
 single model component.
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-populate-om.html#sec-tech-dimensions}{Simulation Dimensions}
+
 Other slot-accessors:
 \code{\link{Data-accessors}},
 \code{\link{Metadata}},

@@ -160,6 +160,8 @@ Ages(s) <- Ages(MaxAge = 20)
 \code{\link[=Stock]{Stock()}} for the enclosing stock constructor. \code{\link[=ValidUnits]{ValidUnits()}} for accepted
 unit strings. \code{\link[=Classes]{Classes()}} to retrieve the derived age-class vector.
 
+openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html}{The Operating Model: Classes and Components}, \href{https://docs.openmse.com/tech-life-history.html}{Life History Schedules}
+
 Other ages:
 \code{\link{ages-class}}
 }

@@ -66,6 +66,7 @@
 #' @include class-discardmortality.R
 #' @include class-bioeconomic.R
 #' @name fleet-class
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html)
 setClass(
   "fleet",
   slots = c(

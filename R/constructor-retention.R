@@ -150,6 +150,7 @@
 #' @example man-examples/class-Retention.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Retention](https://docs.openmse.com/tech-fleet-schedules.html#sec-tech-retention)
 Retention <- function(Pars         = list(),
                       Model        = NULL,
                       MeanAtAge    = NULL,

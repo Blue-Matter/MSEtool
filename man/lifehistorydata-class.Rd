@@ -67,4 +67,6 @@ depletion in the final historical year (\code{Final}) and its reference
 
 \seealso{
 \link[=data-class]{data}, \code{\link[=Data]{Data()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data}{The Operating Model: Data}
 }

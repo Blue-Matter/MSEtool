@@ -37,6 +37,7 @@
 #'
 #' @seealso [TACAttainment()], [MaxFEffect()], [BagLimitEffect()]
 #' @export
+#' @seealso openMSE Technical Manual: [Checking Simulations and MSE Results](https://docs.openmse.com/concept-diagnostics.html), [Implementing Management Advice (technical)](https://docs.openmse.com/tech-advice-implementation.html)
 EffortAttainment <- function(MSE) {
   .CheckClass(MSE, 'mse', 'MSE')
 

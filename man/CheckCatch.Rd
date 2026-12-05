@@ -38,3 +38,6 @@ TAC is not meaningful. The unit-mismatch check is only performed when both
 Within a projection, warnings are issued only for the first simulation on
 the MP's first call (\code{Data@Misc$FirstAdvice}), so they appear once per MP.
 }
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-diagnostics.html}{Checking Simulations and MSE Results}
+}

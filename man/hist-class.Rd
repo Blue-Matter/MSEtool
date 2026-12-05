@@ -115,4 +115,6 @@ fish, as a list by stock. Each element has dimensions
 \seealso{
 \link[=om-class]{om}, \link[=unfished-class]{unfished}, \link[=reference-class]{reference}, \link[=timeseries-class]{timeseries},
 \link[=data-class]{data}, \link[=popdynamics-class]{popdynamics}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}
 }

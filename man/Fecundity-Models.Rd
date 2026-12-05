@@ -118,4 +118,6 @@ plot(Weight, F_weight, type = "l", lwd = 2,
 \seealso{
 \code{\link[=Fecundity]{Fecundity()}}, \code{\link[=Maturity]{Maturity()}}, \code{\link[=Ages]{Ages()}}, \code{\link[=Length]{Length()}}, \code{\link[=Weight]{Weight()}},
 \code{\link[=Stock]{Stock()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-fecundity}{Fecundity-at-Age}
 }

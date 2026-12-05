@@ -107,6 +107,7 @@
 #' @seealso [Import()], [CompareImport()], [ImportBAMData()]
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Import OM from BAM](https://docs.openmse.com/om-import-bam.html)
 ImportBAM <- function(Stock='Red Snapper',     
                       nSim=48,
                       pYear=30,
@@ -734,6 +735,7 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
 #'
 #' @name BAMFleetNames
 #' @export
+#' @seealso openMSE Technical Manual: [Import OM from BAM](https://docs.openmse.com/om-import-bam.html)
 GetBAMFleetNames <- function(Stock) {
   BAMdata <- GetBAMOutput(Stock)
   FleetNamesOrig <- names(BAMdata$parms)[grepl("F.prop", names(BAMdata$parms))] |>

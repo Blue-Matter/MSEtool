@@ -235,6 +235,7 @@
 #'   [B_BMSY()], [F_FMSY()]
 #' @include class-hist.R
 #' @include class-mse.R
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
 NULL
 
 #' @rdname plot_hist

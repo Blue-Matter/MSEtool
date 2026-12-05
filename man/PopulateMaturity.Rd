@@ -81,4 +81,6 @@ M <- PopulateMaturity(
 }
 \seealso{
 \code{\link[=Populate]{Populate()}}, \code{\link[=PopulateStock]{PopulateStock()}}, \code{\link[=PopulateLength]{PopulateLength()}}, \code{\link[=PopulateWeight]{PopulateWeight()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-populate.html}{Populating an Operating Model}, \href{https://docs.openmse.com/tech-life-history.html#sec-tech-maturity}{Maturity-at-Age}
 }

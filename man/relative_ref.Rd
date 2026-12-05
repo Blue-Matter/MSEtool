@@ -183,4 +183,6 @@ F_FMSY(MSE, df = TRUE)
 }
 \seealso{
 \code{\link[=Biomass]{Biomass()}}, \code{\link[=B0]{B0()}}, \code{\link[=BMSY]{BMSY()}}, \code{\link[=FDead]{FDead()}}, \code{\link[=FMSY]{FMSY()}}, \code{\link[=ExtendSims]{ExtendSims()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}, \href{https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-depletion}{Depletion and Stock Status}
 }

@@ -45,4 +45,6 @@ closures, bag limits, and size regulations.
 }
 \seealso{
 \code{\link[=TAC]{TAC()}}, \link[=mse-class]{mse}, \code{\link[=Advice]{Advice()}}, \code{\link[=PPD]{PPD()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/object-advice.html}{The Advice Object}
 }

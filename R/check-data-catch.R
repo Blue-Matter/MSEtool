@@ -27,6 +27,7 @@
 #'
 #' @return `NULL` invisibly, called for its side-effect warnings.
 #' @export
+#' @seealso openMSE Technical Manual: [Checking Simulations and MSE Results](https://docs.openmse.com/concept-diagnostics.html)
 CheckCatch <- function(Data, incUnits = TRUE, slot_names = c('Landings', 'Discards')) {
 
   if (isTRUE(Data@Misc$Sim > 1) || isFALSE(Data@Misc$FirstAdvice))

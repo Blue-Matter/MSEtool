@@ -53,4 +53,6 @@ only unique years are retained.
 }
 \seealso{
 \code{\link[=ReduceNSim]{ReduceNSim()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}
 }

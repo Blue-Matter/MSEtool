@@ -64,6 +64,7 @@
 #' @include class-unions.R
 #' @export
 #' @name perrecruit-class
+#' @seealso openMSE Technical Manual: [Per-Recruit Framework](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-perrecruit)
 setClass('perrecruit',
          slots = c(
            apicalF      = 'numeric',

@@ -47,6 +47,8 @@ DiscardsAtAge(AgeStructuredObs)
 \link{CatchAndSurveyObs}, \link{CommercialFleetObs}, \link{LengthStructuredObs},
 \link{DataRichObs}
 
+openMSE Technical Manual: \href{https://docs.openmse.com/om-built-in.html#sec-exampleobs}{Example Obs Objects}
+
 Other obs-examples:
 \code{\link{CatchAndSurveyObs}},
 \code{\link{CommercialFleetObs}},

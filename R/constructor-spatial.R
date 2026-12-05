@@ -214,6 +214,7 @@
 #' @example man-examples/class-Spatial.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Spatial Structure](https://docs.openmse.com/concept-spatial.html), [Movement Matrix Derivation](https://docs.openmse.com/tech-historical.html#sec-tech-movement-derivation)
 Spatial <- function(UnfishedDist = NULL,
                     ProbStaying = NULL,
                     RelativeSize = NULL,

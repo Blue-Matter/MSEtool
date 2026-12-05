@@ -46,6 +46,7 @@
 #'
 #' @seealso [CalcAsymDist()], [FitMovement()], [Spatial()]
 #' @export
+#' @seealso openMSE Technical Manual: [Unfished Spatial Distribution](https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-spatial)
 CalcUnfishedDist <- function(Spatial, Ages=NULL, Years=NULL, Number=NULL, Survival=NULL) {
   Ages  <- DefaultAges(Ages)
   Years <- DefaultYears(Years)

@@ -282,6 +282,8 @@ Retention(f)
 \item \code{\link[=PopulateRetention]{PopulateRetention()}} for population details.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-fleet-schedules.html#sec-tech-retention}{Retention}
+
 Other fleet:
 \code{\link[=Bioeconomic]{Bioeconomic()}},
 \code{\link[=Catchability]{Catchability()}},

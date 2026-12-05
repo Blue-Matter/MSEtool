@@ -91,6 +91,7 @@
 #' PopulatedStock <- PopulateStock(AlbacoreExStock, nYear = 50, pYear = 30, nSim = 48)
 #' PopulatedFleet <- PopulateFleet(AsympExFleet, Stock = PopulatedStock, seed = 42)
 #'
+#' @seealso openMSE Technical Manual: [Example Fleet Objects](https://docs.openmse.com/om-built-in.html#sec-examplefleets)
 "AsympExFleet"
 
 #' Dome-Shaped Selectivity Example Fleet
@@ -184,4 +185,5 @@
 #' PopulatedStock <- PopulateStock(AlbacoreExStock, nYear = 50, pYear = 30, nSim = 48)
 #' PopulatedFleet <- PopulateFleet(DomeExFleet, Stock = PopulatedStock, seed = 42)
 #'
+#' @seealso openMSE Technical Manual: [Example Fleet Objects](https://docs.openmse.com/om-built-in.html#sec-examplefleets)
 "DomeExFleet"

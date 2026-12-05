@@ -33,6 +33,7 @@
 #' @export
 #' @name unfished-class
 #' @aliases unfished
+#' @seealso openMSE Technical Manual: [Unfished Conditions](https://docs.openmse.com/tech-unfished.html)
 setClass("unfished",
          slots = c(
            Equilibrium = "popdynamics",

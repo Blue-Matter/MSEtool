@@ -81,3 +81,6 @@ dat
 
 WriteDataCSV(dat, file.path(tempdir(), "ExampleData.csv"), overwrite = TRUE)
 }
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/object-data.html}{The Data Object}
+}

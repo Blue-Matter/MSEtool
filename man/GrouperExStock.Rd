@@ -60,5 +60,7 @@ transition curve linking these two stocks), \code{\link[=SRR]{SRR()}} for \code{
 \code{ShareSPFrom}, \link[=stocktransition-class]{stocktransition} for the transition mechanism,
 \link{AlbacoreExStock} for a single-stock example with the full per-slot
 \verb{Populate*()} walk-through.
+
+openMSE Technical Manual: \href{https://docs.openmse.com/om-built-in.html#sec-examplestocks}{Example Stock Objects}
 }
 \keyword{datasets}

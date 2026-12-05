@@ -239,6 +239,8 @@ fishing mortality.
 stochastic adjustments are applied.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-historical.html#sec-tech-historical-f}{Fishing Mortality}
+
 Other fleet:
 \code{\link[=Bioeconomic]{Bioeconomic()}},
 \code{\link[=DiscardMortality]{DiscardMortality()}},

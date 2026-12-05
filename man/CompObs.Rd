@@ -253,6 +253,8 @@ obs <- Obs(
 \item \code{\link[=Obs]{Obs()}} for the enclosing observation model constructor.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation}{Simulated Data Generation}, \href{https://docs.openmse.com/conditioning-obs.html}{Conditioning the Obs Object}
+
 Other obs:
 \code{\link[=CatchObs]{CatchObs()}},
 \code{\link[=EffortObs]{EffortObs()}},

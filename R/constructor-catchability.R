@@ -122,6 +122,7 @@
 #' @example man-examples/class-Catchability.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Fishing Mortality](https://docs.openmse.com/tech-historical.html#sec-tech-historical-f)
 Catchability <- function(Efficiency = NULL,
                          qCV        = NULL,
                          qInc       = NULL,

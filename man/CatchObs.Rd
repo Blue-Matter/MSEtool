@@ -193,6 +193,8 @@ obs <- Obs(Landings = CatchObs(CV = 0.2),
 \item \code{\link[=Simulate]{Simulate()}} for conditioning the observation model on real data.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation}{Simulated Data Generation}, \href{https://docs.openmse.com/conditioning-obs.html}{Conditioning the Obs Object}
+
 Other obs:
 \code{\link[=CompObs]{CompObs()}},
 \code{\link[=EffortObs]{EffortObs()}},

@@ -67,4 +67,6 @@ for each year.
 }
 \seealso{
 \code{\link[=CalcPerRecruit]{CalcPerRecruit()}}, \code{\link[=CalcMSY]{CalcMSY()}}, \link[=equilibrium-class]{equilibrium}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-ref-points.html}{Reference Points}, \href{https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-rec}{Equilibrium Recruitment}
 }

@@ -79,6 +79,7 @@
 #' @include class-depletion.R
 #' @name stock-class
 #' @rdname stock-class
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html)
 setClass(
   "stock",
   slots = c(

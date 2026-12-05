@@ -24,6 +24,7 @@
 #'   [PM-equations] for their mathematical definitions, and [CombineMSE()].
 #' @name pm-class
 #' @export
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
 setClass("pm",
          slots = c(
            Name    = "character",
