@@ -100,7 +100,8 @@
   chk <- vapply(AdviceList, function(a) inherits(a, 'advice'), logical(1))
   if (any(!chk)) return(Proj)
 
-  TAC_by_Complex     <- .ResolveTACByComplex(AdviceList, Complexes, Proj, sim, FleetNames)
+  TAC_by_Complex     <- .ResolveTACByComplex(AdviceList, Complexes, Proj, sim, FleetNames) |>
+    .DropUncatchableTAC(Complexes, Proj, sim, TSIndex)
   if (all(vapply(TAC_by_Complex, is.null, logical(1)))) return(Proj)
   TAC_Advised        <- TAC_by_Complex
   TAC_by_Complex     <- .ApplyImplementationError(TAC_by_Complex, Proj, FleetNames,

@@ -234,6 +234,16 @@ test_that("a user-supplied per-sim CatchFrac is matched, including a zero share 
   Bad@CatchFrac <- list(matrix(c(0.7, 0.3), 1, 2))
   expect_error(Simulate(Bad, silent = TRUE), "Sim 2")
 
-  Bad@CatchFrac <- list(matrix(c(1, 0), 1, 2))
-  expect_error(Simulate(Bad, silent = TRUE), "Sims 1 and 3")
+})
+
+test_that("a zero CatchFrac for a fleet with effort sets its catchability to 0", {
+  om <- .two_fleet_zero_effort_om(integer(0))
+  om@CatchFrac <- list(matrix(c(1, 0), 1, 2))
+  Hist <- Simulate(om, silent = TRUE)
+  nYear <- length(Years(Hist, 'H'))
+  q2 <- Hist@OM@Fleet[[1]][[2]]@Catchability@Efficiency
+  expect_true(all(q2 == 0))
+  expect_true(all(Hist@Landings[, 1, , 2] == 0))
+  expect_true(all(Hist@Landings[, 1, nYear, 1] > 0))
+  expect_equal(.terminal_depletion(Hist), as.numeric(om@Stock[[1]]@Depletion@Final), tolerance = 1e-3)
 })

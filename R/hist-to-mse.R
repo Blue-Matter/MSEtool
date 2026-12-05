@@ -226,6 +226,27 @@
   NULL
 }
 
+# names modified by replacement (`x$y <- v`) and never assigned whole; they read the enclosing value, but codetools lists them as locals
+.ReplacementTargets <- function(fn) {
+  Replaced <- character(0)
+  Assigned <- character(0)
+  Walk <- function(expr) {
+    if (!is.call(expr)) return(invisible())
+    if (is.name(expr[[1]]) && as.character(expr[[1]]) %in% c('<-', '=', '<<-')) {
+      Target <- expr[[2]]
+      if (is.name(Target)) {
+        Assigned <<- c(Assigned, as.character(Target))
+      } else {
+        while (is.call(Target)) Target <- Target[[2]]
+        if (is.name(Target)) Replaced <<- c(Replaced, as.character(Target))
+      }
+    }
+    for (e in as.list(expr)[-1]) if (!missing(e)) Walk(e)
+  }
+  Walk(body(fn))
+  setdiff(unique(Replaced), c(Assigned, names(formals(fn))))
+}
+
 # TRUE for closures defined in user code (not in a package namespace)
 .IsUserFunction <- function(x) {
   is.function(x) && !is.primitive(x) && !isNamespace(topenv(environment(x)))
@@ -236,7 +257,8 @@
 #' Creates a new function environment for `MP`, parented to the MSEtool
 #' namespace so that all MSEtool package functions are findable via normal
 #' lexical scoping without being copied. Every free name of `MP` that
-#' resolves to a user object (see `.ResolveUserObject()`) - helper functions,
+#' resolves to a user object (see `.ResolveUserObject()`), including variables
+#' the MP modifies by replacement (`x$y <- value`, see `.ReplacementTargets()`) - helper functions,
 #' global variables, variables captured by a closure, and functions from
 #' non-default attached packages - is copied into that environment. Copied
 #' user-defined helper functions are scanned in turn from their original
@@ -263,7 +285,7 @@
   while (length(Queue)) {
     fn    <- Queue[[1]]
     Queue <- Queue[-1]
-    for (nm in codetools::findGlobals(fn, merge = TRUE)) {
+    for (nm in union(codetools::findGlobals(fn, merge = TRUE), .ReplacementTargets(fn))) {
       if (exists(nm, envir = env, inherits = FALSE)) next
       Obj <- .ResolveUserObject(nm, environment(fn))
       if (is.null(Obj)) next

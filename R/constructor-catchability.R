@@ -17,6 +17,11 @@
 #'     [PopulateCatchability()] extends it to cover all historical and
 #'     projected years.
 #'
+#'   When the stock has a `Depletion@Final` target, the level of `Efficiency`
+#'   is calibrated to that target (and, with more than one fleet, to
+#'   [CatchFrac()]); only its pattern over years is kept. Use a `CatchFrac` of
+#'   0 for a fleet that does not catch the stock.
+#'
 #'   An object that contains `Catchability` objects returns them; see
 #'   *Pass-Through Access*.
 #'

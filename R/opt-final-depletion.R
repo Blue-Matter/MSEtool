@@ -118,7 +118,7 @@
         NoEffort <- c(NoEffort, cli::format_inline("{.val {FleetNames[fl]}} ({.val {StockNames[st]}}): {cli::qty(length(Zero))}Sim{?s} {Zero}"))
       if (is.null(CF)) next
       CFfl <- rep_len(CF[, fl], nSim)
-      Wrong <- which((CFfl > 0) != (TermEffort[, fl] > 0))
+      Wrong <- which(CFfl > 0 & TermEffort[, fl] == 0)
       if (length(Wrong))
         Bad <- c(Bad, cli::format_inline("{.val {FleetNames[fl]}} ({.val {StockNames[st]}}): {cli::qty(length(Wrong))}Sim{?s} {Wrong}"))
     }
@@ -126,7 +126,7 @@
 
   if (length(Bad))
     cli::cli_abort(c(
-      'x' = '`OM@CatchFrac` must be zero for fleets with zero effort in the final historical year, and positive otherwise:',
+      'x' = '`OM@CatchFrac` must be zero for fleets with zero effort in the final historical year:',
       stats::setNames(Bad, rep('*', length(Bad)))
     ), call = NULL)
 
@@ -217,9 +217,11 @@
   EffortFleet
 }
 
-# Which fleet q-shares are estimated, and fixed log-offsets for fleets with no terminal effort
+# Which fleet q-shares are estimated, and fixed log-offsets for fleets with no terminal effort; CatchFrac 0 fixes q at 0
 .QFleetMap <- function(HistSim, nStock, nFleet, ActiveInfo) {
   Active <- .TerminalEffortFleet(HistSim@OM, nStock, nFleet) > 0
+  Zero   <- .ZeroCatchFrac(HistSim@OM, nStock, nFleet) & Active
+  Active[Zero] <- FALSE
   Est    <- matrix(FALSE, nStock, nFleet)
   Offset <- matrix(0, nStock, nFleet)
   Ref    <- rep(1L, nStock)
@@ -230,8 +232,20 @@
     Eff1 <- vapply(1:nFleet, \(fl) HistSim@OM@Fleet[[st]][[fl]]@Catchability@Efficiency[1], numeric(1))
     Fixed <- !Active[st, ]
     Offset[st, Fixed] <- log(Eff1[Fixed] / Eff1[Ref[st]])
+    Offset[st, Zero[st, ]] <- -Inf
   }
   list(Active = Active, Est = Est, Offset = Offset, Ref = Ref)
+}
+
+# [nStock x nFleet] TRUE where the first-sim CatchFrac is 0
+.ZeroCatchFrac <- function(OM, nStock, nFleet) {
+  Zero <- matrix(FALSE, nStock, nFleet)
+  for (st in seq_len(nStock)) {
+    CF <- OM@CatchFrac[[st]]
+    if (!is.null(CF))
+      Zero[st, ] <- (if (is.matrix(CF)) CF[1, ] else CF) == 0
+  }
+  Zero
 }
 
 .QFleet <- function(pars, nSrc, nStock, nFleet, QMap) {

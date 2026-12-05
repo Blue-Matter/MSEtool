@@ -100,6 +100,15 @@ ReduceNSim <- function(object, nSim = NULL) {
   ), call = NULL)
 }
 
+.CheckProjectionYears <- function(Hist, Label = 'Hist') {
+  if (length(Years(Hist@OM, 'Projection')))
+    return(invisible())
+  cli::cli_abort(c(
+    "x" = "{.arg {Label}} has no projection years ({.code pYear = 0}).",
+    "i" = "Set {.code pYear(OM)} to the number of projection years and run {.fn Simulate} again."
+  ), call = NULL)
+}
+
 # a populated array has 1 simulation (constant) or nSim; more than 1 but fewer than nSim means nSim was increased after populating
 .CheckSimsNotIncreased <- function(object, nSim, label = NULL) {
   if (is.null(nSim)) return(invisible())

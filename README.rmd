@@ -21,9 +21,8 @@ knitr::opts_chunk$set(
 [![R-CMD-check](https://github.com/Blue-Matter/MSEtool/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Blue-Matter/MSEtool/actions/workflows/R-CMD-check.yaml)
 [![devel version](https://img.shields.io/github/r-package/v/Blue-Matter/MSEtool/dev?label=devel%20version&color=blue)](https://github.com/Blue-Matter/MSEtool/tree/dev)
 [![Codecov test coverage](https://codecov.io/gh/Blue-Matter/MSEtool/graph/badge.svg)](https://app.codecov.io/gh/Blue-Matter/MSEtool)
+[![part of openMSE](man/figures/openMSE-badge.svg)](https://openMSE.com)
 <!-- badges: end -->
-
-<a href="https://openMSE.com"><img src="man/figures/openMSE-logo.png" align="left" height="60" hspace="10" alt="Part of openMSE" /></a>
 
 `MSEtool` is the core package in the [openMSE](https://openMSE.com) collection of R packages for fisheries management strategy evaluation (MSE). It provides a complete framework for building operating models, simulating fishery dynamics, and testing the performance of alternative management procedures using closed-loop simulation.
 
@@ -45,6 +44,12 @@ Install the released version from [CRAN](https://CRAN.R-project.org):
 
 ```r
 install.packages("MSEtool")
+```
+
+`MSEtool` is also installed with the other core [openMSE](https://openMSE.com) packages:
+
+```r
+install.packages("openMSE")
 ```
 
 Or the development version from GitHub:

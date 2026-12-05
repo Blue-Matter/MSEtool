@@ -29,7 +29,11 @@ test_that("a single fleet that cannot catch its TAC fishes at maxF and is report
   nSim(om) <- 4
   pYear(om) <- 4
   Hist <- Simulate(om, silent = TRUE)
-  Half <- .TACMP(0.5 * mean(.LastCatch(Hist)))
+  Half <- function(Data) {
+    Row <- LastHistYearInd(Data)
+    Advice(TAC = 0.5 * sum(Landings(Data)@Value[Row, ], Discards(Data)@Value[Row, ], na.rm = TRUE))
+  }
+  class(Half) <- 'mp'
 
   Msg <- testthat::capture_messages(
     MSE <- Project(Hist, MPs = list(BigTAC = BigTAC, Half = Half), parallel = FALSE)

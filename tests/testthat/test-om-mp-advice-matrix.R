@@ -318,7 +318,7 @@ test_that("empty advice before any TAC or bag limit is status-quo effort", {
   Rec <- new.env()
   Rec$DataYear <- numeric(0)
   Logged <- function(Data) {
-    Rec$DataYear <- c(Rec$DataYear, max(Data@Years))
+    assign('DataYear', c(get('DataYear', envir = Rec), max(Data@Years)), envir = Rec)
     .MatrixAdvice('TACFleet', Ctx, Data@Misc$StockName)
   }
   class(Logged) <- 'mp'
@@ -367,9 +367,9 @@ for (Name in .MatrixOMs) local({
       One <- suppressMessages(Project(Subset(Hist, Sims = 2), MPs = MSE@MPs, parallel = FALSE, silent = TRUE))
       expect_length(One@Log$error, 0)
       for (fn in c('Landings', 'Discards')) {
-        a <- get(fn)(MSE)
+        a <- get(fn)(MSE, Extend = TRUE)
         a <- a[a$Sim == 2 & a$Period == 'Projection', ]
-        b <- get(fn)(One)
+        b <- get(fn)(One, Extend = TRUE)
         b <- b[b$Period == 'Projection', ]
         for (mp in MPNames) {
           x <- a[a$MP == mp, ]

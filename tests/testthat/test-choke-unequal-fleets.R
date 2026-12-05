@@ -1,6 +1,6 @@
 # Multi-complex TAC solve when the complexes do not involve the same fleets:
-# a complex that sets a TAC for some fleets only, and a fleet that barely
-# catches one complex. Each fleet stops at the complex that binds it.
+# a complex that sets a TAC for some fleets only, and a fleet that does not
+# catch one complex (CatchFrac 0). Each fleet stops at the complex that binds it.
 
 .UnequalRun <- function(CatchFrac = NULL) {
   om <- MultiStockOM
@@ -18,24 +18,27 @@
   Ref <- function(Data) if (identical(Data@Misc$StockName, Cx[1])) Advice(TAC = TAC1) else Advice()
   class(Ref) <- 'mp'
   R <- suppressMessages(Project(Hist, MPs = list(Ref = Ref), parallel = FALSE, silent = TRUE))
-  D <- rbind(Landings(R), Discards(R))
+  D <- rbind(Landings(R, Extend = TRUE), Discards(R, Extend = TRUE))
   D <- D[D$Period == 'Projection' & D$Stock == Cx[2], ]
   D <- aggregate(Value ~ Sim + Year + Fleet, D, sum)
   C2Min <- tapply(D$Value, D$Fleet, min)[Fl]
   C2Max <- tapply(D$Value, D$Fleet, max)[Fl]
 
-  # complex 2 chokes fleet 1; fleet 2 is either not controlled by it or has room to spare
+  # complex 2 chokes fleet 1; fleet 2 is not controlled by it, has room to spare, or gets a share of a scalar TAC
   Tight  <- 0.1 * C2Min[[1]]
   Part   <- function(Data) if (identical(Data@Misc$StockName, Cx[1])) Advice(TAC = TAC1) else Advice(TAC = c(Tight, NA))
-  Spare  <- function(Data) if (identical(Data@Misc$StockName, Cx[1])) Advice(TAC = TAC1) else Advice(TAC = c(Tight, 10 * C2Max[[2]]))
-  class(Part) <- class(Spare) <- 'mp'
-  MSE <- suppressMessages(Project(Hist, MPs = list(Part = Part, Spare = Spare), parallel = FALSE, silent = TRUE))
-  list(MSE = MSE, Cx = Cx, Fl = Fl)
+  Spare  <- function(Data) if (identical(Data@Misc$StockName, Cx[1])) Advice(TAC = TAC1) else Advice(TAC = c(Tight, 10 * C2Max[[2]] + 1))
+  Scalar <- function(Data) if (identical(Data@Misc$StockName, Cx[1])) Advice(TAC = TAC1) else Advice(TAC = Tight)
+  class(Part) <- class(Spare) <- class(Scalar) <- 'mp'
+  MSE <- suppressMessages(Project(Hist, MPs = list(Part = Part, Spare = Spare, Scalar = Scalar),
+                                  parallel = FALSE, silent = TRUE))
+  list(Hist = Hist, MSE = MSE, Cx = Cx, Fl = Fl)
 }
 
-for (CF in list(Equal = NULL, Unequal = c(0.999, 0.001))) local({
-  CF  <- CF
-  Lab <- if (is.null(CF)) 'both fleets catch both complexes' else 'fleet 2 barely catches complex 2'
+for (CF in list(NULL, c(1, 0))) local({
+  CF   <- CF
+  Zero <- !is.null(CF)
+  Lab  <- if (Zero) 'fleet 2 does not catch complex 2' else 'both fleets catch both complexes'
 
   test_that(paste0("choke with a fleet outside a complex's control (", Lab, ")"), {
     skip_on_cran()
@@ -63,6 +66,30 @@ for (CF in list(Equal = NULL, Unequal = c(0.999, 0.001))) local({
                    label = paste(mp, 'fleet 2 catches its TAC'))
     }
     S <- Att[Att$MP == 'Spare' & Att$Fleet == Fl[2] & Att$Stock == Cx[2], ]
-    expect_true(all(S$Limit == 'Choke'))
+    if (Zero) {
+      expect_equal(nrow(S), 0)
+    } else {
+      expect_true(all(S$Limit == 'Choke'))
+    }
   })
+
+  if (Zero)
+    test_that("a fleet with zero catchability for a complex catches none of it and is not shut down by its TAC", {
+      skip_on_cran()
+      Run  <- .UnequalRun(CF)
+      Hist <- Run$Hist
+      MSE  <- Run$MSE
+      Cx   <- Run$Cx
+      Fl   <- Run$Fl
+      expect_true(all(Hist@OM@Fleet[[2]][[2]]@Catchability@Efficiency == 0))
+      expect_equal(unname(Hist@OM@FleetAllocation[[2]][1, ]), c(1, 0))
+      L <- Landings(MSE, Extend = TRUE)
+      expect_true(all(L$Value[L$Stock == Cx[2] & L$Fleet == Fl[2]] == 0))
+      A <- TACAttainment(MSE)
+      A <- A[A$MP == 'Scalar', ]
+      expect_false(any(A$Stock == Cx[2] & A$Fleet == Fl[2]))
+      F2 <- A[A$Fleet == Fl[2] & A$Stock == Cx[1], ]
+      expect_gt(nrow(F2), 0)
+      expect_equal(F2$Attained, rep(1, nrow(F2)), tolerance = 1e-3)
+    })
 })

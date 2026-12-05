@@ -107,3 +107,21 @@ test_that("custom MPs with global dependencies project identically in parallel",
   expect_null(par@Log$error)
   expect_equal(Landings(par), Landings(seq))
 })
+
+test_that(".MakeSelfContained keeps closure variables the MP modifies by replacement", {
+  Make <- function() {
+    Pars <- list(Mult = 0.9)
+    Lst  <- c(a = 1)
+    .AsMP(function(Data) {
+      Pars$Mult <- Pars$Mult * 2
+      names(Lst)[1] <- 'b'
+      Out <- list()
+      Out$x <- Data
+      c(Pars$Mult, Lst[['b']], Out$x)
+    })
+  }
+  MP <- .MakeSelfContained(Make())
+  expect_equal(MP(5), c(1.8, 1, 5))
+  expect_setequal(ls(environment(MP)), c('Pars', 'Lst'))
+  expect_setequal(.ReplacementTargets(function(Data, k) { m <- x[, 1]; k$z <- 2; G[['a']] <<- 1 }), 'G')
+})

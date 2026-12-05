@@ -94,7 +94,7 @@ PopulateCatchability <- function(Catchability,
   
   Catchability@Efficiency <- ExtendYears(
     Catchability@Efficiency,
-    Years = HistYears
+    Years = Years
   )
   
   for (nm in c("qInc", "qCV")) {
