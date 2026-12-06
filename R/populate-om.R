@@ -96,6 +96,7 @@ PopulateOM <- function(OM,
     .PopulateComplexes() |>
     .PopulateImpList(silent = silent) |>
     .ProcessData() |>
+    .ProcessDataAreas() |>
     .CheckDataAgeBins() |>
     .CheckDataCompCounts() |>
     .PopulateObsList(silent = silent) |>
@@ -232,7 +233,12 @@ PopulateOM <- function(OM,
         cd <- .SlotElements(x, Complex)[[el]]
         if (EmptyObject(cd) || is.null(cd@Value)) next
         Where <- paste0("OM@Data[[", i, "]]@", sl, if (is.list(x)) paste0("[[\"", el, "\"]]"))
-        .CheckCompCounts(.AgeCompArray(cd), Where)
+        if (!.HasDataArea(cd)) {
+          .CheckCompCounts(.AgeCompArray(cd), Where)
+          next
+        }
+        for (a in dimnames(cd@Value)$Area)
+          .CheckCompCounts(.AgeCompArray(.DataAreaSlice(cd, a)), paste0(Where, ", area ", a))
       }
     }
   }
@@ -856,16 +862,18 @@ PopulateOM <- function(OM,
                            paste0("OM@Obs[[", st, "]][[\"", obs_names[fl], "\"]]@", sl))
 
       nm <- cli::format_inline("Complex {.val {ComplexNames[st]}}, obs {.val {obs_names[fl]}}")
-      ObsList[[st]][[fl]] <- .SafePopulate(\() PopulateObs(
-        Obs       = OM@Obs[[st]][[fl]],
+      ObsList[[st]][[fl]] <- .PopulateObsByArea(OM@Obs[[st]][[fl]], nArea(OM), \(o) .SafePopulate(\() PopulateObs(
+        Obs       = o,
         HistYears = Years(OM, "H"),
         ProjYears = Years(OM, "P"),
         nSim      = OM@nSim,
         AgeBins   = AgeClasses,
         SizeBins  = SizeClasses,
         CompBins  = .DataCompBins(OM, st, obs_names[fl], AgeClasses, SizeClasses)
-      ), "Obs", nm)
+      ), "Obs", nm))
+      ObsList[[st]][[fl]] <- .PopulateObsAreas(ObsList[[st]][[fl]], nArea(OM), ComplexNames[st])
     }
+    .CheckObsByArea(ObsList[[st]], ComplexNames[st], paste0("OM@Obs[[", st, "]]"))
   }
   
   OM@Obs <- ObsList

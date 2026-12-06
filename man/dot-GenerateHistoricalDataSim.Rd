@@ -13,7 +13,8 @@
   StockNames,
   silent = FALSE,
   id = NULL,
-  Observed = NULL
+  Observed = NULL,
+  AreaViews = NULL
 )
 }
 \arguments{
@@ -35,6 +36,9 @@
 
 \item{Observed}{Observed life history and exploitation of all sims from
 \code{.GenerateObservedBiology()}}
+
+\item{AreaViews}{Area views of \code{Hist} from \code{.HistAreaViews()}, a list by
+area, when any obs generates data by area; otherwise \code{NULL}}
 }
 \value{
 A list of \code{data} objects for each stock complex, containing

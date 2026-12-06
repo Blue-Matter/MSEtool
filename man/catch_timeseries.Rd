@@ -83,8 +83,10 @@ Otherwise values are summed over ages. Mutually exclusive with \code{bySize}.
 Applies to \link[=hist-class]{hist} and \link[=mse-class]{mse} objects only.}
 
 \item{byArea}{Logical. If \code{TRUE} the data frame retains the \code{Area}
-dimension. Otherwise values are summed over areas. Applies to
-\link[=hist-class]{hist} and \link[=mse-class]{mse} objects only.}
+dimension. Otherwise values are summed over areas. For \link[=data-class]{data}
+objects, \code{TRUE} keeps the \code{Area} dimension of data held by area (see
+\link[=data-class]{data}) and adds an \code{Area} column to composition data frames;
+\code{FALSE} returns the values summed over areas.}
 
 \item{byFleet}{Logical. If \code{TRUE} (default for \code{Landings()} and
 \code{Discards()}) the data frame retains the \code{Fleet} dimension. Otherwise

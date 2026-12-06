@@ -250,7 +250,7 @@ ReplayMP <- function(MSE, MP = 1, Sim = 1, Stock = 1, Years = NULL,
   Runs <- list()
   for (Y in RunYears) {
     cli::cli_progress_update(id = PB)
-    DataY <- .ReplayData(D, Y, DataLag, Seasons)
+    DataY <- .ReplayData(D, Y, DataLag, Seasons) |> .MPDataAreas(MPfun)
     DataY@Misc <- utils::modifyList(Misc, list(Sim = .GlobalSim(OM, Sim),
                                                FirstAdvice = abs(Y - min(MgmtYears)) < 1e-6,
                                                MPName = MPName, StockName = StockName,

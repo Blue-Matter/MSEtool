@@ -16,7 +16,8 @@ parameters in detail.
 \item{\code{Name}}{\code{character} or \code{NULL}. Fleet names, length \code{nFleet}.}
 
 \item{\code{Value}}{\code{array} or \code{NULL}. Observed catch values with dimensions
-\verb{[nYear x nFleet]}. See \code{\link[=CatchData]{CatchData()}}.}
+\verb{[nYear x nFleet]}, or \verb{[nYear x nFleet x nArea]} for catch by area (see
+the Data by area section of \link[=data-class]{data}). See \code{\link[=CatchData]{CatchData()}}.}
 
 \item{\code{CV}}{\code{array} or \code{NULL}. Coefficients of variation matching the
 dimensions of \code{Value}. See \code{\link[=CatchData]{CatchData()}}.}

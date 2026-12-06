@@ -50,23 +50,23 @@
 
 .AgeCompArray <- function(compdata) {
   Value <- compdata@Value
-  dn    <- dimnames(Value) %||% vector('list', 3)
+  dn    <- dimnames(Value) %||% vector('list', length(dim(Value)))
   if (is.null(dn[[1]])) dn[[1]] <- seq_len(dim(Value)[1])
   if (is.null(dn[[2]])) dn[[2]] <- compdata@Name %||% paste('Fleet', seq_len(dim(Value)[2]))
   if (is.null(dn[[3]])) dn[[3]] <- compdata@Classes %||% (seq_len(dim(Value)[3]) - 1)
-  names(dn) <- c('Year', 'Fleet', 'Age')
+  names(dn) <- c('Year', 'Fleet', 'Age', 'Area')[seq_along(dn)]
   dimnames(Value) <- dn
   Value
 }
 
-.ExtractDataCompTimeseries <- function(object, slot_name, byFleet = TRUE, byStock = FALSE) {
+.ExtractDataCompTimeseries <- function(object, slot_name, byFleet = TRUE, byStock = FALSE, byArea = FALSE) {
   x <- slot(object, slot_name)
   if (!byStock || !is.list(x))
-    return(.CompDataToDF(.CombineCompElements(x, paste0("`", slot_name, "`")), slot_name, byFleet))
+    return(.CompDataToDFByArea(.CombineCompElements(x, paste0("`", slot_name, "`")), slot_name, byFleet, byArea))
   x <- x[!vapply(x, EmptyObject, logical(1))]
   if (!length(x))
     return(.CompDataToDF(new("compdata"), slot_name, byFleet) |> dplyr::mutate(Stock = character(0)))
-  purrr::imap(x, \(cd, el) .CompDataToDF(cd, slot_name, byFleet) |> dplyr::mutate(Stock = el)) |>
+  purrr::imap(x, \(cd, el) .CompDataToDFByArea(cd, slot_name, byFleet, byArea) |> dplyr::mutate(Stock = el)) |>
     dplyr::bind_rows()
 }
 
@@ -126,6 +126,7 @@
 # size compositions must have the same classes in every element.
 .CombineCompElements <- function(x, Where = "composition data") {
   if (!is.list(x)) return(x)
+  if (.HasDataArea(x)) return(.CombineElementsByArea(x, \(el) .CombineCompElements(el, Where)))
   x <- x[!vapply(x, EmptyObject, logical(1))]
   if (!length(x)) return(new("compdata"))
   if (length(x) == 1) {

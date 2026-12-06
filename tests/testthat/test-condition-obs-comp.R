@@ -68,6 +68,16 @@ test_that("conditioned comp ESS, SampleSize and Shift span every year for all si
   }
 })
 
+test_that("a conditioned OM with zero SampleSize years simulates again", {
+  Hist2 <- Simulate(built$Hist@OM, silent = TRUE)
+  for (type in c('LandingsAtAge', 'LandingsAtSize')) {
+    expect_equal(slot(Hist2@Data[[1]][[1]], type)@Value, slot(built$Hist@Data[[1]][[1]], type)@Value)
+    expect_identical(slot(Obs(Hist2@OM)[[1]][[1]], type)@Shift,
+                     slot(Obs(built$Hist@OM)[[1]][[1]], type)@Shift)
+  }
+  expect_s4_class(Project(Hist2, 'CurrentCatch', silent = TRUE), 'mse')
+})
+
 test_that("Project() generates comp data from conditioned LandingsAtAge/LandingsAtSize obs", {
   MSE <- Project(built$Hist, 'CurrentCatch', silent = TRUE)
   expect_s4_class(MSE, 'mse')

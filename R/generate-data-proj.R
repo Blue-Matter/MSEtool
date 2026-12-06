@@ -50,19 +50,24 @@
     if (max(Data1@Years) >= DataYear) next
 
     NewYear <- !DataYear %in% Data1@Years
+    AreaViews <- if (.DataHasArea(Data1)) .HistAreaViews(Proj)
 
-    EffortAll         <- .GenProjDataEffort(Proj, DataYear, YearsAll, i, nSim)
+    EffortAll   <- .GenProjByArea(Proj, AreaViews, i, 'Effort', \(P, a)
+      .GenProjDataEffort(P, DataYear, YearsAll, i, nSim))
     LandingsAll <- .GenProjByElement(Proj, i, stocks, 'Landings', \(P, st)
-      .GenProjDataCatch(P, DataYear, YearsAll, i, st, nSim, type = 'Landings'))
+      .GenProjByArea(P, AreaViews, i, 'Landings', \(PA, a)
+        .GenProjDataCatch(PA, DataYear, YearsAll, i, st, nSim, type = 'Landings')))
     DiscardsAll <- .GenProjByElement(Proj, i, stocks, 'Discards', \(P, st)
-      .GenProjDataCatch(P, DataYear, YearsAll, i, st, nSim, type = 'Discards'))
+      .GenProjByArea(P, AreaViews, i, 'Discards', \(PA, a)
+        .GenProjDataCatch(PA, DataYear, YearsAll, i, st, nSim, type = 'Discards')))
     CPUEAll     <- .GenProjByElement(Proj, i, stocks, 'CPUE', \(P, st)
       .GenProjDataIndex(P, DataYear, YearsAll, i, st, StockNames, FleetNames, nSim, type = 'CPUE'))
     SurveyAll   <- .GenProjByElement(Proj, i, stocks, 'Survey', \(P, st)
       .GenProjDataIndex(P, DataYear, YearsAll, i, st, StockNames, FleetNames, nSim, type = 'Survey'))
     CompTypes <- c('LandingsAtAge', 'DiscardsAtAge', 'LandingsAtSize', 'DiscardsAtSize',
                    'SurveyAtAge', 'SurveyAtSize')
-    CompAll   <- purrr::map(CompTypes, \(type) .GenProjDataComp(Proj, DataYear, YearsAll, i, stocks, nSim, type)) |>
+    CompAll   <- purrr::map(CompTypes, \(type) .GenProjByArea(Proj, AreaViews, i, type, \(P, a)
+      .GenProjDataComp(P, DataYear, YearsAll, i, stocks, nSim, type, Area = a))) |>
       stats::setNames(CompTypes)
 
     for (x in seq_len(nSim)) {

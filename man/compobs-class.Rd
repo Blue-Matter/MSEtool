@@ -40,8 +40,8 @@ implications for simulation performance.
 \item{\code{SampleSize}}{\code{numeric} or \code{NULL}. Nominal sample size (number of fish
 aged or measured) applied when drawing the final multinomial sample.
 Accepted input forms are documented in \code{\link[=CompObs]{CompObs()}}. After population by
-\code{\link[=PopulateCompObs]{PopulateCompObs()}}, stored as a named \verb{[nSim x nYear]} array.
-\code{NULL} (default) suppresses composition data generation for this data
+\code{\link[=PopulateCompObs]{PopulateCompObs()}}, stored as a named \verb{[nSim x nYear]} array. A value of
+0 gives no composition sample in that year. \code{NULL} (default) suppresses composition data generation for this data
 type; \code{\link[=EmptyObject]{EmptyObject()}} returns \code{TRUE} when \code{SampleSize} is \code{NULL}.}
 
 \item{\code{ESS}}{\code{numeric} or \code{NULL}. Effective sample size: the generated
@@ -80,6 +80,9 @@ generates for one stock are drawn as one sample with those of the other
 stocks of the complex whose objects are also \code{Joint} (for example,
 female and male compositions sampled together). Applies when the slot of
 the \link[=obs-class]{obs} object is a list named by stock. Default \code{FALSE}.}
+
+\item{\code{ByArea}}{\code{logical(1)}. \code{TRUE} to simulate compositions by area. See
+\code{\link[=CompObs]{CompObs()}}. Default \code{FALSE}.}
 
 \item{\code{Misc}}{\code{list}. Reserved for internal use. \code{Misc$UserSupplied} names
 the slots set by the user before population.}

@@ -12,6 +12,7 @@ EffortObs(
   Units = NULL,
   Ref = NULL,
   DataCV = NULL,
+  ByArea = NULL,
   Misc = list()
 )
 }
@@ -76,6 +77,13 @@ years, a series with real historical data reports the observation-error
 CV of each simulation (\code{CV}, conditioned on the real data unless
 supplied), and a simulated series reports \code{SimControl(DataCV)}. Also get
 or set with \code{\link[=DataCV]{DataCV()}} and \verb{DataCV<-}.}
+
+\item{ByArea}{\code{logical(1)}. \code{TRUE} to simulate effort by area: the data have a
+trailing \code{Area} dimension with one column per area of the operating model
+(see \link[=data-class]{data}). With real data, the shape of the data is used and
+\code{ByArea} is set to match it. Conditioned by-area observation parameters
+(\code{Bias}, \code{CV} and \code{Error}) have a trailing \code{Area} dimension; values
+without it apply to every area. Default \code{NULL} (\code{FALSE}).}
 
 \item{Misc}{\code{list}. Miscellaneous additional objects. Default \code{list()}.}
 }

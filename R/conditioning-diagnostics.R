@@ -112,12 +112,13 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
 
   Out <- purrr::map_dfr(seq_len(nrow(Series)), \(r) {
     s <- Series[r, ]
+    C <- .CondAreaView(Cond, s$Area)
     Rows <- switch(.CondClass(s$Type),
-                   catch = .CondTableTS(Cond, s, .CondCatchRows),
-                   index = .CondTableTS(Cond, s, .CondIndexRows),
-                   comp  = .CondTableComp(Cond, s))
+                   catch = .CondTableTS(C, s, .CondCatchRows),
+                   index = .CondTableTS(C, s, .CondIndexRows),
+                   comp  = .CondTableComp(C, s))
     if (is.null(Rows)) return(NULL)
-    data.frame(Complex = s$Complex, Type = s$Type, Fleet = s$Fleet, Element = s$Element,
+    data.frame(Complex = s$Complex, Type = s$Type, Fleet = .CondFleetLabel(s), Element = s$Element,
                Rows, stringsAsFactors = FALSE)
   })
   if (is.null(Cond$MSE))
@@ -148,7 +149,7 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
   list(Hist = object, MSE = NULL)
 }
 
-# one row per conditioned data series; joint compositions are one series
+# one row per conditioned data series, and per area for data held by area; joint compositions are one series
 .CondSeries <- function(OM, type = NULL, Fleets = NULL, Complex = NULL) {
   Types <- c(.CondCatchTypes, .CondIndexTypes, .CondCompTypes)
   if (!is.null(type)) {
@@ -173,14 +174,16 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
       for (el in names(Els)) {
         D <- Els[[el]]
         if (EmptyObject(D) || is.null(D@Value)) next
-        for (fl in .CondDataNames(D)) {
+        Areas <- if (.HasDataArea(D)) as.numeric(dimnames(D@Value)$Area) else NA
+        for (a in Areas) for (fl in .CondDataNames(if (is.na(a)) D else .DataAreaSlice(D, a))) {
           if (!is.null(Fleets) && !fl %in% Fleets) next
           if (is.null(OM@Obs[[i]][[fl]])) next
           O <- .ElementObs(slot(OM@Obs[[i]][[fl]], ty), el)
+          if (!is.na(a)) O <- .ObsAreaSlice(O, a)
           if (!.CondIsConditioned(O, ty)) next
           Joint <- .CondClass(ty) == 'comp' && .IsJointObs(O) && el != cx
           Rows[[length(Rows) + 1]] <- data.frame(i = i, Complex = cx, Type = ty, Fleet = fl,
-                                                 Element = el, Joint = Joint)
+                                                 Element = el, Joint = Joint, Area = a)
         }
       }
     }
@@ -188,7 +191,7 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
   if (!length(Rows)) return(NULL)
   Rows <- do.call(rbind, Rows)
 
-  Key <- ifelse(Rows$Joint, paste(Rows$i, Rows$Type, Rows$Fleet), seq_len(nrow(Rows)))
+  Key <- ifelse(Rows$Joint, paste(Rows$i, Rows$Type, Rows$Fleet, Rows$Area), seq_len(nrow(Rows)))
   Rows <- do.call(rbind, lapply(split(Rows, factor(Key, unique(Key))), \(g) {
     g$Element[1] <- paste(g$Element, collapse = '+')
     g[1, ]
@@ -339,7 +342,7 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
 .CondTS <- function(Cond, s, ProjObjects = NULL) {
   df <- .CondTSHist(Cond$Hist, s)
   if (!is.null(Cond$MSE)) {
-    ProjObjects <- ProjObjects %||% .CondProjObjects(Cond$MSE)
+    ProjObjects <- ProjObjects %||% Cond$Proj %||% .CondProjObjects(Cond$MSE)
     df <- rbind(df, .CondTSProj(Cond$MSE, s, ProjObjects))
   }
   df
@@ -665,7 +668,7 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
                                     nSeasons = Seasons(Hist)))
   }
   if (!is.null(Cond$MSE)) {
-    Pr <- .CondCompProj(Cond$MSE, s, .CondProjObjects(Cond$MSE))
+    Pr <- .CondCompProj(Cond$MSE, s, Cond$Proj %||% .CondProjObjects(Cond$MSE))
     if (!is.null(Pr)) {
       ByRun <- split(Pr$NHat, interaction(Pr$NHat$Sim, Pr$NHat$MP, drop = TRUE))
       ProjRows <- c(.SummarizeParam(vapply(ByRun, \(g) mean(g$SampleSize), numeric(1))),
@@ -693,4 +696,10 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
     Hist = c(HistAC, NA_character_), Proj = c(ProjAC, NA_character_),
     stringsAsFactors = FALSE
   ))
+}
+
+# fleet of a series, with its area for data held by area
+.CondFleetLabel <- function(s) {
+  Area <- s$Area %||% rep(NA, nrow(s))
+  ifelse(is.na(Area), s$Fleet, paste0(s$Fleet, ' (Area ', Area, ')'))
 }

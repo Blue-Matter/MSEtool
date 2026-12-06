@@ -109,6 +109,7 @@ setClass(
 #'   simulation. See [EffortObs()].
 #' @slot DataCV `numeric` or `NULL`. Coefficient of variation reported with
 #'   the generated data. See [EffortObs()].
+#' @slot ByArea `logical`. `TRUE` to simulate data by area. See [EffortObs()].
 #' @slot Misc `list`. Miscellaneous additional objects. `Misc$UserSupplied`
 #'   names the slots set by the user before population.
 #'
@@ -129,8 +130,10 @@ setClass(
     Units = "char.null",
     Ref   = "num.array.null",
     DataCV = "num.null",
+    ByArea = "logical",
     Misc  = "list"
-  )
+  ),
+  prototype = list(ByArea = FALSE)
 )
 
 setValidity("effortobs", function(object) {
@@ -173,6 +176,7 @@ setValidity("effortobs", function(object) {
 #'   simulation. See [CatchObs()].
 #' @slot DataCV `numeric` or `NULL`. Coefficient of variation reported with
 #'   the generated data. See [CatchObs()].
+#' @slot ByArea `logical`. `TRUE` to simulate data by area. See [CatchObs()].
 #' @slot Misc `list`. Miscellaneous additional objects. `Misc$UserSupplied`
 #'   names the slots set by the user before population.
 #'
@@ -194,8 +198,10 @@ setClass(
     Units = "char.null",
     Ref   = "num.array.null",
     DataCV = "num.null",
+    ByArea = "logical",
     Misc  = "list"
-  )
+  ),
+  prototype = list(ByArea = FALSE)
 )
 
 setValidity("catchobs", function(object) {
@@ -355,8 +361,8 @@ setValidity("indicesobs", function(object) {
 #' @slot SampleSize `numeric` or `NULL`. Nominal sample size (number of fish
 #'   aged or measured) applied when drawing the final multinomial sample.
 #'   Accepted input forms are documented in [CompObs()]. After population by
-#'   [PopulateCompObs()], stored as a named `[nSim x nYear]` array.
-#'   `NULL` (default) suppresses composition data generation for this data
+#'   [PopulateCompObs()], stored as a named `[nSim x nYear]` array. A value of
+#'   0 gives no composition sample in that year. `NULL` (default) suppresses composition data generation for this data
 #'   type; [EmptyObject()] returns `TRUE` when `SampleSize` is `NULL`.
 #'
 #' @slot ESS `numeric` or `NULL`. Effective sample size: the generated
@@ -395,6 +401,8 @@ setValidity("indicesobs", function(object) {
 #'   stocks of the complex whose objects are also `Joint` (for example,
 #'   female and male compositions sampled together). Applies when the slot of
 #'   the [obs-class] object is a list named by stock. Default `FALSE`.
+#' @slot ByArea `logical(1)`. `TRUE` to simulate compositions by area. See
+#'   [CompObs()]. Default `FALSE`.
 #'
 #' @slot Misc `list`. Reserved for internal use. `Misc$UserSupplied` names
 #'   the slots set by the user before population.
@@ -441,9 +449,10 @@ setClass(
     Shift      = "num.array.null",
     MaxGap     = "num.null",
     Joint      = "logical",
+    ByArea     = "logical",
     Misc       = "list"
   ),
-  prototype = list(Joint = FALSE)
+  prototype = list(Joint = FALSE, ByArea = FALSE)
 )
 
 .CheckDataCV <- function(DataCV) {
@@ -463,8 +472,8 @@ setClass(
 setValidity("compobs", function(object) {
   errors <- c(character(), .CheckMaxGap(object@MaxGap))
 
-  if (!is.null(object@SampleSize) && any(object@SampleSize <= 0, na.rm = TRUE))
-    errors <- c(errors, "`SampleSize` must be positive")
+  if (!is.null(object@SampleSize) && any(object@SampleSize < 0, na.rm = TRUE))
+    errors <- c(errors, "`SampleSize` must be non-negative")
 
   if (!is.null(object@ESS) && any(object@ESS <= 0, na.rm = TRUE))
     errors <- c(errors, "`ESS` must be positive")

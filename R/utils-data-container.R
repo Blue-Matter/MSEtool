@@ -287,6 +287,7 @@
 # One catchdata from a stock-specific catch slot: values summed by fleet and year
 .CombineCatchElements <- function(x) {
   if (!is.list(x)) return(x)
+  if (.HasDataArea(x)) return(.CombineElementsByArea(x, .CombineCatchElements))
   x <- x[!vapply(x, EmptyObject, logical(1))]
   if (!length(x)) return(new("catchdata"))
   if (length(x) == 1) return(x[[1]])

@@ -30,7 +30,11 @@ also be legacy functions of class \code{"MP"} (DLMtool/SAMtool), which are
 called on a legacy \code{Data} object converted from the simulated data.
 Legacy MPs that use life-history data (e.g. \code{Data@Mort}, \code{Data@vbK},
 \code{Data@L50}) need the \code{LifeHistory} slot of the OM's \link[=obs-class]{obs} objects to
-be set with \code{\link[=LifeHistoryObs]{LifeHistoryObs()}}; otherwise these slots are \code{NA}.}
+be set with \code{\link[=LifeHistoryObs]{LifeHistoryObs()}}; otherwise these slots are \code{NA}.
+Catch, effort and fleet composition data held by area (see \link[=data-class]{data})
+are passed to an MP summed over areas, unless the MP function has the
+attribute \code{ByArea} set to \code{TRUE} (\code{attr(MyMP, "ByArea") <- TRUE}); the MP
+then receives them with their \code{Area} dimension.}
 
 \item{parallel}{Logical or named list controlling parallel execution. For
 \link[=hist-class]{hist} objects, \code{TRUE} splits the simulations into chunks and

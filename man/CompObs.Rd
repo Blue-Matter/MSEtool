@@ -18,6 +18,7 @@ CompObs(
   Shift = NULL,
   MaxGap = NULL,
   Joint = NULL,
+  ByArea = NULL,
   Misc = list()
 )
 
@@ -37,7 +38,8 @@ Shift(x) <- value
 \item{SampleSize}{\code{numeric} or \code{NULL}. Nominal sample size (number of fish
 aged or measured per year), used as the count argument of the final
 multinomial draw. \code{NULL} (default) uses \code{ESS} as the sample size; if both
-are \code{NULL}, no composition data are generated for this data type.
+are \code{NULL}, no composition data are generated for this data type. A
+value of 0 gives no composition sample in that year.
 Accepted input forms:
 \itemize{
 \item Scalar: constant across all simulations and years.
@@ -108,6 +110,15 @@ or set with \code{\link[=MaxGap]{MaxGap()}} and \verb{MaxGap<-}.}
 stock-specific objects of a composition slot (a list named by stock) and
 its compositions are drawn as one sample with those of the other \code{Joint}
 stocks. Default \code{NULL} (\code{FALSE}).}
+
+\item{ByArea}{\code{logical(1)}. \code{TRUE} to simulate fleet compositions by area:
+the data have a trailing \code{Area} dimension with one composition per area
+of the operating model (see \link[=data-class]{data}), each drawn as its own sample
+with the \code{SampleSize}, \code{ESS} and \code{Theta} of this object. With real data,
+the shape of the data is used, each area is conditioned separately, and
+the conditioned \code{SampleSize}, \code{ESS}, \code{Theta} and \code{Shift} have a trailing
+\code{Area} dimension. Not used for survey compositions: a survey of one area
+is its own survey (see \code{\link[=IndicesObs]{IndicesObs()}}). Default \code{NULL} (\code{FALSE}).}
 
 \item{Misc}{\code{list}. Reserved for internal use. Default \code{list()}.}
 

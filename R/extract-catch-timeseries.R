@@ -58,8 +58,10 @@
 #'   for `Interactions()`. Applies to [hist-class] and [mse-class] objects
 #'   only.
 #' @param byArea Logical. If `TRUE` the data frame retains the `Area`
-#'   dimension. Otherwise values are summed over areas. Applies to
-#'   [hist-class] and [mse-class] objects only.
+#'   dimension. Otherwise values are summed over areas. For [data-class]
+#'   objects, `TRUE` keeps the `Area` dimension of data held by area (see
+#'   [data-class]) and adds an `Area` column to composition data frames;
+#'   `FALSE` returns the values summed over areas.
 #' @param byFleet Logical. If `TRUE` (default for `Landings()` and
 #'   `Discards()`) the data frame retains the `Fleet` dimension. Otherwise
 #'   values are summed over fleets. Applies to [hist-class] and [mse-class]
@@ -153,18 +155,18 @@ Landings <- function(object,
     return(object@Landings)
 
   if (.IsDataList(object))
-    return(purrr::map(object, \(d) Landings(d, byAge = byAge, bySize = bySize, byFleet = byFleet,
-                                         byStock = byStock)))
+    return(purrr::map(object, \(d) Landings(d, byAge = byAge, bySize = bySize, byArea = byArea,
+                                         byFleet = byFleet, byStock = byStock)))
 
   if (byAge)  bySize <- FALSE
   if (bySize) byAge  <- FALSE
 
   if (inherits(object, 'data')) {
     if (!byAge && !bySize)
-      return(if (byStock) object@Landings else .CombineCatchElements(object@Landings))
+      return(.CatchDataByArea(if (byStock) object@Landings else .CombineCatchElements(object@Landings), byArea))
     return(.ExtractDataCompTimeseries(
       object, slot_name = if (byAge) 'LandingsAtAge' else 'LandingsAtSize',
-      byFleet = byFleet, byStock = byStock
+      byFleet = byFleet, byStock = byStock, byArea = byArea
     ))
   }
 
@@ -211,18 +213,18 @@ Discards <- function(object,
     return(object@Discards)
 
   if (.IsDataList(object))
-    return(purrr::map(object, \(d) Discards(d, byAge = byAge, bySize = bySize, byFleet = byFleet,
-                                         byStock = byStock)))
+    return(purrr::map(object, \(d) Discards(d, byAge = byAge, bySize = bySize, byArea = byArea,
+                                         byFleet = byFleet, byStock = byStock)))
 
   if (byAge)  bySize <- FALSE
   if (bySize) byAge  <- FALSE
 
   if (inherits(object, 'data')) {
     if (!byAge && !bySize)
-      return(if (byStock) object@Discards else .CombineCatchElements(object@Discards))
+      return(.CatchDataByArea(if (byStock) object@Discards else .CombineCatchElements(object@Discards), byArea))
     return(.ExtractDataCompTimeseries(
       object, slot_name = if (byAge) 'DiscardsAtAge' else 'DiscardsAtSize',
-      byFleet = byFleet, byStock = byStock
+      byFleet = byFleet, byStock = byStock, byArea = byArea
     ))
   }
 

@@ -23,6 +23,9 @@
 \item{nSim}{Integer. Number of simulation replicates.}
 
 \item{type}{Character. The composition slot.}
+
+\item{Area}{Integer area of an area view of \code{Proj}, or \code{NULL}. Keys the
+random draws of the area.}
 }
 \value{
 \code{.GenHistDataComp()} returns the composition slot of \code{Data}.

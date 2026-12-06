@@ -60,6 +60,10 @@ EmptyObject <- function(object) {
       
       if (inherits(val, "function"))
         next
+
+      # a flag of how data are generated, not content
+      if (sl == "ByArea")
+        next
       
       if (isS4(val)) {
         empty[i] <- Recall(val)

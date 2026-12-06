@@ -516,57 +516,60 @@ CollapseSeasons <- function(OM, silent = FALSE) {
   for (st in seq_along(OM@Data)) {
     d <- OM@Data[[st]]
     if (is.null(d) || !length(d@Years)) next
-
-    d@Seasons <- 1
-
-    for (type in c("Landings", "Discards")) {
-      cd <- slot(d, type)
-      if (is.null(cd@Value)) next
-
-      YearsSeasonal <- as.numeric(rownames(cd@Value) %||NA% d@Years)
-      yearIdx  <- match(YearsSeasonal, IndexMap$SeasonalYears)
-      blockAll <- IndexMap$YearBlock[yearIdx]
-      uBlocks  <- sort(unique(blockAll))
-
-      NewValue <- matrix(
-        NA_real_, nrow = length(uBlocks), ncol = ncol(cd@Value),
-        dimnames = list(Year = IndexMap$AnnualYears[uBlocks], Fleet = colnames(cd@Value))
-      )
-      for (bi in seq_along(uBlocks)) {
-        rows <- which(blockAll == uBlocks[bi])
-        NewValue[bi, ] <- colSums(cd@Value[rows, , drop = FALSE], na.rm = TRUE)
-      }
-      cd@Value <- NewValue
-      slot(d, type) <- cd
-    }
-
-    for (type in c("CPUE", "Survey")) {
-      idata <- slot(d, type)
-      if (is.null(idata@Value)) next
-
-      YearsSeasonal <- as.numeric(rownames(idata@Value) %||NA% d@Years)
-      yearIdx  <- match(YearsSeasonal, IndexMap$SeasonalYears)
-      blockAll <- IndexMap$YearBlock[yearIdx]
-      AnnualYr <- IndexMap$AnnualYears[blockAll]
-      withinYearFrac <- YearsSeasonal - floor(YearsSeasonal)
-
-      rownames(idata@Value) <- AnnualYr
-      if (!is.null(idata@CV)) rownames(idata@CV) <- AnnualYr
-
-      if (length(idata@Timing) != ncol(idata@Value))
-        idata@Timing <- rep(idata@Timing, length.out = ncol(idata@Value))
-      for (i in seq_len(ncol(idata@Value))) {
-        obs <- which(!is.na(idata@Value[, i]))
-        if (length(obs)) idata@Timing[i] <- withinYearFrac[obs[1]]
-      }
-
-      slot(d, type) <- idata
-    }
-
-    d@Years <- IndexMap$AnnualYears
-    OM@Data[[st]] <- d
+    OM@Data[[st]] <- .ApplyDataByArea(d, c("Landings", "Discards"), \(D) .CollapseSeasonsDataObject(D, IndexMap))
   }
   OM
+}
+
+.CollapseSeasonsDataObject <- function(d, IndexMap) {
+  d@Seasons <- 1
+
+  for (type in c("Landings", "Discards")) {
+    cd <- slot(d, type)
+    if (is.null(cd@Value)) next
+
+    YearsSeasonal <- as.numeric(rownames(cd@Value) %||NA% d@Years)
+    yearIdx  <- match(YearsSeasonal, IndexMap$SeasonalYears)
+    blockAll <- IndexMap$YearBlock[yearIdx]
+    uBlocks  <- sort(unique(blockAll))
+
+    NewValue <- matrix(
+      NA_real_, nrow = length(uBlocks), ncol = ncol(cd@Value),
+      dimnames = list(Year = IndexMap$AnnualYears[uBlocks], Fleet = colnames(cd@Value))
+    )
+    for (bi in seq_along(uBlocks)) {
+      rows <- which(blockAll == uBlocks[bi])
+      NewValue[bi, ] <- colSums(cd@Value[rows, , drop = FALSE], na.rm = TRUE)
+    }
+    cd@Value <- NewValue
+    slot(d, type) <- cd
+  }
+
+  for (type in c("CPUE", "Survey")) {
+    idata <- slot(d, type)
+    if (is.null(idata@Value)) next
+
+    YearsSeasonal <- as.numeric(rownames(idata@Value) %||NA% d@Years)
+    yearIdx  <- match(YearsSeasonal, IndexMap$SeasonalYears)
+    blockAll <- IndexMap$YearBlock[yearIdx]
+    AnnualYr <- IndexMap$AnnualYears[blockAll]
+    withinYearFrac <- YearsSeasonal - floor(YearsSeasonal)
+
+    rownames(idata@Value) <- AnnualYr
+    if (!is.null(idata@CV)) rownames(idata@CV) <- AnnualYr
+
+    if (length(idata@Timing) != ncol(idata@Value))
+      idata@Timing <- rep(idata@Timing, length.out = ncol(idata@Value))
+    for (i in seq_len(ncol(idata@Value))) {
+      obs <- which(!is.na(idata@Value[, i]))
+      if (length(obs)) idata@Timing[i] <- withinYearFrac[obs[1]]
+    }
+
+    slot(d, type) <- idata
+  }
+
+  d@Years <- IndexMap$AnnualYears
+  d
 }
 
 .CollapseSeasonsObsImp <- function(ObjList) {

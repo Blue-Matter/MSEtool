@@ -35,8 +35,9 @@ test_that("CompObs rejects Theta outside (0, 1]", {
   expect_silent(CompObs(Theta = 1))
 })
 
-test_that("CompObs rejects non-positive SampleSize/ESS", {
+test_that("CompObs rejects negative SampleSize and non-positive ESS", {
   expect_error(CompObs(SampleSize = -10))
+  expect_s4_class(CompObs(SampleSize = 0), "compobs")
   expect_error(CompObs(ESS = 0))
 })
 

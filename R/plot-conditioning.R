@@ -89,10 +89,12 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
 
   Plots <- lapply(seq_len(nrow(Series)), \(r) {
     s <- Series[r, ]
+    C <- .CondAreaView(Cond, s$Area)
+    PO <- if (is.na(s$Area) || is.null(ProjObjects)) ProjObjects else lapply(ProjObjects, .CondAreaProj, OM = C$MSE@OM, a = s$Area)
     if (.CondClass(s$Type) == 'comp')
-      .PlotCondComp(Cond, s, Sim, ProjObjects)
+      .PlotCondComp(C, s, Sim, PO)
     else
-      .PlotCondTS(Cond, s, Sim, ProjObjects)
+      .PlotCondTS(C, s, Sim, PO)
   })
   names(Plots) <- .CondSeriesTitle(Series)
   if (length(Plots) == 1) return(Plots[[1]])
@@ -100,7 +102,7 @@ PlotConditioning <- function(object, type = NULL, Fleets = NULL, Complex = NULL,
 }
 
 .CondSeriesTitle <- function(Series) {
-  Lab <- paste(Series$Type, '-', Series$Fleet)
+  Lab <- paste(Series$Type, '-', .CondFleetLabel(Series))
   Multi <- length(unique(Series$Complex)) > 1
   Elem  <- Series$Element != Series$Complex
   Lab[Elem]  <- paste0(Lab[Elem], ' (', Series$Element[Elem], ')')

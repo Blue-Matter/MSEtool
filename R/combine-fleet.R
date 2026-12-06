@@ -568,16 +568,13 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
 .CombineFleetsData <- function(OM, FleetList, silent=FALSE) {
   if (!length(OM@Data)) return(OM)
 
-  for (type in c('Landings', 'Discards', 'Effort'))
-    OM <- .CombineFleetsDataSum(OM, FleetList, type = type, silent = silent)
-
-  OM <- .CombineFleetsDataCompAge(OM, FleetList, type='LandingsAtAge', silent = silent)
-
-  OM <- .CombineFleetsDataCompAge(OM, FleetList, type='DiscardsAtAge', silent = silent)
-
-  OM <- .CombineFleetsDataCompSize(OM, FleetList, type='LandingsAtSize', silent = silent)
-
-  OM <- .CombineFleetsDataCompSize(OM, FleetList, type='DiscardsAtSize', silent = silent)
+  Combiners <- list(Landings = .CombineFleetsDataSum, Discards = .CombineFleetsDataSum,
+                    Effort = .CombineFleetsDataSum,
+                    LandingsAtAge = .CombineFleetsDataCompAge, DiscardsAtAge = .CombineFleetsDataCompAge,
+                    LandingsAtSize = .CombineFleetsDataCompSize, DiscardsAtSize = .CombineFleetsDataCompSize)
+  for (type in names(Combiners))
+    OM <- .ApplyOMDataByArea(OM, type, \(O, a)
+      Combiners[[type]](O, FleetList, type = type, silent = silent || a > 1))
 
   OM
 }

@@ -7,7 +7,8 @@
 #'
 #' @slot Name `character` or `NULL`. Fleet names, length `nFleet`.
 #' @slot Value `array` or `NULL`. Observed catch values with dimensions
-#'   `[nYear x nFleet]`. See [CatchData()].
+#'   `[nYear x nFleet]`, or `[nYear x nFleet x nArea]` for catch by area (see
+#'   the Data by area section of [data-class]). See [CatchData()].
 #' @slot CV `array` or `NULL`. Coefficients of variation matching the
 #'   dimensions of `Value`. See [CatchData()].
 #' @slot Units `character` or `NULL`. Units of catch measurement per fleet:
@@ -47,7 +48,8 @@ setClass(
 #'
 #' @slot Name `character` or `NULL`. Names of the fleets
 #' @slot Value `array` or `NULL`. Observed effort values with dimensions
-#'   `[nYear x nFleet]`. See [EffortData()].
+#'   `[nYear x nFleet]`, or `[nYear x nFleet x nArea]` for effort by area (see
+#'   the Data by area section of [data-class]). See [EffortData()].
 #' @slot CV `array` or `NULL`. Coefficients of variation matching the
 #'   dimensions of `Value`. See [EffortData()].
 #' @slot Units `character` or `NULL`. Units of effort measurement per fleet
@@ -154,7 +156,8 @@ setValidity("indicesdata", function(object) {
 #'   shared bin: fleets are not required to use the same size-class grid, so
 #'   `nClass` is the largest class count among the object's fleets, and a
 #'   fleet with fewer classes has unused (`NA`) cells at the end of its
-#'   slice. See [CompData()].
+#'   slice. Fleet compositions by area have a fourth dimension, `Area` (see
+#'   the Data by area section of [data-class]). See [CompData()].
 #' @slot Classes `numeric`, `list`, or `NULL`. Lower bounds of the bins of
 #'   the data, which need not match the classes of the operating model (see
 #'   the Bins section of [CompData()]). For age compositions, a
@@ -535,6 +538,24 @@ AdviceData <- function() {
 #' year are independent samples; compositions of several stocks for the same
 #' fleet and year are one sample when the fleet is `Joint` in those elements
 #' (see [compdata-class]).
+#'
+#' @section Data by area:
+#' `Landings`, `Discards`, `Effort`, and the fleet composition slots
+#' (`LandingsAtAge`, `DiscardsAtAge`, `LandingsAtSize`, `DiscardsAtSize`) may
+#' hold their data by area of the operating model: `Value`, `CV`, `Ref` and
+#' `RefCV` then have a trailing dimension named `Area`, with one entry for each
+#' area, named `"1"` to the number of areas. Every element of a slot holds its
+#' data by area, or none does. Indices and survey compositions are not held by
+#' area; an index or survey of part of the stock area is its own index, with
+#' `Areas` set in its [IndicesObs()].
+#'
+#' Data by area are simulated when `ByArea = TRUE` in the [CatchObs()],
+#' [EffortObs()] or [CompObs()] objects of the operating model, and real data
+#' by area condition the observation error of each area separately. Accessors
+#' such as [Landings()] return values summed over areas unless
+#' `byArea = TRUE`, and management procedures receive data summed over areas
+#' unless the MP function has the attribute `ByArea` set to `TRUE` (see the
+#' `MPs` argument of [Project()]).
 #'
 #' @slot Advice An object of class [advicedata-class] containing TAC recommendations
 #'   and related management advice.
