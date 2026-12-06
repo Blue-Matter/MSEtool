@@ -330,11 +330,11 @@ IndexFitTable <- function(object,
   df
 }
 
-.ApplyIndexqInc <- function(df, qInc, LastHistYear) {
+.ApplyIndexqInc <- function(df, qInc, OM) {
   if (is.null(qInc) || !nrow(df)) return(df)
   proj <- df$Period == 'Projection'
   sim  <- pmin(df$Sim[proj], length(qInc))
-  df$Value[proj] <- df$Value[proj] * .qIncMultiplier(qInc[sim], df$Year[proj] - LastHistYear)
+  df$Value[proj] <- df$Value[proj] * .qIncMultiplier(qInc[sim], .qIncElapsed(OM, df$Year[proj]))
   df
 }
 
@@ -435,7 +435,7 @@ IndexFitTable <- function(object,
     calib <- .ResolveObsCalibration(object, isMSE, type, r$Stock, r$Fleet, IndexObs, nSim(object))
     trueDF <- .ApplyObsCalibration(trueDF, calib$Beta, calib$Efficiency)
     if (methods::.hasSlot(IndexObs, "qInc"))
-      trueDF <- .ApplyIndexqInc(trueDF, IndexObs@qInc, max(Years(OM, 'Historical')))
+      trueDF <- .ApplyIndexqInc(trueDF, IndexObs@qInc, OM)
 
     trueDF$Fleet <- r$Fleet
 

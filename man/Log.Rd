@@ -43,4 +43,6 @@ object should not be trusted.
 }
 \seealso{
 \code{\link[=DeleteLogs]{DeleteLogs()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-diagnostics.html}{Checking Simulations and MSE Results}
 }

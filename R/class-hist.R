@@ -113,6 +113,7 @@
 #' @include class-reference.R
 #' @name hist-class
 #' @export
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
 setClass(
   "hist",
   slots = c(

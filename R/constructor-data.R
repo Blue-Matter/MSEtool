@@ -59,6 +59,7 @@
 #'                 Units = c("Biomass", "Biomass"))
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html)
 CatchData <- function(Name  = NULL,
                       Value = NULL,
                       CV    = NULL,
@@ -184,6 +185,7 @@ CatchData <- function(Name  = NULL,
 #'                Units   = "years")
 #' @name CompData
 #' @export
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html)
 CompData <- function(Name    = NULL,
                      Value   = NULL,
                      Classes = NULL,
@@ -261,6 +263,7 @@ CompData <- function(Name    = NULL,
 #'
 #' @name EffortData
 #' @export
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html)
 EffortData <- function(Name  = NULL,
                        Value = NULL,
                        CV    = NULL,
@@ -338,6 +341,7 @@ EffortData <- function(Name  = NULL,
 #'                   Units = "Biomass")
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html)
 IndicesData <- function(Name        = NULL,
                         Value       = NULL,
                         CV          = NULL,
@@ -479,6 +483,7 @@ IndicesData <- function(Name        = NULL,
 #' @seealso [data-class], [LastTAC()], [LastHistYearInd()], [ProjectionYear()]
 #' @name Data
 #' @export
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html), [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
 Data <- function(Name = 'New Data Object',
                  CommonName = NULL,
                  Species = NULL,

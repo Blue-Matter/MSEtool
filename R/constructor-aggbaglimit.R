@@ -56,6 +56,7 @@
 #'
 #' @rdname AggregateBagLimit
 #' @export
+#' @seealso openMSE Technical Manual: [The Advice Object](https://docs.openmse.com/object-advice.html), [Bag-Limit Regulations](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-baglimit)
 AggregateBagLimit <- function(Fleet,
                               Stocks,
                               BagLimit,

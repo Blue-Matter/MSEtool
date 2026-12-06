@@ -44,6 +44,7 @@
 #'
 #' @seealso [CalcSPR0()], [perrecruit-class]
 #' @export
+#' @seealso openMSE Technical Manual: [Reference Points](https://docs.openmse.com/concept-ref-points.html), [Per-Recruit Framework](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-perrecruit)
 CalcPerRecruit <- function(OM, apicalF=0.1, Years=NULL, Complex=NULL) {
   .CheckClass(OM, c('om', 'hist'))
 

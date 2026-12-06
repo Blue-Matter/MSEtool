@@ -35,3 +35,6 @@ CalcUnfishedSurvival(SingleStockOM)
 CalcUnfishedSurvival(AlbacoreExStock |> Populate(nYear = 40, pYear = 20))
 
 }
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-survival}{Survival-at-Age}
+}

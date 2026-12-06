@@ -20,10 +20,10 @@ message about Blue Matter Science. Hide it with
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://msetool.openmse.com/}
-  \item Report bugs at \url{https://github.com/Blue-Matter/MSEtool/issues}
+\item Function reference: \url{https://msetool.openmse.com/}
+\item openMSE Technical Manual: \url{https://docs.openmse.com/}
+\item Report bugs at \url{https://github.com/Blue-Matter/MSEtool/issues}
 }
-
 }
 \author{
 \strong{Maintainer}: Adrian Hordyk \email{adrian@bluematterscience.com}

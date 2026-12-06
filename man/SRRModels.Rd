@@ -236,4 +236,6 @@ with application to spiny dogfish shark. Fisheries Research 142: 15-21.
 }
 \seealso{
 \code{\link[=SRR]{SRR()}}, \code{\link[=SRRSteepness]{SRRSteepness()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-srr}{Stock-Recruitment}
 }

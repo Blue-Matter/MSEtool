@@ -41,6 +41,7 @@
 #' )
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Spatial Distribution of Effort](https://docs.openmse.com/tech-historical.html#sec-tech-historical-effort)
 PopulateEffort <- function(Effort,
                            HistYears,
                            ProjYears = NULL,

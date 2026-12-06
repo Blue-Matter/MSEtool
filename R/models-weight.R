@@ -37,6 +37,7 @@
 #'
 #' @name Weight-Models
 #' @rdname Weight-Models
+#' @seealso openMSE Technical Manual: [Weight-at-Age](https://docs.openmse.com/tech-life-history.html#sec-tech-waa)
 NULL
 
 

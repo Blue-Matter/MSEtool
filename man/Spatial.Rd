@@ -423,6 +423,8 @@ Spatial(stk)
 \item \code{\link[=Stock]{Stock()}} for the enclosing stock constructor.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-spatial.html}{Spatial Structure}, \href{https://docs.openmse.com/tech-historical.html#sec-tech-movement-derivation}{Movement Matrix Derivation}
+
 Other spatial:
 \code{\link{spatial-class}}
 }

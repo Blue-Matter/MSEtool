@@ -53,6 +53,7 @@
 #'
 #' @seealso [StandardizeEffort()], [GenerateStockTargeting()]
 #' @export
+#' @seealso openMSE Technical Manual: [Stock Targeting](https://docs.openmse.com/tech-stock-targeting.html)
 FitStockTargeting <- function(OM, tol = 1e-6, active_thresh = 0.1) {
   
   if (nStock(OM) == 1)

@@ -68,6 +68,7 @@
 #'
 #' @seealso [GenRecDevs()], [CalcInnovationCov()], [OMControl]
 #' @export
+#' @seealso openMSE Technical Manual: [Recruitment Deviations](https://docs.openmse.com/tech-life-history.html#sec-tech-recdevs)
 GenMultiStockRecDevs <- function(OM, TruncSD = NULL, silent = FALSE, overwrite = NULL,
                                  Correlated = OM@Control$CorrelatedRecDevs) {
 
@@ -82,11 +83,11 @@ GenMultiStockRecDevs <- function(OM, TruncSD = NULL, silent = FALSE, overwrite =
   n_stock   <- nStock(OM)
   ProjYears <- Years(OM, "P")
   pYear     <- length(ProjYears)
+  if (n_stock < 2 || !pYear) return(OM)
+
   nSeason   <- max(1L, as.integer(OM@Seasons %||NA% 1))
   HistBlk   <- .RecDevYearBlocks(Years(OM, "H"))
   ProjBlk   <- .RecDevYearBlocks(ProjYears)
-
-  if (n_stock < 2) return(OM)
 
   if (is.null(overwrite)) overwrite <- rep(TRUE, n_stock)
   if (length(overwrite) != n_stock)

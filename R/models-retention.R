@@ -85,6 +85,7 @@
 #'
 #' @name Retention-Models
 #' @rdname Retention-Models
+#' @seealso openMSE Technical Manual: [Retention](https://docs.openmse.com/tech-fleet-schedules.html#sec-tech-retention)
 NULL
 
 # Logistic retention

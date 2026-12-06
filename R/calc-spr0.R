@@ -28,6 +28,7 @@
 #'
 #' @seealso [SP0()], [R0()], [ArrayDivide()]
 #' @export
+#' @seealso openMSE Technical Manual: [Per-Recruit Framework](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-perrecruit)
 CalcSPR0 <- function(OM, silent = FALSE, ...) {
   if (inherits(OM, 'stock'))
     OM <- OM(Stock = OM, ...)

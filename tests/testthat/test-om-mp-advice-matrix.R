@@ -14,13 +14,13 @@ skip_on_cran()
                      'EffClose', 'TACClose', 'EffSize', 'TACSizeDM', 'TACAll')
 .MatrixMMP <- c('TACFleet', 'EffFleetArea', 'TACClose', 'TACAll')
 
-.MatrixCtx <- function(Name, n = 2) {
+.MatrixCtx <- function(Name, n = 2, pYear = 2) {
   OM <- local({
     data(list = Name, envir = environment())
     get(Name)
   })
   nSim(OM)  <- n
-  pYear(OM) <- 2
+  pYear(OM) <- pYear
   OM@maxF   <- 10
   Hist  <- Simulate(OM, silent = TRUE)
   nSeas <- Hist@OM@Seasons
@@ -281,4 +281,123 @@ test_that("empty advice before any TAC or bag limit is status-quo effort", {
   Att <- TACAttainment(MSE)
   expect_true(all(Att$MP[Att$Year == y1] != 'Late'))
   expect_true(any(Att$MP == 'Late' & Att$Year > y1))
+})
+
+# data lag, a later MP start and interim advice on every OM structure
+.TimelineControls <- c('EffRel', 'EffFleetArea', 'TACClose')
+
+.TimelineHist <- function(Ctx, Scenario) {
+  Hist <- Ctx$Hist
+  Y1   <- floor(Years(Hist@OM, 'Projection')[1])
+  Cx   <- names(Hist@OM@Complexes)
+  if (Scenario == 'Lag') {
+    Hist@OM@DataLag <- 2
+    return(Hist)
+  }
+  Hist@OM@DataLag     <- 1
+  Hist@OM@MPStartYear <- Y1 + 2
+  Hist@OM@InterimAdvice <- rbind(
+    data.frame(Year = Y1, Complex = Cx, Fleet = NA, Type = 'Effort', Mean = 0.8, EffType = 'Rel'),
+    data.frame(Year = Y1 + 1, Complex = Cx, Fleet = NA, Type = 'TAC',
+               Mean = vapply(Ctx$TAC[Cx], sum, numeric(1)), EffType = 'Abs'))
+  Hist
+}
+
+# last data time step the MP should see in each management year
+.TimelineDataYears <- function(Hist) {
+  OM    <- Hist@OM
+  All   <- c(Years(OM, 'Historical'), Years(OM, 'Projection'))
+  Start <- OM@MPStartYear %||% floor(Years(OM, 'Projection')[1])
+  Mgmt  <- seq(Start, floor(max(All)))
+  vapply(Mgmt, \(y) All[match(y, floor(All)) - 1 - OM@DataLag * OM@Seasons], numeric(1))
+}
+
+.TimelineRun <- function(Ctx, Scenario) {
+  Hist <- .TimelineHist(Ctx, Scenario)
+  Ctx$Hist <- NULL
+  Rec <- new.env()
+  Rec$DataYear <- numeric(0)
+  Logged <- function(Data) {
+    assign('DataYear', c(get('DataYear', envir = Rec), max(Data@Years)), envir = Rec)
+    .MatrixAdvice('TACFleet', Ctx, Data@Misc$StockName)
+  }
+  class(Logged) <- 'mp'
+  MPs <- c(list(TACFleet = Logged),
+           stats::setNames(lapply(.TimelineControls, .MatrixMP, Ctx = Ctx), .TimelineControls))
+  MSE <- suppressMessages(Project(Hist, MPs = MPs, parallel = FALSE, silent = TRUE))
+  list(Hist = Hist, MSE = MSE, DataYear = Rec$DataYear)
+}
+
+for (Name in .MatrixOMs) local({
+  Name <- Name
+  Ctx  <- .MatrixCtx(Name, n = 3, pYear = 4)
+  for (Scenario in c('Lag', 'Interim')) local({
+    Scenario <- Scenario
+    Run  <- .TimelineRun(Ctx, Scenario)
+    Hist <- Run$Hist
+    MSE  <- Run$MSE
+    Lab  <- paste(Name, Scenario, ':')
+    Y1   <- floor(Years(Hist@OM, 'Projection')[1])
+    nCx  <- length(Hist@OM@Complexes)
+    MPNames <- names(MSE@MPs)
+
+    test_that(paste(Lab, 'every control projects without error and gives valid results'), {
+      expect_length(MSE@Log$error, 0)
+      for (fn in c('Landings', 'Discards', 'Biomass')) {
+        df <- get(fn)(MSE)
+        df <- df[df$Period == 'Projection', ]
+        expect_false(anyNA(df$Value), label = fn)
+        expect_true(all(is.finite(df$Value)), label = fn)
+        expect_true(all(df$Value >= -1e-8), label = fn)
+      }
+    })
+
+    test_that(paste(Lab, 'the MP is called in management years only, on data lagged by DataLag'), {
+      Want <- rep(.TimelineDataYears(Hist), each = nSim(Hist) * nCx)
+      expect_equal(sort(Run$DataYear), sort(Want), tolerance = 1e-6)
+    })
+
+    test_that(paste(Lab, 'a TAC is never exceeded'), {
+      Att <- TACAttainment(MSE)
+      expect_gt(nrow(Att), 0)
+      expect_true(all(Att$Catch <= Att$TAC * (1 + 1e-3) + 1e-8, na.rm = TRUE))
+    })
+
+    test_that(paste(Lab, "a sim's projection is the same alone as within the run"), {
+      One <- suppressMessages(Project(Subset(Hist, Sims = 2), MPs = MSE@MPs, parallel = FALSE, silent = TRUE))
+      expect_length(One@Log$error, 0)
+      for (fn in c('Landings', 'Discards')) {
+        a <- get(fn)(MSE, Extend = TRUE)
+        a <- a[a$Sim == 2 & a$Period == 'Projection', ]
+        b <- get(fn)(One, Extend = TRUE)
+        b <- b[b$Period == 'Projection', ]
+        for (mp in MPNames) {
+          x <- a[a$MP == mp, ]
+          y <- b[b$MP == mp, ]
+          x <- x[order(x$Year, x$Stock, x$Fleet), ]
+          y <- y[order(y$Year, y$Stock, y$Fleet), ]
+          expect_equal(x$Value, y$Value, tolerance = 1e-6, label = paste(fn, mp))
+        }
+      }
+    })
+
+    if (Scenario == 'Interim')
+      test_that(paste(Lab, 'interim years follow InterimAdvice whatever the MP'), {
+        E  <- MSE@Effort
+        YE <- floor(as.numeric(dimnames(E)$Year))
+        for (mp in MPNames) {
+          Got <- apply(E[, YE == Y1, , mp, drop = FALSE], c(1, 3), sum)
+          expect_equal(unname(Got), unname(0.8 * Ctx$LastE), tolerance = 1e-6, label = mp)
+        }
+        Att <- TACAttainment(MSE)
+        Att <- Att[floor(Att$Year) == Y1 + 1, ]
+        Tot <- aggregate(TAC ~ MP + Sim + Stock, Att, sum)
+        expect_equal(nrow(Tot), length(MPNames) * nSim(Hist) * nCx)
+        expect_equal(Tot$TAC, unname(vapply(Ctx$TAC, sum, numeric(1))[Tot$Stock]), tolerance = 1e-6)
+        L <- Landings(MSE)
+        L <- L[L$Period == 'Projection' & floor(L$Year) <= Y1 + 1, ]
+        for (mp in MPNames[-1])
+          expect_equal(L$Value[L$MP == mp], L$Value[L$MP == MPNames[1]], tolerance = 1e-8, label = mp)
+      })
+  })
 })

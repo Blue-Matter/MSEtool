@@ -134,6 +134,8 @@ lho <- LifeHistoryObs(Maturity = list(CV = 0))
 \item \code{\link[=ExploitationObs]{ExploitationObs()}} for the observation of selectivity and retention.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation}{Simulated Data Generation}
+
 Other obs:
 \code{\link[=CatchObs]{CatchObs()}},
 \code{\link[=CompObs]{CompObs()}},

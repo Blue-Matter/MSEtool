@@ -37,6 +37,7 @@
 #' Stock <- PopulateStock(AlbacoreExStock, nYear = 40, pYear = 20, nSim = 10)
 #' F_pop <- PopulateFleet(Fleet = AsympExFleet, Stock = Stock, seed = 123)
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Fleet Schedules](https://docs.openmse.com/tech-fleet-schedules.html)
 PopulateFleet <- function(Fleet,
                           Stock,
                           seed = 103,

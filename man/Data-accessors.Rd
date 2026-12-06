@@ -137,6 +137,8 @@ The other slots of a \link[=data-class]{data} object are accessed with
 \code{\link[=Data]{Data()}}, \code{\link[=Obs]{Obs()}}, \code{\link[=CatchData]{CatchData()}}, \code{\link[=EffortData]{EffortData()}}, \code{\link[=IndicesData]{IndicesData()}},
 \code{\link[=CompData]{CompData()}}
 
+openMSE Technical Manual: \href{https://docs.openmse.com/object-data.html}{The Data Object}
+
 Other slot-accessors:
 \code{\link{Dimensions}},
 \code{\link{Metadata}},

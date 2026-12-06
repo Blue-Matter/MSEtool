@@ -61,4 +61,6 @@ of current conditions.
 }
 \seealso{
 \code{\link[=CalcSPR0]{CalcSPR0()}}, \link[=perrecruit-class]{perrecruit}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-ref-points.html}{Reference Points}, \href{https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-perrecruit}{Per-Recruit Framework}
 }

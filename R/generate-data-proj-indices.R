@@ -18,7 +18,8 @@
 #'
 #' @details
 #' Simulated values are multiplied by `(1 + qInc / 100)^(DataYear - t_H)`,
-#' where `t_H` is the last historical time step, when the index's
+#' where `t_H` is the last historical time step (of the original object for a
+#' backtested one, see [Backtest()]), when the index's
 #' [indicesobs-class] `qInc` is set.
 #'
 #' The existing objects are returned unchanged if the index data of
@@ -61,7 +62,7 @@
   NewCVAll    <- matrix(NA_real_, nSim, nFleet)
   omData      <- Proj@OM@Data[[i]]
   LastHistYear <- max(Years(Proj@OM, 'Historical'))
-  Elapsed     <- DataYear - LastHistYear
+  Elapsed     <- .qIncElapsed(Proj@OM, DataYear)
 
   for (fl in seq_len(nFleet)) {
     IndexObs <- slot(Proj@OM@Obs[[i]][[FleetIndex[fl]]], type)

@@ -62,8 +62,9 @@
 
       Stocks   <- Hist@OM@Complexes[[cx]]
       HistInd  <- seq_along(HistYears)
-      Removals <- Hist@Landings[, Stocks, HistInd, , drop = FALSE] +
-        Hist@Discards[, Stocks, HistInd, , drop = FALSE]
+      Removals <- ArraySum(Hist@Landings[, Stocks, HistInd, , drop = FALSE],
+                           Hist@Discards[, Stocks, HistInd, , drop = FALSE])
+      Hist <- .MarkDerivedAllocation(Hist, 'FleetAllocation', ComplexNames[cx])
 
       Hist <- .CaptureLog(Hist,
                           string = cli::format_inline(
@@ -123,6 +124,14 @@
   }
 
   Hist@OM@FleetAllocation <- Allocation
+  Hist
+}
+
+# allocations derived from recent history, re-derived by Backtest()
+.MarkDerivedAllocation <- function(Hist, Slot, Complex) {
+  Derived <- Hist@OM@Misc$DerivedAllocation %||% list()
+  Derived[[Slot]] <- union(Derived[[Slot]], Complex)
+  Hist@OM@Misc$DerivedAllocation <- Derived
   Hist
 }
 

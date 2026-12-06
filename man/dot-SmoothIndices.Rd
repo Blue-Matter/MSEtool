@@ -15,7 +15,8 @@
 }
 \value{
 A \verb{[nSelected x nYear]} matrix, smoothed row-wise when
-\code{Smooth = TRUE}, otherwise \code{IndexHist} unchanged.
+\code{Smooth = TRUE}, otherwise \code{IndexHist} unchanged. Rows with fewer than 4
+positive values, or whose loess fit fails, are returned unsmoothed.
 }
 \description{
 Optionally Smooth Each Row of an Index Matrix

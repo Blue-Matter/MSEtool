@@ -115,5 +115,7 @@ PopulatedFleet <- PopulateFleet(AsympExFleet, Stock = PopulatedStock, seed = 42)
 \seealso{
 \link{DomeExFleet}, \link{AlbacoreExStock}, \link{ButterfishExStock}, \code{\link[=Fleet]{Fleet()}},
 \code{\link[=PopulateFleet]{PopulateFleet()}}, \code{\link[=Populate]{Populate()}}, \link[=fleet-class]{fleet}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/om-built-in.html#sec-examplefleets}{Example Fleet Objects}
 }
 \keyword{datasets}

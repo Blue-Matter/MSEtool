@@ -126,4 +126,6 @@ FDead(MSE, df = TRUE, byAge = FALSE, byArea = TRUE, byFleet = TRUE)
 }
 \seealso{
 \code{\link[=ExtendSims]{ExtendSims()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}, \href{https://docs.openmse.com/tech-historical.html#sec-tech-historical-f}{Fishing Mortality}
 }

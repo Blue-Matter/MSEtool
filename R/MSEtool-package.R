@@ -3,6 +3,10 @@
 #' message about Blue Matter Science. Hide it with
 #' [suppressPackageStartupMessages()] or `options(openMSE.quiet = TRUE)`.
 #' @keywords internal
+#' @seealso Useful links:
+#' - Function reference: <https://msetool.openmse.com/>
+#' - openMSE Technical Manual: <https://docs.openmse.com/>
+#' - Report bugs at <https://github.com/Blue-Matter/MSEtool/issues>
 "_PACKAGE"
 
 ## usethis namespace: start

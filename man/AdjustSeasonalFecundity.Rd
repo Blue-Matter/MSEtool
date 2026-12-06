@@ -43,4 +43,6 @@ representing the fraction of mature fish that are actively spawning each season.
 }
 \seealso{
 \code{\link[=SetSeasonalR0]{SetSeasonalR0()}}, \code{\link[=WrappedNormal]{WrappedNormal()}}, \code{\link[=CalcUnfishedNumber]{CalcUnfishedNumber()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-seasonal-agg}{Annual Per-Recruit Aggregation}
 }

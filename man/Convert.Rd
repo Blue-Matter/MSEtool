@@ -63,4 +63,6 @@ data <- Convert(China_rockfish)
 \seealso{
 \code{\link[=ConvertOM]{ConvertOM()}}, \code{\link[=ConvertMOM]{ConvertMOM()}}, \code{\link[=ConvertStock]{ConvertStock()}}, \code{\link[=ConvertFleet]{ConvertFleet()}},
 \code{\link[=ConvertObs]{ConvertObs()}}, \code{\link[=ConvertImp]{ConvertImp()}}, \code{\link[=ConvertData]{ConvertData()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/z-app-changes_overview.html}{Overview of Major Changes}
 }

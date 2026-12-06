@@ -49,4 +49,6 @@ step's share.
 }
 \seealso{
 \code{\link[=TACAttainment]{TACAttainment()}}, \code{\link[=MaxFEffect]{MaxFEffect()}}, \code{\link[=BagLimitEffect]{BagLimitEffect()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-diagnostics.html}{Checking Simulations and MSE Results}, \href{https://docs.openmse.com/tech-advice-implementation.html}{Implementing Management Advice (technical)}
 }

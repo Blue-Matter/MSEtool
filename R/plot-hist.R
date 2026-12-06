@@ -13,14 +13,16 @@
 #'   described in [plot_data]; other arguments (`probs`, `nsim`, `Years`,
 #'   `free_y`, `IncHist`, `byMP`) have no effect in that case. For `PlotRemovals()`, the `data`-class series is
 #'   `Landings + Discards` summed together.
-#' @param byStock One of `FALSE` (default), `TRUE`, or `'sum'`. `FALSE`
+#' @param byStock One of `NULL`, `FALSE`, `TRUE`, or `'sum'`. `FALSE`
 #'   draws each stock as its own colored line on a single panel. `TRUE`
 #'   facets by stock. `'sum'` sums across stocks into a single line; for
 #'   relative time series (`relative != 'none'`, see `relative`) the
 #'   numerator and denominator are summed across stocks separately before
 #'   dividing, giving an aggregate ratio (e.g. overall depletion). With
 #'   `FALSE` and more than one MP, MPs are faceted, since stock uses the
-#'   color channel.
+#'   color channel. `NULL` (default) is `'sum'` for an [mse-class] object
+#'   with more than one stock, so each MP is a colored line, and `FALSE`
+#'   otherwise. `PlotF()` defaults to `FALSE`.
 #' @param byFleet Logical. Facet by fleet? Default (`NULL`) facets
 #'   automatically when `object` has more than one fleet, except in
 #'   `PlotDynamics()`/`plot()` where it defaults to `FALSE`. Only applies to
@@ -233,12 +235,13 @@
 #'   [B_BMSY()], [F_FMSY()]
 #' @include class-hist.R
 #' @include class-mse.R
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
 NULL
 
 #' @rdname plot_hist
 #' @export
 PlotNumber <- function(object,
-                       byStock = FALSE,
+                       byStock = NULL,
                        probs   = c(0.05, 0.95),
                        nsim    = 0,
                        Years   = NULL,
@@ -250,7 +253,7 @@ PlotNumber <- function(object,
                        Stocks  = NULL) {
   .CheckClass(object, c('hist', 'mse'), 'object')
   stockNames <- .ResolveStocks(object, Stocks)
-  byStock <- .ResolveByStock(byStock, .NSelStock(object, stockNames))
+  byStock <- .ResolveByStock(byStock, .NSelStock(object, stockNames), object)
   if (is.null(free_y))  free_y  <- TRUE
 
   df <- Number(object, df = TRUE) |>
@@ -276,7 +279,7 @@ PlotNumber <- function(object,
 #' @rdname plot_hist
 #' @export
 PlotRecruits <- function(object,
-                         byStock       = FALSE,
+                         byStock       = NULL,
                          probs         = c(0.05, 0.95),
                          nsim          = 0,
                          Years         = NULL,
@@ -288,7 +291,7 @@ PlotRecruits <- function(object,
                          Stocks        = NULL) {
   .CheckClass(object, c('hist', 'mse'), 'object')
   stockNames <- .ResolveStocks(object, Stocks)
-  byStock <- .ResolveByStock(byStock, .NSelStock(object, stockNames))
+  byStock <- .ResolveByStock(byStock, .NSelStock(object, stockNames), object)
   if (is.null(free_y))  free_y  <- TRUE
 
   df <- Recruits(object, df = TRUE, Annual = isTRUE(AggregateYear)) |>
@@ -313,7 +316,7 @@ PlotRecruits <- function(object,
 #' @rdname plot_hist
 #' @export
 PlotBiomass <- function(object,
-                        byStock  = FALSE,
+                        byStock  = NULL,
                         probs    = c(0.05, 0.95),
                         nsim     = 0,
                         Years    = NULL,
@@ -330,7 +333,7 @@ PlotBiomass <- function(object,
   .CheckClass(object, c('hist', 'mse'), 'object')
   stockNames <- .ResolveStocks(object, Stocks)
   nSel <- .NSelStock(object, stockNames)
-  byStock <- .ResolveByStock(byStock, nSel)
+  byStock <- .ResolveByStock(byStock, nSel, object)
   if (is.null(free_y))  free_y  <- relative == 'none'
 
   sumRelative <- relative != 'none' && identical(byStock, 'sum') && nSel > 1
@@ -374,7 +377,7 @@ PlotBiomass <- function(object,
 #' @rdname plot_hist
 #' @export
 PlotSBiomass <- function(object,
-                         byStock  = FALSE,
+                         byStock  = NULL,
                          byFemale = TRUE,
                          probs    = c(0.05, 0.95),
                          nsim     = 0,
@@ -401,7 +404,7 @@ PlotSBiomass <- function(object,
 #' @rdname plot_hist
 #' @export
 PlotSProduction <- function(object,
-                            byStock  = FALSE,
+                            byStock  = NULL,
                             byFemale = TRUE,
                             probs    = c(0.05, 0.95),
                             nsim     = 0,
@@ -481,7 +484,7 @@ PlotF <- function(object,
 #' @rdname plot_hist
 #' @export
 PlotVBiomass <- function(object,
-                         byStock = FALSE,
+                         byStock = NULL,
                          byFleet = NULL,
                          probs   = c(0.05, 0.95),
                          nsim    = 0,
@@ -496,7 +499,7 @@ PlotVBiomass <- function(object,
   VBType <- match.arg(VBType)
   .CheckClass(object, c('hist', 'mse'), 'object')
   stockNames <- .ResolveStocks(object, Stocks)
-  byStock <- .ResolveByStock(byStock, .NSelStock(object, stockNames))
+  byStock <- .ResolveByStock(byStock, .NSelStock(object, stockNames), object)
   if (is.null(byFleet)) byFleet <- nFleet(object) > 1
   if (is.null(free_y))  free_y  <- TRUE
 
@@ -525,7 +528,7 @@ PlotVBiomass <- function(object,
 #' @rdname plot_hist
 #' @export
 PlotLandings <- function(object,
-                         byStock       = FALSE,
+                         byStock       = NULL,
                          byFleet       = NULL,
                          probs         = c(0.05, 0.95),
                          nsim          = 0,
@@ -540,7 +543,7 @@ PlotLandings <- function(object,
   if (inherits(object, c('data', 'list')))
     return(.PlotDataTs(.ResolvePlotData(object), 'Landings', 'Landings', byFleet = byFleet,
                          AggregateYear = AggregateYear, units = units, IncCV = IncCV,
-                         byStock = byStock))
+                         byStock = byStock %||% FALSE))
 
   if (is.null(free_y)) free_y <- TRUE
   .PlotCatch(object, slot_name = 'Landings', ylab = 'Landings',
@@ -553,7 +556,7 @@ PlotLandings <- function(object,
 #' @rdname plot_hist
 #' @export
 PlotDiscards <- function(object,
-                         byStock       = FALSE,
+                         byStock       = NULL,
                          byFleet       = NULL,
                          probs         = c(0.05, 0.95),
                          nsim          = 0,
@@ -568,7 +571,7 @@ PlotDiscards <- function(object,
   if (inherits(object, c('data', 'list')))
     return(.PlotDataTs(.ResolvePlotData(object), 'Discards', 'Discards', byFleet = byFleet,
                          AggregateYear = AggregateYear, units = units, IncCV = IncCV,
-                         byStock = byStock))
+                         byStock = byStock %||% FALSE))
 
   if (is.null(free_y)) free_y <- TRUE
   .PlotCatch(object, slot_name = 'Discards', ylab = 'Discards',
@@ -581,7 +584,7 @@ PlotDiscards <- function(object,
 #' @rdname plot_hist
 #' @export
 PlotInteractions <- function(object,
-                             byStock       = FALSE,
+                             byStock       = NULL,
                              byFleet       = NULL,
                              probs         = c(0.05, 0.95),
                              nsim          = 0,
@@ -602,7 +605,7 @@ PlotInteractions <- function(object,
 #' @rdname plot_hist
 #' @export
 PlotRemovals <- function(object,
-                         byStock       = FALSE,
+                         byStock       = NULL,
                          byFleet       = NULL,
                          probs         = c(0.05, 0.95),
                          nsim          = 0,
@@ -617,11 +620,11 @@ PlotRemovals <- function(object,
   if (inherits(object, c('data', 'list')))
     return(.PlotDataRemovals(.ResolvePlotData(object), byFleet = byFleet,
                                AggregateYear = AggregateYear, units = units, IncCV = IncCV,
-                               byStock = byStock))
+                               byStock = byStock %||% FALSE))
 
   .CheckClass(object, c('hist', 'mse'), 'object')
   stockNames <- .ResolveStocks(object, Stocks)
-  byStock <- .ResolveByStock(byStock, .NSelStock(object, stockNames))
+  byStock <- .ResolveByStock(byStock, .NSelStock(object, stockNames), object)
   if (is.null(byFleet)) byFleet <- nFleet(object) > 1
   if (is.null(free_y))  free_y  <- TRUE
 
@@ -817,7 +820,7 @@ PlotEffortCurve <- function(object, Stock = NULL, units = NULL, byStock = FALSE,
 #' @rdname plot_hist
 #' @export
 PlotCatch <- function(object,
-                      byStock       = FALSE,
+                      byStock       = NULL,
                       byFleet       = NULL,
                       probs         = c(0.05, 0.95),
                       nsim          = 0,
@@ -837,7 +840,7 @@ PlotCatch <- function(object,
 #' @rdname plot_hist
 #' @export
 PlotDynamics <- function(object,
-                         byStock       = FALSE,
+                         byStock       = NULL,
                          byFleet       = FALSE,
                          byFemale      = TRUE,
                          byMP          = FALSE,
@@ -1054,9 +1057,9 @@ setMethod('plot', 'mse', function(x, y, ...) {
   if (is.null(stockNames)) nStock(object) else length(stockNames)
 }
 
-.ResolveByStock <- function(byStock, nSel) {
+.ResolveByStock <- function(byStock, nSel, object = NULL) {
   if (is.null(byStock))
-    return(FALSE)
+    return(if (inherits(object, 'mse') && nSel > 1) 'sum' else FALSE)
 
   if (!identical(byStock, TRUE) && !identical(byStock, FALSE) && !identical(byStock, 'sum'))
     cli::cli_abort("`byStock` must be `TRUE`, `FALSE`, `'sum'`, or `NULL`.")
@@ -1114,7 +1117,7 @@ setMethod('plot', 'mse', function(x, y, ...) {
   .CheckClass(object, c('hist', 'mse'), 'object')
   stockNames <- .ResolveStocks(object, Stocks)
   nSel <- .NSelStock(object, stockNames)
-  byStock <- .ResolveByStock(byStock, nSel)
+  byStock <- .ResolveByStock(byStock, nSel, object)
 
   sumStockNames <- stockNames
   femaleLabel   <- FALSE
@@ -1182,7 +1185,7 @@ setMethod('plot', 'mse', function(x, y, ...) {
                        units = FALSE, Stocks = NULL) {
   .CheckClass(object, c('hist', 'mse'), 'object')
   stockNames <- .ResolveStocks(object, Stocks)
-  byStock <- .ResolveByStock(byStock, .NSelStock(object, stockNames))
+  byStock <- .ResolveByStock(byStock, .NSelStock(object, stockNames), object)
   if (is.null(byFleet)) byFleet <- nFleet(object) > 1
 
   df <- do.call(slot_name, list(object = object, df = TRUE, byFleet = TRUE))
@@ -1337,7 +1340,7 @@ setMethod('plot', 'mse', function(x, y, ...) {
 
   if (doFacetMP) {
     df <- .ReplicateHistPerMp(df)
-    colorVar <- NULL
+    if (identical(colorVar, 'MP')) colorVar <- NULL
   }
 
   group_vars <- colnames(df)

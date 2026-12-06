@@ -27,6 +27,8 @@ dimensions of \code{Value}. See \code{\link[=EffortData]{EffortData()}}.}
 \code{\link[=EffortData]{EffortData()}} for the constructor and full parameter documentation.
 \link[=data-class]{data} for the enclosing data object.
 
+openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data}{The Operating Model: Data}
+
 Other data:
 \code{\link[=CatchData]{CatchData()}},
 \code{\link[=CompData]{CompData()}},

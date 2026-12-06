@@ -210,6 +210,8 @@ Stored in \code{Hist@Unfished}.
 \code{\link[=CalcMSY]{CalcMSY()}}, \code{\link[=CalcRefPoints]{CalcRefPoints()}}, \code{\link[=CalcBLow]{CalcBLow()}}, \link[=reference-class]{reference},
 \link[=refpointsMSY-class]{refpointsMSY}, \link[=unfished-class]{unfished}
 
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-ref-points.html}{Reference Points}, \href{https://docs.openmse.com/tech-reference-points.html}{Reference Points (technical)}
+
 Other slot-accessors:
 \code{\link{Data-accessors}},
 \code{\link{Dimensions}},

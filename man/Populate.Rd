@@ -69,3 +69,6 @@ Stock <- Populate(AlbacoreExStock, nYear = 40, pYear = 20, nSim = 10)
 # Populate a fleet using an already-populated stock
 Fleet <- Populate(AsympExFleet, Stock = Stock)
 }
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-populate.html}{Populating an Operating Model}, \href{https://docs.openmse.com/tech-populate-om.html}{Populating the Operating Model (technical)}
+}

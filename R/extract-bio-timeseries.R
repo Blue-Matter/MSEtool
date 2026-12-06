@@ -59,6 +59,7 @@
 #' @name bio_timeseries
 #' @seealso [Number()], [ExtendSims()]
 #' @export
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
 Biomass <- function(object,
                     df = TRUE,
                     byAge = FALSE,

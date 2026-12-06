@@ -276,6 +276,8 @@ Fleet(om, 2, 1)  # fleet index 1 for stock index 2 (Grouper -> Longline)
 simulations and years.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html}{The Operating Model: Classes and Components}, \href{https://docs.openmse.com/tech-fleet-schedules.html}{Fleet Schedules}
+
 Other fleet:
 \code{\link[=Bioeconomic]{Bioeconomic()}},
 \code{\link[=Catchability]{Catchability()}},

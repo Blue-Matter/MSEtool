@@ -32,4 +32,6 @@ to the specified final year.
 \itemize{
 \item \code{Years()} for extracting available years
 }
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-datayear}{Data Passed to the MP}
 }

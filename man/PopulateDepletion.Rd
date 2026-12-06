@@ -46,3 +46,6 @@ values. Steps include:
 D_pop <- PopulateDepletion(AlbacoreExStock@Depletion, nSim = 10, seed = 123)
 
 }
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-populate.html}{Populating an Operating Model}, \href{https://docs.openmse.com/tech-historical.html#sec-tech-historical-init}{Initial Conditions}
+}

@@ -47,6 +47,7 @@
 #' )
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Spatial Structure](https://docs.openmse.com/concept-spatial.html)
 PopulateSpatial <- function(Spatial,
                             Ages = NULL,
                             Years = NULL,

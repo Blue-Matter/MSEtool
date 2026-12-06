@@ -31,6 +31,7 @@
 #' - [Populate()] which calls this function internally.
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Movement Matrix Derivation](https://docs.openmse.com/tech-historical.html#sec-tech-movement-derivation)
 FitMovement <-  function(Spatial, sim=1, age=1, year=1) {
   nArea <- dim(Spatial@Movement)[2]
   if (nArea==2) {

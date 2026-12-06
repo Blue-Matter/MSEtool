@@ -72,3 +72,32 @@ test_that("changing qInc after populating replaces the trend and keeps the qCV d
   expect_null(om@Fleet[[1]][[1]]@Catchability@qInc)
   expect_equal(unname(ProjEfficiency(om, 5)), unname(LastHist * qCVMult))
 })
+
+test_that("a user Efficiency spans the historical and projection years", {
+  Pop <- PopulateCatchability(Catchability(Efficiency = 0.5), nSim = 2,
+                              HistYears = 2001:2010, ProjYears = 2011:2013)
+  expect_equal(colnames(Pop@Efficiency), as.character(2001:2013))
+  expect_true(all(Pop@Efficiency == 0.5))
+
+  Pop <- PopulateCatchability(Catchability(Efficiency = 0.5, qInc = 2), nSim = 2,
+                              HistYears = 2001:2010, ProjYears = 2011:2013)
+  expect_true(all(Pop@Efficiency[, as.character(2001:2010)] == 0.5))
+  expect_equal(unname(Pop@Efficiency[1, as.character(2011:2013)]), 0.5 * 1.02^(1:3))
+})
+
+test_that("an OM with Efficiency set for some fleets only simulates and projects", {
+  skip_on_cran()
+  for (Name in c('TwoFleetOM', 'MultiStockOM')) {
+    om <- get(Name)
+    om@nSim  <- 2
+    om@pYear <- 3
+    st <- length(om@Fleet)
+    om@Fleet[[st]][[2]]@Catchability@Efficiency <- 0.1
+    Hist <- Simulate(om, silent = TRUE)
+    q <- Hist@OM@Fleet[[st]][[2]]@Catchability@Efficiency
+    expect_equal(ncol(q), length(Years(Hist@OM, 'Historical')) + 3, label = Name)
+    MSE <- Project(Hist, MPs = 'CurrentEffort', parallel = FALSE, silent = TRUE)
+    expect_length(MSE@Log$error, 0)
+    expect_true(all(is.finite(MSE@Landings)), label = Name)
+  }
+})

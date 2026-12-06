@@ -86,4 +86,6 @@ plot(Length, W_length, type = "l", lwd = 2, col = "red",
 }
 \seealso{
 \code{\link[=Ages]{Ages()}}, \code{\link[=Length]{Length()}}, \code{\link[=Stock]{Stock()}}, \code{\link[=Weight]{Weight()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-waa}{Weight-at-Age}
 }

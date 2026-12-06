@@ -29,3 +29,6 @@ means "no observation"/"perfect implementation").
 \examples{
 CheckOM(SingleStockOM)
 }
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-diagnostics.html}{Checking Simulations and MSE Results}
+}

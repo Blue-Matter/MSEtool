@@ -82,6 +82,7 @@
 #'
 #' @name Selectivity-Models
 #' @rdname Selectivity-Models
+#' @seealso openMSE Technical Manual: [Selectivity](https://docs.openmse.com/tech-fleet-schedules.html#sec-tech-selectivity)
 NULL
 
 #' @rdname Selectivity-Models

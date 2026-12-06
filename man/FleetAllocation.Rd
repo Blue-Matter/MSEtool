@@ -46,6 +46,9 @@ Only relevant when there is more than one fleet and a historical
 \code{Depletion@Final} target is set for at least one stock. In that case,
 catchability is calibrated during conditioning so that the modelled catch
 split across fleets in the final historical year reproduces \code{CatchFrac}.
+A \code{CatchFrac} of 0 for a fleet with effort means the fleet does not catch
+that stock: its catchability for the stock is set to 0. A fleet with no
+effort in the final historical year must have a \code{CatchFrac} of 0.
 If left unspecified for a stock, \code{CatchFrac} is instead derived from
 relative Effort times Catchability in the final historical year, and used
 as-is (no calibration target).
@@ -81,6 +84,8 @@ FleetAllocation(om)
 TAC or Effort is further split across seasons.
 \item \code{\link[=OM]{OM()}} for the accessors of the other \code{OM} slots.
 }
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-advice-multifleet.html#sec-tech-advice-multifleet-allocation}{TAC Allocation Across Fleets}
 
 Other om:
 \code{\link{ComplexOM}},

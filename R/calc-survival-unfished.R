@@ -15,6 +15,7 @@
 #' CalcUnfishedSurvival(AlbacoreExStock |> Populate(nYear = 40, pYear = 20))
 #' 
 #' @export
+#' @seealso openMSE Technical Manual: [Survival-at-Age](https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-survival)
 CalcUnfishedSurvival <- function(OM, SP = FALSE, Years = NULL, silent = FALSE, Extend = TRUE) {
  
   if (inherits(OM, "stock")) {

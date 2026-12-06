@@ -83,3 +83,6 @@ DM_pop <- PopulateDiscardMortality(
 )
 
 }
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-populate.html}{Populating an Operating Model}, \href{https://docs.openmse.com/tech-fleet-schedules.html#sec-tech-discard-mortality}{Discard Mortality}
+}

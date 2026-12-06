@@ -37,6 +37,7 @@
 #' @seealso [SetSeasonalR0()], [WrappedNormal()], [CalcUnfishedNumber()]
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Annual Per-Recruit Aggregation](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-seasonal-agg)
 AdjustSeasonalFecundity <- function(OM, silent = FALSE) {
 
   if (OM@Seasons == 1L)

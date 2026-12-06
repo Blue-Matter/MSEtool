@@ -72,4 +72,6 @@ CalcAsymDist(M3, method="mc")
 }
 \seealso{
 \code{\link[=Spatial]{Spatial()}}, \code{\link[=CalcUnfishedDist]{CalcUnfishedDist()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-spatial}{Unfished Spatial Distribution}
 }

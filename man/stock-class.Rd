@@ -95,6 +95,8 @@ constructors.
 \code{Pars}, \code{Model}, and \verb{MeanAt*} arrays are specified across sub-objects.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html}{The Operating Model: Classes and Components}
+
 Other stock:
 \code{\link[=Stock]{Stock()}}
 }

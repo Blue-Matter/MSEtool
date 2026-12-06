@@ -83,6 +83,8 @@ projected). Inherited from the paired \link[=stock-class]{stock} during
 \code{\link[=Effort]{Effort()}}, \code{\link[=Catchability]{Catchability()}}, \code{\link[=Selectivity]{Selectivity()}}, \code{\link[=Retention]{Retention()}},
 \code{\link[=DiscardMortality]{DiscardMortality()}} for sub-object constructors.
 
+openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html}{The Operating Model: Classes and Components}
+
 Other fleet:
 \code{\link[=Bioeconomic]{Bioeconomic()}},
 \code{\link[=Catchability]{Catchability()}},

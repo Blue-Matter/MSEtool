@@ -91,6 +91,7 @@ methods::setClassUnion(
 #' @include class-selectivity.R
 #' @include class-retention.R
 #' @include class-discardmortality.R
+#' @seealso openMSE Technical Manual: [The Advice Object](https://docs.openmse.com/object-advice.html)
 setClass("advice",
          slots = c(
            TAC              = "num.array.null",

@@ -20,7 +20,8 @@ parented to the MSEtool namespace.
 Creates a new function environment for \code{MP}, parented to the MSEtool
 namespace so that all MSEtool package functions are findable via normal
 lexical scoping without being copied. Every free name of \code{MP} that
-resolves to a user object (see \code{.ResolveUserObject()}) - helper functions,
+resolves to a user object (see \code{.ResolveUserObject()}), including variables
+the MP modifies by replacement (\code{x$y <- value}, see \code{.ReplacementTargets()}) - helper functions,
 global variables, variables captured by a closure, and functions from
 non-default attached packages - is copied into that environment. Copied
 user-defined helper functions are scanned in turn from their original

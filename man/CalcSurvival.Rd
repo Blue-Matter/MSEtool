@@ -54,3 +54,6 @@ where \code{Z = M + F} and \code{f = SpawnTimeFrac}.
 If \code{PlusGroup = TRUE}, the plus-group age class is adjusted to account for
 ongoing mortality: \code{S[nAge] = S[nAge] / (1 - exp(-Z[nAge]))}.
 }
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-survival}{Survival-at-Age}
+}

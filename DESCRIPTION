@@ -94,6 +94,7 @@ Collate:
     'add-fleet.R'
     'add-index.R'
     'adjust-seasonal-fecundity.R'
+    'backtest.R'
     'calc-advice.R'
     'calc-age-size-key.R'
     'calc-asymptotic-distribution.R'

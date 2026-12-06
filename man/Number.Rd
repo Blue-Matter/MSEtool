@@ -40,4 +40,6 @@ Number(Hist, byAge = TRUE, byArea = TRUE)
 }
 \seealso{
 \code{\link[=Biomass]{Biomass()}}, \code{\link[=SBiomass]{SBiomass()}}, \code{\link[=SProduction]{SProduction()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}
 }

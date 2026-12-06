@@ -302,6 +302,8 @@ sets.
 at-length mortality models.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-m}{Natural Mortality}
+
 Other naturalmortality:
 \code{\link{naturalmortality-class}}
 }

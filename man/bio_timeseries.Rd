@@ -135,4 +135,6 @@ SProduction(MSE, df = TRUE, byArea = TRUE)
 }
 \seealso{
 \code{\link[=Number]{Number()}}, \code{\link[=ExtendSims]{ExtendSims()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}
 }

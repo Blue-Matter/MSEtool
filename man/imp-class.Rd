@@ -47,6 +47,8 @@ regulations (minimum legal size etc.). Currently not applied; see
 \item \code{\link[=ConvertImp]{ConvertImp()}} for converting legacy implementation objects.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html}{The Operating Model: Classes and Components}, \href{https://docs.openmse.com/concept-advice-implementation.html}{Implementing Management Advice}
+
 Other imp:
 \code{\link{FullComplianceImp}},
 \code{\link[=Imp]{Imp()}},

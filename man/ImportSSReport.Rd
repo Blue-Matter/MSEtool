@@ -34,4 +34,6 @@ Import SS3 Report directories with optional parallel processing
 }
 \seealso{
 \code{\link[=ImportSS]{ImportSS()}}, \code{\link[=SetupParallel]{SetupParallel()}}, \code{\link[=DisableParallel]{DisableParallel()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/om-import-ss3.html}{Import OM from SS3}
 }

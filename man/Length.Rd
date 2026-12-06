@@ -288,6 +288,8 @@ MeanAtAge(pop_len)
 \item \code{\link[=Stock]{Stock()}} for the enclosing stock constructor.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-laa}{Length-at-Age}
+
 Other length:
 \code{\link{length-class}}
 }

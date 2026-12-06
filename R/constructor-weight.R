@@ -176,6 +176,7 @@
 #' @example man-examples/class-Weight.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Weight-at-Age](https://docs.openmse.com/tech-life-history.html#sec-tech-waa)
 Weight <- function(Pars = list(),
                    Model = NULL,
                    Units = "kg",

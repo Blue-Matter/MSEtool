@@ -42,6 +42,19 @@
   out
 }
 
+# a fleet with zero catchability for every stock in a complex is not controlled by its TAC
+.DropUncatchableTAC <- function(TAC_by_Complex, Complexes, Proj, sim, TSIndex) {
+  q <- Proj@Misc$Catchability
+  q <- q[min(sim, dim(q)[1]), , TSIndex, , drop = FALSE]
+  for (i in seq_along(TAC_by_Complex)) {
+    if (is.null(TAC_by_Complex[[i]])) next
+    None <- apply(q[1, Complexes[[i]], 1, , drop = FALSE] == 0, 4, all)
+    TAC_by_Complex[[i]][None] <- NA_real_
+    if (all(is.na(TAC_by_Complex[[i]]))) TAC_by_Complex[i] <- list(NULL)
+  }
+  TAC_by_Complex
+}
+
 .ResolveTACTypeByComplex <- function(AdviceList, Complexes, nFleet) {
   lapply(seq_along(Complexes), function(i) {
     TACType <- AdviceList[[i]]@TACType

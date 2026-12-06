@@ -33,6 +33,7 @@
 #'
 #' @name NaturalMortality-Models
 #' @rdname NaturalMortality-Models
+#' @seealso openMSE Technical Manual: [Natural Mortality](https://docs.openmse.com/tech-life-history.html#sec-tech-m)
 NULL
 
 

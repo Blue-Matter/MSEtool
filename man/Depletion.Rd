@@ -234,6 +234,8 @@ parameter is optimised when \code{Final} is populated.
 \item \code{\link[=Stock]{Stock()}} for the enclosing stock constructor.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-historical.html#sec-tech-historical-init}{Initial Conditions}, \href{https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-depletion}{Depletion and Stock Status}
+
 Other depletion:
 \code{\link{depletion-class}}
 }

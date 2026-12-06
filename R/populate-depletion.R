@@ -27,6 +27,7 @@
 #' D_pop <- PopulateDepletion(AlbacoreExStock@@Depletion, nSim = 10, seed = 123)
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Initial Conditions](https://docs.openmse.com/tech-historical.html#sec-tech-historical-init)
 PopulateDepletion <- function(Depletion,
                               nSim = 5,
                               seed = NULL,

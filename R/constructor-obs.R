@@ -143,6 +143,7 @@
 #' @include class-unions.R
 #' @name CatchObs
 #' @export
+#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation), [Conditioning the Obs Object](https://docs.openmse.com/conditioning-obs.html)
 CatchObs <- function(CV    = NULL,
                      Bias  = NULL,
                      Error = NULL,
@@ -357,6 +358,7 @@ CatchObs <- function(CV    = NULL,
 #' @include class-unions.R
 #' @name CompObs
 #' @export
+#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation), [Conditioning the Obs Object](https://docs.openmse.com/conditioning-obs.html)
 CompObs <- function(SampleSize = NULL,
                     ESS        = NULL,
                     Theta      = NULL,
@@ -515,6 +517,7 @@ CompObs <- function(SampleSize = NULL,
 #' @include class-unions.R
 #' @name EffortObs
 #' @export
+#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation), [Conditioning the Obs Object](https://docs.openmse.com/conditioning-obs.html)
 EffortObs <- function(CV    = NULL,
                       Bias  = NULL,
                       Error = NULL,
@@ -621,6 +624,7 @@ EffortObs <- function(CV    = NULL,
 #' @include class-unions.R
 #' @name ExploitationObs
 #' @export
+#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation)
 ExploitationObs <- function(Selectivity      = list(),
                             Retention        = list(),
                             DiscardMortality = list(),
@@ -880,6 +884,7 @@ ExploitationObs <- function(Selectivity      = list(),
 #' @include class-unions.R
 #' @name IndicesObs
 #' @export
+#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation), [Conditioning the Obs Object](https://docs.openmse.com/conditioning-obs.html)
 IndicesObs <- function(CV          = NULL,
                        Error       = NULL,
                        Areas       = NULL,
@@ -1018,6 +1023,7 @@ IndicesObs <- function(CV          = NULL,
 #' @include class-unions.R
 #' @name LifeHistoryObs
 #' @export
+#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation)
 LifeHistoryObs <- function(Ages             = list(),
                            Length           = list(),
                            Weight           = list(),
@@ -1165,6 +1171,7 @@ LifeHistoryObs <- function(Ages             = list(),
 #' @rdname Obs
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html), [Generating Data](https://docs.openmse.com/generate-data.html), [Conditioning the Obs Object](https://docs.openmse.com/conditioning-obs.html), [Fishery Data and Observations](https://docs.openmse.com/tech-observations.html)
 Obs <- function(Name           = NULL,
                 LifeHistory    = NULL,
                 Exploitation   = NULL,

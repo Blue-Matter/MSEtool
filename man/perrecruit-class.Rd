@@ -90,4 +90,6 @@ Array (\verb{Sim × Stock × Year × F}).}
 
 \seealso{
 \code{\link[=CalcPerRecruit]{CalcPerRecruit()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-perrecruit}{Per-Recruit Framework}
 }

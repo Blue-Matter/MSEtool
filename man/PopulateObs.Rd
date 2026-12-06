@@ -81,4 +81,6 @@ details on expansion rules, default values, and accepted input forms.
 \seealso{
 \code{\link[=Populate]{Populate()}}, \code{\link[=PopulateEffortObs]{PopulateEffortObs()}}, \code{\link[=PopulateCatchObs]{PopulateCatchObs()}},
 \code{\link[=PopulateIndexObs]{PopulateIndexObs()}}, \code{\link[=PopulateCompObs]{PopulateCompObs()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-populate.html}{Populating an Operating Model}, \href{https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation}{Simulated Data Generation}
 }

@@ -34,6 +34,7 @@
 #'
 #' @seealso [TAC()], [mse-class], [Advice()], [PPD()]
 #' @export
+#' @seealso openMSE Technical Manual: [The Advice Object](https://docs.openmse.com/object-advice.html)
 TACs <- function(MSE) {
   .ExtractAdviceDF(MSE, 'TAC')
 }

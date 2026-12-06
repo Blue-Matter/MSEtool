@@ -34,6 +34,7 @@
 #' slot(FullComplianceImp, "TAC")
 #' slot(FullComplianceImp, "Size")
 #'
+#' @seealso openMSE Technical Manual: [Example Imp Objects](https://docs.openmse.com/om-built-in.html#sec-exampleimp)
 "FullComplianceImp"
 
 
@@ -65,6 +66,7 @@
 #' OverageImp
 #' slot(OverageImp, "TAC")
 #'
+#' @seealso openMSE Technical Manual: [Example Imp Objects](https://docs.openmse.com/om-built-in.html#sec-exampleimp)
 "OverageImp"
 
 
@@ -95,6 +97,7 @@
 #' PartialSizeComplianceImp
 #' slot(PartialSizeComplianceImp, "Size")
 #'
+#' @seealso openMSE Technical Manual: [Example Imp Objects](https://docs.openmse.com/om-built-in.html#sec-exampleimp)
 "PartialSizeComplianceImp"
 
 
@@ -127,4 +130,5 @@
 #' UnderageImp
 #' slot(UnderageImp, "TAC")
 #'
+#' @seealso openMSE Technical Manual: [Example Imp Objects](https://docs.openmse.com/om-built-in.html#sec-exampleimp)
 "UnderageImp"

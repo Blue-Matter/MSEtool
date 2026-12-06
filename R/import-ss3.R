@@ -177,6 +177,7 @@
 #' @export
 #'
 #' @example man-examples/ImportSS.R
+#' @seealso openMSE Technical Manual: [Import OM from SS3](https://docs.openmse.com/om-import-ss3.html)
 ImportSS <- function(SSDir,
                      Name = "Imported SS3 Model",
                      nSim = 48,

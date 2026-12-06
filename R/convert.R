@@ -36,6 +36,7 @@
 #' @include zz_Class_definitions.R
 #' @example man-examples/Convert.R
 #' @export
+#' @seealso openMSE Technical Manual: [Overview of Major Changes](https://docs.openmse.com/z-app-changes_overview.html)
 Convert <- function(x, ...) {
   
   if (inherits(x, 'OM'))

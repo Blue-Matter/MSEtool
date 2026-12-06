@@ -35,6 +35,7 @@
 #'   year.
 #'   
 #' @export
+#' @seealso openMSE Technical Manual: [Survival-at-Age](https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-survival)
 CalcSurvival <- function(NaturalMortality, 
                          FishingMortality = NULL, 
                          PlusGroup = TRUE, 

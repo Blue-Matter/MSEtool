@@ -331,6 +331,8 @@ sets.
 at-length weight models.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-waa}{Weight-at-Age}
+
 Other weight:
 \code{\link{weight-class}}
 }

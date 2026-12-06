@@ -99,4 +99,6 @@ OM <- GenerateStockTargeting(OM, Period = "Projection", TruncSD = 2, n_recent = 
 }
 \seealso{
 \code{\link[=FitStockTargeting]{FitStockTargeting()}}, \code{\link[=StandardizeEffort]{StandardizeEffort()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-stock-targeting.html}{Stock Targeting}
 }

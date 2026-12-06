@@ -54,6 +54,7 @@
 #' )
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Weight-at-Age](https://docs.openmse.com/tech-life-history.html#sec-tech-waa)
 PopulateWeight <- function(Weight,
                            Ages = NULL,
                            Length = NULL,

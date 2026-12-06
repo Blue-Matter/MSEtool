@@ -40,6 +40,8 @@ CPUE(CommercialFleetObs)
 \link{CatchAndSurveyObs}, \link{AgeStructuredObs}, \link{LengthStructuredObs},
 \link{DataRichObs}
 
+openMSE Technical Manual: \href{https://docs.openmse.com/om-built-in.html#sec-exampleobs}{Example Obs Objects}
+
 Other obs-examples:
 \code{\link{AgeStructuredObs}},
 \code{\link{CatchAndSurveyObs}},

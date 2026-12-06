@@ -65,6 +65,7 @@
         type = 'assumption')
     }
     HistoricalWeight[[i]] <- hw
+    Hist <- .MarkDerivedAllocation(Hist, 'SeasonalAllocation', ComplexNames[i])
 
     stocks <- Complexes[[i]]
 

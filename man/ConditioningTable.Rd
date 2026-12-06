@@ -85,8 +85,6 @@ variation (around the constant \code{Shift} with each year's
 value above it indicates persistent deviations.
 }
 
-\code{Shift} is shown by \code{\link[=PlotConditioning]{PlotConditioning()}}.
-
 The columns are:
 \itemize{
 \item \code{Value}: the value used to generate data in the projection period (median

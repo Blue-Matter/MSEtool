@@ -42,6 +42,7 @@
 #'
 #' @name Maturity-Models
 #' @rdname Maturity-Models
+#' @seealso openMSE Technical Manual: [Maturity-at-Age](https://docs.openmse.com/tech-life-history.html#sec-tech-maturity)
 NULL
 
 

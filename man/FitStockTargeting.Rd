@@ -67,4 +67,6 @@ already fully populated, or if \code{nStock == 1}.
 }
 \seealso{
 \code{\link[=StandardizeEffort]{StandardizeEffort()}}, \code{\link[=GenerateStockTargeting]{GenerateStockTargeting()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-stock-targeting.html}{Stock Targeting}
 }

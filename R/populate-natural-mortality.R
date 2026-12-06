@@ -51,6 +51,7 @@
 #' )
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Natural Mortality](https://docs.openmse.com/tech-life-history.html#sec-tech-m)
 PopulateNaturalMortality <- function(NaturalMortality,
                                      Ages = NULL,
                                      Length = NULL,

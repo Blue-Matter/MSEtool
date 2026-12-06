@@ -64,4 +64,6 @@ F_pop <- PopulateFleet(Fleet = AsympExFleet, Stock = Stock, seed = 123)
 }
 \seealso{
 \code{\link[=Populate]{Populate()}}, \code{\link[=PopulateStock]{PopulateStock()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-populate.html}{Populating an Operating Model}, \href{https://docs.openmse.com/tech-fleet-schedules.html}{Fleet Schedules}
 }

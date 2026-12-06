@@ -48,6 +48,7 @@
 #' )
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Length-at-Age](https://docs.openmse.com/tech-life-history.html#sec-tech-laa)
 PopulateLength <- function(Length,
                            Ages = NULL,
                            Years = NULL,

@@ -25,6 +25,7 @@
 #'
 #' @include class-unions.R
 #' @name catchdata-class
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
 setClass(
   "catchdata",
   slots = c(
@@ -59,6 +60,7 @@ setClass(
 #'
 #' @include class-unions.R
 #' @name effortdata-class
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
 NULL
 
 setClass(
@@ -106,6 +108,7 @@ setClass(
 #'
 #' @include class-unions.R
 #' @name indicesdata-class
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
 setClass(
   "indicesdata",
   slots = c(
@@ -183,6 +186,7 @@ setValidity("indicesdata", function(object) {
 #'
 #' @include class-unions.R
 #' @name compdata-class
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
 NULL
 
 setClass(
@@ -283,6 +287,7 @@ methods::setValidity("compdata", function(object) {
 #' @include class-stock.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
 setClass(
   "lifehistorydata",
   slots = c(
@@ -349,6 +354,7 @@ methods::setClassUnion("CompDataList", c("compdata", "list"))
 #' @include class-discardmortality.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
 setClass(
   "exploitationdata",
   slots = c(
@@ -388,6 +394,7 @@ methods::setClassUnion("ExploitationList", c("exploitationdata", "list"))
 #' @include class-refpointsMSY.R
 #' @name referencedata-class
 #' @export
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
 setClass(
   "referencedata",
   slots = c(
@@ -541,6 +548,7 @@ AdviceData <- function() {
 #' @seealso [Data()]
 #' @name data-class
 #' @export
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html), [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
 setClass(
   "data",
   slots = c(

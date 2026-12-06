@@ -129,6 +129,8 @@ component objects.
 transition mechanism.
 \code{\link[=OM]{OM()}}, \link[=om-class]{om}, \code{\link[=runMSE]{runMSE()}}, \code{\link[=PopulateOM]{PopulateOM()}}, \code{\link[=ExampleMPs]{ExampleMPs()}}
 
+openMSE Technical Manual: \href{https://docs.openmse.com/om-built-in.html#sec-exampleOM}{Example OM Objects}
+
 Other om:
 \code{\link[=CatchFrac]{CatchFrac()}},
 \code{\link{ComplexOM}},

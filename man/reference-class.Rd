@@ -46,3 +46,6 @@ line (median historical recruits-per-spawner).}
 diagnostics.}
 }}
 
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-ref-points.html}{Reference Points}
+}

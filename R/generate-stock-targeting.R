@@ -77,6 +77,7 @@
 #' @seealso [FitStockTargeting()], [StandardizeEffort()]
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Stock Targeting](https://docs.openmse.com/tech-stock-targeting.html)
 GenerateStockTargeting <- function(OM,
                                    Period = c('Historical', 'Projection'),
                                    TruncSD = 2,

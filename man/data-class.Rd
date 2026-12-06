@@ -130,4 +130,6 @@ fleet and year are one sample when the fleet is \code{Joint} in those elements
 
 \seealso{
 \code{\link[=Data]{Data()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/object-data.html}{The Data Object}, \href{https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data}{The Operating Model: Data}
 }

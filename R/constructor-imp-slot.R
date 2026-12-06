@@ -77,6 +77,7 @@
 #'
 #' @name ImpSlot
 #' @export
+#' @seealso openMSE Technical Manual: [Implementing Management Advice](https://docs.openmse.com/concept-advice-implementation.html), [Resolving TAC and Effort Values](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-resolve)
 ImpSlot <- function(Mean       = NULL,
                     SD         = NULL,
                     Compliance = NULL,

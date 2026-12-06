@@ -112,6 +112,7 @@
 #'
 #' @name catch_timeseries
 #' @export
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html), [Catch](https://docs.openmse.com/tech-historical.html#sec-tech-historical-catch)
 Interactions <- function(object,
                          df      = TRUE,
                          byAge   = FALSE,

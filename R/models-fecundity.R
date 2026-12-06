@@ -53,6 +53,7 @@
 #'
 #' @name Fecundity-Models
 #' @export
+#' @seealso openMSE Technical Manual: [Fecundity-at-Age](https://docs.openmse.com/tech-life-history.html#sec-tech-fecundity)
 FecundityAtAge <- function(Ages, A50, A50_95, MaxFec) {
   logistic_50_95(Ages, x50 = A50, x50_95 = A50_95, asymp=MaxFec)
 }

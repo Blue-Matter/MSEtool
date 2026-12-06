@@ -36,6 +36,7 @@
 #'
 #' @return A populated [Data()] object
 #' @export
+#' @seealso openMSE Technical Manual: [Import OM from SS3](https://docs.openmse.com/om-import-ss3.html)
 ImportSSData <- function(SSDir,
                          Name       = "Imported by ImportSSData",
                          CommonName = "",

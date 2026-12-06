@@ -347,6 +347,7 @@
 #' @include class-unions.R
 #' @name Effort
 #' @export
+#' @seealso openMSE Technical Manual: [Spatial Distribution of Effort](https://docs.openmse.com/tech-historical.html#sec-tech-historical-effort), [Spatial Effort Allocation](https://docs.openmse.com/concept-spatial.html#sec-spatial-effort)
 Effort <- function(Effort         = NULL,
                    Units          = NULL,
                    Distribution   = NULL,

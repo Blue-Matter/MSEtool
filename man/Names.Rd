@@ -65,6 +65,8 @@ FleetNames(SingleStockOM)
 \link{Dimensions} for the number of stocks, fleets, complexes, and
 management procedures; \code{\link[=Name]{Name()}} for the \code{Name} slot of an object.
 
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-populate-om.html#sec-tech-dimensions}{Simulation Dimensions}
+
 Other slot-accessors:
 \code{\link{Data-accessors}},
 \code{\link{Dimensions}},

@@ -151,6 +151,7 @@
 #' @seealso [PM-equations] for the mathematical definition of each metric.
 #'
 #' @name PM
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
 NULL
 
 #' Performance Metric Equations

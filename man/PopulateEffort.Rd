@@ -62,3 +62,6 @@ Eff_pop <- PopulateEffort(
 )
 
 }
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-populate.html}{Populating an Operating Model}, \href{https://docs.openmse.com/tech-historical.html#sec-tech-historical-effort}{Spatial Distribution of Effort}
+}

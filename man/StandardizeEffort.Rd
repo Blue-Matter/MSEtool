@@ -107,4 +107,6 @@ OM_standardized@StockTargeting@Targeting
 }
 \seealso{
 \code{\link[=FitStockTargeting]{FitStockTargeting()}}, \code{\link[=GenerateStockTargeting]{GenerateStockTargeting()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-stock-targeting.html}{Stock Targeting}
 }

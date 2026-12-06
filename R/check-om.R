@@ -18,6 +18,7 @@
 #'
 #' @examples
 #' CheckOM(SingleStockOM)
+#' @seealso openMSE Technical Manual: [Checking Simulations and MSE Results](https://docs.openmse.com/concept-diagnostics.html)
 CheckOM <- function(OM, msg=TRUE, stop_if_missing=TRUE) {
   .CheckClass(OM, c('OM', 'om'))
   

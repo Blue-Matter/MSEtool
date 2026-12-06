@@ -97,6 +97,22 @@ test_that("plot() works for stock and fleet objects", {
   expect_s3_class(suppressMessages(plot(OM@Fleet[[1]][[1]])), 'PlotFleetList')
 })
 
+test_that("multi-stock mse plots sum stocks by default and facet by MP with byStock = FALSE", {
+  Hist <- .SmokeHist('MultiStockOM')
+  MSE  <- suppressMessages(Project(Hist, MPs = ExampleMPs()[1:2], parallel = FALSE, silent = TRUE))
+  p <- PlotBiomass(MSE)
+  expect_s3_class(p$facet, 'FacetNull')
+  expect_identical(ggplot2::get_labs(p)$colour, 'MP')
+  expect_identical(ggplot2::get_labs(PlotF(MSE, byFleet = FALSE))$colour, 'Stock')
+  expect_true(.IsPlot(plot(MSE)))
+
+  p <- PlotBiomass(MSE, byStock = FALSE)
+  expect_s3_class(p$facet, 'FacetWrap')
+  expect_identical(ggplot2::get_labs(p)$colour, 'Stock')
+  Lines <- ggplot2::layer_data(p, 2)
+  expect_equal(nrow(dplyr::count(Lines, .data$PANEL, .data$group)), 2 * nStock(MSE))
+})
+
 test_that("mse plots and Slick performance plots render", {
   Hist <- .SmokeHist('SingleStockOM')
   MSE  <- suppressMessages(Project(Hist, MPs = ExampleMPs(), parallel = FALSE, silent = TRUE))

@@ -35,6 +35,8 @@ slot(OverageImp, "TAC")
 \link[=imp-class]{imp}, \code{\link[=Imp]{Imp()}}, \code{\link[=ImpSlot]{ImpSlot()}}, \link{FullComplianceImp}, \link{UnderageImp},
 \link{PartialSizeComplianceImp}
 
+openMSE Technical Manual: \href{https://docs.openmse.com/om-built-in.html#sec-exampleimp}{Example Imp Objects}
+
 Other imp:
 \code{\link{FullComplianceImp}},
 \code{\link[=Imp]{Imp()}},

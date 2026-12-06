@@ -98,8 +98,9 @@ number of historical years available.}
 
 \item{Smooth}{Logical. Whether to smooth each selected index with
 \code{\link[=SmoothSeries]{SmoothSeries()}} before calculating its status and trend. \code{TRUE}
-(default). \code{FALSE} uses the observed index values, e.g. for a series too
-short for a stable loess fit.}
+(default). \code{FALSE} uses the observed index values. An index with fewer
+than 4 positive values, or for which the loess fit fails, is used
+unsmoothed.}
 
 \item{ENPMult}{Fraction. Smoothing parameter for \code{\link[=SmoothSeries]{SmoothSeries()}}: the
 number of effective parameters is \verb{length(index) x ENPMult}. Larger

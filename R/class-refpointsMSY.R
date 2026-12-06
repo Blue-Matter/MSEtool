@@ -28,6 +28,7 @@
 #' @include class-unions.R
 #' @export
 #' @name refpointsMSY-class
+#' @seealso openMSE Technical Manual: [MSY Reference Points](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-msy)
 setClass("refpointsMSY",
          slots = c(
            FMSY        = "num.array.null",

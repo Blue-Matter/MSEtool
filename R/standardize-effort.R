@@ -85,6 +85,7 @@
 #' # Inspect back-calculated targeting
 #' OM_standardized@StockTargeting@Targeting
 #' @export
+#' @seealso openMSE Technical Manual: [Stock Targeting](https://docs.openmse.com/tech-stock-targeting.html)
 StandardizeEffort <- function(OM,
                               populate = TRUE,
                               fit_stock_targeting = TRUE,

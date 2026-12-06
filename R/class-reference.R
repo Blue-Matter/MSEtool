@@ -43,6 +43,7 @@
 #' @include class-popdynamics.R
 #' @include class-refpointsMSY.R
 #' @export
+#' @seealso openMSE Technical Manual: [Reference Points](https://docs.openmse.com/concept-ref-points.html)
 setClass("reference",
          slots = c(
            SPR0          = "array.list.null",

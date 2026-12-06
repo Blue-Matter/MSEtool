@@ -116,6 +116,9 @@
 #'  `TAC = c(Longline = 1000, Purse = 500)`. If any element is unnamed, the
 #'  values are taken in fleet order.
 #'
+#' A fleet with zero catchability for every stock in the complex (see
+#' [CatchFrac()]) is not controlled by that complex's TAC.
+#'
 #' ## Effort
 #'
 #' Either in absolute units corresponding with fleet-specific effort
@@ -403,6 +406,7 @@
 #' @rdname Advice
 #' @export
 #' @example man-examples/class-Advice.R
+#' @seealso openMSE Technical Manual: [The Advice Object](https://docs.openmse.com/object-advice.html), [Management Procedures](https://docs.openmse.com/management-procedures.html)
 Advice <- function(TAC              = NULL,
                    TACType          = 'Removals',
                    TACUnit          = 'Biomass',

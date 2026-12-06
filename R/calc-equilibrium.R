@@ -52,6 +52,7 @@
 #'
 #' @seealso [CalcPerRecruit()], [CalcMSY()], [equilibrium-class]
 #' @export
+#' @seealso openMSE Technical Manual: [Reference Points](https://docs.openmse.com/concept-ref-points.html), [Equilibrium Recruitment](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-rec)
 CalcEquilibrium <- function(OM,
                             apicalF = NULL,
                             Years   = NULL,

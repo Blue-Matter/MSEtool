@@ -38,4 +38,6 @@ Fish beyond a per-stock \code{BagLimit} sub-cap on a stock included in
 
 \seealso{
 \code{\link[=AggregateBagLimit]{AggregateBagLimit()}}, \link[=advice-class]{advice}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-baglimit}{Bag-Limit Regulations}
 }

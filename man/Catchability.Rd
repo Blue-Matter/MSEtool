@@ -44,6 +44,11 @@ simulations and years.
 projected years.
 }
 
+When the stock has a \code{Depletion@Final} target, the level of \code{Efficiency}
+is calibrated to that target (and, with more than one fleet, to
+\code{\link[=CatchFrac]{CatchFrac()}}); only its pattern over years is kept. Use a \code{CatchFrac} of
+0 for a fleet that does not catch the stock.
+
 An object that contains \code{Catchability} objects returns them; see
 \emph{Pass-Through Access}.}
 
@@ -238,6 +243,8 @@ fishing mortality.
 \item \code{\link[=PopulateCatchability]{PopulateCatchability()}} for how efficiency arrays are extended and
 stochastic adjustments are applied.
 }
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-historical.html#sec-tech-historical-f}{Fishing Mortality}
 
 Other fleet:
 \code{\link[=Bioeconomic]{Bioeconomic()}},

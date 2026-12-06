@@ -101,6 +101,8 @@ sl <- ImpSlot(Error = array(rnorm(100, 1, 0.05), dim = c(10, 10)))
 \link[=imp-class]{imp} objects.
 }
 
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-advice-implementation.html}{Implementing Management Advice}, \href{https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-resolve}{Resolving TAC and Effort Values}
+
 Other imp:
 \code{\link{FullComplianceImp}},
 \code{\link[=Imp]{Imp()}},

@@ -96,3 +96,6 @@ Dim(ASK)
 ASK[1,,,1]
 
 }
+\seealso{
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-life-history.html#sec-tech-alk}{Age-Length and Age-Weight Keys}
+}

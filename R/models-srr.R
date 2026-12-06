@@ -140,6 +140,7 @@
 #' @seealso [SRR()], [SRRSteepness()]
 #'
 #' @name SRRModels
+#' @seealso openMSE Technical Manual: [Stock-Recruitment](https://docs.openmse.com/tech-life-history.html#sec-tech-srr)
 NULL
 
 # NOTE: these built-in SRR models have C++ equivalents in src/srr_models.cpp
@@ -327,6 +328,7 @@ SurvivalSRR_RelRec <- function(Pars, SPR) {
 #' @example man-examples/srr-alpha-beta.R
 #' @seealso [SRR()], [SRRModels()], [CalcSPR0()]
 #' @export
+#' @seealso openMSE Technical Manual: [Stock-Recruitment](https://docs.openmse.com/tech-life-history.html#sec-tech-srr)
 SRRSteepness <- function(alpha, beta, phi0, Model = c("BevertonHolt", "Ricker")) {
   Model <- match.arg(Model)
   CR <- alpha * phi0

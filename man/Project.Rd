@@ -93,4 +93,6 @@ working directory.
 }
 \seealso{
 \code{\link[=Simulate]{Simulate()}}, \code{\link[=runMSE]{runMSE()}}, \link{OMControl}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/concept-simulate-project.html}{Running the Simulation}, \href{https://docs.openmse.com/tech-historical.html#sec-tech-historical-projection}{Projection Period}, \href{https://docs.openmse.com/tech-advice-implementation.html}{Implementing Management Advice (technical)}
 }

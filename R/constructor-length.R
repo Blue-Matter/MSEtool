@@ -134,6 +134,7 @@
 #' @example man-examples/class-Length.R
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Length-at-Age](https://docs.openmse.com/tech-life-history.html#sec-tech-laa)
 Length <- function(Pars = list(),
                    Model = NULL,
                    Units = "mm",

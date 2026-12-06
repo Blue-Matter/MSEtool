@@ -66,4 +66,6 @@ steps of that year.
 }
 \seealso{
 \code{\link[=CalcAsymDist]{CalcAsymDist()}}, \code{\link[=FitMovement]{FitMovement()}}, \code{\link[=Spatial]{Spatial()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-spatial}{Unfished Spatial Distribution}
 }

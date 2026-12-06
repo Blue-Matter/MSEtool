@@ -38,6 +38,7 @@
 #' )
 #'
 #' @export
+#' @seealso openMSE Technical Manual: [Populating an Operating Model](https://docs.openmse.com/concept-populate.html), [Stock-Recruitment](https://docs.openmse.com/tech-life-history.html#sec-tech-srr)
 PopulateSRR <- function(SRR,
                         Ages = NULL,
                         CurrentYear = NULL,
