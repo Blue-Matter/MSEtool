@@ -14,7 +14,8 @@ created via \code{\link[=EffortData]{EffortData()}}, which documents all paramet
 \item{\code{Name}}{\code{character} or \code{NULL}. Names of the fleets}
 
 \item{\code{Value}}{\code{array} or \code{NULL}. Observed effort values with dimensions
-\verb{[nYear x nFleet]}. See \code{\link[=EffortData]{EffortData()}}.}
+\verb{[nYear x nFleet]}, or \verb{[nYear x nFleet x nArea]} for effort by area (see
+the Data by area section of \link[=data-class]{data}). See \code{\link[=EffortData]{EffortData()}}.}
 
 \item{\code{CV}}{\code{array} or \code{NULL}. Coefficients of variation matching the
 dimensions of \code{Value}. See \code{\link[=EffortData]{EffortData()}}.}

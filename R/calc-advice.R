@@ -213,7 +213,8 @@
   # loop over stocks/complexes
   nms <- names(DataList)
   for (i in seq_along(DataList)) {
-    Data <- DataList[[i]] |> .AddPopDyn(Proj, sim, Year, YearsProj, mp, DataOM = DataOM, PopDyn = PopDyn)
+    Data <- DataList[[i]] |> .AddPopDyn(Proj, sim, Year, YearsProj, mp, DataOM = DataOM, PopDyn = PopDyn) |>
+      .MPDataAreas(MPfunction)
     if (!is.null(attr(MPfunction, 'LegacyMP')))
       Data <- .AddLegacyReference(Data, Proj, sim, nms[i])
 
@@ -274,7 +275,8 @@
   PopDyn <- .BuildDataOM(Proj, sim, Year, YearsProj, DataOM)
 
   DataList <- purrr::imap(DataList, \(Data, nm) {
-    Data <- Data |> .AddPopDyn(Proj, sim, Year, YearsProj, mp, DataOM = DataOM, PopDyn = PopDyn)
+    Data <- Data |> .AddPopDyn(Proj, sim, Year, YearsProj, mp, DataOM = DataOM, PopDyn = PopDyn) |>
+      .MPDataAreas(MPfunction)
     Data@Misc$MPName     <- MPName
     Data@Misc$StockName  <- nm
     Data@Misc$AdviceYear <- Year

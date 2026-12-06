@@ -45,6 +45,7 @@ One row per observation, with columns:\tabular{lll}{
    \code{Units} \tab no \tab Units of the series, e.g. \code{Biomass} or \code{Number} for catch and indices, \code{cm} for length compositions. One value per \code{Slot} and \code{Name} \cr
    \code{Timing} \tab no \tab Fraction of the time step when an index is observed (\code{CPUE}, \code{Survey}). Default 0 \cr
    \code{Stock} \tab no \tab The stock, or the complex, the catch, index or composition belongs to (see \link[=data-class]{data}). Empty for data of all stocks combined. Not used for \code{Effort} \cr
+   \code{Area} \tab no \tab Catch, effort and fleet composition slots: the operating model area, from 1 to the number of areas, of data held by area (see \link[=data-class]{data}). Empty for data of all areas combined \cr
    \code{Joint} \tab no \tab Composition slots: \code{TRUE} when the compositions of the stocks of a fleet in a year are one sample (see \link[=compdata-class]{compdata}). One value per \code{Slot}, \code{Stock} and \code{Name} \cr
 }
 
@@ -58,7 +59,8 @@ slots has the same fleets in that order; a fleet with no rows in a slot is \code
 their first appearance within each index slot. Years without rows are \code{NA}. For the
 catch, index and composition slots, rows with a \code{Stock} give stock-specific data, held in a list named by
 \code{Stock}; in a slot with any \code{Stock} values, every row must give its \code{Stock} (the complex name for data of all
-stocks combined). In the composition slots, a class with no row in a year and fleet that has other rows is 0,
+stocks combined). Likewise, in a slot element with any \code{Area} values, every row must give its \code{Area}; the data
+have a trailing \code{Area} dimension with one entry per area from 1 to the largest \code{Area}. In the composition slots, a class with no row in a year and fleet that has other rows is 0,
 so only non-zero counts
 need to be listed. All fleets in a composition slot share one set of classes, the sorted classes in the file,
 so a class must appear in at least one row (with value 0 if need be) to be included. \code{WriteDataCSV()} writes

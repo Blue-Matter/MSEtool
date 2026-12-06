@@ -67,6 +67,12 @@
 #'   CV of each simulation (`CV`, conditioned on the real data unless
 #'   supplied), and a simulated series reports `SimControl(DataCV)`. Also get
 #'   or set with [DataCV()] and `DataCV<-`.
+#' @param ByArea `logical(1)`. `TRUE` to simulate catch by area: the data have a
+#'   trailing `Area` dimension with one column per area of the operating model
+#'   (see [data-class]). With real data, the shape of the data is used and
+#'   `ByArea` is set to match it. Conditioned by-area observation parameters
+#'   (`Bias`, `CV` and `Error`) have a trailing `Area` dimension; values
+#'   without it apply to every area. Default `NULL` (`FALSE`).
 #' @param Misc `list`. Miscellaneous additional objects. Default `list()`.
 #'
 #' @details
@@ -151,6 +157,7 @@ CatchObs <- function(CV    = NULL,
                      Units = NULL,
                      Ref   = NULL,
                      DataCV = NULL,
+                     ByArea = NULL,
                      Misc  = list()) {
   .Object <- methods::new("catchobs")
   if (!is.null(CV))    .Object@CV    <- CV
@@ -160,6 +167,7 @@ CatchObs <- function(CV    = NULL,
   if (!is.null(Units)) .Object@Units <- Units
   if (!is.null(Ref))   .Object@Ref   <- Ref
   if (!is.null(DataCV)) .Object@DataCV <- DataCV
+  if (!is.null(ByArea)) .Object@ByArea <- as.logical(ByArea)
   .Object@Misc <- Misc
   methods::validObject(.Object)
   .Object
@@ -174,7 +182,8 @@ CatchObs <- function(CV    = NULL,
 #' @param SampleSize `numeric` or `NULL`. Nominal sample size (number of fish
 #'   aged or measured per year), used as the count argument of the final
 #'   multinomial draw. `NULL` (default) uses `ESS` as the sample size; if both
-#'   are `NULL`, no composition data are generated for this data type.
+#'   are `NULL`, no composition data are generated for this data type. A
+#'   value of 0 gives no composition sample in that year.
 #'   Accepted input forms:
 #'   - Scalar: constant across all simulations and years.
 #'   - Length-2 vector `c(lower, upper)`: bounds of a Uniform distribution
@@ -241,6 +250,14 @@ CatchObs <- function(CV    = NULL,
 #'   stock-specific objects of a composition slot (a list named by stock) and
 #'   its compositions are drawn as one sample with those of the other `Joint`
 #'   stocks. Default `NULL` (`FALSE`).
+#' @param ByArea `logical(1)`. `TRUE` to simulate fleet compositions by area:
+#'   the data have a trailing `Area` dimension with one composition per area
+#'   of the operating model (see [data-class]), each drawn as its own sample
+#'   with the `SampleSize`, `ESS` and `Theta` of this object. With real data,
+#'   the shape of the data is used, each area is conditioned separately, and
+#'   the conditioned `SampleSize`, `ESS`, `Theta` and `Shift` have a trailing
+#'   `Area` dimension. Not used for survey compositions: a survey of one area
+#'   is its own survey (see [IndicesObs()]). Default `NULL` (`FALSE`).
 #' @param Misc `list`. Reserved for internal use. Default `list()`.
 #'
 #' @details
@@ -366,6 +383,7 @@ CompObs <- function(SampleSize = NULL,
                     Shift      = NULL,
                     MaxGap     = NULL,
                     Joint      = NULL,
+                    ByArea     = NULL,
                     Misc       = list()) {
   .Object <- methods::new("compobs")
   if (!is.null(SampleSize)) .Object@SampleSize <- SampleSize
@@ -375,6 +393,7 @@ CompObs <- function(SampleSize = NULL,
   if (!is.null(Shift))      .Object@Shift      <- Shift
   if (!is.null(MaxGap))     .Object@MaxGap     <- as.numeric(MaxGap)
   if (!is.null(Joint))      .Object@Joint      <- as.logical(Joint)
+  if (!is.null(ByArea))     .Object@ByArea     <- as.logical(ByArea)
   .Object@Misc <- Misc
   methods::validObject(.Object)
   .Object
@@ -433,6 +452,12 @@ CompObs <- function(SampleSize = NULL,
 #'   CV of each simulation (`CV`, conditioned on the real data unless
 #'   supplied), and a simulated series reports `SimControl(DataCV)`. Also get
 #'   or set with [DataCV()] and `DataCV<-`.
+#' @param ByArea `logical(1)`. `TRUE` to simulate effort by area: the data have a
+#'   trailing `Area` dimension with one column per area of the operating model
+#'   (see [data-class]). With real data, the shape of the data is used and
+#'   `ByArea` is set to match it. Conditioned by-area observation parameters
+#'   (`Bias`, `CV` and `Error`) have a trailing `Area` dimension; values
+#'   without it apply to every area. Default `NULL` (`FALSE`).
 #' @param Misc `list`. Miscellaneous additional objects. Default `list()`.
 #'
 #' @details
@@ -525,6 +550,7 @@ EffortObs <- function(CV    = NULL,
                       Units = NULL,
                       Ref   = NULL,
                       DataCV = NULL,
+                      ByArea = NULL,
                       Misc  = list()) {
   .Object <- methods::new("effortobs")
   if (!is.null(CV))    .Object@CV    <- CV
@@ -534,6 +560,7 @@ EffortObs <- function(CV    = NULL,
   if (!is.null(Units)) .Object@Units <- Units
   if (!is.null(Ref))   .Object@Ref   <- Ref
   if (!is.null(DataCV)) .Object@DataCV <- DataCV
+  if (!is.null(ByArea)) .Object@ByArea <- as.logical(ByArea)
   .Object@Misc <- Misc
   methods::validObject(.Object)
   .Object

@@ -378,9 +378,16 @@ test_that("HCR panels show specification units only when the MP records them", {
   expect_no_error(ggplot2::ggplot_build(Named))
 })
 
+# the default seed gives sim 1 data the surplus production model cannot fit (Depletion on its bound)
+.SPConvergedOM <- function() {
+  om <- SingleStockOM
+  om@Seed <- 1
+  om
+}
+
 test_that("SurplusProduction() and IndexRate() record their specification units", {
   skip_on_cran()
-  Hist <- Simulate(SingleStockOM, nSim = 1, silent = TRUE)
+  Hist <- Simulate(.SPConvergedOM(), nSim = 1, silent = TRUE)
   D <- Hist@Data[[1]][[1]]
   State <- MSEtool:::.MPReplayState
   State$Capture <- TRUE
@@ -438,7 +445,7 @@ test_that("reference points and the operating model status on the HCR axis", {
 test_that("ReplayMP() keeps the operating model status apart from the MP estimate", {
   skip_on_cran()
   skip_if_not_installed('gganimate')
-  Hist <- Simulate(SingleStockOM, nSim = 1, silent = TRUE)
+  Hist <- Simulate(.SPConvergedOM(), nSim = 1, silent = TRUE)
   MSE  <- Project(Hist, list(SP = SurplusProduction,
                              SPSB0 = SetMPArgs(SurplusProduction, HCRControlPointsBiomass = c(0.1, 0.4) / 0.5,
                                                HCRSpec = RecordSpec('SB/SB0', Names = c('LRP', 'ThRP'))),

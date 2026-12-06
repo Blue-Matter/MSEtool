@@ -760,7 +760,7 @@
 }
 
 .InputProblems_compobs <- function(object) {
-  c(.CheckNum(object@SampleSize, 'SampleSize', 0, lowerOpen = TRUE, na = 'all'),
+  c(.CheckNum(object@SampleSize, 'SampleSize', 0, na = 'all'),
     .CheckNum(object@ESS, 'ESS', 0, lowerOpen = TRUE, na = 'all'),
     .CheckNum(object@Theta, 'Theta', 0, 1, lowerOpen = TRUE, na = 'all'),
     .CheckNum(object@Shift, 'Shift', na = 'all'),

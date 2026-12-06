@@ -21,7 +21,8 @@ compositions the third dimension is a \emph{fleet-relative position}, not a
 shared bin: fleets are not required to use the same size-class grid, so
 \code{nClass} is the largest class count among the object's fleets, and a
 fleet with fewer classes has unused (\code{NA}) cells at the end of its
-slice. See \code{\link[=CompData]{CompData()}}.}
+slice. Fleet compositions by area have a fourth dimension, \code{Area} (see
+the Data by area section of \link[=data-class]{data}). See \code{\link[=CompData]{CompData()}}.}
 
 \item{\code{Classes}}{\code{numeric}, \code{list}, or \code{NULL}. Lower bounds of the bins of
 the data, which need not match the classes of the operating model (see

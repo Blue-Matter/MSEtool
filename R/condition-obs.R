@@ -55,11 +55,13 @@
     Hist <- .ConditionObsLifeHistory(Hist, FisheryData, HistYears, stocks, i)
     Hist <- .ConditionObsExploitation(Hist, FisheryData, HistYears, stocks, i)
 
-    Hist <- .ConditionObsEffort(Hist, FisheryData, HistYears, ProjYears, stocks, i)
+    Hist <- .ConditionByArea(Hist, FisheryData, i, 'Effort', \(H, D)
+      .ConditionObsEffort(H, D, HistYears, ProjYears, stocks, i), 'Effort')
 
     for (type in c('Landings', 'Discards'))
       Hist <- .ConditionByElement(Hist, FisheryData, i, stocks, type, \(H, D, st)
-        .ConditionObsCatch(H, D, HistYears, ProjYears, st, i, type = type))
+        .ConditionByArea(H, D, i, type, \(HA, DA)
+          .ConditionObsCatch(HA, DA, HistYears, ProjYears, st, i, type = type), paste(st, collapse = '-')))
 
     for (type in c('CPUE', 'Survey'))
       Hist <- .ConditionByElement(Hist, FisheryData, i, stocks, type, \(H, D, st)
@@ -68,8 +70,9 @@
 
     for (type in c('LandingsAtAge', 'DiscardsAtAge', 'LandingsAtSize', 'DiscardsAtSize',
                    'SurveyAtAge', 'SurveyAtSize'))
-      Hist <- .ConditionObsComp(Hist, FisheryData, HistYears, ProjYears, stocks, i, type,
-                                RecentYears = CompRecentYears, ShiftMode = CompShift)
+      Hist <- .ConditionByArea(Hist, FisheryData, i, type, \(H, D)
+        .ConditionObsComp(H, D, HistYears, ProjYears, stocks, i, type,
+                          RecentYears = CompRecentYears, ShiftMode = CompShift), 'Comp')
 
     if (show)
       cli::cli_progress_update(id=id)

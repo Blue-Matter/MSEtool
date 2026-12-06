@@ -74,7 +74,8 @@ AddFleet <- function(OM, FleetName, Fleet=NULL, Obs=NULL, Imp=NULL) {
                        c(ImpList, newImp))
 
   OM@Data <- purrr::map(OM@Data, \(Data)
-                        if (isS4(Data)) .AddFleetData(Data, FleetName) else Data)
+                        if (isS4(Data)) .ApplyDataByArea(Data, c("Effort", "Landings", "Discards"),
+                                                         \(D) .AddFleetData(D, FleetName)) else Data)
 
   OM
 }

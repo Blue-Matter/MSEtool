@@ -15,7 +15,7 @@
                   "Latitude", "Longitude", "FirstYear", "LastYear", "Seasons")
 
 .DataCSVColumns <- c("Slot", "Name", "Year", "Season", "Class", "Value", "CV", "Units", "Timing",
-                     "Stock", "Joint")
+                     "Stock", "Area", "Joint")
 
 # accessor for a data slot, by slot name
 .DataCSVGet <- function(Data, sl) {
@@ -55,6 +55,7 @@
 #' | `Units` | no | Units of the series, e.g. `Biomass` or `Number` for catch and indices, `cm` for length compositions. One value per `Slot` and `Name` |
 #' | `Timing` | no | Fraction of the time step when an index is observed (`CPUE`, `Survey`). Default 0 |
 #' | `Stock` | no | The stock, or the complex, the catch, index or composition belongs to (see [data-class]). Empty for data of all stocks combined. Not used for `Effort` |
+#' | `Area` | no | Catch, effort and fleet composition slots: the operating model area, from 1 to the number of areas, of data held by area (see [data-class]). Empty for data of all areas combined |
 #' | `Joint` | no | Composition slots: `TRUE` when the compositions of the stocks of a fleet in a year are one sample (see [compdata-class]). One value per `Slot`, `Stock` and `Name` |
 #'
 #' `Metadata` rows set the `data` slots `Name`, `CommonName`, `Species`, `Agency`, `Author`, `Email`, `Region`,
@@ -66,7 +67,8 @@
 #' their first appearance within each index slot. Years without rows are `NA`. For the
 #' catch, index and composition slots, rows with a `Stock` give stock-specific data, held in a list named by
 #' `Stock`; in a slot with any `Stock` values, every row must give its `Stock` (the complex name for data of all
-#' stocks combined). In the composition slots, a class with no row in a year and fleet that has other rows is 0,
+#' stocks combined). Likewise, in a slot element with any `Area` values, every row must give its `Area`; the data
+#' have a trailing `Area` dimension with one entry per area from 1 to the largest `Area`. In the composition slots, a class with no row in a year and fleet that has other rows is 0,
 #' so only non-zero counts
 #' need to be listed. All fleets in a composition slot share one set of classes, the sorted classes in the file,
 #' so a class must appear in at least one row (with value 0 if need be) to be included. `WriteDataCSV()` writes
@@ -129,6 +131,9 @@ ReadDataCSV <- function(file, Years = NULL, silent = FALSE) {
   obs$Value  <- num(obs$Value, "Value")
   obs$CV     <- num(obs$CV, "CV")
   obs$Timing <- num(obs$Timing, "Timing")
+  obs$Area   <- num(obs$Area, "Area")
+  if (any(!is.na(obs$Area) & (obs$Area < 1 | obs$Area %% 1 != 0)))
+    cli::cli_abort("{.field Area} values must be positive integers.")
   if (any(is.na(obs$Year))) cli::cli_abort("{.field Year} is missing in {sum(is.na(obs$Year))} row{?s}.")
 
   Seasons <- if (!is.null(meta$Seasons)) num(meta$Seasons, "Seasons") else 1
@@ -174,7 +179,7 @@ ReadDataCSV <- function(file, Years = NULL, silent = FALSE) {
   is_comp <- obs$Slot %in% .DataCSVSlots$Comp
   if (any(is_comp & is.na(obs$Class))) cli::cli_abort("{.field Class} is missing in {sum(is_comp & is.na(obs$Class))} composition row{?s}.")
   obs$Joint <- toupper(trimws(obs$Joint)) %in% c("TRUE", "T", "1")
-  key <- paste(obs$Slot, obs$Stock, obs$Name, obs$Year, ifelse(is_comp, obs$Class, ""))
+  key <- paste(obs$Slot, obs$Stock, obs$Area, obs$Name, obs$Year, ifelse(is_comp, obs$Class, ""))
   if (anyDuplicated(key)) {
     cli::cli_abort("Duplicated observation{?s}: {.val {unique(key[duplicated(key)])}}.")
   }
@@ -189,9 +194,7 @@ ReadDataCSV <- function(file, Years = NULL, silent = FALSE) {
   for (sl in unique(obs$Slot)) {
     d <- obs[obs$Slot == sl, , drop = FALSE]
     nms <- if (sl %in% .DataCSVSurveySlots) unique(d$Name) else Fleets
-    Convert <- function(ds, nms) {
-      if (sl %in% .DataCSVSlots$Comp) .CSV2CompData(ds, sl, Years, nms) else .CSV2SeriesData(ds, sl, Years, nms)
-    }
+    Convert <- function(ds, nms) .CSV2DataByArea(ds, sl, Years, nms)
     if (sl == "Effort") d$Stock <- NA
     args[[sl]] <- if (all(is.na(d$Stock))) {
       Convert(d, nms)
@@ -209,6 +212,24 @@ ReadDataCSV <- function(file, Years = NULL, silent = FALSE) {
     cli::cli_alert_success("Read {.file {basename(file)}}: {YearRange}{if (Seasons > 1) paste0(' (', Seasons, ' seasons)') else ''}; {paste0(names(n), ' (', n, ')', collapse = ', ')}.")
   }
   dat
+}
+
+# a catch, effort or composition object from the rows of one slot element; rows with an `Area`
+# give its values by area
+.CSV2DataByArea <- function(d, sl, Years, nms) {
+  isComp <- sl %in% .DataCSVSlots$Comp
+  Convert <- function(ds) {
+    if (isComp) .CSV2CompData(ds, sl, Years, nms, cls = sort(unique(d$Class))) else .CSV2SeriesData(ds, sl, Years, nms)
+  }
+  if (all(is.na(d$Area))) return(Convert(d))
+  if (anyNA(d$Area))
+    cli::cli_abort("{.field Area} is missing in {sum(is.na(d$Area))} {.field {sl}} row{?s}; give the {.field Area} of every row of a slot with data by area.")
+  Out <- Convert(d)
+  Areas <- seq_len(max(d$Area))
+  ByArea <- stats::setNames(lapply(Areas, \(a) if (any(d$Area == a)) Convert(d[d$Area == a, , drop = FALSE])), Areas)
+  for (vs in .AreaArraySlots(Out))
+    slot(Out, vs) <- .BindAreaArrays(lapply(ByArea, \(x) if (!is.null(x)) slot(x, vs)))
+  Out
 }
 
 # Units: one value per series, or NULL when none are given
@@ -245,8 +266,7 @@ ReadDataCSV <- function(file, Years = NULL, silent = FALSE) {
 
 # Composition slots: Value array [Year, Fleet, Age] for age compositions,
 # [Year, Fleet, Class] for size compositions, as elsewhere in MSEtool
-.CSV2CompData <- function(d, sl, Years, nms = unique(d$Name)) {
-  cls <- sort(unique(d$Class))
+.CSV2CompData <- function(d, sl, Years, nms = unique(d$Name), cls = sort(unique(d$Class))) {
   at_age <- grepl("AtAge", sl)
   dn <- list(Year = Years, Fleet = nms, cls)
   names(dn)[3] <- if (at_age) "Age" else "Class"
@@ -301,14 +321,15 @@ WriteDataCSV <- function(Data, file, overwrite = FALSE, silent = FALSE) {
   if (Seasons > 1) meta$Seasons <- as.character(Seasons)
   if (length(meta)) {
     rows$meta <- data.frame(Slot = "Metadata", Name = names(meta), Year = NA, Season = NA, Class = NA,
-                            Value = unlist(meta), CV = NA, Units = NA, Timing = NA, Stock = NA, Joint = NA,
+                            Value = unlist(meta), CV = NA, Units = NA, Timing = NA, Stock = NA, Area = NA,
+                            Joint = NA,
                             stringsAsFactors = FALSE)
   }
 
   for (sl in c(.DataCSVSlots$Catch, .DataCSVSlots$Effort, .DataCSVSlots$Index)) {
     Slot <- slot(Data, sl)
-    for (el in names(.SlotElements(Slot, ""))) {
-      obj <- if (is.list(Slot)) Slot[[el]] else Slot
+    for (el in names(.SlotElements(Slot, ""))) for (ar in .CSVAreas(Slot, el)) {
+      obj <- .CSVAreaObject(Slot, el, ar)
       if (!length(Value(obj))) next
       Value <- as.matrix(Value(obj))
       yrs <- if (length(rownames(Value))) as.numeric(rownames(Value)) else Years
@@ -320,10 +341,10 @@ WriteDataCSV <- function(Data, file, overwrite = FALSE, silent = FALSE) {
         units <- if (length(Units(obj))) rep(Units(obj), length.out = ncol(Value))[j] else NA
         timing <- if (!sl %in% .DataCSVSlots$Index) NA else if (length(Timing(obj))) rep(Timing(obj), length.out = ncol(Value))[j] else 0
         ys <- steps(yrs[keep])
-        rows[[paste(sl, el, j)]] <- data.frame(
+        rows[[paste(sl, el, ar, j)]] <- data.frame(
           Slot = sl, Name = nms[j], Year = ys$Year, Season = ys$Season, Class = NA, Value = Value[keep, j],
           CV = if (is.null(CV)) NA else CV[keep, j], Units = units, Timing = timing,
-          Stock = if (is.list(Slot)) el else NA, Joint = NA, stringsAsFactors = FALSE
+          Stock = if (is.list(Slot)) el else NA, Area = ar, Joint = NA, stringsAsFactors = FALSE
         )
       }
     }
@@ -331,8 +352,8 @@ WriteDataCSV <- function(Data, file, overwrite = FALSE, silent = FALSE) {
 
   for (sl in .DataCSVSlots$Comp) {
     Slot <- slot(Data, sl)
-    for (el in names(.SlotElements(Slot, ""))) {
-      obj <- if (is.list(Slot)) Slot[[el]] else Slot
+    for (el in names(.SlotElements(Slot, ""))) for (ar in .CSVAreas(Slot, el)) {
+      obj <- .CSVAreaObject(Slot, el, ar)
       if (!length(Value(obj))) next
       Value <- Value(obj)
       if (length(dim(Value)) != 3) cli::cli_abort("{.code Data@{sl}@Value} must be an array [Year, Fleet, Class].")
@@ -349,9 +370,9 @@ WriteDataCSV <- function(Data, file, overwrite = FALSE, silent = FALSE) {
           # Zeros are written so that the full set of classes is kept
           keep <- !is.na(v)
           ys <- steps(yrs[i])
-          rows[[paste(sl, el, j, i)]] <- data.frame(
+          rows[[paste(sl, el, ar, j, i)]] <- data.frame(
             Slot = sl, Name = nms[j], Year = ys$Year, Season = ys$Season, Class = cls[keep], Value = v[keep],
-            CV = NA, Units = units, Timing = NA, Stock = if (is.list(Slot)) el else NA,
+            CV = NA, Units = units, Timing = NA, Stock = if (is.list(Slot)) el else NA, Area = ar,
             Joint = if (is.list(Slot)) .IsJointData(obj, nms[j]) else NA, stringsAsFactors = FALSE
           )
         }
@@ -363,7 +384,20 @@ WriteDataCSV <- function(Data, file, overwrite = FALSE, silent = FALSE) {
   rownames(out) <- NULL
   if (Seasons == 1) out$Season <- NULL
   if (all(is.na(out$Stock))) out$Stock <- out$Joint <- NULL
+  if (all(is.na(out$Area))) out$Area <- NULL
   utils::write.csv(out, file, row.names = FALSE, na = "")
   if (!silent) cli::cli_alert_success("Wrote {nrow(out)} row{?s} to {.file {file}}.")
   invisible(out)
+}
+
+# areas of element `el` of a data slot: NA when its values are not by area
+.CSVAreas <- function(Slot, el) {
+  obj <- if (is.list(Slot)) Slot[[el]] else Slot
+  if (!.HasDataArea(obj)) return(NA)
+  as.numeric(dimnames(obj@Value)$Area)
+}
+
+.CSVAreaObject <- function(Slot, el, ar) {
+  obj <- if (is.list(Slot)) Slot[[el]] else Slot
+  if (is.na(ar)) obj else .DataAreaSlice(obj, ar)
 }

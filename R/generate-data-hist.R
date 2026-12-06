@@ -37,6 +37,7 @@
   Caught   <- .CollectWarnings(.GenerateObservedBiology(Hist, HistYears))
   Observed <- Caught$Value
   Hist     <- .LogWarnings(Hist, Caught$Warnings, name = "Observed biology", Entries = Caught$Entries)
+  AreaViews <- if (.AnyObsByArea(Hist@OM)) .HistAreaViews(Hist)
 
   SimDataList <- if (parallel) {
     CheckPackage('furrr')
@@ -47,9 +48,9 @@
       seq_len(nSim), .GenerateHistoricalDataSim,
       Hist = Hist, HistYears = HistYears, nArea = nArea,
       FleetNames = FleetNames, StockNames = StockNames, Observed = Observed,
-      silent = TRUE, id = NULL,
+      AreaViews = AreaViews, silent = TRUE, id = NULL,
       .options = furrr::furrr_options(
-        globals  = c('Hist', 'HistYears', 'nArea', 'FleetNames', 'StockNames', 'Observed'),
+        globals  = c('Hist', 'HistYears', 'nArea', 'FleetNames', 'StockNames', 'Observed', 'AreaViews'),
         packages = "MSEtool",
         seed     = 101
       )
@@ -68,7 +69,8 @@
                                          FleetNames,
                                          StockNames,
                                          !show, id,
-                                         Observed))
+                                         Observed,
+                                         AreaViews))
   }
   names(SimDataList) <- seq_len(nSim)
 
@@ -140,6 +142,8 @@
 #' @param id Optional progress bar ID from `cli::cli_progress_bar`
 #' @param Observed Observed life history and exploitation of all sims from
 #'   `.GenerateObservedBiology()`
+#' @param AreaViews Area views of `Hist` from `.HistAreaViews()`, a list by
+#'   area, when any obs generates data by area; otherwise `NULL`
 #'
 #' @return A list of `data` objects for each stock complex, containing
 #'   simulated historical values for effort, catch, and indices
@@ -153,7 +157,8 @@
                                        StockNames,
                                        silent=FALSE,
                                        id=NULL,
-                                       Observed=NULL) {
+                                       Observed=NULL,
+                                       AreaViews=NULL) {
 
   Saved <- .SaveRNG()
   on.exit(.RestoreRNG(Saved), add = TRUE)
@@ -184,12 +189,13 @@
     Data@Exploitation <- .GenHistDataExploitation(sim, Data, Observed$Ex[[i]], StockNames[stocks],
                                                   FleetNames, nSim)
 
-    Data@Effort         <- .GenHistDataEffort(sim, Data, Hist, HistYears, i,
-                                              stocks, FleetNames)
+    Data@Effort <- .GenHistByArea(Hist, AreaViews, i, 'Effort', Data@Effort, \(H)
+      .GenHistDataEffort(sim, Data, H, HistYears, i, stocks, FleetNames))
 
     for (type in c('Landings', 'Discards'))
       slot(Data, type) <- .GenHistByElement(Data, Hist, i, stocks, type, \(D, H, st)
-        .GenHistDataCatch(sim, D, H, HistYears, i, st, FleetNames, type = type))
+        .GenHistByArea(H, AreaViews, i, type, slot(D, type), \(HA)
+          .GenHistDataCatch(sim, D, HA, HistYears, i, st, FleetNames, type = type)))
 
     for (type in c('CPUE', 'Survey'))
       slot(Data, type) <- .GenHistByElement(Data, Hist, i, stocks, type, \(D, H, st)
@@ -197,7 +203,9 @@
 
     for (type in c('LandingsAtAge', 'DiscardsAtAge', 'LandingsAtSize', 'DiscardsAtSize',
                    'SurveyAtAge', 'SurveyAtSize'))
-      slot(Data, type) <- .GenHistDataComp(sim, Data, Hist, HistYears, i, stocks, type)
+      slot(Data, type) <- .GenHistByArea(Hist, AreaViews, i, type, slot(Data, type), \(H)
+        .GenHistDataComp(sim, Data, H, HistYears, i, stocks, type),
+        Key = paste(Hist@OM@Seed %||% 101, 'HistData', .GlobalSim(Hist@OM, sim), i, type, sep = '_'))
 
     # Metadata
     if (is.null(Data@Name))

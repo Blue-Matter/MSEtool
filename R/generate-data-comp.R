@@ -16,6 +16,8 @@
 #' @param stocks Integer vector of stock indices in the complex.
 #' @param nSim Integer. Number of simulation replicates.
 #' @param type Character. The composition slot.
+#' @param Area Integer area of an area view of `Proj`, or `NULL`. Keys the
+#'   random draws of the area.
 #'
 #' @details
 #' ## Elements
@@ -379,7 +381,7 @@ NULL
   .ElementsToSlot(Out, Complex)
 }
 
-.GenProjDataComp <- function(Proj, DataYear, YearsAll, i, stocks, nSim, type) {
+.GenProjDataComp <- function(Proj, DataYear, YearsAll, i, stocks, nSim, type, Area = NULL) {
   Complex <- names(Proj@OM@Complexes)[i]
   Slot1   <- .SlotElements(slot(Proj@Data[[1]][[i]], type), Complex)
   Active  <- names(Slot1)[!purrr::map_lgl(Slot1, \(cd)
@@ -453,6 +455,7 @@ NULL
           .CompShiftAt(ElObs[[el]]@Shift, x, DataYear, nBin[[el]])[InRange[[el]]]), use.names = FALSE)
         Key <- paste(Proj@OM@Seed, DataYear, i, Col[[Unit[1]]], type, .GlobalSim(Proj@OM, x), sep = "_")
         if (KeyEl) Key <- paste(Key, paste(Unit, collapse = "+"), sep = "_")
+        if (!is.null(Area)) Key <- paste(Key, "Area", Area, sep = "_")
         Draw <- .SampleComp(TrueX, SampleSize[x], ESS[x], Theta[x], ShiftX, Key)
         if (is.null(Draw)) next
         for (el in Unit)

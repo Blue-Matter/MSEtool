@@ -128,6 +128,26 @@ fleet and year are one sample when the fleet is \code{Joint} in those elements
 (see \link[=compdata-class]{compdata}).
 }
 
+\section{Data by area}{
+
+\code{Landings}, \code{Discards}, \code{Effort}, and the fleet composition slots
+(\code{LandingsAtAge}, \code{DiscardsAtAge}, \code{LandingsAtSize}, \code{DiscardsAtSize}) may
+hold their data by area of the operating model: \code{Value}, \code{CV}, \code{Ref} and
+\code{RefCV} then have a trailing dimension named \code{Area}, with one entry for each
+area, named \code{"1"} to the number of areas. Every element of a slot holds its
+data by area, or none does. Indices and survey compositions are not held by
+area; an index or survey of part of the stock area is its own index, with
+\code{Areas} set in its \code{\link[=IndicesObs]{IndicesObs()}}.
+
+Data by area are simulated when \code{ByArea = TRUE} in the \code{\link[=CatchObs]{CatchObs()}},
+\code{\link[=EffortObs]{EffortObs()}} or \code{\link[=CompObs]{CompObs()}} objects of the operating model, and real data
+by area condition the observation error of each area separately. Accessors
+such as \code{\link[=Landings]{Landings()}} return values summed over areas unless
+\code{byArea = TRUE}, and management procedures receive data summed over areas
+unless the MP function has the attribute \code{ByArea} set to \code{TRUE} (see the
+\code{MPs} argument of \code{\link[=Project]{Project()}}).
+}
+
 \seealso{
 \code{\link[=Data]{Data()}}
 

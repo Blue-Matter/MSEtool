@@ -35,6 +35,8 @@ simulation. See \code{\link[=CatchObs]{CatchObs()}}.}
 \item{\code{DataCV}}{\code{numeric} or \code{NULL}. Coefficient of variation reported with
 the generated data. See \code{\link[=CatchObs]{CatchObs()}}.}
 
+\item{\code{ByArea}}{\code{logical}. \code{TRUE} to simulate data by area. See \code{\link[=CatchObs]{CatchObs()}}.}
+
 \item{\code{Misc}}{\code{list}. Miscellaneous additional objects. \code{Misc$UserSupplied}
 names the slots set by the user before population.}
 }}

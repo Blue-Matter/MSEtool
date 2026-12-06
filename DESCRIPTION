@@ -421,6 +421,7 @@ Collate:
     'utils-cli.R'
     'utils-compdata.R'
     'utils-cr2h.R'
+    'utils-data-area.R'
     'utils-data-container.R'
     'utils-dirichlet-multinomial.R'
     'utils-empty-object.R'

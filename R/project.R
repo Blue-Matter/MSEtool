@@ -20,6 +20,10 @@
 #'   Legacy MPs that use life-history data (e.g. `Data@Mort`, `Data@vbK`,
 #'   `Data@L50`) need the `LifeHistory` slot of the OM's [obs-class] objects to
 #'   be set with [LifeHistoryObs()]; otherwise these slots are `NA`.
+#'   Catch, effort and fleet composition data held by area (see [data-class])
+#'   are passed to an MP summed over areas, unless the MP function has the
+#'   attribute `ByArea` set to `TRUE` (`attr(MyMP, "ByArea") <- TRUE`); the MP
+#'   then receives them with their `Area` dimension.
 #' @param parallel Logical or named list controlling parallel execution. For
 #'   [hist-class] objects, `TRUE` splits the simulations into chunks and
 #'   projects every MP x chunk combination in parallel on the active

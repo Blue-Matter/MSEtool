@@ -297,13 +297,14 @@ setMethod('plot', 'data', function(x, y, ...) {
 # ---- internal helpers ----
 
 # one `data` object from a data object, an om (`OM@Data`), a hist
-# (`Hist@Data[[sim]][[complex]]`), or a list of them by complex or sim/complex
+# (`Hist@Data[[sim]][[complex]]`), or a list of them by complex or sim/complex;
+# data held by area are plotted as one series per fleet and area
 .ResolvePlotData <- function(object, Sim = NULL, Complex = NULL) {
   .CheckClass(object, c('data', 'om', 'hist', 'list'), 'object')
   if (inherits(object, c('om', 'hist')))
     object <- object@Data
   if (inherits(object, 'data'))
-    return(object)
+    return(.FlattenDataAreas(object))
   if (!length(object))
     cli::cli_abort("No {.cls data} objects found in {.arg object}.", call = NULL)
 
@@ -312,7 +313,7 @@ setMethod('plot', 'data', function(x, y, ...) {
   }
   object <- .SelectPlotDataElement(object, Complex, 'Complex', 'complex')
   .CheckClass(object, 'data', 'object')
-  object
+  .FlattenDataAreas(object)
 }
 
 .SelectPlotDataElement <- function(x, ind, arg, label) {
