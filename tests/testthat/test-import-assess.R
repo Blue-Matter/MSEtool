@@ -117,7 +117,7 @@ test_that('ImportBAM stores the assessment for CompareImport', {
   fl <- OM@Fleet[[1]][[1]]
   list(M = st@NaturalMortality@MeanAtAge, Fec = st@Fecundity@MeanAtAge,
        RecDevHist = st@SRR@RecDevHist, RecDevInit = st@SRR@RecDevInit,
-       F = fl@Effort@Effort * as.numeric(fl@Catchability@Efficiency),
+       F = ArrayMultiply(fl@Effort@Effort, fl@Catchability@Efficiency)[, colnames(fl@Effort@Effort), drop = FALSE],
        Sel = fl@Selectivity@MeanAtAge)
 }
 
