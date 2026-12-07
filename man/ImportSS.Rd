@@ -270,5 +270,5 @@ FleetNames(OM)
 \item \url{https://nmfs-ost.github.io/ss3-website/} (Stock Synthesis 3)
 }
 
-openMSE Technical Manual: \href{https://docs.openmse.com/om-import-ss3.html}{Import OM from SS3}
+openMSE Technical Manual: \href{https://docs.openmse.com/om-import.html#sec-om-import-ss3}{Importing Stock Synthesis}
 }

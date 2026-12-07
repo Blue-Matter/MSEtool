@@ -2,8 +2,8 @@
 #'
 #' `CompareImport()` checks that the historical dynamics of an operating model
 #' imported from a stock assessment (with [Import()] or a framework importer
-#' such as [ImportSS()], [ImportBAM()], [ImportJJM()], [ImportFRASAM()], or
-#' [ImportAssess()]) reproduce the assessment. It simulates the historical
+#' such as [ImportSS()], [ImportBAM()], [ImportJJM()], [ImportFRASAM()],
+#' [ImportWHAM()], or [ImportAssess()]) reproduce the assessment. It simulates the historical
 #' period and compares the OM with the assessment stored in
 #' `OM@Misc$Assessment`.
 #'
@@ -60,6 +60,7 @@
 #'
 #' @seealso [Import()], [ImportAssess()]
 #' @export
+#' @seealso openMSE Technical Manual: [Checking the Import](https://docs.openmse.com/om-import.html#sec-om-import-compare)
 CompareImport <- function(x, sim = 1, plot = FALSE, thresh = 1,
                           save_plots = FALSE, outdir = 'figures/diagnostics',
                           width = NULL, height = NULL, silent = FALSE) {

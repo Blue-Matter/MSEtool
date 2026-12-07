@@ -40,6 +40,7 @@ The following methods may be called depending on the class of \code{object}:
 \item \code{\link[=PopulateSRR]{PopulateSRR()}}
 \item \code{\link[=PopulateSpatial]{PopulateSpatial()}}
 \item \code{\link[=PopulateDepletion]{PopulateDepletion()}}
+\item \code{\link[=PopulateProcessError]{PopulateProcessError()}}
 \item \code{\link[=PopulateFleet]{PopulateFleet()}}
 \item \code{\link[=PopulateEffort]{PopulateEffort()}}
 \item \code{\link[=PopulateCatchability]{PopulateCatchability()}}

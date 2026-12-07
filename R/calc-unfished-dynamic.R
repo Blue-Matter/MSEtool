@@ -6,8 +6,9 @@
 #'
 #' The population dynamics model is run from the unfished initial state with
 #' no fishing mortality, using the historical and projection recruitment
-#' deviations (`RecDevHist` and `RecDevProj` in [SRR()]) and any time-varying
-#' life-history parameters. The projection-year values depend only on the
+#' deviations (`RecDevHist` and `RecDevProj` in [SRR()]), any process error in
+#' the numbers-at-age ([ProcessError()]), and any time-varying life-history
+#' parameters. The projection-year values depend only on the
 #' operating model, so they are the same for all management procedures.
 #'
 #' @param Hist A [hist-class] object, or an [om-class] object from which a
@@ -61,7 +62,7 @@ CalcUnfished_Dynamic <- function(Hist, IdenticalHist=NULL, silent=FALSE) {
   Hist_Copy@Misc$Catchability[] <- 1E-15
 
   if (is.null(IdenticalHist))
-    IdenticalHist <- .IdenticalSims(Hist@OM, ignore=c('RecDevProj', 'Depletion'))
+    IdenticalHist <- .IdenticalSims(Hist@OM, ignore=c('RecDevProj', 'NDevProj', 'Depletion'))
 
   RunDynamics <- function(HistIn, Years, Sims) {
     CalcFisheryDynamics_(HistIn=HistIn,
@@ -81,14 +82,15 @@ CalcUnfished_Dynamic <- function(Hist, IdenticalHist=NULL, silent=FALSE) {
   if (!IdenticalHist) {
     unfished <- RunDynamics(Hist_Copy, AllYears, seq_len(nSim))
   } else {
-    IdenticalProj <- all(purrr::map_lgl(Hist@OM@Stock, \(stock) .IdenticalSims(stock@SRR@RecDevProj)))
+    IdenticalProj <- all(purrr::map_lgl(Hist@OM@Stock, \(stock)
+      .IdenticalSims(stock@SRR@RecDevProj) && .IdenticalSims(stock@ProcessError@NDevProj)))
     unfished <- RunDynamics(Hist_Copy, if (IdenticalProj) AllYears else HistYears, 1)
     for (sl in PopSlots)
       slot(unfished, sl) <- .CopyFirstSim(x=slot(unfished, sl))
 
     if (!IdenticalProj && length(ProjYears)) {
       # projection rec devs differ by sim; rerun from the steps whose recruits enter after the historical period
-      nLag <- max(Hist@Misc$RecLag)
+      nLag <- max(Hist@Misc$RecLag, if (!is.null(Hist@Misc$NDev)) 1)
       unfished <- RunDynamics(unfished, c(utils::tail(HistYears, nLag), ProjYears), seq_len(nSim))
     }
   }

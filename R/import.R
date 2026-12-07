@@ -11,8 +11,7 @@
 #' | Fitted `frasam` object, a list of them, or an `.rda`/`.RData`/`.rds` file containing one | frasam | [ImportFRASAM()] |
 #' | Name of a stock in the `bamExtras` package, the object returned by [GetBAMOutput()], or a list with elements `rdat` and `dat` | Beaufort Assessment Model (BAM) | [ImportBAM()] |
 #' | Directory of iSCAM output files (containing `iscam.dat`) | iSCAM | [ImportiSCAM()] |
-#'
-#' Importing WHAM models is not currently supported (see [ImportWHAM()]).
+#' | Fitted WHAM model (the list returned by `wham::fit_wham()`), or an `.rds`/`.rda`/`.RData` file containing one | Woods Hole Assessment Model (WHAM) | [ImportWHAM()] |
 #'
 #' @param x The assessment output; see the table.
 #' @param ... Arguments passed to the importer, e.g., `nSim`, `pYear`, `Name`.
@@ -20,6 +19,7 @@
 #' @return An [om-class] object.
 #' @seealso [CompareImport()], [ImportAssess()]
 #' @export
+#' @seealso openMSE Technical Manual: [Import OM from a Stock Assessment](https://docs.openmse.com/om-import.html)
 Import <- function(x, ...) {
   Framework <- .DetectFramework(x)
   if (Framework == 'SS3' && is.character(x) && length(x) == 1 && file.exists(x) && !dir.exists(x))
@@ -52,7 +52,8 @@ Import <- function(x, ...) {
       if (grepl('\\.(rda|rdata|rds)$', x, ignore.case = TRUE)) {
         Obj <- try(.GetFRASAMObject(x), silent = TRUE)
         if (!inherits(Obj, 'try-error') && .IsFRASAMList(Obj)) return('frasam')
-        cli::cli_abort('{.file {x}} does not contain a fitted {.pkg frasam} object.', call = NULL)
+        if (!inherits(Obj, 'try-error') && .IsWHAMFit(Obj)) return('WHAM')
+        cli::cli_abort('{.file {x}} does not contain a fitted {.pkg frasam} or WHAM model.', call = NULL)
       }
       cli::cli_abort('Could not identify the assessment framework of {.file {x}}.', call = NULL)
     }
@@ -66,7 +67,7 @@ Import <- function(x, ...) {
   if (is.list(x) && (!is.null(x$SS_version) || inherits(x, 'RepList') ||
                      (length(x) && is.list(x[[1]]) && !is.null(x[[1]]$SS_version))))
     return('SS3')
-  if (is.list(x) && all(c('rep', 'input') %in% names(x)) && !is.null(x$input$data$n_ages)) return('WHAM')
+  if (.IsWHAMFit(x)) return('WHAM')
   cli::cli_abort('Could not identify the assessment framework of {.arg x}.', call = NULL)
 }
 

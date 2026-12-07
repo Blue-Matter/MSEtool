@@ -32,6 +32,7 @@
 #' * Stock–recruitment via [PopulateSRR()]
 #' * Spatial structure via [PopulateSpatial()]
 #' * Initial depletion via [PopulateDepletion()]
+#' * Process error in the numbers-at-age via [PopulateProcessError()]
 #'
 #'
 #' To avoid unnecessary recomputation, a digest of the stock object and key
@@ -212,6 +213,17 @@ PopulateStock <- function(Stock,
     silent = silent,
     force = force
   ), "Depletion", nm)
+
+  Stock@ProcessError <- .SafePopulate(\() PopulateProcessError(
+    ProcessError = Stock@ProcessError,
+    Ages = Stock@Ages,
+    CurrentYear = Stock@CurrentYear,
+    Years = Years,
+    nSim = nSim,
+    seed = .SubSeed(seed, 'ProcessError'),
+    silent = silent,
+    force = force
+  ), "ProcessError", nm)
   
   .SetDigest(Stock, argList)
 }

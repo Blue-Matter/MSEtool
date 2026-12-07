@@ -2,24 +2,140 @@
 % Please edit documentation in R/import-wham.R
 \name{ImportWHAM}
 \alias{ImportWHAM}
-\title{Import a WHAM Model into an Operating Model}
+\title{Import a WHAM Assessment into an Operating Model}
 \usage{
-ImportWHAM(obj, ...)
+ImportWHAM(
+  x,
+  Name = NULL,
+  StockName = NULL,
+  FleetNames = NULL,
+  IndexNames = NULL,
+  WeightUnits = "kg",
+  NumberUnits = 1000,
+  ProcError = NULL,
+  RecSD = NULL,
+  RecAC = NULL,
+  incData = TRUE,
+  silent = FALSE,
+  ...
+)
 }
 \arguments{
-\item{obj}{A fitted WHAM model (the object returned by \code{wham::fit_wham()}).}
+\item{x}{A fitted WHAM model, or a path to an \code{.rds} or \code{.rda}/\code{.RData}
+file containing one.}
 
-\item{...}{Not used.}
+\item{Name}{Character. Name of the OM. Defaults to the WHAM \code{model_name}.}
+
+\item{StockName}{Character. Name of the stock. Defaults to the WHAM stock
+name.}
+
+\item{FleetNames, IndexNames}{Optional character vectors of fleet and index
+names. Default the WHAM \code{fleet_names} and \code{index_names}.}
+
+\item{WeightUnits}{Character. Units of the WHAM weight-at-age
+(\code{Weight@Units}). Default \code{"kg"}.}
+
+\item{NumberUnits}{Numeric. Scale of the WHAM numbers-at-age (\code{SRR@Units}).
+Default \code{1000}. Used only for labels.}
+
+\item{ProcError}{Character or \code{NULL}. See \emph{Process error} and
+\code{\link[=ImportAssess]{ImportAssess()}}.}
+
+\item{RecSD, RecAC}{Optional numeric. Standard deviation and lag-1
+autocorrelation of log recruitment deviations for the projections.}
+
+\item{incData}{Logical. Include the observed data in \code{OM@Data}?}
+
+\item{silent}{Logical. Suppress messages?}
+
+\item{...}{Additional arguments passed to \code{\link[=ImportAssess]{ImportAssess()}}, e.g., \code{nSim},
+\code{pYear}, \code{Seed}, \code{MPStartYear}, \code{InterimAdvice}, \code{Interval}.}
 }
 \value{
-No value; importing WHAM models is not currently supported.
+An \link[=om-class]{om} object.
 }
 \description{
-Importing WHAM models into an \link[=om-class]{om} object is not currently
-supported. The legacy \code{\link[=WHAM2OM]{WHAM2OM()}} supports single-fleet WHAM models with a
-limited set of recruitment models.
+\code{ImportWHAM()} imports a stock assessment fitted with the Woods Hole
+Assessment Model (\code{wham} R package, \url{https://github.com/timjmiller/wham},
+version 2.0 or later) and converts it into an operating model (\code{\link[=OM]{OM()}}) with
+\code{\link[=ImportAssess]{ImportAssess()}}. The fitted model (the list returned by \code{wham::fit_wham()})
+is used directly; \code{wham} does not need to be installed.
+}
+\details{
+The numbers-at-age (\code{rep$NAA}), fishing mortality-at-age (\code{rep$FAA}),
+natural mortality-at-age (\code{rep$MAA}), and predicted catch-at-age
+(\code{rep$pred_CAA}) are taken from the fitted model, with the spawning
+weight-at-age (\code{waa} at \code{waa_pointer_ssb}), maturity-at-age (\code{mature}), and
+fleet weight-at-age (\code{waa} at \code{waa_pointer_fleets}) from the model data.
+Spawning biomass is calculated at \code{fracyr_SSB} of the year. The last age
+class is a plus group. Projection years added by \code{wham::project_wham()} are
+not imported.
+
+Models with more than one stock, region, or season are not supported.
+\subsection{Process error}{
+
+With recruitment random effects only (\code{NAA_re$sigma = "rec"}) or no random
+effects, the numbers-at-age after the first age class follow from F and M,
+and the OM reproduces the WHAM numbers-at-age with \code{ProcError = "none"}.
+With random effects on all ages (\code{"rec+1"}), \code{ProcError = "N"} applies the
+WHAM process error as deviations in the OM numbers-at-age
+(\code{\link[=ProcessError]{ProcessError()}}), so the OM reproduces the numbers-at-age, catch-at-age
+and F. The projection deviations have the WHAM standard deviation of each
+age class (the marginal standard deviation, including AR(1)
+autocorrelation in ages and years) and autocorrelation in years. The
+default \code{ProcError = NULL} selects between these. See \code{\link[=ImportAssess]{ImportAssess()}}.
+}
+
+\subsection{Stock-recruitment relationship}{
+
+WHAM predicts the recruitment of the first age class in year \eqn{y} from
+the spawning biomass in year \eqn{y - 1}, whatever the first age, so the OM
+recruitment lag is one year (\code{SRR@SpawnLag = 1}). The recruitment model
+(\code{recruit_model}) is imported as:
+\itemize{
+\item \code{3}, Beverton-Holt: \eqn{R = a S / (1 + b S)}, with the WHAM \code{a} and \code{b}
+as \code{alpha} and \code{beta}.
+\item \code{4}, Ricker: \eqn{R = a S e^{-b S}}.
+\item \code{2}, mean recruitment: constant recruitment \eqn{R_0} = the WHAM mean
+recruitment, as a \code{\link[=HockeyStick]{HockeyStick()}} with the hinge at 0.1\% of the unfished
+spawning biomass.
+\item \code{1}, random walk or fixed-effect recruitment: as for \code{2}, with
+\eqn{R_0} the mean historical recruitment.
+}
+
+Stock-recruitment parameters that vary among years (e.g., with an
+environmental covariate) are taken from the final historical year; the
+historical recruitment deviations reproduce the WHAM recruitment.
+
+The projection recruitment deviations have the WHAM recruitment standard
+deviation (the marginal standard deviation, including AR(1)
+autocorrelation in years) and autocorrelation, unless \code{RecSD} or \code{RecAC}
+are provided. Without recruitment random effects they are calculated from
+the historical deviations. The projection deviations have a mean of 1, so
+the stock-recruitment relationship gives the mean recruitment, as in WHAM
+with process-error bias correction (\code{bias_correct_process = TRUE}).
+}
+
+\subsection{Data}{
+
+If \code{incData = TRUE}, the data used in the fit are added to \code{OM@Data}. Years
+not used in the WHAM likelihood are \code{NA}. CVs are calculated from the WHAM
+log-scale standard deviations (\eqn{CV = \sqrt{e^{\sigma^2} - 1}}).
+\itemize{
+\item Landings: aggregate catch by fleet (\code{agg_catch}).
+\item Survey: abundance indices (\code{agg_indices}), with units from
+\code{units_indices} (biomass or numbers), timing from \code{fracyr_indices}, and
+selectivity-at-age from the WHAM catchability-at-age (\code{rep$QAA}) relative
+to its maximum in each year. Index biomass is calculated with the stock
+weight-at-age.
+\item \code{LandingsAtAge} and \code{SurveyAtAge}: age compositions multiplied by the
+effective sample sizes (\code{catch_Neff}, \code{index_Neff}). Index compositions in
+biomass are converted to numbers with the index weight-at-age.
+}
+}
 }
 \seealso{
-\code{\link[=ImportSS]{ImportSS()}}, \code{\link[=ImportBAM]{ImportBAM()}}, \code{\link[=WHAM2OM]{WHAM2OM()}} (legacy, single-fleet
-only)
+\code{\link[=Import]{Import()}}, \code{\link[=ImportAssess]{ImportAssess()}}, \code{\link[=CompareImport]{CompareImport()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/om-import.html#sec-om-import-wham}{Importing WHAM}
 }

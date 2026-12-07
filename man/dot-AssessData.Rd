@@ -10,9 +10,12 @@
 \item{OM}{An \link[=om-class]{om} object with one stock.}
 
 \item{Data}{A named list with optional elements \code{Landings} (matrix
-\verb{[Year, Fleet]} of landings in biomass, with dimnames) and \code{Survey} (a list
-with matrices \code{Value} and \code{CV} \verb{[Year, Index]} and \code{Obs}, a named list of
-\code{\link[=IndicesObs]{IndicesObs()}} objects, one per index).}
+\verb{[Year, Fleet]} of landings in biomass, with dimnames), \code{LandingsCV}
+(matrix of CVs matching \code{Landings}), \code{Survey} (a list with matrices
+\code{Value} and \code{CV} \verb{[Year, Index]}, \code{Obs}, a named list of \code{\link[=IndicesObs]{IndicesObs()}}
+objects, one per index, and optional \code{Units} and \code{Timing}, one per index),
+and \code{LandingsAtAge} and \code{SurveyAtAge} (arrays \verb{[Year, Fleet, Age]} and
+\verb{[Year, Index, Age]} of composition counts, with dimnames).}
 }
 \value{
 The \code{OM} with \code{OM@Data} and \code{OM@Obs} updated.

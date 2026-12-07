@@ -50,4 +50,6 @@ PM_Status(MSE, Years = PMYears(MSE, 'last', n = 15))
 }
 \seealso{
 \link{PM}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/performance.html#sec-performance-years}{Choosing the Evaluation Years}
 }

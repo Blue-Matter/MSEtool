@@ -50,6 +50,8 @@ reference:
   - spatial-class
   - Depletion
   - depletion-class
+  - ProcessError
+  - processerror-class
 
 - subtitle: Fleet
   contents:
@@ -463,6 +465,7 @@ reference:
   contents:
   - PopulateStock
   - PopulateDepletion
+  - PopulateProcessError
   - PopulateFecundity
   - PopulateLength
   - PopulateMaturity

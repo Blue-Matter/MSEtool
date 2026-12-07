@@ -84,4 +84,6 @@ model from an iSCAM assessment.
 }
 \seealso{
 \code{\link[=ImportSS]{ImportSS()}}, \code{\link[=ImportBAM]{ImportBAM()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/om-import.html}{Import OM from a Stock Assessment}
 }

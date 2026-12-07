@@ -58,6 +58,7 @@
 #'
 #' @seealso [Import()], [ImportAssess()], [CompareImport()]
 #' @export
+#' @seealso openMSE Technical Manual: [Import OM from a Stock Assessment](https://docs.openmse.com/om-import.html)
 ImportJJM <- function(x,
                       Name = NULL,
                       StockName = 'Stock',

@@ -15,6 +15,7 @@
 #'
 #' @seealso [CombineOMs()], [CombineFleets()]
 #' @export
+#' @seealso openMSE Technical Manual: [Several Operating Models](https://docs.openmse.com/performance.html#sec-performance-multiple-oms)
 CombineMSE <- function(MSE_List, silent = FALSE) {
   .CheckClass(MSE_List, 'list', 'MSE_List')
   purrr::walk(MSE_List, .CheckClass, class = 'mse', name = 'element of `MSE_List`')

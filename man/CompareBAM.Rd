@@ -64,5 +64,5 @@ Series with MARE exceeding \code{thresh} are plotted automatically.
 \seealso{
 \code{\link[=ImportBAM]{ImportBAM()}}, \code{\link[=GetBAMOutput]{GetBAMOutput()}}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/om-import-bam.html}{Import OM from BAM}
+openMSE Technical Manual: \href{https://docs.openmse.com/om-import.html#sec-om-import-bam}{Importing BAM}
 }

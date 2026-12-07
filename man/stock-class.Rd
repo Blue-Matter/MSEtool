@@ -58,6 +58,10 @@ Optional — when empty, the stock starts unfished and terminal depletion
 is determined by the \code{\link[=Fleet]{Fleet()}} and \code{\link[=Catchability]{Catchability()}} parameters.
 See \code{\link[=Depletion]{Depletion()}}.}
 
+\item{\code{ProcessError}}{A \link[=processerror-class]{processerror} object defining process error in
+the numbers-at-age. Optional — when empty, the numbers-at-age have no
+process error. See \code{\link[=ProcessError]{ProcessError()}}.}
+
 \item{\code{nYear}}{\code{numeric(1)}. Number of historical years. Initialised to \code{20}
 by \code{\link[=Stock]{Stock()}} and set from the \code{\link[=OM]{OM()}} by \code{\link[=Simulate]{Simulate()}}.}
 
@@ -88,7 +92,7 @@ direct user access.}
 \itemize{
 \item \code{\link[=Stock]{Stock()}} for the constructor and accessor functions.
 \item \code{\link[=Ages]{Ages()}}, \code{\link[=Length]{Length()}}, \code{\link[=Weight]{Weight()}}, \code{\link[=NaturalMortality]{NaturalMortality()}}, \code{\link[=Maturity]{Maturity()}},
-\code{\link[=Fecundity]{Fecundity()}}, \code{\link[=SRR]{SRR()}}, \code{\link[=Spatial]{Spatial()}}, \code{\link[=Depletion]{Depletion()}} for the sub-object
+\code{\link[=Fecundity]{Fecundity()}}, \code{\link[=SRR]{SRR()}}, \code{\link[=Spatial]{Spatial()}}, \code{\link[=Depletion]{Depletion()}}, \code{\link[=ProcessError]{ProcessError()}} for the sub-object
 constructors.
 \item \code{\link[=OM]{OM()}} for the operating model constructor.
 \item \href{https://docs.openmse.com/concept-schedules.html}{Specifying Biological and Fleet Schedules} for how

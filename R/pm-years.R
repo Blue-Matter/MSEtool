@@ -35,6 +35,7 @@
 #'
 #' @seealso [PM]
 #' @export
+#' @seealso openMSE Technical Manual: [Choosing the Evaluation Years](https://docs.openmse.com/performance.html#sec-performance-years)
 PMYears <- function(object, Window = c('all', 'first', 'last', 'middle'), n = 10, Skip = 0) {
   Window <- match.arg(Window)
   if (is.list(object) && !isS4(object))

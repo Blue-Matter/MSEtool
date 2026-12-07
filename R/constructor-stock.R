@@ -53,6 +53,9 @@
 #'   specified, `Efficiency` in [Catchability()] is optimised to achieve the
 #'   target terminal depletion, overwriting any existing values. If `NULL`
 #'   (default), created via [Depletion()].
+#' @param ProcessError A [processerror-class] object specifying process error
+#'   in the numbers-at-age. If `NULL` (default), created via [ProcessError()]
+#'   (no process error).
 #'   
 #' @param Seasons `integer(1)`. Number of seasons per calendar year. Use
 #'   values greater than `1` for within-year dynamics (e.g., `4` for quarterly
@@ -146,6 +149,7 @@ Stock <- function(Name = "New Stock Object",
                   SRR = NULL,
                   Spatial = NULL,
                   Depletion = NULL,
+                  ProcessError = NULL,
                   Seasons = 1,
                   Misc = list()) {
   
@@ -177,6 +181,7 @@ Stock <- function(Name = "New Stock Object",
   if (is.null(SRR))              SRR              <- SRR()
   if (is.null(Spatial))          Spatial          <- Spatial()
   if (is.null(Depletion))        Depletion        <- Depletion()
+  if (is.null(ProcessError))     ProcessError     <- ProcessError()
   
   # Defaults
   nYear       <- 20
@@ -198,6 +203,7 @@ Stock <- function(Name = "New Stock Object",
     SRR              = SRR,
     Spatial          = Spatial,
     Depletion        = Depletion,
+    ProcessError     = ProcessError,
     nYear            = nYear,
     pYear            = pYear,
     nSim             = nSim,

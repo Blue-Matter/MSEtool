@@ -39,7 +39,7 @@
   ProjYears <- Years(OM, "Projection")
 
   # sims identical (aside from proj rec devs) can skip redundant per-sim work below
-  IdenticalHist <- .IdenticalSims(OM, ignore='RecDevProj')
+  IdenticalHist <- .IdenticalSims(OM, ignore=c('RecDevProj', 'NDevProj'))
 
   # ---- build hist object ----
   Hist <- .OM2Hist(OM, silent)

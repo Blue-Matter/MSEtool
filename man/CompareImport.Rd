@@ -47,8 +47,8 @@ assessment values; \code{MARE}, the absolute relative error (\%) by year) and
 \description{
 \code{CompareImport()} checks that the historical dynamics of an operating model
 imported from a stock assessment (with \code{\link[=Import]{Import()}} or a framework importer
-such as \code{\link[=ImportSS]{ImportSS()}}, \code{\link[=ImportBAM]{ImportBAM()}}, \code{\link[=ImportJJM]{ImportJJM()}}, \code{\link[=ImportFRASAM]{ImportFRASAM()}}, or
-\code{\link[=ImportAssess]{ImportAssess()}}) reproduce the assessment. It simulates the historical
+such as \code{\link[=ImportSS]{ImportSS()}}, \code{\link[=ImportBAM]{ImportBAM()}}, \code{\link[=ImportJJM]{ImportJJM()}}, \code{\link[=ImportFRASAM]{ImportFRASAM()}},
+\code{\link[=ImportWHAM]{ImportWHAM()}}, or \code{\link[=ImportAssess]{ImportAssess()}}) reproduce the assessment. It simulates the historical
 period and compares the OM with the assessment stored in
 \code{OM@Misc$Assessment}.
 }
@@ -88,4 +88,6 @@ on. The plots show the OM values in all years.
 }
 \seealso{
 \code{\link[=Import]{Import()}}, \code{\link[=ImportAssess]{ImportAssess()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/om-import.html#sec-om-import-compare}{Checking the Import}
 }

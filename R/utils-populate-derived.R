@@ -30,7 +30,9 @@
   'Semelparous', 'isRel',
   'Movement', 'UnfishedDist', 'ProbStaying', 'RelativeSize', 'FracOther',
   # stock-recruitment: default SD/AC and generated recruitment deviations
-  'SD', 'AC', 'RecDevInit', 'RecDevHist', 'RecDevProj'
+  'SD', 'AC', 'RecDevInit', 'RecDevHist', 'RecDevProj',
+  # process error: generated numbers-at-age deviations
+  'NDevHist', 'NDevProj'
 )
 
 # inputs recorded to detect edits; reset only where noted in .RecordDerived()

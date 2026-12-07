@@ -28,6 +28,7 @@
 #' * [PopulateSRR()]
 #' * [PopulateSpatial()]
 #' * [PopulateDepletion()]
+#' * [PopulateProcessError()]
 #' * [PopulateFleet()]
 #' * [PopulateEffort()]
 #' * [PopulateCatchability()]
@@ -94,6 +95,10 @@ Populate <- function(object, ...) {
   
   if (inherits(object, "depletion")) {
     return(PopulateDepletion(Depletion = object, ...))
+  }
+
+  if (inherits(object, "processerror")) {
+    return(PopulateProcessError(ProcessError = object, ...))
   }
   
   if (inherits(object, "fleet")) {

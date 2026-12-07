@@ -65,6 +65,12 @@ CollapseSeasons <- function(OM, silent = FALSE) {
         "x" = "{.fn CollapseSeasons} does not support multi-area OMs.",
         "i" = "Stock {.val {st}} has {.val {nArea(OM, st)}} areas."
       ))
+    PE <- OM@Stock[[st]]@ProcessError
+    if (!is.null(PE@NDevHist) || !is.null(PE@NDevProj) || any(PE@SD %||% 0 > 0))
+      cli::cli_abort(c(
+        "x" = "{.fn CollapseSeasons} does not support process error in the numbers-at-age.",
+        "i" = "Stock {.val {st}} has a {.fn ProcessError} object with deviations."
+      ))
   }
 
   OM <- Populate(OM, silent = TRUE)

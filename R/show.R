@@ -480,7 +480,8 @@ setMethod('show', 'stock', function(object) {
              'Fecundity',
              'SRR',
              'Spatial',
-             'Depletion'
+             'Depletion',
+             'ProcessError'
   )
   for (name in slots) {
     if (isNewObject(slot(object, name))) {
@@ -543,6 +544,10 @@ setMethod("show", "spatial", function(object) {
 
 setMethod("show", "depletion", function(object) {
   .ShowObject(object, 'Depletion')
+})
+
+setMethod("show", "processerror", function(object) {
+  .ShowObject(object, 'ProcessError')
 })
 
 

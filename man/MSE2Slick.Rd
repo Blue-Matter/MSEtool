@@ -251,4 +251,6 @@ Slick <- MSE2Slick(
 \seealso{
 \code{\link[Slick:Slick]{Slick::Slick()}}, \code{\link[Slick:App]{Slick::App()}}, \link[=mse-class]{mse}, \code{\link[=DefaultSlickPMs]{DefaultSlickPMs()}},
 \link{PM}, \code{\link[=PMYears]{PMYears()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/performance.html#sec-performance-slick}{Visualizing Performance with Slick}
 }

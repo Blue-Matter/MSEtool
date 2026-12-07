@@ -17,8 +17,11 @@
 #' ## Process error
 #'
 #' `frasam` estimates process error in the survival of all age classes, so the
-#' default `ProcError = "MF"` adjusts M and F so that the OM reproduces both
-#' the `frasam` numbers-at-age and predicted catch-at-age. See [ImportAssess()].
+#' default `ProcError = "N"` applies it as deviations in the OM numbers-at-age
+#' ([ProcessError()]), and the OM reproduces the `frasam` numbers-at-age,
+#' catch-at-age and F. The projection deviations have the standard deviation
+#' and autocorrelation of the historical deviations of each age class. See
+#' [ImportAssess()].
 #'
 #' ## Stock-recruitment relationship
 #'
@@ -72,7 +75,7 @@
 #'   `1000` (g to kg).
 #' @param NumberUnits Numeric. Scale of the `frasam` numbers-at-age
 #'   (`SRR@Units`). Default `1e6` (millions of fish). Used only for labels.
-#' @param ProcError Character. See [ImportAssess()]. Default `"MF"`.
+#' @param ProcError Character. See [ImportAssess()]. Default `"N"`.
 #' @param RecSD,RecAC Optional numeric. Standard deviation and lag-1
 #'   autocorrelation of log recruitment deviations for the projections.
 #'   Default calculated from the historical recruitment deviations.
@@ -84,6 +87,7 @@
 #' @return An [om-class] object.
 #' @seealso [Import()], [ImportAssess()], [CompareImport()]
 #' @export
+#' @seealso openMSE Technical Manual: [Import OM from a Stock Assessment](https://docs.openmse.com/om-import.html), [Process Error](https://docs.openmse.com/om-import.html#sec-om-import-procerror)
 ImportFRASAM <- function(x,
                          Scenario = NULL,
                          Name = NULL,
@@ -92,7 +96,7 @@ ImportFRASAM <- function(x,
                          SurveyNames = NULL,
                          WeightScale = 1000,
                          NumberUnits = 1e6,
-                         ProcError = 'MF',
+                         ProcError = 'N',
                          RecSD = NULL,
                          RecAC = NULL,
                          incData = TRUE,

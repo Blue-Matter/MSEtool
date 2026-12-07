@@ -319,6 +319,11 @@ CombineOMs <- function(
   }
   
   Stock <- .ExtendSRRYears(Stock, HistYears, ProjYears)
+  if (!is.null(Stock@ProcessError@NDevHist)) {
+    Stock@ProcessError@NDevHist <- ExtendYears(Stock@ProcessError@NDevHist, Years = HistYears,
+                                               default = 1, backfill = TRUE)
+    Stock@ProcessError@NDevProj <- NULL
+  }
   
   Stock@nYear <- length(HistYears)
   Stock@Years <- c(HistYears, ProjYears)

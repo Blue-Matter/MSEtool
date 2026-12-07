@@ -41,4 +41,6 @@ calculated.}
 \link{PM-equations} for their mathematical definitions, and \code{\link[=CombineMSE]{CombineMSE()}}.
 
 openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/performance.html#sec-performance-pm}{The pm Object}
 }

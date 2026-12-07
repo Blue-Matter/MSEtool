@@ -276,6 +276,8 @@ Rcpp::S4 CalcFisheryDynamics_(Rcpp::S4 HistIn,
                      hv.Semelparous,
                      hv.PlusGroup,
                      hv.Movement,
+                     hv.NDev,
+                     hv.UseNDev,
                      nStock,
                      nFleet,
                      nArea);

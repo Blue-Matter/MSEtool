@@ -46,6 +46,9 @@ struct HistView {
   std::vector<ConstArrayView2D> RecDevs;
   std::vector<int> RecLag, SRR_Model;
 
+  std::vector<ConstArrayView3D> NDev; // [stock] sim, age, year
+  std::vector<bool> UseNDev;          // [stock]
+
   std::vector<ConstArrayView3D> TransitionHazard;         // [pair] sim, age, year
   std::vector<int> TransitionToStock, TransitionFromStock; // [pair], 0-indexed
   int nTransitionPair = 0;
@@ -179,6 +182,18 @@ inline HistView::HistView(Rcpp::S4& Hist, int nSim_, int nStock_, int nFleet_, i
     RecDevs.emplace_back(as_ConstArrayViewND<2>(RecDevsList[st]));
     RecLag.emplace_back(RecLagVec[st]);
     SRR_Model.emplace_back(SRR_Model_Vec[st]);
+  }
+
+  NDev.reserve(nStock);
+  UseNDev.assign(nStock, false);
+  const bool HasNDev = Misc.containsElementNamed("NDev") && !Rf_isNull(Misc["NDev"]);
+  const Rcpp::List NDevList = HasNDev ? Rcpp::as<Rcpp::List>(Misc["NDev"]) : Rcpp::List(nStock);
+  const Rcpp::NumericVector NDevNone(1, 1.0);
+  for (int st = 0; st < nStock; ++st) {
+    SEXP nd = NDevList[st];
+    UseNDev[st] = !Rf_isNull(nd);
+    NDev.emplace_back(UseNDev[st] ? as_ConstArrayViewND<3>(nd)
+                                  : ConstArrayView3D(NDevNone, {1, 1, 1}));
   }
 
   TransitionFlag = Misc.containsElementNamed("TransitionFlag") &&

@@ -19,6 +19,7 @@
 #' @family slot-accessors
 #'
 #' @name PM-accessors
+#' @seealso openMSE Technical Manual: [The pm Object](https://docs.openmse.com/performance.html#sec-performance-pm)
 NULL
 
 #' @rdname PM-accessors

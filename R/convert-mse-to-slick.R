@@ -188,6 +188,7 @@
 #' @seealso [Slick::Slick()], [Slick::App()], [mse-class], [DefaultSlickPMs()],
 #'   [PM], [PMYears()]
 #' @export
+#' @seealso openMSE Technical Manual: [Visualizing Performance with Slick](https://docs.openmse.com/performance.html#sec-performance-slick)
 MSE2Slick <- function(MSE,
                       Title        = NULL,
                       Subtitle     = "",
@@ -331,6 +332,7 @@ MSE2Slick <- function(MSE,
 #'   `PMs` argument expects.
 #' @seealso [MSE2Slick()], [PM]
 #' @export
+#' @seealso openMSE Technical Manual: [Visualizing Performance with Slick](https://docs.openmse.com/performance.html#sec-performance-slick)
 DefaultSlickPMs <- function() {
   list(
     PM_Yield,

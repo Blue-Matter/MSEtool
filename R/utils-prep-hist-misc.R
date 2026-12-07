@@ -116,6 +116,8 @@
                  use.dnns=TRUE) 
   })
   
+  Hist@Misc$NDev <- .PrepNDev(Hist@OM@Stock, LastHistYear)
+
   # SRR Model
   Hist@Misc$SRR_Model <- purrr::map(Hist@OM@Stock, \(stock) {
     stock@SRR@Model
@@ -380,4 +382,20 @@
   x <- sort(unique(as.vector(x)))
   if (length(x) < 2) return(x)
   x[c(TRUE, diff(x) > tol * pmax(1, abs(x[-1])))]
+}
+
+# numbers-at-age deviations by stock [Sim, Age, Year] over historical and
+# projection years; NULL for a stock without process error, and NULL if no stock has it
+.PrepNDev <- function(StockList, LastHistYear) {
+  NDev <- purrr::map(StockList, \(stock) {
+    if (!methods::.hasSlot(stock, 'ProcessError')) return(NULL)
+    hist <- .DropYearsAfter(stock@ProcessError@NDevHist, LastHistYear)
+    proj <- stock@ProcessError@NDevProj
+    if (is.null(hist) && is.null(proj)) return(NULL)
+    nSimDev <- max(dim(hist)[1], dim(proj)[1])
+    abind::abind(ExtendSims(hist, nSimDev), ExtendSims(proj, nSimDev), along = 3,
+                 use.first.dimnames = TRUE, use.dnns = TRUE)
+  })
+  if (all(purrr::map_lgl(NDev, is.null))) return(NULL)
+  NDev
 }

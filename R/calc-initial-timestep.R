@@ -289,6 +289,7 @@
   Scratch <- Hist
   Scratch@Effort <- Effort
   Scratch@Misc$RecDevs <- lapply(Hist@Misc$RecDevs, \(x) { x[] <- 1; x })
+  Scratch@Misc$NDev <- NULL
   # the spin-up calls run InPlace
   Scratch <- .OwnDynamicsSlots(Scratch)
   # Number is duplicated on every call, so keep only the time steps the cycle uses
