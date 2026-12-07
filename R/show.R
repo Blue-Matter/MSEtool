@@ -17,6 +17,7 @@
 #' @aliases show,srr-method
 #' @aliases show,spatial-method
 #' @aliases show,depletion-method
+#' @aliases show,processerror-method
 #' @aliases show,fleet-method
 #' @aliases show,effort-method
 #' @aliases show,catchability-method

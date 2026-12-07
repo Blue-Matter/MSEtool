@@ -13,6 +13,7 @@
 \alias{show,srr-method}
 \alias{show,spatial-method}
 \alias{show,depletion-method}
+\alias{show,processerror-method}
 \alias{show,fleet-method}
 \alias{show,effort-method}
 \alias{show,catchability-method}
