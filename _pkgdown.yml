@@ -1,310 +1,862 @@
 title: MSEtool Functions
-icon: logo.png
+icon: logo.svg
 url: "https://msetool.openmse.com"
 template:
   bootstrap: 5
+  math-rendering: katex
 
 reference:
-- title: internal
-  contents:
-  - CheckDuplicate
-  - DLMDataDir
-  - DataDir
-  - getMP
-  - makemov2
-  - simmov2
-  - MPCalcsNAs
-  - NIL
-  - OMinit
-  - OMexample
-  - LHdatabase
-  - OMDescription
-  - DataDescription
-  - StockDescription
-  - FleetDescription
-  - ObsDescription
-  - ImpDescription
-  - HistDescription
-  - MSEDescription
-  - ReqData
-  - SIL
-  - TEG
-  - Taxa_Table
-  - getclass
-  - getDataList
-  - getfirstlev
-  - getnIVs
-  - hist2
-  - iSCAM
-  - iSCAMcomps
-  - iSCAMinds
-  - initialize-methods
-  - ldim
-  - movfit_Rcpp
-  - show,MSE-method
-  - show-MSEtool
-  - show,Rec-method
-  - show,PMobj-method
+- title: Build an Operating Model
+  desc: >
+    Constructors, classes, and accessors for the components of an operating
+    model. Each constructor also acts as an accessor when called with an
+    object that contains the component, and its replacement function
+    (e.g. `Ages<-`) is documented on the same page.
 
-- title: Operating model
-
-- subtitle: General functions
+- subtitle: Operating Model
   contents:
-  - OM-class
-  - OMdoc
+  - OM
+  - om-class
+  - OMControl
+  - Metadata
+  - Dimensions
+  - Names
+  - Years
+  - CalcTSUnits
+  - ValidUnits
+  - DefaultAges
+  - CheckOM
+
+- subtitle: Stock
+  contents:
+  - Stock
+  - stock-class
+  - Ages
+  - ages-class
+  - Length
+  - length-class
+  - Weight
+  - weight-class
+  - NaturalMortality
+  - naturalmortality-class
+  - Maturity
+  - maturity-class
+  - Fecundity
+  - fecundity-class
+  - SRR
+  - srr-class
+  - GenRecDevs
+  - Spatial
+  - spatial-class
+  - Depletion
+  - depletion-class
+  - ProcessError
+  - processerror-class
+
+- subtitle: Fleet
+  contents:
+  - Fleet
+  - fleet-class
+  - Effort
+  - effort-class
+  - GenHistEffort
+  - Catchability
+  - catchability-class
+  - Selectivity
+  - selectivity-class
+  - Retention
+  - retention-class
+  - DiscardMortality
+  - discardmortality-class
+  - Bioeconomic
+  - bioeconomic-class
+
+- subtitle: Model Component Accessors
+  desc: Accessors for the slots shared by the stock and fleet components.
+  contents:
+  - Model-accessors
+
+- subtitle: Observation
+  contents:
+  - Obs
+  - obs-class
+  - CatchObs
+  - catchobs-class
+  - EffortObs
+  - effortobs-class
+  - IndicesObs
+  - indicesobs-class
+  - CompObs
+  - compobs-class
+  - LifeHistoryObs
+  - lifehistoryobs-class
+  - ExploitationObs
+  - exploitationobs-class
+  - Obs-accessors
+
+- subtitle: Observation Model Presets
+  contents:
+  - AgeStructuredObs
+  - CatchAndSurveyObs
+  - CommercialFleetObs
+  - DataRichObs
+  - LengthStructuredObs
+
+- subtitle: Abundance Indices
+  contents:
+  - AddIndex
+  - IndexSelectivity
+  - EstimateBeta
+  - CalcIndexResiduals
+  - CalcResidualStats
+  - IndexFitTable
+  - GenResiduals
+
+- subtitle: Conditioning Diagnostics
+  desc: >
+    Summarize the observation error conditioned on real data and compare the
+    data generated in projections with the historical data.
+  contents:
+  - ConditioningTable
+  - PlotConditioning
+  - ConditioningReport
+
+- subtitle: Implementation
+  contents:
+  - Imp
+  - imp-class
+  - ImpSlot
+
+- subtitle: Management Schedule
+  desc: When MPs are applied, and how their advice is allocated among fleets and seasons.
+  contents:
+  - MPStartYear
+  - Interval
+  - DataLag
+  - InterimAdvice
+  - ManagementScheduleTable
+  - FleetAllocation
+  - EffortAllocation
+  - SeasonalAllocation
+  - RefSeason
+
+- subtitle: Multiple Stocks
+  contents:
+  - Complexes
+  - Herm
+  - stocktransition-class
+  - StockTargeting
+  - stocktargeting-class
+  - GenerateStockTargeting
+  - FitStockTargeting
+  - GenMultiStockRecDevs
+  - StandardizeEffort
+
+- subtitle: Combine and Subset
+  contents:
+  - AddFleet
+  - CombineFleets
+  - CombineOMs
+  - CollapseSeasons
+  - Subset
+  - ReduceNSim
+
+
+- title: Import Operating Models
+  desc: Import operating model parameters from stock assessment software.
+
+- subtitle: General
+  contents:
+  - Import
+  - CompareImport
+  - ImportAssess
+
+- subtitle: Beaufort Assessment Model (BAM)
+  contents:
+  - BAMFleetNames
+  - CompareBAM
+  - ImportBAM
+  - ImportBAMData
+
+- subtitle: Stock Synthesis 3 (SS3)
+  contents:
+  - CompareSS
+  - ImportSS
+  - ImportSSData
+  - ImportSSReport
+  - GetSSRefPoints
+
+- subtitle: iSCAM
+  contents:
+  - CompareiSCAM
+  - ImportiSCAM
+  - ImportiSCAMData
+
+- subtitle: WHAM
+  contents:
+  - ImportWHAM
+
+- subtitle: frasam
+  contents:
+  - ImportFRASAM
+
+- subtitle: JJM
+  contents:
+  - ImportJJM
+
+
+- title: Data
+  desc: Construct, read, and access fishery data for conditioning operating models and for MPs.
+  contents:
+  - Data
+  - data-class
+  - Data-accessors
+  - ReadDataCSV
+  - DataHelpers
+  - AnnualData
+  - DataTrim
+  - CatchData
+  - catchdata-class
+  - EffortData
+  - effortdata-class
+  - IndicesData
+  - indicesdata-class
+  - CompData
+  - compdata-class
+  - lifehistorydata-class
+  - exploitationdata-class
+  - referencedata-class
+  - advicedata-class
+
+
+- title: Simulate and Project
+  desc: Run the operating model over the historical and projection periods.
+  contents:
+  - runMSE
+  - Simulate
+  - Hist
+  - hist-class
+  - Project
+  - Backtest
+  - mse-class
+  - SimControl
+  - CombineMSE
+  - SetupParallel
+  - ListParallelWorkers
+
+
+- title: Management Procedures
+  desc: Management advice, built-in management procedures and their components, and tools for defining MP variants.
+
+- subtitle: Advice
+  contents:
+  - Advice
+  - advice-class
+  - AggregateBagLimit
+  - aggbaglimit-class
+
+- subtitle: Built-in MPs
+  contents:
+  - IndexMPs
+  - SurplusProduction
+  - FitSP
+  - SPControl
+  - SpictControl
+  - SPEstimates
+  - ExampleMPs
+  - ReferenceMPs
+
+- subtitle: MP Components
+  contents:
+  - HockeyStickHCR
+  - ConstrainTAC
+  - FilterTAC
+  - SmoothSeries
+  - SetMPArgs
+
+- subtitle: Debugging MPs
+  contents:
+  - Log
+  - DebugMP
+  - DeleteLogs
+  - RecordMP
+  - ReplayMP
+  - ReplayPlot
+  - ReplayPanels
+  - ReplayAnimate
+  - MPFailureRate
+  - SummarizeConvergence
+
+
+- title: Extract Results
+  desc: Extract simulated time series, management outcomes, and posterior predicted data from `hist` and `mse` objects.
+  contents:
+  - bio_timeseries
+  - catch_timeseries
+  - F_timeseries
+  - Number
+  - Recruits
+  - TACs
+  - TACAttainment
+  - EffortAttainment
+  - MaxFEffect
+  - BagLimitEffect
+  - PPD
+  - timeseries-class
+  - popdynamics-class
+
+
+- title: Reference Points
+  desc: Calculate and access MSY, per-recruit, and unfished reference points.
+  contents:
+  - RefPoint-accessors
+  - CalcMSY
+  - CalcRefPoints
+  - CalcBLow
+  - CalcPerRecruit
+  - CalcMGT
+  - relative_ref
+  - CalcInnovationCov
+  - RefChangeYears
+  - reference-class
+  - refpointsMSY-class
+  - unfished-class
+  - equilibrium-class
+  - perrecruit-class
+
+
+- title: Performance Metrics
+  desc: Built-in performance metrics for evaluating MSE results.
+  contents:
+  - PerformanceMetric
+  - PM
+  - pm-class
+  - PM-accessors
+  - PM-equations
+  - NewPM
+  - PMYears
+
+- subtitle: Slick
+  desc: Export MSE results to the Slick interactive viewer.
+  contents:
+  - MSE2Slick
+  - DefaultSlickPMs
+
+
+- title: Tuning
+  desc: Tune a management procedure to maximise an objective subject to performance constraints.
+  contents:
+  - TuneMP
+  - TuneObjective
+  - TuneControl
+  - TuneTable
+  - tunemp-class
+
+
+- title: Plotting
+
+- subtitle: Operating Model Components
+  contents:
+  - PlotOM
+  - PlotStock
+  - PlotFleet
+  - print.PlotStockList
+  - print.PlotFleetList
+  - PlotLength
+  - PlotWeight
+  - PlotMaturity
+  - PlotNaturalMortality
+  - PlotFecundity
+  - PlotSRR
+  - PlotRecDevs
+  - PlotSpatial
+  - PlotHerm
+  - PlotDepletion
+  - PlotALK
+  - PlotAWK
+  - PlotSelectivity
+  - PlotRetention
+  - PlotDiscardMortality
+  - PlotEffort
+  - PlotCatchability
+  - PlotClosure
+  - plot_schedule
+
+- subtitle: Simulation Output and Data
+  desc: >
+    Plot the simulated dynamics of `hist` and `mse` objects and the observed
+    fishery time series of a `data` object.
+  contents:
+  - plot_hist
+  - plot_data
+  - plot_comp
+  - PlotIndexFit
+  - PlotCompShift
+
+- subtitle: MSE Performance
+  desc: >
+    Plot management procedure performance with the Slick plotting functions.
+  contents:
+  - plot_performance
+
+
+- title: Models
+  desc: Statistical models for life-history schedules, selectivity, retention, natural mortality, and stock-recruit relationships.
+  contents:
+  - Length-at-Age-Models
+  - Weight-Models
+  - Maturity-Models
+  - Fecundity-Models
+  - NaturalMortality-Models
+  - Selectivity-Models
+  - Retention-Models
+  - SRRModels
+  - SRRSteepness
+  - model-helpers
+  - GenMeanAtLength
+
+
+- title: Population Dynamics
+  desc: Functions for calculating unfished state, survival, per-recruit quantities, age-length keys, and spatial distribution.
+
+- subtitle: Unfished
+  contents:
+  - CalcUnfished_Dynamic
+  - CalcUnfished_Equilibrium
+  - CalcUnfishedNumber
+  - CalcUnfishedSurvival
+
+- subtitle: Per-Recruit and Survival
+  contents:
+  - CalcSPR0
+  - CalcSurvival
+
+- subtitle: Equilibrium
+  contents:
+  - CalcEquilibrium
+
+- subtitle: Age-Length Key
+  contents:
+  - CalcAgeClasses
+  - CalcAgeSizeKey
+
+- subtitle: Spatial
+  contents:
+  - CalcAsymDist
+  - CalcUnfishedDist
+  - FitMovement
+
+- subtitle: Seasonal
+  contents:
+  - AdjustSeasonalFecundity
+  - SetSeasonalR0
+  - WrappedNormal
+
+
+- title: Populate
+  desc: Populate OM and component S4 object slots from parameter objects.
+
+- subtitle: General
+  contents:
+  - Populate
+  - PopulateOM
+
+- subtitle: Stock
+  contents:
+  - PopulateStock
+  - PopulateDepletion
+  - PopulateProcessError
+  - PopulateFecundity
+  - PopulateLength
+  - PopulateMaturity
+  - PopulateNaturalMortality
+  - PopulateSpatial
+  - PopulateSRR
+  - PopulateWeight
+
+- subtitle: Fleet
+  contents:
+  - PopulateFleet
+  - PopulateCatchability
+  - PopulateClosure
+  - PopulateDiscardMortality
+  - PopulateEffort
+  - PopulateRetention
+  - PopulateSelectivity
+
+- subtitle: Observation
+  contents:
+  - PopulateObs
+  - PopulateCatchObs
+  - PopulateCompObs
+  - PopulateEffortObs
+  - PopulateIndexObs
+
+- subtitle: Implementation
+  contents:
+  - PopulateImp
+  - PopulateImpSlot
+
+
+- title: Example Objects and Functions
+  desc: Ready-to-use example stocks, fleets, and operating models for getting started and testing.
+
+- subtitle: Stocks
+  contents:
+  - AlbacoreExStock
+  - ButterfishExStock
+  - SeasonalSpatialExStock
+  - GrouperExStock
+
+- subtitle: Fleets
+  contents:
+  - AsympExFleet
+  - DomeExFleet
+
+- subtitle: Implementation
+  contents:
+  - FullComplianceImp
+  - OverageImp
+  - UnderageImp
+  - PartialSizeComplianceImp
+
+- subtitle: Operating Models
+  contents:
+  - SingleStockOM
+  - TwoFleetOM
+  - MultiStockOM
+  - ComplexOM
+  - SeasonalSpatialOM
+  - HermOM
+
+
+- title: Convert Legacy Objects
+  desc: Convert legacy class objects to the classes introduced in `v4.0`.
+  contents:
+  - Convert
+  - ConvertData
+  - ConvertFleet
+  - ConvertImp
+  - ConvertMOM
+  - ConvertObs
+  - ConvertOM
+  - ConvertStock
+
+
+- title: Utilities
+
+- subtitle: Arrays
+  desc: Create, reshape, and reduce named multi-dimensional arrays.
+  contents:
+  - dimension-utils
+  - array_df_conversion
+  - list-array-conversion
+  - ArrayOperations
+  - Extend
+  - ReduceDims
+  - SumOverAge
+
+- subtitle: Conversions and Distributions
+  contents:
+  - CR2h
+  - logit
+  - unit-conversions
+  - alphaconv
+  - sdconv
+  - sample_steepness2
+  - trlnorm
+  - calcMean
+  - calcProb
+  - cv
+  - rDirichletMultinomial
+  - ApplyAC
+
+- subtitle: Checks
+  contents:
+  - CheckCatch
+  - CheckPackage
+
+- subtitle: Objects
+  contents:
+  - Dim
+  - EmptyObject
+  - GetMetaData
+  - isNewObject
+  - JoinYear
+  - LoadArgs
+  - MakeNamedList
+  - NAor0
+  - Rename
+  - Reorder
+  - S4SlotSizes
+  - Save
+  - UpdateObject
+
+
+- title: Legacy Classes & Functions
+  desc: >
+    These classes, functions, and objects were developed prior to `v4.0`.
+    They are still included in the package for backwards compatibility, but
+    are no longer actively developed.
+    Existing users should migrate to the new structure.
+
+- subtitle: Legacy S4 Classes
+  contents:
+  - Data-legacy-class
+  - Fleet-legacy-class
+  - Hist-legacy-class
+  - Imp-legacy-class
+  - MMSE-class
+  - MOM-class
+  - MSE-legacy-class
+  - Obs-legacy-class
+  - OM-legacy-class
+  - PMobj-class
+  - Rec-class
+  - Stock-legacy-class
+
+- subtitle: Legacy OM Functions
+  contents:
   - testOM
-  - plot.Stock
+  - MSEextra
+  - Replace
+  - SubCpars
+  - SubOM
+  - validcpars
 
-- subtitle: Import
-  desc: Convert stock assessment output, i.e., stock, fleet, and some observation error parameters, into an operating model
+- subtitle: Legacy Objects
+  contents:
+  - Fleet-class-objects
+  - Imp-class-objects
+  - Obs-class-objects
+  - Stock-class-objects
+
+- subtitle: Legacy Data Objects & Functions
+  desc: Includes functions to import and export Data objects, data frames describing slots, manipulate Data objects, and generate examples.
+  contents:
+  - boxplot.Data
+  - Data-class-objects
+  - DataSlots
+  - Lag_Data
+  - plot.Data
+  - Report
+  - SimulatedData
+  - summary,Data-method
+
+- subtitle: Legacy MP General Functions
+  contents:
+  - Can
+  - Input
+  - MPtype
+  - Required
+  - runInMP
+  - runMP
+  - TAC
+  - TACfilter
+  - Uses
+
+- subtitle: Legacy Reference Management Procedures
+  desc: Management procedures reflecting idealized management, e.g., perfect knowledge of stock productivity, no fishing scenario, etc.
+  contents:
+  - FMSYref
+
+- subtitle: Legacy Run MSE Simulation
+  contents:
+  - setup
+
+- subtitle: General and Diagnostic Functions
+  contents:
+  - Dom
+  - summary,MSE-method
+
+- subtitle: Legacy Plot MSE Output (General)
+  contents:
+  - plot.MSE
+
+- subtitle: Legacy multiMSE
+  desc: Multi-population (two-sex or multi-stock), multi-fleet operating models (class MOM) and corresponding MSE object (class MMSE)
+  contents:
+  - MOM-class-objects
+  - multiMSE
+  - plot.MMSE
+  - plot.MOM
+  - summary,MMSE-method
+
+- subtitle: Legacy Miscellaneous
+  desc: Convenient user functions to process various objects
+  contents:
+  - avail
+  - print.multiHist
+  - tinyErr
+  - writeCSV
+
+- subtitle: Legacy Data Functions
+  contents:
+  - CheckMPs
+
+- subtitle: Legacy MP Functions
+  contents:
+  - CombineMMP
+
+- subtitle: Legacy MSE Functions
+  contents:
+  - checkMSE
+  - joinData
+  - Sub
+
+- subtitle: Legacy MMSE Functions
+  contents:
+  - addMMPs
+
+- subtitle: Legacy Internal Functions
+  desc: Population dynamics functions and other processing functions
+  contents:
+  - applyMMP
+  - applyMP
+  - calcRefYield
+  - cparscheck
+  - getmov2
+  - getsel
+  - movestockCPP
+  - MSYCalcs
+  - simCAA
+  - simCAL
+  - SampleCpars
+  - SampleFleetPars
+  - SampleImpPars
+  - SampleObsPars
+  - SampleStockPars
+
+- subtitle: Legacy Internal multiMSE
+  contents:
+  - expandHerm
+  - multiData
+  - multiDataS
+
+- subtitle: Legacy Figures
+  contents:
+  - makeTransparent
+
+
+- subtitle: Superseded Legacy Functions
+  desc: >
+    Legacy functions superseded in MSEtool 4.0.0. They will be removed in a
+    future release.
   contents:
   - ASAP2OM
   - Assess2MOM
   - Assess2OM
   - Awatea2OM
   - BAM2MOM
-  - iSCAM2OM
-  - SS2MOM
-  - WHAM2OM
-  
-- subtitle: Manual configuration
-  desc: Manually parameterize the operating model
-  contents:
+  - CalcAsymptoticDist
+  - CALsimp
   - Choose
-  - LH2OM
-  - ML2D
-  - SketchFun
-  - Turing
-  - XL2Fleet
-  - XL2OM
-  - XL2Stock
-  - makemov
-
-- title: OM components
-- subtitle: Stock
-  desc: Object specifying biology and stock dynamics
-  contents:
-  - Stock-class-objects
-  - Stock-class
-
-- subtitle: Fleet
-  desc: Object specifying fishing dynamics
-  contents:
-  - Fleet-class-objects
-  - Fleet-class
-
-- subtitle: Obs
-  desc: Object specifying observation model (how data are simulated)
-  contents:
-  - Obs-class-objects
-  - Obs-class
-
-- subtitle: Imp
-  desc: Object specifying the extent of error in MP implementation
-  contents:
-  - Imp-class-objects
-  - Imp-class
-
-- subtitle: Hist
-  desc: Object generated from the historical reconstruction of the system dynamics (output of `runMSE(Hist = TRUE)`)
-  contents:
-  - Hist-class
-
-- title: Data objects
-  desc: Includes functions to import and export Data objects, data frames describing slots, manipulate Data objects, and generate examples.
-  contents:
-  - Data-class-objects
-  - Data-class
-  - Data2csv
-  - DataInit
-  - DataSlots
-  - Data_xl
-  - Lag_Data
-  - Report
-  - SS2Data
-  - SS2DataMOM
-  - XL2Data
-  - SimulatedData
-  - boxplot.Data
-  - plot.Data
-  - plotOFL
-  - summary,Data-method
-  - select_MP
-
-- title: Management procedures
-  desc: Calculate advice from management procedures
-
-- subtitle: General
-  contents:
-  - Can
-  - Fease
-  - Input
-  - MPtype
-  - RealFease
-  - Required
-  - Sense
-  - TAC
-  - TACfilter
-  - tune_MP
-  - Uses
-  - runInMP
-  - runMP
-
-- subtitle: Reference management procedures
-  desc: Management procedures reflecting idealized management, e.g., perfect knowledge of stock productivity, no fishing scenario, etc.
-  contents:
-  - FMSYref
-  
-- subtitle: Other management procedures
-  contents:
-  - Emp
-
-- subtitle: Rec object
-  desc: Output of management procedures to implement in the MSE simulation
-  contents:
-  - Rec-class
-
-- title: Run MSE simulation
-  contents:
-  - runCOSEWIC
-  - runMSE
-  - setup
-
-- title: Evaluate MSE results
-
-- subtitle: Performance metrics
-  contents:
-  - PMobj-class
-  - PerformanceMetric
-
-- subtitle: General and diagnostic functions
-  contents:
-  - MSE-class
   - Converge
-  - Dom
-  - VOI
-  - VOI2
-  - summary,MSE-method
-
-- subtitle: Plot MSE output (general)
-  contents:
+  - Cos_thresh_tab
   - Cplot
-  - Kplot
-  - PMLimit
-  - Pplot
-  - Pplot2
-  - PWhisker
-  - Splot
-  - SSBrefplot
-  - TradePlot
-  - VOIplot
-  - plot.MSE
-  - wormplot
-
-- subtitle: Plot MSE output (specific to management areas)
-  desc:
-  contents:
+  - CSRA
+  - Data2csv
+  - Data_xl
+  - DataInit
   - DFO_bar
   - DFO_hist
   - DFO_plot
   - DFO_plot2
-  - DFO_quant
   - DFO_proj
+  - DFO_quant
   - DFO_report
   - DFO_spider
   - DFO_tab
   - DFO_tab_formatted
-  - Cos_thresh_tab
-  - Thresh_tab
-  - NOAA_plot
-
-- title: multiMSE
-  desc: Multi-population (two-sex or multi-stock), multi-fleet operating models (class MOM) and corresponding MSE object (class MMSE)
-  contents:
-  - MOM-class-objects
-  - MOM-class
-  - MMSE-class
-  - makeMOM
-  - makeRel
-  - multiMSE
-  - multidebug
-  - plot.MMSE
-  - plot.MOM
-  - plotRel
-  - plotmulti
-  - summary,MMSE-method
-
-- title: Miscellaneous
-  desc: Convenient user functions to process various objects
-  contents:
-  - avail
-  - optCPU
-  - tinyErr
-  - writeCSV
-  - print.multiHist
-
-- subtitle: OM
-  contents:
-  - CheckOM
-  - Replace
-  - MSEextra
-  - SubCpars
-  - SubOM
-  - validcpars
-
-- subtitle: Data
-  contents:
-  - CALsimp
-  - CheckMPs
-  - replic8
-
-- subtitle: MP
-  contents:
-  - MPtype
-  - CombineMMP
   - doHCR
   - doIfreq
   - doRec
-  - smoothy
-
-- subtitle: MSE
-  contents:
-  - Sub
-  - checkMSE
-  - joinData
-  
-- subtitle: MMSE
-  contents:
-  - addMMPs
-
-- subtitle: Internal functions
-  desc: Populations dynamics functions and other processing functions
-  contents:
-  - MSYCalcs
-  - applyMP
-  - applyMMP
-  - calcRefYield
-  - cparscheck
-  - dnormal
-  - getmov2
-  - getsel
+  - Emp
+  - Fease
   - hconv
-  - movestockCPP
-  - simCAA
-  - simCAL
-  - simmov
-
-- subtitle: Internal multiMSE
-  contents:
-  - expandHerm
-  - multiData
-  - multiDataS
-
-- subtitle: Figures
-  contents:
+  - iSCAM2OM
   - join_plots
-  - makeTransparent
+  - Kplot
+  - LH2OM
+  - makeMOM
+  - makemov
+  - makeRel
+  - ML2D
+  - MPurl
+  - multidebug
+  - NOAA_plot
+  - OMdoc
+  - OneRep
   - plotFun
+  - plotmulti
+  - plotOFL
   - plotquant
+  - plotRel
+  - PMLimit
+  - Pplot
+  - Pplot2
+  - PWhisker
   - quantile_plot
+  - RealFease
+  - replic8
+  - runCOSEWIC
+  - select_MP
+  - Sense
+  - simmov
+  - SketchFun
+  - smoothy
+  - Splot
+  - SS2Data
+  - SS2DataMOM
+  - SS2MOM
+  - SSBrefplot
+  - Thresh_tab
+  - TradePlot
+  - tune_MP
+  - Turing
+  - VOI
+  - VOI2
+  - VOIplot
+  - WHAM2OM
+  - wormplot
+  - XL2Data
+  - XL2Fleet
+  - XL2OM
+  - XL2Stock
 
+- title: internal
+  contents:
+  - CheckDuplicate
+  - ChkYrs
+  - DataDir
+  - DLMDataDir
+  - getclass
+  - getDataList
+  - getfirstlev
+  - getnIVs
+  - getMP
+  - hist2
+  - initialize-methods
+  - iSCAM
+  - iSCAMcomps
+  - iSCAMinds
+  - ldim
+  - LHdatabase
+  - makemov2
+  - MPCalcsNAs
+  - movfit_Rcpp
+  - NIL
+  - OMexample
+  - OMinit
+  - plot.pars
+  - print.RepList
+  - ReqData
+  - show,PMobj-method
+  - show,Rec-method
+  - show-methods
+  - show-MSEtool
+  - SIL
+  - simmov2
+  - Taxa_Table
+  - TEG
+  - optMSY_eq

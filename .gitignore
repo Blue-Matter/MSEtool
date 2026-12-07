@@ -18,3 +18,6 @@ src-x64/*.*
 *_files/
 docs
 .positai
+
+/.claude
+tests/testthat/Rplots.pdf

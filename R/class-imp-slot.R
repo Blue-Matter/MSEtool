@@ -1,0 +1,45 @@
+#' Implementation Error Slot
+#'
+#' Internal class representing implementation uncertainty for a single
+#' management control (TAC, effort, or size regulations) within an
+#' [imp-class] object.
+#'
+#' @slot Mean Numeric array or list of arrays. Mean implemented fraction of
+#'   the management recommendation. See [ImpSlot()].
+#' @slot SD Numeric array or list of arrays. Standard deviation of
+#'   implementation error around `Mean`. See [ImpSlot()].
+#' @slot Compliance Numeric array or list of arrays, populated to `[Sim x
+#'   Year]` by [PopulateImpSlot()]. For `TAC` and `Effort`, governs how a
+#'   fleet combines the controls set by several complexes; for `Size`, it is
+#'   not applied (see [Imp()]). See [ImpSlot()].
+#' @slot Error Numeric array or list of arrays. Realised implementation error,
+#'   generated from `Mean` and `SD` during simulation. See [ImpSlot()].
+#' @slot Misc List. Miscellaneous additional objects.
+#'
+#' @details
+#' `impslot` objects are not intended to be constructed directly via
+#' [methods::new()]. Use [ImpSlot()] to create a new object, and
+#' attach it to an [imp-class] object via [TACImp()], [Effort()], or
+#' [Size()].
+#'
+#' @seealso
+#' - [ImpSlot()] for the constructor and slot-level accessors.
+#' - [imp-class] for the enclosing implementation error object.
+#' - [Imp()] for the top-level constructor and accessor.
+#'
+#' @family imp
+#' 
+#' @include class-unions.R
+#' @keywords internal
+#' @aliases impslot-class
+#' @name impslot-class
+setClass(
+  "impslot",
+  slots = c(
+    Mean       = "num.array.list",
+    SD         = "num.array.list",
+    Compliance = "num.array.list",
+    Error      = "num.array.list",
+    Misc       = "list"
+  )
+)
