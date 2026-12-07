@@ -93,3 +93,28 @@ test_that("ImportSS SP0 matches SSB_Virgin (ICCAT South Atlantic albacore, annua
   Out <- .TestSSSP0(SSDir)
   expect_equal(Out$OM, Out$SS3, tolerance = 1e-4)
 })
+
+test_that("SS3 fecundity units are the weight units when spawning output is biomass", {
+  replist <- MockSSFecundityReplist()
+  expect_equal(.SSFecundityUnits(replist, 'kg'), 'kg')
+  replist$SpawnOutputUnits <- 'numbers'
+  expect_equal(.SSFecundityUnits(replist, 'kg'), Fecundity()@Units)
+})
+
+test_that("ImportSS numbers default to thousands and fecundity follows SS3 spawning output units", {
+  skip_on_cran()
+  SSDir <- file.path("../../..", "iccatSALB", "data-raw", "assessment", "S05") |>
+    testthat::test_path()
+  skip_if_not(file.exists(file.path(SSDir, "Report.sso")))
+  skip_if_not_installed("r4ss", "1.52.1")
+
+  replist <- suppressMessages(r4ss::SS_output(SSDir, verbose = FALSE, printstats = FALSE,
+                                              covar = FALSE, forecast = FALSE))
+  OM <- suppressMessages(ImportSS(replist, nSim = 2, pYear = 2, silent = TRUE, Populate = FALSE))
+  expect_equal(OM@Stock[[1]]@SRR@Units, 1000)
+  expect_equal(OM@Stock[[1]]@Fecundity@Units, .SSFecundityUnits(replist, 'kg'))
+
+  OM1 <- suppressMessages(ImportSS(replist, nSim = 2, pYear = 2, silent = TRUE, Populate = FALSE,
+                                   R0Units = 1))
+  expect_equal(OM1@Stock[[1]]@SRR@Units, 1)
+})

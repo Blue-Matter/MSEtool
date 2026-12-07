@@ -95,10 +95,10 @@ measurements in the SS3 model (e.g., \code{"kg"}, \code{"g"}, \code{"lb"}; see
 pairing with \code{LengthUnits = "cm"}. Default \code{"kg"}.}
 
 \item{R0Units}{Numeric scaling factor for unfished recruitment (\code{R0}) and
-related numbers-at-age quantities; see \code{Units} in \link[=srr-class]{srr}. SS3 does
-not export the numeric scale of its population numbers (e.g. individuals
-vs. thousands) as metadata, so this cannot be inferred and must be
-supplied by the user if not \code{1} (absolute numbers of fish). Default \code{1}.}
+related numbers-at-age quantities; see \code{Units} in \link[=srr-class]{srr}. Not
+reported by SS3/\code{r4ss}. Default \code{1000} (thousands of fish), the SS3
+convention of catch biomass in metric tonnes, catch numbers in thousands,
+and weight in kg. Set to \code{1} if the model numbers are individual fish.}
 
 \item{CatchUnits}{Character. Units of the imported catch data
 (\code{Data@Landings}, \code{Data@Discards}), and therefore of the catch data
