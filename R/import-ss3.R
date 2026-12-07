@@ -121,10 +121,10 @@
 #'   [ValidUnits()]). Not reported by SS3/`r4ss`; `"kg"` is the conventional
 #'   pairing with `LengthUnits = "cm"`. Default `"kg"`.
 #' @param R0Units Numeric scaling factor for unfished recruitment (`R0`) and
-#'   related numbers-at-age quantities; see `Units` in [srr-class]. SS3 does
-#'   not export the numeric scale of its population numbers (e.g. individuals
-#'   vs. thousands) as metadata, so this cannot be inferred and must be
-#'   supplied by the user if not `1` (absolute numbers of fish). Default `1`.
+#'   related numbers-at-age quantities; see `Units` in [srr-class]. Not
+#'   reported by SS3/`r4ss`. Default `1000` (thousands of fish), the SS3
+#'   convention of catch biomass in metric tonnes, catch numbers in thousands,
+#'   and weight in kg. Set to `1` if the model numbers are individual fish.
 #' @param CatchUnits Character. Units of the imported catch data
 #'   (`Data@Landings`, `Data@Discards`), and therefore of the catch data
 #'   simulated from the OM. `'SS3'` (default) uses the catch units of each SS3
@@ -222,7 +222,7 @@ ImportSS <- function(SSDir,
   assumedR0 <- is.null(R0Units)
   LengthUnits <- LengthUnits %||% 'cm'
   WeightUnits <- WeightUnits %||% 'kg'
-  R0Units <- R0Units %||% 1
+  R0Units <- R0Units %||% 1000
 
   DotsList <- list(...)
   if (!is.null(DotsList$nsim)) nSim <- DotsList$nsim
@@ -238,7 +238,7 @@ ImportSS <- function(SSDir,
     if (assumedWeight)
       cli::cli_li("Assuming {.val {WeightUnits}} weight units (set `WeightUnits` to override)")
     if (assumedR0)
-      cli::cli_li("Assuming R0 scale {.val {R0Units}} (set `R0Units` to override)")
+      cli::cli_li("Assuming numbers in thousands (R0 scale {.val {R0Units}}; set `R0Units` to override)")
     if (CatchUnits == 'Biomass')
       cli::cli_li("Importing catch in {.val Biomass} for all fleets (SS3 {.code ret_bio}/{.code kill_bio})")
     cli::cli_end()
@@ -342,7 +342,7 @@ ImportSS <- function(SSDir,
 # SS3 output as the assessment structure passed to ImportAssess(); the
 # comparison reference (numbers and reported time series) is in `Misc$Reference`
 .SS2AssessInputs <- function(RepList, YearsList, StockName, FleetNames, nSim,
-                             LengthUnits = 'cm', WeightUnits = 'kg', R0Units = 1, Source = NULL) {
+                             LengthUnits = 'cm', WeightUnits = 'kg', R0Units = 1000, Source = NULL) {
   replist <- RepList[[1]]
   SSFleets <- .SSFishFleets(replist)$SS
   SizeSelex <- !is.null(replist$sizeselex)
@@ -415,7 +415,8 @@ ImportSS <- function(SSDir,
                 Seasons = YearsList$Seasons,
                 Stocks = StockName,
                 Fleets = FleetNames,
-                Units = list(Weight = WeightUnits, Fecundity = Fecundity()@Units, Number = R0Units,
+                Units = list(Weight = WeightUnits, Fecundity = .SSFecundityUnits(replist, WeightUnits),
+                             Number = R0Units,
                              Length = LengthUnits),
                 Ages = Ages,
                 NaturalMortality = ByStock(\(st) .SS2NaturalMortality(st, RepList, YearsList, Ages = Ages[[st]])@MeanAtAge),
@@ -1079,6 +1080,10 @@ ImportSS <- function(SSDir,
     DF2Array()
 }
 
+.SSFecundityUnits <- function(replist, WeightUnits = 'kg') {
+  if (identical(replist$SpawnOutputUnits, 'biomass')) WeightUnits else Fecundity()@Units
+}
+
 .SS2Fecundity <- function(st, RepList, YearsList, Ages) {
   # TODO import model and parameters from SS output
   # replist$FecPar1
@@ -1501,7 +1506,7 @@ ImportSS <- function(SSDir,
   (Month[1] - 1) / 12 * Seasons - (SpawnSeas[1] - 1)
 }
 
-.SS2SRR <- function(st, RepList, YearsList, Ages, nSim, R0Units = 1) {
+.SS2SRR <- function(st, RepList, YearsList, Ages, nSim, R0Units = 1000) {
   RecDevStats <- purrr::map(RepList, \(replist) .GetSSRecDevStats(replist, YearsList, Ages))
   SD <- purrr::map_dbl(RecDevStats, "SD")
   AC <- purrr::map_dbl(RecDevStats, "AC")
@@ -2174,7 +2179,7 @@ GetSSRefPoints <- function(SSDir, Labels = c("annF_F01",
 # SS3 numbers-at-age and reported time series stored in OM@Misc$Assessment
 # for CompareImport(). Catch is reported for all stocks (sexes) combined.
 .SS2AssessOutput <- function(RepList, YearsList, StockName, FleetNames, Source = NULL,
-                             WeightUnits = 'kg', R0Units = 1) {
+                             WeightUnits = 'kg', R0Units = 1000) {
   replist <- RepList[[1]]
   Years <- YearsList$YearsHist
   HistYears <- replist$startyr:replist$endyr
