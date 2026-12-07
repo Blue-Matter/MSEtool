@@ -153,8 +153,10 @@ evidence the TAC is unreachable. These fleets still get a global BFGS
 attempt before the solve is reported as failed.
 }
 
-The \code{saturated} return value is \code{TRUE} only when at least one fleet was
-frozen for a ceiling reason. A stall with no ceiling fleets involved is
+The \code{saturated} return value is \code{TRUE} when every fleet still short of its
+TAC was frozen for a ceiling reason, or when a joint \verb{1\%} increase in the
+effort of all TAC fleets adds no catch (e.g. the \code{maxF} cap binds and
+effort only moves catch between fleets). A stall otherwise is
 reported as \verb{converged = FALSE, saturated = FALSE}, a genuine solver
 failure worth surfacing (see \code{.LogEffortConvergence()}), as distinct from
 an expected, biomass-driven TAC shortfall.
