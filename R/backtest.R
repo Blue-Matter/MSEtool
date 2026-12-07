@@ -90,8 +90,10 @@ Backtest <- function(Hist, CurrentYear, pYear = NULL) {
   for (sl in setdiff(slotNames('timeseries'), 'Misc'))
     slot(Hist, sl) <- .DropDataYearsAfter(slot(Hist, sl), LastStep)
 
-  for (st in seq_along(Hist@OM@Stock))
+  for (st in seq_along(Hist@OM@Stock)) {
     Hist@OM@Stock[[st]]@SRR <- .BacktestRecDevs(Hist@OM@Stock[[st]]@SRR, LastStep, OrigLast)
+    Hist@OM@Stock[[st]]@ProcessError <- .BacktestNDev(Hist@OM@Stock[[st]]@ProcessError, LastStep, OrigLast)
+  }
 
   Hist@Data <- purrr::map(Hist@Data, \(DataSim) purrr::map(DataSim, .BacktestData, LastStep = LastStep))
   if (length(Hist@OM@Data))
@@ -198,6 +200,20 @@ RealisedMP <- function(Hist) {
   SRR@RecDevProj <- if (is.null(Proj)) Moved else
     abind::abind(Moved, ExtendSims(Proj, n), along = 2, use.dnns = TRUE)
   SRR
+}
+
+# realised numbers-at-age deviations of the moved time steps go before the projection deviations
+.BacktestNDev <- function(PE, LastStep, OrigLast) {
+  if (is.null(PE@NDevHist)) return(PE)
+  Hist <- .DropDataYearsAfter(PE@NDevHist, OrigLast)
+  Proj <- PE@NDevProj
+  n    <- max(dim(Hist)[1], dim(Proj)[1])
+  Hist <- ExtendSims(Hist, n)
+  Moved <- .KeepYearsAfter(Hist, LastStep)
+  PE@NDevHist <- .DropDataYearsAfter(Hist, LastStep)
+  PE@NDevProj <- if (is.null(Proj)) Moved else
+    abind::abind(Moved, ExtendSims(Proj, n), along = 3, use.dnns = TRUE)
+  PE
 }
 
 # `Until`: observations after it (projection years supplied in OM@Data) are kept

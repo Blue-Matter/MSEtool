@@ -29,6 +29,9 @@
 #'   Optional — when empty, the stock starts unfished and terminal depletion
 #'   is determined by the [Fleet()] and [Catchability()] parameters.
 #'   See [Depletion()].
+#' @slot ProcessError A [processerror-class] object defining process error in
+#'   the numbers-at-age. Optional — when empty, the numbers-at-age have no
+#'   process error. See [ProcessError()].
 #' @slot nYear `numeric(1)`. Number of historical years. Initialised to `20`
 #'   by [Stock()] and set from the [OM()] by [Simulate()].
 #' @slot pYear `numeric(1)`. Number of projection years. Initialised to `30`
@@ -59,7 +62,7 @@
 #' @seealso
 #' - [Stock()] for the constructor and accessor functions.
 #' - [Ages()], [Length()], [Weight()], [NaturalMortality()], [Maturity()],
-#'   [Fecundity()], [SRR()], [Spatial()], [Depletion()] for the sub-object
+#'   [Fecundity()], [SRR()], [Spatial()], [Depletion()], [ProcessError()] for the sub-object
 #'   constructors.
 #' - [OM()] for the operating model constructor.
 #' - [Specifying Biological and Fleet Schedules](https://docs.openmse.com/concept-schedules.html) for how
@@ -77,6 +80,7 @@
 #' @include class-srr.R
 #' @include class-spatial.R
 #' @include class-depletion.R
+#' @include class-processerror.R
 #' @name stock-class
 #' @rdname stock-class
 #' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html)
@@ -95,6 +99,7 @@ setClass(
     SRR              = "srr",
     Spatial          = "spatial",
     Depletion        = "depletion",
+    ProcessError     = "processerror",
     nYear            = "num.null",
     pYear            = "num.null",
     nSim             = "num.null",

@@ -100,4 +100,6 @@ stock-recruitment relationship.
 }
 \seealso{
 \code{\link[=Import]{Import()}}, \code{\link[=ImportAssess]{ImportAssess()}}, \code{\link[=CompareImport]{CompareImport()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/om-import.html}{Import OM from a Stock Assessment}
 }

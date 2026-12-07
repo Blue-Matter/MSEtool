@@ -13,6 +13,7 @@
   srr              = 'SRR',
   spatial          = 'Spatial',
   depletion        = 'Depletion',
+  processerror     = 'ProcessError',
   effort           = 'Effort',
   catchability     = 'Catchability',
   selectivity      = 'Selectivity',
@@ -144,6 +145,12 @@
     depletion = list(
       Initial = S,
       Final   = S
+    ),
+    processerror = list(
+      SD       = c('Sim', 'Age'),
+      AC       = c('Sim', 'Age'),
+      NDevHist = SAY,
+      NDevProj = SAY
     ),
     selectivity      = FleetAtSize,
     retention        = FleetAtSize,
@@ -664,6 +671,14 @@
     else .CheckNum(RelSize, 'RelativeSize', 0, lowerOpen = TRUE),
     .CheckNum(object@CVDist, 'CVDist', 0, lowerOpen = TRUE, len = 1),
     .CheckNum(object@CVStay, 'CVStay', 0, lowerOpen = TRUE, len = 1))
+}
+
+.InputProblems_processerror <- function(object) {
+  c(.CheckNum(object@SD, 'SD', 0),
+    .CheckNum(object@AC, 'AC', -1, 1, TRUE, TRUE),
+    .CheckNum(object@TruncSD, 'TruncSD', 0, lowerOpen = TRUE),
+    .CheckNum(object@NDevHist, 'NDevHist', 0, na = 'any'),
+    .CheckNum(object@NDevProj, 'NDevProj', 0, na = 'any'))
 }
 
 .InputProblems_depletion <- function(object) {

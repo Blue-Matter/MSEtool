@@ -67,5 +67,5 @@ and \code{2} under the female or male stock, and \code{Sexes = 3} under both sto
 with the fleet \code{Joint}.
 }
 \seealso{
-openMSE Technical Manual: \href{https://docs.openmse.com/om-import-ss3.html}{Import OM from SS3}
+openMSE Technical Manual: \href{https://docs.openmse.com/om-import.html#sec-om-import-ss3}{Importing Stock Synthesis}
 }

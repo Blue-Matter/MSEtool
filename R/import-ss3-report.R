@@ -14,7 +14,7 @@
 #'
 #' @seealso [ImportSS()], [SetupParallel()], [DisableParallel()]
 #' @export
-#' @seealso openMSE Technical Manual: [Import OM from SS3](https://docs.openmse.com/om-import-ss3.html)
+#' @seealso openMSE Technical Manual: [Importing Stock Synthesis](https://docs.openmse.com/om-import.html#sec-om-import-ss3)
 ImportSSReport <- function(SSDir, parallel=FALSE, silent=FALSE, r4ssMessages=FALSE, ...) {
   .OnExit()
   CheckPackage("r4ss", '1.52.1', "pak::pkg_install('r4ss/r4ss')")

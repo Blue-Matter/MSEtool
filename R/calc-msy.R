@@ -122,6 +122,8 @@ CalcMSY <- function(Hist,
   IdenticalHist <- .IdenticalSims(Hist@OM, ignore=c('RecDevInit', 
                                                    'RecDevHist', 
                                                    'RecDevProj',
+                                                   'NDevHist',
+                                                   'NDevProj',
                                                    'Allocation',
                                                    'Obs',
                                                    'Data'))

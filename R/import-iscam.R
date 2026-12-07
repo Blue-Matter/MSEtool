@@ -39,6 +39,7 @@
 #'
 #' @seealso [ImportSS()], [ImportBAM()]
 #' @export
+#' @seealso openMSE Technical Manual: [Import OM from a Stock Assessment](https://docs.openmse.com/om-import.html)
 ImportiSCAM <- function(iSCAMdir,
                         Name       = "Imported iSCAM Model",
                         nSim       = 48,

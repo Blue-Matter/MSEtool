@@ -462,6 +462,27 @@
     check_values(arr, nm, allow_neg = FALSE)
   })
   
+  # NDev: NULL or list[nStock] of NULL or 3D (sim, age, year)
+  if (!is.null(Misc$NDev))
+    check_stock_list(Misc$NDev, "Hist@Misc$NDev", function(arr, st) {
+      if (is.null(arr)) return(invisible(NULL))
+      nm <- paste0("Hist@Misc$NDev[[", st, "]]")
+      if (!is.numeric(arr) || length(dim(arr)) != 3L) {
+        add_err(nm, ": must be a 3D numeric array (sim, age, year)")
+        return(invisible(NULL))
+      }
+      if (dim(arr)[1L] != 1L && dim(arr)[1L] != nSim)
+        add_err(nm, ": dim[1] (Sim) = ", dim(arr)[1L], "; must be 1 (broadcast) or nSim (", nSim, ")")
+      nAge <- length(Hist@OM@Stock[[st]]@Ages@Classes)
+      if (dim(arr)[2L] != nAge)
+        add_err(nm, ": dim[2] (age) = ", dim(arr)[2L], "; must equal the number of age classes (", nAge, ")")
+      nAllYears <- length(HistYears) + length(ProjYears)
+      if (dim(arr)[3L] != nAllYears)
+        add_err(nm, ": dim[3] (year) = ", dim(arr)[3L],
+                "; must equal the number of historical + projection years (", nAllYears, ")")
+      check_values(arr, nm, allow_neg = FALSE)
+    })
+
   flush_errors("SRR")
   
   # fleet lists

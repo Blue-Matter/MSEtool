@@ -127,5 +127,5 @@ OM <- ImportBAMData(
 \seealso{
 \code{\link[=GetBAMOutput]{GetBAMOutput()}}, \code{\link[=Data]{Data()}}, \code{\link[=CatchData]{CatchData()}}, \code{\link[=Obs]{Obs()}}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/om-import-bam.html}{Import OM from BAM}
+openMSE Technical Manual: \href{https://docs.openmse.com/om-import.html#sec-om-import-bam}{Importing BAM}
 }

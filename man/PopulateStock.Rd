@@ -67,6 +67,7 @@ associated with a stock, including:
 \item Stock–recruitment via \code{\link[=PopulateSRR]{PopulateSRR()}}
 \item Spatial structure via \code{\link[=PopulateSpatial]{PopulateSpatial()}}
 \item Initial depletion via \code{\link[=PopulateDepletion]{PopulateDepletion()}}
+\item Process error in the numbers-at-age via \code{\link[=PopulateProcessError]{PopulateProcessError()}}
 }
 
 To avoid unnecessary recomputation, a digest of the stock object and key

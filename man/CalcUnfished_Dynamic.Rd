@@ -34,8 +34,9 @@ biomass, and spawning production over the historical and projection years.
 \details{
 The population dynamics model is run from the unfished initial state with
 no fishing mortality, using the historical and projection recruitment
-deviations (\code{RecDevHist} and \code{RecDevProj} in \code{\link[=SRR]{SRR()}}) and any time-varying
-life-history parameters. The projection-year values depend only on the
+deviations (\code{RecDevHist} and \code{RecDevProj} in \code{\link[=SRR]{SRR()}}), any process error in
+the numbers-at-age (\code{\link[=ProcessError]{ProcessError()}}), and any time-varying life-history
+parameters. The projection-year values depend only on the
 operating model, so they are the same for all management procedures.
 }
 \seealso{

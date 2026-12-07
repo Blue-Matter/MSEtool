@@ -54,4 +54,6 @@ class(PM_MinSB) <- 'pm'
 }
 \seealso{
 \link{PM}, \code{\link[=TuneMP]{TuneMP()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/performance.html#sec-performance-custom}{Custom Performance Metrics}
 }

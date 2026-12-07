@@ -13,7 +13,7 @@ ImportFRASAM(
   SurveyNames = NULL,
   WeightScale = 1000,
   NumberUnits = 1e+06,
-  ProcError = "MF",
+  ProcError = "N",
   RecSD = NULL,
   RecAC = NULL,
   incData = TRUE,
@@ -42,7 +42,7 @@ the row names of \code{input$dat$index}, or \code{Index1}, \code{Index2}, ...}
 \item{NumberUnits}{Numeric. Scale of the \code{frasam} numbers-at-age
 (\code{SRR@Units}). Default \code{1e6} (millions of fish). Used only for labels.}
 
-\item{ProcError}{Character. See \code{\link[=ImportAssess]{ImportAssess()}}. Default \code{"MF"}.}
+\item{ProcError}{Character. See \code{\link[=ImportAssess]{ImportAssess()}}. Default \code{"N"}.}
 
 \item{RecSD, RecAC}{Optional numeric. Standard deviation and lag-1
 autocorrelation of log recruitment deviations for the projections.
@@ -76,8 +76,11 @@ the beginning of the year (\code{SpawnTimeFrac = 0}), as in \code{frasam}.
 \subsection{Process error}{
 
 \code{frasam} estimates process error in the survival of all age classes, so the
-default \code{ProcError = "MF"} adjusts M and F so that the OM reproduces both
-the \code{frasam} numbers-at-age and predicted catch-at-age. See \code{\link[=ImportAssess]{ImportAssess()}}.
+default \code{ProcError = "N"} applies it as deviations in the OM numbers-at-age
+(\code{\link[=ProcessError]{ProcessError()}}), and the OM reproduces the \code{frasam} numbers-at-age,
+catch-at-age and F. The projection deviations have the standard deviation
+and autocorrelation of the historical deviations of each age class. See
+\code{\link[=ImportAssess]{ImportAssess()}}.
 }
 
 \subsection{Stock-recruitment relationship}{
@@ -125,4 +128,6 @@ types are imported as biomass indices with a warning.
 }
 \seealso{
 \code{\link[=Import]{Import()}}, \code{\link[=ImportAssess]{ImportAssess()}}, \code{\link[=CompareImport]{CompareImport()}}
+
+openMSE Technical Manual: \href{https://docs.openmse.com/om-import.html}{Import OM from a Stock Assessment}, \href{https://docs.openmse.com/om-import.html#sec-om-import-procerror}{Process Error}
 }

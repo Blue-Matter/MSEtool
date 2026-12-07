@@ -21,6 +21,8 @@ inline void CalcNumberNext(
     const std::vector<ConstArrayView3D> Semelparous,        // [stock] sim, age, year
     const ConstArrayView1D PlusGroup,                       // stock
     const std::vector<ConstArrayView5D> Movement,           // [stock] sim, from, to, age, year
+    const std::vector<ConstArrayView3D>& NDev,              // [stock] sim, age, year
+    const std::vector<bool>& UseNDev,                       // [stock]
     const int nStock,
     const int nFleet,
     const int nArea) {
@@ -108,6 +110,17 @@ inline void CalcNumberNext(
         }
       }
       
+      // Process error on numbers-at-age, before movement
+      if (UseNDev[st]) {
+        const auto& ND_st = NDev[st];
+        const int sim_nd = sim_index<3>(sim, ND_st);
+        for (int age = 1; age < nAge; ++age) {
+          const double dev = ND_st(sim_nd, age, y + 1);
+          for (int ar = 0; ar < nArea; ++ar)
+            Num_st(sim_num, age, y + 1, ar) *= dev;
+        }
+      }
+
       // Movement among areas (age 1+ only; age 0 distributed at recruitment)
       if (nArea > 1) {
         

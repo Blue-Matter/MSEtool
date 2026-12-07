@@ -41,3 +41,4 @@ src\*.dll
 ^\.positai$
 ^\.claude$
 ^man-examples$
+^Rplots\.pdf$

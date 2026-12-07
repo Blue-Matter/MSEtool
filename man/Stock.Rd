@@ -18,6 +18,7 @@ Stock(
   SRR = NULL,
   Spatial = NULL,
   Depletion = NULL,
+  ProcessError = NULL,
   Seasons = 1,
   Misc = list()
 )
@@ -76,6 +77,10 @@ relative to a reference biomass (default \code{"B0"}). When \code{Final} is
 specified, \code{Efficiency} in \code{\link[=Catchability]{Catchability()}} is optimised to achieve the
 target terminal depletion, overwriting any existing values. If \code{NULL}
 (default), created via \code{\link[=Depletion]{Depletion()}}.}
+
+\item{ProcessError}{A \link[=processerror-class]{processerror} object specifying process error
+in the numbers-at-age. If \code{NULL} (default), created via \code{\link[=ProcessError]{ProcessError()}}
+(no process error).}
 
 \item{Seasons}{\code{integer(1)}. Number of seasons per calendar year. Use
 values greater than \code{1} for within-year dynamics (e.g., \code{4} for quarterly

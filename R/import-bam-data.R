@@ -95,7 +95,7 @@
 #' }
 #'
 #' @export
-#' @seealso openMSE Technical Manual: [Import OM from BAM](https://docs.openmse.com/om-import-bam.html)
+#' @seealso openMSE Technical Manual: [Importing BAM](https://docs.openmse.com/om-import.html#sec-om-import-bam)
 ImportBAMData <- function(OM,
                           BAMdata,
                           SurveyNames = NULL,

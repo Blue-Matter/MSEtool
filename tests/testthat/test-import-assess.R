@@ -27,10 +27,18 @@ test_that('ImportFRASAM reproduces the frasam assessment', {
   Fits <- readRDS(.FRASAMFile)
   for (sc in c('BH', 'Mesnil')) {
     OM <- ImportFRASAM(Fits, Scenario = sc, nSim = 2, pYear = 2, silent = TRUE)
-    expect_identical(OM@Misc$Assessment$ProcError, 'MF')
-    expect_false(is.null(OM@Misc$Assessment$Original))
+    expect_identical(OM@Misc$Assessment$ProcError, 'N')
+    expect_null(OM@Misc$Assessment$Original)
+    PE <- OM@Stock[[1]]@ProcessError
+    expect_false(is.null(PE@NDevHist))
+    expect_false(is.null(PE@NDevProj))
     Hist <- CompareImport(OM, silent = TRUE)
     expect_lt(.MaxError(Hist), 0.01)
+
+    OM <- ImportFRASAM(Fits, Scenario = sc, ProcError = 'MF', nSim = 2, pYear = 2, silent = TRUE)
+    expect_false(is.null(OM@Misc$Assessment$Original))
+    expect_null(OM@Stock[[1]]@ProcessError@NDevHist)
+    expect_lt(.MaxError(CompareImport(OM, silent = TRUE)), 0.01)
   }
 })
 
@@ -239,4 +247,24 @@ test_that('ImportAssess keeps each stock F with effort common to the stocks', {
   }
   Pop <- suppressMessages(PopulateOM(OM, silent = TRUE))
   expect_equal(Pop@Fleet$Female[[1]]@Effort@Effort, Pop@Fleet$Male[[1]]@Effort@Effort)
+})
+
+test_that('process error with a growing cohort keeps M >= 0 and the cohort returns to the assessment numbers', {
+  nA <- 4
+  nY <- 5
+  M <- matrix(0.2, nA, nY)
+  FAA <- array(0.1, c(nA, nY, 1))
+  N <- matrix(0, nA, nY)
+  N[, 1] <- 1000 * exp(-0.3 * (seq_len(nA) - 1))
+  N[1, ] <- 1000
+  for (y in 2:nY) N[2:nA, y] <- N[1:(nA - 1), y - 1] * exp(-0.3)
+  N[2, 3] <- N[2, 3] * 1.5
+  for (Plus in c(FALSE, TRUE)) {
+    Assess <- list(NAA = N, FAA = FAA, MAA = M, PlusGroup = Plus)
+    Out <- suppressMessages(.AssessApplyProcError(Assess, 'M'))
+    expect_true(all(Out$MAA >= 0))
+    expect_lt(Out$NAAOM[2, 3], N[2, 3])
+    expect_equal(Out$NAAOM[3, 4], N[3, 4])
+    expect_equal(Out$NAAOM[-2, 3], N[-2, 3])
+  }
 })

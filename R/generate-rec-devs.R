@@ -270,3 +270,10 @@ GenRecDevs <- function(SD = 0.2,
     for (i in seq_len(nrow(out))) out[i, known] <- x[min(nrow(x), i), known]
   out
 }
+
+# standard deviation and lag-1 autocorrelation of log deviations by row ([Sim, Year])
+.LogDevSD <- function(logDev) apply(logDev, 1, \(d) stats::sd(d, na.rm = TRUE))
+
+.LogDevAC <- function(logDev) {
+  apply(logDev, 1, \(d) stats::acf(d, lag.max = 1, plot = FALSE, na.action = stats::na.pass)$acf[2])
+}
