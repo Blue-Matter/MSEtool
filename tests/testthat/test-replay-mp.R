@@ -108,8 +108,12 @@ test_that("ReplayMP() reproduces the recorded advice and builds the animations",
   expect_error(ReplayAnimate(Short, Panels = 'Biomass'), 'No panel')
   expect_error(ReplayPanels(R, Proj[3], 'Biomass'), 'No panel')
 
-  R <- expect_no_warning(ReplayMP(MSE, 2, Years = Proj[c(1, 5)]))
-  expect_equal(R$Table$Year, Proj[c(1, 5)])
+  # the HCR is recorded only in years the fit converged, which varies across platforms
+  Est <- SPEstimates(MSE)
+  Conv <- Est$AdviceYear[Est$MP == 'SurplusProduction' & Est$Sim == 1 & Est$Converged]
+  SPYears <- unique(c(Proj[1], Conv[1]))
+  R <- expect_no_warning(ReplayMP(MSE, 2, Years = SPYears))
+  expect_equal(R$Table$Year, SPYears)
   expect_equal(R$Table$Advice, R$Table$Recorded, tolerance = 1e-6)
   expect_named(R$Animations, c('Index', 'Biomass', 'Status', 'HCR', 'Catch'))
 

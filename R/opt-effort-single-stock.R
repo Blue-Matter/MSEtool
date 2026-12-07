@@ -114,8 +114,10 @@
 #'     evidence the TAC is unreachable. These fleets still get a global BFGS
 #'     attempt before the solve is reported as failed.
 #'
-#' The `saturated` return value is `TRUE` only when at least one fleet was
-#' frozen for a ceiling reason. A stall with no ceiling fleets involved is
+#' The `saturated` return value is `TRUE` when every fleet still short of its
+#' TAC was frozen for a ceiling reason, or when a joint `1%` increase in the
+#' effort of all TAC fleets adds no catch (e.g. the `maxF` cap binds and
+#' effort only moves catch between fleets). A stall otherwise is
 #' reported as `converged = FALSE, saturated = FALSE`, a genuine solver
 #' failure worth surfacing (see `.LogEffortConvergence()`), as distinct from
 #' an expected, biomass-driven TAC shortfall.
@@ -499,6 +501,13 @@
   converged      <- all(abs(final_residual) < tol_vec)
   still_bad      <- abs(final_residual) >= tol_vec
   saturated_flag <- !converged && all(ceiling_fleets[still_bad] & final_residual[still_bad] > 0)
+  # short fleets whose joint effort increase adds no catch (e.g. maxF binds) are saturated, not stalled
+  if (!converged && !saturated_flag && all(final_residual[still_bad] > 0)) {
+    Effort_up          <- Effort_curr
+    Effort_up[pos_idx] <- clamp_effort(Effort_curr[pos_idx] * 1.01, pos_idx)
+    Gain <- sum(final_residual - residual_fn(Effort_up))
+    saturated_flag <- is.finite(Gain) && Gain <= sum(tol_vec)
+  }
 
   if (any(has_ceiling))
     Effort_curr[has_ceiling] <- pmin(Effort_curr[has_ceiling],
