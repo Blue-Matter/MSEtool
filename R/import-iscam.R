@@ -3,7 +3,7 @@
 #' `ImportiSCAM()` is not currently available.
 #' The iSCAM importer is not yet implemented, and calling this function
 #' returns an error. Please contact Blue Matter support
-#' (\email{adrian@bluematterscience.com}) for help building an operating
+#' (\email{office@bluematterscience.com}) for help building an operating
 #' model from an iSCAM assessment.
 #'
 #' @param iSCAMdir Character string giving the path to a directory containing

@@ -169,11 +169,13 @@ PlotLandingsAtAge(Hist)
 PlotLandingsAtSize(Hist)
 PlotLandingsAtSize(Hist, Sim = 2)
 
-MSE <- Project(Hist, ExampleMPs())
-PlotDiscardsAtSize(MSE)
-
 dat <- Hist@Data[[1]][[1]]
 PlotLandingsAtSize(dat)
+
+\donttest{
+MSE <- Project(Hist, ExampleMPs())
+PlotDiscardsAtSize(MSE)
+}
 
 }
 \seealso{

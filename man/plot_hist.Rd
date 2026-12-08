@@ -478,10 +478,12 @@ PlotBiomass(Hist)
 PlotF(Hist, relative = 'FMSY')
 PlotDynamics(Hist)
 
+\donttest{
 MSE <- Project(Hist, c('CurrentEffort', 'CurrentCatch'))
 PlotBiomass(MSE, byMP = TRUE)
 PlotF(MSE, relative = 'FMSY')
 PlotDynamics(MSE)
+}
 
 \dontrun{
 MHist <- Simulate(MultiStockOM)

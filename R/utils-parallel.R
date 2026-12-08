@@ -48,7 +48,7 @@
 #' ```
 #'
 #' @param workers    Integer. Number of parallel workers. Defaults to
-#'                   `future::availableCores()`.
+#'                   `parallelly::availableCores()`.
 #' @param backend    Character. Parallel backend to use. One of `"auto"`
 #'                   (default), `"multisession"`, `"multicore"`, or
 #'                   `"sequential"`. `"auto"` selects a safe backend based
@@ -76,12 +76,12 @@
 #' DisableParallel()                      # restore sequential execution
 #' }
 #' 
-#' @seealso [future::plan()], [future::availableCores()], [furrr::future_map()],
+#' @seealso [future::plan()], [parallelly::availableCores()], [furrr::future_map()],
 #'   [ListParallelWorkers()], [CleanupOrphanWorkers()]
 #'
 #' @export
 #'
-SetupParallel <- function(workers = future::availableCores(),
+SetupParallel <- function(workers = parallelly::availableCores(),
                           backend = c("auto", "multisession", "multicore", "sequential"),
                           max_workers = c("physical", "logical"),
                           silent = FALSE) {
@@ -158,7 +158,7 @@ CheckParallel <- function(parallel) {
   }
   
   logical <- max_workers == "logical"
-  available <- future::availableCores(logical = logical)
+  available <- parallelly::availableCores(logical = logical)
   workers <- min(as.integer(workers), as.integer(available))
   
   list(

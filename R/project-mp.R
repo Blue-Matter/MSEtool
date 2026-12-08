@@ -292,6 +292,9 @@
     Proj <- .LogEffortAttainment(Proj, Proj@OM@Seasons)
 
   if (!Error)
+    Proj <- .DropMaxFConvergence(Proj)
+
+  if (!Error)
     Proj <- .LogMaxF(Proj, Proj@OM@Seasons)
 
   if (!Error)
