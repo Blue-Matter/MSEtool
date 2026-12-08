@@ -22,9 +22,10 @@ fleet/complex detail was captured.
 Reports how often the effort/TAC solver failed to converge within
 tolerance during a \code{\link[=Project]{Project()}}/\code{\link[=runMSE]{runMSE()}} run, and — where recorded — the
 per-fleet or per-complex TAC vs. achieved-catch shortfall behind each
-failure. A TAC that cannot be caught at the fleets' effort ceiling, and a
-multi-complex TAC not caught because another complex's TAC was reached
-first, are not solver failures and are not reported here; see
+failure. A TAC that cannot be caught at the fleets' effort ceiling or
+because the fishing mortality cap (\code{OM@maxF}) bound, and a multi-complex
+TAC not caught because another complex's TAC was reached first, are not
+solver failures and are not reported here; see
 \code{\link[=TACAttainment]{TACAttainment()}} for every TAC shortfall and its cause.
 }
 \details{

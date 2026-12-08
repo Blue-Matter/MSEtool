@@ -7,7 +7,7 @@
 \title{Set Up Parallel Processing for openMSE Workflows}
 \usage{
 SetupParallel(
-  workers = future::availableCores(),
+  workers = parallelly::availableCores(),
   backend = c("auto", "multisession", "multicore", "sequential"),
   max_workers = c("physical", "logical"),
   silent = FALSE
@@ -19,7 +19,7 @@ CheckParallel(parallel)
 }
 \arguments{
 \item{workers}{Integer. Number of parallel workers. Defaults to
-\code{future::availableCores()}.}
+\code{parallelly::availableCores()}.}
 
 \item{backend}{Character. Parallel backend to use. One of \code{"auto"}
 (default), \code{"multisession"}, \code{"multicore"}, or
@@ -107,6 +107,6 @@ DisableParallel()                      # restore sequential execution
 
 }
 \seealso{
-\code{\link[future:plan]{future::plan()}}, \code{\link[future:availableCores]{future::availableCores()}}, \code{\link[furrr:future_map]{furrr::future_map()}},
+\code{\link[future:plan]{future::plan()}}, \code{\link[parallelly:availableCores]{parallelly::availableCores()}}, \code{\link[furrr:future_map]{furrr::future_map()}},
 \code{\link[=ListParallelWorkers]{ListParallelWorkers()}}, \code{\link[=CleanupOrphanWorkers]{CleanupOrphanWorkers()}}
 }
