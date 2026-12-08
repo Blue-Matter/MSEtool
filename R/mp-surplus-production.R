@@ -253,8 +253,10 @@
 #' # threshold at 0.4 SB0 and limit at 0.1 SB0, assuming K stands in for SB0
 #' SP_SB0 <- SetMPArgs(SurplusProduction, HCRControlPointsBiomass = c(0.1, 0.4) / 0.5,
 #'                     HCRSpec = RecordSpec('SB/SB0', Names = c('LRP', 'ThRP')))
+#' \donttest{
 #' MSE <- Project(Hist, MPs = list(SP_Fox = SP_Fox))
 #' SPEstimates(MSE)
+#' }
 #'
 #' @seealso [FitSP()], [SPControl()], [SpictControl()], [AnnualData()],
 #'   [SPEstimates()], [Log()], [B_BMSY()], [F_FMSY()], [HockeyStickHCR()],
@@ -583,6 +585,7 @@ class(SurplusProduction) <- 'mp'
 #' `'full'`.
 #'
 #' @examples
+#' \donttest{
 #' Hist <- Simulate(SingleStockOM, nSim = 2)
 #' MSE  <- Project(Hist, MPs = list(SP = SurplusProduction))
 #' Est  <- SPEstimates(MSE)
@@ -596,6 +599,7 @@ class(SurplusProduction) <- 'mp'
 #' # estimated vs operating model stock status
 #' plot(Est$OM_B_BMSY, Est$B_BMSY, xlab = 'OM B/BMSY', ylab = 'Estimated B/BMSY')
 #' abline(0, 1)
+#' }
 #'
 #' @seealso [SurplusProduction()], [Log()], [B_BMSY()], [F_FMSY()]
 #' @export

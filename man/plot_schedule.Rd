@@ -90,9 +90,11 @@ Hist <- Simulate(SingleStockOM, nSim = 2)
 PlotSelectivityCurve(Hist)
 PlotMaturityCurve(Hist)
 
+\donttest{
 MSE <- Project(Hist, ExampleMPs())
 PlotRetentionCurve(MSE)
 PlotWeightCurve(MSE, Sim = 2)
+}
 
 }
 \seealso{

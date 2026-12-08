@@ -76,9 +76,11 @@
 #' PlotSelectivityCurve(Hist)
 #' PlotMaturityCurve(Hist)
 #'
+#' \donttest{
 #' MSE <- Project(Hist, ExampleMPs())
 #' PlotRetentionCurve(MSE)
 #' PlotWeightCurve(MSE, Sim = 2)
+#' }
 #'
 #' @name plot_schedule
 #' @seealso [Fleet()], [Stock()], [VBiomass()], [PlotSelectivity()],

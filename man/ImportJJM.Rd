@@ -68,7 +68,7 @@ named list of class \code{JJMrep}.
 }
 \description{
 \code{ImportJJM()} imports output from the Joint Jack Mackerel model
-(\href{https://github.com/SPRFMO/jjm}{JJM}) and converts it into an operating
+(JJM) and converts it into an operating
 model (\code{\link[=OM]{OM()}}) with \code{\link[=ImportAssess]{ImportAssess()}}. \code{ReadJJM()} reads the JJM R report
 file (\verb{<model>_R.rep} or \verb{<model>_1_R.rep}) into a list.
 }
