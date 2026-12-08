@@ -35,7 +35,8 @@ SS2DataMOM(SSdir, age_M = NULL, comp_partition = 2, silent = FALSE, ...)
 
 - ...:
 
-  Arguments to pass to `r4ss::SS_output()`
+  Arguments to pass to
+  [r4ss::SS_output](https://r4ss.github.io/r4ss/reference/SS_output.html)
 
 ## Value
 
@@ -48,6 +49,13 @@ Currently tested on r4ss version 1.38.1-41 and SS 3.30.14.
 
 Catches in `Data@Cat` are the predicted sex-specific catch calculated
 from the SS output.
+
+## Superseded
+
+**\[superseded\]** `SS2DataMOM()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release. Use
+[`ImportSSData()`](https://msetool.openmse.com/reference/ImportSSData.md)
+instead.
 
 ## See also
 

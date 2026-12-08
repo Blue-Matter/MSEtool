@@ -39,8 +39,12 @@ doRec(MPrec, mod, delta_down, delta_up, TACrng)
 
 ## Value
 
-n object of class
-[Rec](https://msetool.openmse.com/reference/Rec-class.md).
+n object of class `Rec`.
+
+## Superseded
+
+**\[superseded\]** `doRec()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
 
 ## Author
 

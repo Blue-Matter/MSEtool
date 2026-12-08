@@ -68,6 +68,17 @@ returns an OM object.
 | `ChooseM` | Interactive plot which allows users to specify M by age or size class |
 | `ChooseSelect` | Input the first historical year, and all years where selectivity pattern changed (separated by comma). Interactive plot which allows users to specify a range for the length at 5\\ selectivity at maximum length for each year. Produces a simple plot which shows the range in selectivity pattern for each break-point year. Selectivity-at-length is fixed in between break-point years. Note that this function replaces 'nyears' in the Fleet object with the value defined here (FstYr:current year). |
 
+## Superseded
+
+**\[superseded\]** These functions are superseded as of MSEtool 4.0.0
+and will be removed in a future release:
+
+- `ChooseEffort()`
+
+- `ChooseM()`
+
+- `ChooseSelect()`
+
 ## Author
 
 A. Hordyk

@@ -161,6 +161,11 @@ Pplot2(
 
   Additional arguments to be passed to plotting functions
 
+## Superseded
+
+**\[superseded\]** `Pplot2()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
+
 ## Author
 
 T. Carruthers & A.Hordyk

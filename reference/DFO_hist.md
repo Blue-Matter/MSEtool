@@ -25,6 +25,11 @@ DFO_hist(OM, panel = T, nsim = 48)
   how many simulations should be plotted (over-ridden by OM@nsim where
   cpars is specified)
 
+## Superseded
+
+**\[superseded\]** `DFO_hist()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

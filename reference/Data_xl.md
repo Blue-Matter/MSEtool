@@ -37,6 +37,11 @@ The Excel spreadsheet must have tabs named with the following
 convention. For example if `stkname` is 'myFish', the Data parameters
 are in a tab named 'myFishData'.
 
+## Superseded
+
+**\[superseded\]** `Data_xl()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 A. Hordyk

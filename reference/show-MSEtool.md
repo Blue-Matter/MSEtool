@@ -19,10 +19,10 @@ show(object)
 # S4 method for class 'MSE'
 show(object)
 
-# S4 method for class 'MMSE'
+# S4 method for class 'MOM'
 show(object)
 
-# S4 method for class 'MOM'
+# S4 method for class 'MMSE'
 show(object)
 ```
 

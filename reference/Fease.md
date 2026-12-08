@@ -64,6 +64,11 @@ Fease(
 Either a vector of MP names that are feasible for the fishery (default)
 or a 3 column data frame (`names.only=FALSE`).
 
+## Superseded
+
+**\[superseded\]** `Fease()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
+
 ## Author
 
 T. Carruthers & A. Hordyk

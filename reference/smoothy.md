@@ -43,6 +43,11 @@ smoothy(xx, plot = F, enp_mult, plotname = "", xlab = "x", ylab = "y", x = NA)
   Numeric vector same length as xx, in case you want to have a custom
   xaxis (e.g. years)
 
+## Superseded
+
+**\[superseded\]** `smoothy()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

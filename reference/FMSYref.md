@@ -70,8 +70,9 @@ productivity!
 
 ## Required Data
 
-See [Data](https://msetool.openmse.com/reference/Data-class.md) for
-information on the `Data` object  
+See
+[Data-legacy](https://msetool.openmse.com/reference/Data-legacy-class.md)
+for information on the `Data` object  
 
 ## Author
 

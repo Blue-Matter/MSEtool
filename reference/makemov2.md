@@ -46,6 +46,11 @@ makemov2(
 
   Should the convergence to a stable distribution be plotted?
 
+## Superseded
+
+**\[superseded\]** `makemov2()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## See also
 
 [simmov2](https://msetool.openmse.com/reference/simmov2.md)

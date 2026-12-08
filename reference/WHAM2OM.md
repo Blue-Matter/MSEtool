@@ -126,12 +126,18 @@ WHAM2OM(
 
 ## Value
 
-An object of class
-[OM](https://msetool.openmse.com/reference/OM-class.md).
+An object of class `OM`.
 
 ## Details
 
 Use a seed for the random number generator to sample future recruitment.
+
+## Superseded
+
+**\[superseded\]** `WHAM2OM()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release. Use
+[`ImportWHAM()`](https://msetool.openmse.com/reference/ImportWHAM.md)
+instead.
 
 ## See also
 

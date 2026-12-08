@@ -19,6 +19,11 @@ DFO_bar(MSEobj, yres = 10)
   Integer: the year interval over which to calculate B/BMSY in future
   years
 
+## Superseded
+
+**\[superseded\]** `DFO_bar()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

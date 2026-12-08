@@ -20,6 +20,11 @@ DFO_plot(MSEobj, zero_origin = T)
 
   Logical: should plots have a zero-zero origin?
 
+## Superseded
+
+**\[superseded\]** `DFO_plot()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

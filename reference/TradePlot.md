@@ -168,6 +168,21 @@ ggplot objects for the plots
   - spawning biomass is below 0.5BMSY (P50) against average annual
     variability in yield is \< 15\\
 
+## Superseded
+
+**\[superseded\]** These functions are superseded as of MSEtool 4.0.0
+and will be removed in a future release:
+
+- `TradePlot()`
+
+- `Tplot()`
+
+- `Tplot2()`
+
+- `Tplot3()`
+
+- `NOAA_plot2()`
+
 ## Author
 
 A. Hordyk

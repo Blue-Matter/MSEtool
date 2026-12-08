@@ -19,9 +19,7 @@ SubCpars(x, sims = 1:x@nsim, proyears = x@proyears, silent = FALSE)
 
 - x:
 
-  An object of class
-  [OM](https://msetool.openmse.com/reference/OM-class.md) or
-  [MOM](https://msetool.openmse.com/reference/MOM-class.md)
+  An object of class `OM` or `MOM`
 
 - ...:
 
@@ -44,10 +42,7 @@ SubCpars(x, sims = 1:x@nsim, proyears = x@proyears, silent = FALSE)
 
 ## Value
 
-An object of class
-[OM](https://msetool.openmse.com/reference/OM-class.md) or
-[MOM](https://msetool.openmse.com/reference/MOM-class.md) (same class as
-`x`).
+An object of class `OM` or `MOM` (same class as `x`).
 
 ## Details
 

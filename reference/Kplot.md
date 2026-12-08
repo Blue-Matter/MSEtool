@@ -51,6 +51,11 @@ Kplot(
 
 Apologies for the nauseating shading.
 
+## Superseded
+
+**\[superseded\]** `Kplot()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
+
 ## Author
 
 T. Carruthers with some additions from A. Hordyk

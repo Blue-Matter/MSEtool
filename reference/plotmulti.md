@@ -18,6 +18,11 @@ plotmulti(MSEmulti, maxsim = 8)
 
   Integer. The number of simulations to plot
 
+## Superseded
+
+**\[superseded\]** `plotmulti()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T.Carruthers

@@ -30,7 +30,7 @@ and broad Data classes for each MP
 [Cant](https://msetool.openmse.com/reference/Can.md)
 [Needed](https://msetool.openmse.com/reference/Can.md)
 [MPtype](https://msetool.openmse.com/reference/MPtype.md)
-[Data](https://msetool.openmse.com/reference/Data-class.md)
+[Data-legacy](https://msetool.openmse.com/reference/Data-legacy-class.md)
 
 ## Author
 

@@ -33,6 +33,11 @@ Data2csv(Data, file = NULL, simno = 1, overwrite = F, keepNAs = T)
 
   Boolean. Should slots with NAs still be written to the data file.
 
+## Superseded
+
+**\[superseded\]** `Data2csv()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

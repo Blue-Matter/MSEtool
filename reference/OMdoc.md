@@ -1,6 +1,8 @@
-# Generate OM Documentation Report
+# Generate OM Documentation Report (deprecated)
 
-Generate OM Documentation Report
+`OMdoc` has been deprecated and is no longer available. Install an
+earlier version of MSEtool (e.g.
+`remotes::install_version('MSEtool', version = '3.7.0')`) to use it.
 
 ## Usage
 
@@ -74,20 +76,13 @@ OMdoc(
 
 ## Value
 
-Creates a Rmarkdown file and compiles a HTML report file in the working
-directory.
+Nothing. Always errors.
+
+## Superseded
+
+**\[superseded\]** `OMdoc()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
 
 ## Author
 
 A. Hordyk
-
-## Examples
-
-``` r
-if (FALSE) { # \dontrun{
-OMinit('myOM', Stock='Herring', Fleet='Generic_Fleet', Obs='Generic_Obs',
-Imp='Perfect_Imp', overwrite=TRUE)
-myOM <- XL2OM('myOM.xlsx')
-OMdoc(myOM)
-} # }
-```

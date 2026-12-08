@@ -46,6 +46,11 @@ doHCR(trial_TAC, est, ref, CP = c(0, 1), CPy = c(0, 1))
 A real number (TAC advice but theoretically could be used for effort,
 size limits etc).
 
+## Superseded
+
+**\[superseded\]** `doHCR()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
+
 ## Author
 
 T. Carruthers

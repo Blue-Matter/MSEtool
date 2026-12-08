@@ -32,6 +32,11 @@ SSBrefplot(MSE, simno = 1, ystart = 1, log = F, leg = T)
 
   Boolean, should a legend be included in the plot?
 
+## Superseded
+
+**\[superseded\]** `SSBrefplot()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

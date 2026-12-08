@@ -2,17 +2,16 @@
 
 Functions that uses the file location or the r4ss output list of a
 fitted SS3 model including input files to populate the various slots of
-an [MOM](https://msetool.openmse.com/reference/MOM-class.md) or
-[OM](https://msetool.openmse.com/reference/OM-class.md) object. `SS2MOM`
-and `SS2OM` mainly populates the Stock and Fleet components components
-of the operating model. `SS2MOM` creates a 2-sex model and multiple
-fleets with discarding behavior. `SS2OM` returns a single sex (either
-male, female, or averaged biological parameters) and single fleet
-(aggregate selectivity and mortality, no explicit discarding modeled).
-For either, the user still needs to parameterize most of the observation
-and implementation portions. `SSMOM2OM` is the internal function that
-simplifies the MOM object to an OM object. `plot_SS2OM` generates a
-markdown report to compare the OM and SS output.
+an `MOM` or `OM` object. `SS2MOM` and `SS2OM` mainly populates the Stock
+and Fleet components components of the operating model. `SS2MOM` creates
+a 2-sex model and multiple fleets with discarding behavior. `SS2OM`
+returns a single sex (either male, female, or averaged biological
+parameters) and single fleet (aggregate selectivity and mortality, no
+explicit discarding modeled). For either, the user still needs to
+parameterize most of the observation and implementation portions.
+`SSMOM2OM` is the internal function that simplifies the MOM object to an
+OM object. `plot_SS2OM` generates a markdown report to compare the OM
+and SS output.
 
 ## Usage
 
@@ -26,6 +25,7 @@ SS2MOM(
   seed = 1,
   interval = 1,
   pstar = 0.5,
+  comp_partition = 2,
   Obs = MSEtool::Generic_Obs,
   Imp = MSEtool::Perfect_Imp,
   silent = FALSE,
@@ -54,6 +54,7 @@ SS2OM(
   seed = 1,
   interval = 1,
   pstar = 0.5,
+  comp_partition = 2,
   Obs = MSEtool::Generic_Obs,
   Imp = MSEtool::Perfect_Imp,
   import_mov = TRUE,
@@ -135,6 +136,13 @@ MOM_agg_fleets(MOM)
   The percentile of the sample of the management recommendation for the
   MP/MMP.
 
+- comp_partition:
+
+  Integer vector for selecting length/age observations that are retained
+  (2), discarded (1), or both (0). By default, only retained comps are
+  used. If multiple codes are used, then comp matrix is the sum over all
+  codes.
+
 - Obs:
 
   The observation model (class Obs). These functions do not update
@@ -159,16 +167,13 @@ MOM_agg_fleets(MOM)
 
 - ...:
 
-  Arguments to pass to `r4ss::SS_output()`.
+  Arguments to pass to
+  [r4ss::SS_output](https://r4ss.github.io/r4ss/reference/SS_output.html).
 
 - x:
 
-  For `plot_SS2OM`, an object of either class
-  [OM](https://msetool.openmse.com/reference/OM-class.md) or
-  [Hist](https://msetool.openmse.com/reference/Hist-class.md). For
-  `plot_SS2MOM`, an object of either class
-  [MOM](https://msetool.openmse.com/reference/MOM-class.md) or
-  `multiHist`.
+  For `plot_SS2OM`, an object of either class `OM` or `Hist`. For
+  `plot_SS2MOM`, an object of either class `MOM` or `multiHist`.
 
 - gender:
 
@@ -225,10 +230,8 @@ MOM_agg_fleets(MOM)
 
 ## Value
 
-SS2MOM returns an object of class
-[MOM](https://msetool.openmse.com/reference/MOM-class.md). SS2OM returns
-an object of class
-[OM](https://msetool.openmse.com/reference/OM-class.md).
+SS2MOM returns an object of class `MOM`. SS2OM returns an object of
+class `OM`.
 
 ## Functions
 
@@ -237,6 +240,31 @@ an object of class
 ## Note
 
 Currently tested on r4ss version 1.38.1-40.0 and SS 3.30.14.
+
+## Superseded
+
+**\[superseded\]** These functions are superseded as of MSEtool 4.0.0
+and will be removed in a future release:
+
+- `SS2MOM()` (use
+  [`ImportSS()`](https://msetool.openmse.com/reference/ImportSS.md)
+  instead)
+
+- `plot_SS2MOM()` (use
+  [`CompareSS()`](https://msetool.openmse.com/reference/CompareSS.md)
+  instead)
+
+- `SS2OM()` (use
+  [`ImportSS()`](https://msetool.openmse.com/reference/ImportSS.md)
+  instead)
+
+- `SSMOM2OM()`
+
+- `plot_SS2OM()` (use
+  [`CompareSS()`](https://msetool.openmse.com/reference/CompareSS.md)
+  instead)
+
+- `MOM_agg_fleets()`
 
 ## See also
 

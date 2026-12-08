@@ -19,9 +19,7 @@ setup(cpus = NULL, logical = FALSE, ...)
 - logical:
 
   Use the logical cores as well? Using the virtual cores may not lead to
-  any significant decrease in run time. You can test the optimal number
-  of cores using
-  [`optCPU()`](https://msetool.openmse.com/reference/optCPU.md)
+  any significant decrease in run time.
 
 - ...:
 

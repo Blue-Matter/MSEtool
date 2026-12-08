@@ -75,14 +75,22 @@ ASAP2Data(asap, Name = "ASAP assessment")
 
 ## Value
 
-An operating model
-[OM](https://msetool.openmse.com/reference/OM-class.md) class.
+An operating model `OM` class.
 
 ## Details
 
 Length at age is not used in ASAP so arbitrary placeholder values are
 used for length-based parameters. Update these parameters to model
 length in the operating model.
+
+## Superseded
+
+**\[superseded\]** These functions are superseded as of MSEtool 4.0.0
+and will be removed in a future release:
+
+- `ASAP2OM()`
+
+- `ASAP2Data()`
 
 ## See also
 

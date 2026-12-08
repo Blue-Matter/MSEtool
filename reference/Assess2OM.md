@@ -34,30 +34,7 @@ Assess2OM(
   ...
 )
 
-VPA2OM(
-  Name = "A fishery made by VPA2OM",
-  proyears = 50,
-  interval = 2,
-  CurrentYr = as.numeric(format(Sys.Date(), "%Y")),
-  h = 0.999,
-  Obs = MSEtool::Imprecise_Unbiased,
-  Imp = MSEtool::Perfect_Imp,
-  naa,
-  faa,
-  waa,
-  Mataa,
-  Maa,
-  laa,
-  nyr_par_mu = 3,
-  LowerTri = 1,
-  recind = 0,
-  plusgroup = TRUE,
-  altinit = 0,
-  fixq1 = TRUE,
-  report = FALSE,
-  silent = FALSE,
-  ...
-)
+VPA2OM(...)
 ```
 
 ## Arguments
@@ -199,12 +176,16 @@ VPA2OM(
 
 ## Value
 
-An object of class
-[OM](https://msetool.openmse.com/reference/OM-class.md).
+An object of class `OM`.
 
 ## Details
 
 Use a seed for the random number generator to sample future recruitment.
+
+## Superseded
+
+**\[superseded\]** `Assess2OM()` and `VPA2OM()` are superseded as of
+MSEtool 4.0.0 and will be removed in a future release.
 
 ## See also
 

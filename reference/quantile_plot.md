@@ -60,6 +60,11 @@ quantile_plot(
 
   Logical, should the y axis labels be plotted.
 
+## Superseded
+
+**\[superseded\]** `quantile_plot()` is superseded as of MSEtool 4.0.0
+and will be removed in a future release.
+
 ## Author
 
 T. Carruthers

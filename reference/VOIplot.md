@@ -84,6 +84,11 @@ VOIplot(
 
 A list of all the information included in the plot
 
+## Superseded
+
+**\[superseded\]** `VOIplot()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 A. Hordyk

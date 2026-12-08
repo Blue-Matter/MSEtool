@@ -47,6 +47,11 @@ OMinit(
 
 name.xlsx and name.rmd files are created in the working directory.
 
+## Superseded
+
+**\[superseded\]** `OMinit()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
+
 ## Author
 
 A. Hordyk

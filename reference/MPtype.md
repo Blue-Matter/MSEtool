@@ -24,21 +24,14 @@ Spatial)
 
 ## See also
 
-[Required](https://msetool.openmse.com/reference/Required.md)
+[`Required()`](https://msetool.openmse.com/reference/Required.md)
 
 ## Examples
 
 ``` r
+if (FALSE) { # \dontrun{
+library(openMSE)
 MPtype(c("AvC", "curE", "matlenlim", "MRreal", "FMSYref"))
-#> Warning: Some MPs are not found in environment: AvC, Some MPs are not found in environment: curE, Some MPs are not found in environment: matlenlim, Some MPs are not found in environment: MRreal
-#>          MP      Type    Recs
-#> 1   FMSYref     Input     TAE
-#> 2   FMSYref Reference     TAE
-#> 3       AvC   unknown unknown
-#> 4      curE   unknown unknown
-#> 5 matlenlim   unknown unknown
-#> 6    MRreal   unknown unknown
-#> 7   FMSYref      <NA>     TAE
-#> 8   FMSYref      <NA>     TAE
-#> 9   FMSYref      <NA>     TAE
+} # }
+
 ```

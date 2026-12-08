@@ -35,6 +35,11 @@ multidebug(MSEsingle, MSEmulti, p = 1, f = 1, MPno = 1, maxsims = 4)
 
   Integer. The maximum number of simulations to plot.
 
+## Superseded
+
+**\[superseded\]** `multidebug()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T.Carruthers

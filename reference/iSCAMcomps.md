@@ -22,6 +22,11 @@ iSCAMcomps(replist, Year)
 
   Integer vector: the years of the data object ie Data@Year
 
+## Superseded
+
+**\[superseded\]** `iSCAMcomps()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

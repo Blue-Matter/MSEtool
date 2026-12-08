@@ -19,6 +19,11 @@ SketchFun(nyears, Years=NULL)
 
   An optional vector of years. Should be nyears long.
 
+## Superseded
+
+**\[superseded\]** `SketchFun()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 A. Hordyk

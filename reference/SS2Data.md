@@ -94,7 +94,8 @@ SS2Data(
 
 - ...:
 
-  Arguments to pass to `r4ss::SS_output()`
+  Arguments to pass to
+  [r4ss::SS_output](https://r4ss.github.io/r4ss/reference/SS_output.html)
 
 ## Value
 
@@ -104,6 +105,13 @@ An object of class Data.
 
 Currently supports the version of r4ss on CRAN (v.1.24) and Github
 (v.1.34-40). Function may be incompatible with other versions of r4ss.
+
+## Superseded
+
+**\[superseded\]** `SS2Data()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release. Use
+[`ImportSSData()`](https://msetool.openmse.com/reference/ImportSSData.md)
+instead.
 
 ## See also
 

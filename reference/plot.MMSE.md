@@ -23,9 +23,8 @@ plot(
 
 - x:
 
-  Object of class
-  [MMSE](https://msetool.openmse.com/reference/MMSE-class.md). A
-  Multi-OM object created by `multiMSE(MOM, ...)`
+  Object of class `MMSE`. A Multi-OM object created by
+  `multiMSE(MOM, ...)`
 
 - maxcol:
 

@@ -1,7 +1,7 @@
-# Get parameters of lognormal distribution from mean and standard deviation in normal space
+# Lognormal moment conversion
 
-Get parameters of lognormal distribution from mean and standard
-deviation in normal space
+Convert a mean and standard deviation expressed in normal space to the
+parameters of the corresponding lognormal distribution.
 
 ## Usage
 
@@ -15,11 +15,11 @@ mconv(m, sd)
 
 - m:
 
-  mean in normal space
+  Mean in normal space.
 
 - sd:
 
-  standard deviation in normal space
+  Standard deviation in normal space.
 
 ## Value
 
@@ -27,9 +27,9 @@ numeric
 
 ## Functions
 
-- `sdconv()`: Returns sigma of lognormal distribution
+- `sdconv()`: Returns sigma of the lognormal distribution
 
-- `mconv()`: Returns mu of lognormal distribution
+- `mconv()`: Returns mu of the lognormal distribution
 
 ## Author
 

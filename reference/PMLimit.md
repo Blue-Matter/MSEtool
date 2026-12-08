@@ -155,6 +155,15 @@ limits
 
 - `PMObj()`: Create a table of Performance Objectives.
 
+## Superseded
+
+**\[superseded\]** These functions are superseded as of MSEtool 4.0.0
+and will be removed in a future release:
+
+- `PMLimit()`
+
+- `PMObj()`
+
 ## Author
 
 A. Hordyk

@@ -39,6 +39,11 @@ Sense(Data, MP, nsense = 6, reps = 100, perc = c(0.05, 0.5, 0.95), ploty = T)
 
   A logical switch, (T/F, should a plot be drawn?)
 
+## Superseded
+
+**\[superseded\]** `Sense()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
+
 ## Author
 
 T. Carruthers

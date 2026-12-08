@@ -35,8 +35,7 @@ multiMSE(
 
 - MOM:
 
-  A multi-fleet multi-stock operating model (class
-  [MOM](https://msetool.openmse.com/reference/MOM-class.md))
+  A multi-fleet multi-stock operating model (class `MOM`)
 
 - parallel:
 

@@ -52,6 +52,11 @@ Cplot(
 
   Legend title size
 
+## Superseded
+
+**\[superseded\]** `Cplot()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
+
 ## Examples
 
 ``` r

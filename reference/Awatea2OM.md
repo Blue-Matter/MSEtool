@@ -55,6 +55,11 @@ arrays to [VPA2OM](https://msetool.openmse.com/reference/Assess2OM.md),
 assumes unfished status (B/B0 = 1) in the first year, and assumes a
 single fishing fleet.
 
+## Superseded
+
+**\[superseded\]** `Awatea2OM()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## References
 
 Haigh, R., et al. 2018. Stock assessment for Pacific Ocean Perch

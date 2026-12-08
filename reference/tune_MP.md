@@ -51,6 +51,12 @@ tune_MP(Hist_list, MP, MP_parname, interval, minfunc, tol = 0.01, parallel = F)
 A function of class MP with argument MP_parname tuned by optim to
 minimize minfunc
 
+## Superseded
+
+**\[superseded\]** `tune_MP()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release. Use
+[`TuneMP()`](https://msetool.openmse.com/reference/TuneMP.md) instead.
+
 ## Author
 
 T. Carruthers

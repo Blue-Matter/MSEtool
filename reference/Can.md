@@ -73,10 +73,15 @@ Needed(Data, timelimit = 1, silent = FALSE)
 - `Needed()`: Identifies what data are needed to run the MPs that are
   currently not able to run given a Data object
 
+## Superseded
+
+**\[superseded\]** `DLMdiag()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## See also
 
 [avail](https://msetool.openmse.com/reference/avail.md)
-[Data](https://msetool.openmse.com/reference/Data-class.md)
+[Data-legacy](https://msetool.openmse.com/reference/Data-legacy-class.md)
 
 ## Examples
 

@@ -26,6 +26,11 @@ plotOFL(Data, xlims = NA, perc = 0.5)
 
 A table of performance metrics.
 
+## Superseded
+
+**\[superseded\]** `plotOFL()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

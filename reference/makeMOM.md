@@ -12,7 +12,7 @@ makeMOM(..., silent = FALSE)
 
 - ...:
 
-  An [OM](https://msetool.openmse.com/reference/OM-class.md).
+  An `OM`.
 
 - silent:
 
@@ -20,8 +20,12 @@ makeMOM(..., silent = FALSE)
 
 ## Value
 
-A class [MOM](https://msetool.openmse.com/reference/MOM-class.md)
-object.
+A class `MOM` object.
+
+## Superseded
+
+**\[superseded\]** `makeMOM()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
 
 ## Author
 

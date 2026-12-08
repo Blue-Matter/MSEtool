@@ -69,6 +69,19 @@ The Ricker equation is \$\$R = \alpha S \exp(-\beta S)\$\$
 
 - `SRbetaconv()`: Returns `beta` from `h`, `R0`, and `phi0`
 
+## Superseded
+
+**\[superseded\]** These functions are superseded as of MSEtool 4.0.0
+and will be removed in a future release:
+
+- `hconv()`
+
+- `R0conv()`
+
+- `SRalphaconv()`
+
+- `SRbetaconv()`
+
 ## Author
 
 Q. Huynh

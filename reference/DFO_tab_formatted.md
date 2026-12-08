@@ -41,6 +41,11 @@ DFO_tab_formatted(
 
   Logical: if true just the threshold levels are returned
 
+## Superseded
+
+**\[superseded\]** `DFO_tab_formatted()` is superseded as of MSEtool
+4.0.0 and will be removed in a future release.
+
 ## Author
 
 T. Carruthers

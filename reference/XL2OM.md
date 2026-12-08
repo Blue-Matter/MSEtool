@@ -35,6 +35,11 @@ An object of class OM
 An error message will alert if any slots are missing values, or if the
 Excel file is missing the required tabs.
 
+## Superseded
+
+**\[superseded\]** `XL2OM()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
+
 ## Author
 
 A. Hordyk

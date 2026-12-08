@@ -33,3 +33,8 @@ hist2(x, col, axes = FALSE, main = "", breaks = 10, cex.main = 1)
 - cex.main:
 
   Text size of the main title
+
+## Superseded
+
+**\[superseded\]** `hist2()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.

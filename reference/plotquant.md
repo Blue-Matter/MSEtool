@@ -49,6 +49,11 @@ plotquant(
 
   Numeric vector. Horizontal lines to be added to the plot.
 
+## Superseded
+
+**\[superseded\]** `plotquant()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T.Carruthers

@@ -28,6 +28,11 @@ Thresh_tab(Ptab1)
 
   A DFO performance table made by DFO_tab()
 
+## Superseded
+
+**\[superseded\]** `Thresh_tab()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

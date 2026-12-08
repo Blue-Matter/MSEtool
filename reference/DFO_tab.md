@@ -37,6 +37,11 @@ DFO_tab(MSEobj, maxMPs = 15, rnd = 0)
 
   The number of significant figures for rounding.
 
+## Superseded
+
+**\[superseded\]** `DFO_tab()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

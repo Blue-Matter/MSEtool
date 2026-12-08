@@ -43,6 +43,11 @@ doIfreq(I_hist, I_freq, LHYr, CurYr, Year)
 
 A thinned ector I_hist long of index observations.
 
+## Superseded
+
+**\[superseded\]** `doIfreq()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

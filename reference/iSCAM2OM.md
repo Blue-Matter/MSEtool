@@ -158,6 +158,17 @@ stock-recruit alpha and beta from the iSCAM parameters and the mean
 unfished spawners per recruit in the first `ageM` (age of 50% maturity)
 years.
 
+## Superseded
+
+**\[superseded\]** These functions are superseded as of MSEtool 4.0.0
+and will be removed in a future release:
+
+- `iSCAM2OM()`
+
+- `iSCAM2Data()` (use
+  [`ImportiSCAMData()`](https://msetool.openmse.com/reference/ImportiSCAMData.md)
+  instead)
+
 ## Author
 
 T. Carruthers, Q. Huynh

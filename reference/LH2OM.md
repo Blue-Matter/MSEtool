@@ -139,6 +139,15 @@ are predicted and values in `inpars$L50` or `OM@L50` are ignored.
   information and hierarchical model fitted to FishBase life-history
   parameters
 
+## Superseded
+
+**\[superseded\]** These functions are superseded as of MSEtool 4.0.0
+and will be removed in a future release:
+
+- `LH2OM()`
+
+- `predictLH()`
+
 ## References
 
 Thorson, J. T., S. B. Munch, J. M. Cope, and J. Gao. 2017. Predicting

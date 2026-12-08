@@ -184,6 +184,27 @@ COSEWIC_tab_formatted(
 - `COSEWIC_tab_formatted()`: A formatted version of the standard COSEWIC
   performance plot, color coded by thresholds.
 
+## Superseded
+
+**\[superseded\]** These functions are superseded as of MSEtool 4.0.0
+and will be removed in a future release:
+
+- `runCOSEWIC()`
+
+- `COSEWIC_Pplot()`
+
+- `COSEWIC_Dplot()`
+
+- `COSEWIC_Blow()`
+
+- `COSEWIC_Hplot()`
+
+- `COSEWIC_report()`
+
+- `COSEWIC_tab()`
+
+- `COSEWIC_tab_formatted()`
+
 ## References
 
 <https://cosewic.ca/index.php/en/>

@@ -58,6 +58,15 @@ our recent projects. It is named after the Turing test, developed by
 Alan Turing in 1950, which is designed to see if a human can detect the
 difference between human and machine generated information.
 
+## Superseded
+
+**\[superseded\]** These functions are superseded as of MSEtool 4.0.0
+and will be removed in a future release:
+
+- `Turing()`
+
+- `TuringMOM()`
+
 ## Examples
 
 ``` r

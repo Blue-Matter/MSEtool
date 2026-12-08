@@ -20,6 +20,11 @@ DFO_proj(MSEobj, maxplot = 6)
 
   The maximum number of MPs to be plotted per figure
 
+## Superseded
+
+**\[superseded\]** `DFO_proj()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

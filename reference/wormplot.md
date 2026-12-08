@@ -35,6 +35,11 @@ wormplot(MSEobj, Bref = 0.5, LB = 0.25, UB = 0.75)
 Returns a matrix of nMPs rows and proyears columns which is the fraction
 of simulations for which biomass was above Bref.
 
+## Superseded
+
+**\[superseded\]** `wormplot()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

@@ -1,67 +1,87 @@
 # Changelog
 
-## MSEtool 3.7.6
+## MSEtool 4.0.0
 
-MSEtool 3.7.6 is the final release of the 3.x series.
+### Major update
 
-### Fixes
+MSEtool 4.0.0 is a major release. It adds a new, more general simulation
+engine alongside the existing one:
 
-- The SS3 import functions (`SS2OM`, `SS2MOM`, `SS2Data`, `SS2DataMOM`,
-  etc.) access `r4ss::SS_output()` at run time. The CRAN version of
-  `r4ss` does not export `SS_output`; these functions now stop with an
-  error explaining how to install `r4ss` from r-universe
-  (<https://r4ss.r-universe.dev>) or GitHub.
+- Operating models are built from independent `Stock`, `Fleet`, `Obs`,
+  and `Imp` objects (`om-class`), supporting any number of stocks,
+  fleets, areas, and seasons, including multi-stock fleets with stock
+  targeting and multi-complex TAC management.
+- [`Simulate()`](https://msetool.openmse.com/reference/Simulate.md),
+  [`Project()`](https://msetool.openmse.com/reference/Project.md), and
+  [`runMSE()`](https://msetool.openmse.com/reference/runMSE.md) return
+  the new `hist-class` and `mse-class` objects, with extractor and
+  plotting functions for each component (e.g.,
+  [`Biomass()`](https://msetool.openmse.com/reference/bio_timeseries.md),
+  [`Landings()`](https://msetool.openmse.com/reference/catch_timeseries.md),
+  [`PlotDynamics()`](https://msetool.openmse.com/reference/plot_hist.md)).
+- Management procedures take a `data-class` object and return an
+  `advice-class` object. The same `data-class` structure holds simulated
+  and real fishery data, so MPs can be applied directly to observed
+  data.
+- Operating models and data can be imported from Stock Synthesis 3
+  ([`ImportSS()`](https://msetool.openmse.com/reference/ImportSS.md))
+  and BAM
+  ([`ImportBAM()`](https://msetool.openmse.com/reference/ImportBAM.md)).
+- New performance metric functions, and export of MSE results to Slick
+  ([`MSE2Slick()`](https://msetool.openmse.com/reference/MSE2Slick.md)).
+- Legacy `OM`, `MOM`, `Hist`, `MSE`, and `Data` objects are still
+  supported:
+  [`Simulate()`](https://msetool.openmse.com/reference/Simulate.md),
+  [`Project()`](https://msetool.openmse.com/reference/Project.md), and
+  [`runMSE()`](https://msetool.openmse.com/reference/runMSE.md) dispatch
+  to the legacy engine for legacy objects, and
+  [`Convert()`](https://msetool.openmse.com/reference/Convert.md)
+  converts legacy objects to the new classes.
+- Legacy importers with a new equivalent (e.g.,
+  [`SS2OM()`](https://msetool.openmse.com/reference/SS2MOM.md),
+  [`BAM2MOM()`](https://msetool.openmse.com/reference/BAM2MOM.md)), the
+  Excel OM workflow
+  ([`OMinit()`](https://msetool.openmse.com/reference/OMinit.md),
+  [`XL2OM()`](https://msetool.openmse.com/reference/XL2OM.md)), the DFO,
+  COSEWIC, and NOAA reporting functions, and most legacy plotting
+  functions are superseded. They work unchanged in 4.0.0 and will be
+  removed in a future release.
+
+See the documentation at <https://docs.openMSE.com> for details.
+
+### Fixes to legacy code
+
 - `SS2OM` no longer applies selectivity twice to retention. Multi-fleet
   OMs stored realized retention (selectivity x retention) in
   `cpars$retA` and `cpars$retL`, which were then multiplied by
   selectivity again, so retained catch was understated even when the SS3
   model has no discards. Retention-at-length is now taken from the SS3
   `Ret` factor instead of `Keep`.
-- Updated `OM@cpars$control$TAC` so that `"removals"` (default) applies
-  the TAC to retained catch plus dead discards, and `"retained"` applies
-  the TAC to the retained catch only. Previously only worked on
-  multi-stock OMs.
-- MPs that changed retention (`LR5`, `LFR`, `Rmaxlen`, `HS`, `DR`,
-  `Fdisc`) also rebuilt the projection selectivity-at-age from `L5`,
-  `LFS` and `Vmaxlen`, replacing age-based selectivity from `cpars$V`
-  (e.g., `SS2OM`, `RCM`) even when the MP did not change selectivity.
-  Selectivity is now rebuilt only when `L5`, `LFS` or `Vmaxlen` change,
-  and retention only when `LR5`, `LFR`, `Rmaxlen` or `HS` change.
-- Selectivity and retention-at-age provided in `Rec@Misc$V_age` and
-  `Rec@Misc$R_age` were ignored in `runMSE` and `Project`, and in
-  `multiMSE` for MPs of class `MP`. These are now used in the
-  projections. The discard ratio and discard mortality of the OM are
-  applied unless `Rec@Misc$Fdisc` is provided.
 - Under a TAC, projected retained catch in `Project` and `multiMSE` was
   scaled by the maximum of the realized selectivity curve, so retained
   catch was below removals whenever that maximum was below 1 (e.g.,
   `SS2OM` sex-averaged selectivity, multi-fleet OMs). Retained F now
   uses the same scaling as removals. Effort-based MPs were not affected.
-- `SS2OM` with discards: when fleets are aggregated, the discard
-  mortality of ages with no discards is now taken from the input discard
-  mortality at that age instead of the mean across ages, and
-  retention-at-age is now retained F divided by the sum of retained and
-  discarded F.
-- `SS2Data` and `SS2OM` with `gender = 1:2` no longer fail when
-  selecting growth parameters. `SS2OM` passes `gender` to `SS2Data`, and
-  the selectivity of additional indices uses the requested sex(es),
-  averaged across sexes.
-- `SS2MOM`: the selectivity of additional indices for the male stock now
-  uses the male selectivity.
-- Internal function `SS_steepness` with `mean_h = FALSE` estimated
-  steepness for only one simulation for SS3 stock-recruit relationships
-  other than Beverton-Holt and Ricker.
-- Historical spatial closures (`MPA`) that close all areas no longer
-  produce `NaN` effort distribution in the historical period.
-- `snowfall` moved from Depends to Suggests. Sequential runs no longer
-  need `snowfall`;
-  [`setup()`](https://msetool.openmse.com/reference/setup.md) gives an
-  informative error when it is not installed. Call
-  [`library(snowfall)`](https://rdrr.io/r/base/library.html) to use
-  `snowfall` functions such as `sfExport()` directly.
+- Fixes to `SS2OM`, `SS2MOM`, and `SS2Data` for multi-fleet and two-sex
+  models, including the index used for additional-index selectivity. New
+  `comp_partition` argument selects retained, discarded, or all
+  composition data.
+- `multiMSE` and `ProjectMOM` no longer fail when an MP returns an NA
+  TAC for every simulation of one fleet and a TAC for another (e.g., one
+  fleet managed by TAC and the other by effort). The fleet with the NA
+  TAC is managed by effort
+  ([\#161](https://github.com/Blue-Matter/MSEtool/issues/161)). NA TACs
+  in some simulations after a year of effort management now fall back to
+  the previous year’s catch in `Project` and `multiMSE`.
+- Weight-at-age of retained and discarded catch accounts for size
+  selectivity and retention.
 - Fix issue where `MMSE` objects could not handle `multiHist` objects
-  from earlier versions
-- Fix to generating CAL data
+  from earlier versions.
+- Fix to generating CAL data.
+- Parallel processing in `runMSE` and `multiMSE` no longer fails when
+  `snowfall` is not installed. `snowfall` moved to Suggests.
+- The SS3 import functions require `r4ss` (\>= 1.50), available from
+  <https://r4ss.r-universe.dev>.
 
 ## MSEtool 3.7.5
 
@@ -524,7 +544,7 @@ CRAN release: 2021-02-02
 - fix bug where variability in von Bert *K* with `OM@Ksd` was not
   implemented correctly (5e6e8c6).
 - fix error with incorrect beta values when conditioning with real index
-  (ie [cpars\$Data@Ind](mailto:cpars%24Data@Ind))
+  (ie <cpars$Data@Ind>)
 - fix randomly occurring bug in C++ code that was causing crashes
 - fix issue with importing composition data with `new('Data',..)` (issue
   [\#33](https://github.com/Blue-Matter/MSEtool/issues/33))

@@ -40,3 +40,8 @@ join_plots(
 
 modified from
 https://github.com/tidyverse/ggplot2/wiki/share-a-legend-between-two-ggplot2-graphs
+
+## Superseded
+
+**\[superseded\]** `join_plots()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.

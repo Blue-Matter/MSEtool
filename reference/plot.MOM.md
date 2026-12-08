@@ -14,9 +14,7 @@ plot(x, silent = TRUE, maxsims = 6)
 
 - x:
 
-  Object of class
-  [MOM](https://msetool.openmse.com/reference/MOM-class.md). A Multi-OM
-  object created by `new('MOM', ...)`
+  Object of class `MOM`. A Multi-OM object created by `new('MOM', ...)`
 
 - silent:
 

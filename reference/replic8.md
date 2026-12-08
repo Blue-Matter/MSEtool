@@ -19,6 +19,11 @@ replic8(Data, nrep)
 
   The number of positions to expand the DLM object to
 
+## Superseded
+
+**\[superseded\]** `replic8()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

@@ -80,6 +80,11 @@ Provide the following arguments:
 - Optional `B0`: Unfished biomass. Calculated from stock-recruit `alpha`
   and `beta` and unfished biomass per recruit at M = M0. Vector `[nsim]`
 
+## Superseded
+
+**\[superseded\]** `makeRel()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## References
 
 Forrest, R., Holt, K., and Kronlund, A. 2018. Performance of alternative

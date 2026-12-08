@@ -74,6 +74,11 @@ CSRA(M, h, Linf, K, t0, AM, a, b, vuln, mat, ML, CAL, CAA, maxage, nyears)
 
   Number of historical years of fishing
 
+## Superseded
+
+**\[superseded\]** `CSRA()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
+
 ## Author
 
 T. Carruthers

@@ -53,6 +53,11 @@ DFO_quant(
   Logical. Is it for a report? If true, one plot of six MPs in a row
   will be provided one after another.
 
+## Superseded
+
+**\[superseded\]** `DFO_quant()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

@@ -45,6 +45,11 @@ linearly related to the number of samples (e.g. nCAAobs) or square
 function of improved precision and bias e.g.: relative cost=
 1/(newCV/oldCV)^2
 
+## Superseded
+
+**\[superseded\]** `VOI2()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
+
 ## Author
 
 T. Carruthers

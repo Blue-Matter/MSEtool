@@ -1,8 +1,7 @@
 # Reads bootstrap estimates from a stock assessment model into a multi-fleet operating model.
 
-A function that develops a multiple fleet operating model
-([MOM](https://msetool.openmse.com/reference/MOM-class.md)) and either
-models a unisex or 2-sex stock from arrays of abundance, fishing
+A function that develops a multiple fleet operating model (`MOM`) and
+either models a unisex or 2-sex stock from arrays of abundance, fishing
 mortality, and biological parameters. The user still needs to
 parameterize most of the observation and implementation portions of the
 operating model.
@@ -67,20 +66,14 @@ Assess2MOM(
 - Obs:
 
   Either a single observation model to be used for all sexes and
-  populations (class
-  [Obs](https://msetool.openmse.com/reference/Obs-class.md)), or a list
-  where `Obs[[f]]` is the
-  [Obs](https://msetool.openmse.com/reference/Obs-class.md) object for
-  fleet `f` (identical between sexes).
+  populations (class `Obs`), or a list where `Obs[[f]]` is the `Obs`
+  object for fleet `f` (identical between sexes).
 
 - Imp:
 
   Either a single implementation model to be used for all sexes and
-  populations (class
-  [Imp](https://msetool.openmse.com/reference/Imp-class.md)), or a list
-  where `Imp[[f]]` is the
-  [Obs](https://msetool.openmse.com/reference/Obs-class.md) object for
-  fleet `f` (identical between sexes).
+  populations (class `Imp`), or a list where `Imp[[f]]` is the `Obs`
+  object for fleet `f` (identical between sexes).
 
 - naa:
 
@@ -185,12 +178,16 @@ Assess2MOM(
 
 ## Value
 
-An object of class
-[MOM](https://msetool.openmse.com/reference/MOM-class.md).
+An object of class `MOM`
 
 ## Details
 
 Use a seed for the random number generator to sample future recruitment.
+
+## Superseded
+
+**\[superseded\]** `Assess2MOM()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
 
 ## See also
 

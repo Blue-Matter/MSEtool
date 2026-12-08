@@ -33,6 +33,11 @@ NOAA_plot(MSEobj, nam = NA, type = NA, panel = T)
 
 A table of performance metrics.
 
+## Superseded
+
+**\[superseded\]** `NOAA_plot()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

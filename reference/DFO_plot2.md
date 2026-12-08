@@ -36,6 +36,11 @@ DFO_plot2(MSEobj, nam = NA, panel = T, Bcut = 50, Ycut = 50)
 
 A table of performance metrics.
 
+## Superseded
+
+**\[superseded\]** `DFO_plot2()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

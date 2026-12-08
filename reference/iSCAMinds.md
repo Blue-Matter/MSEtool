@@ -29,6 +29,11 @@ iSCAMinds(idata, Year, fleeteffect = T)
 
   Logical: should a fleet effect be added to the linear model?
 
+## Superseded
+
+**\[superseded\]** `iSCAMinds()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

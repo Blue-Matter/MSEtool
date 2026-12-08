@@ -20,9 +20,7 @@ applyMMP(
 
 - DataList:
 
-  A hierarchical list of
-  [Data](https://msetool.openmse.com/reference/Data-class.md) objects
-  (Fleets nested in Stocks)
+  A hierarchical list of `Data` objects (Fleets nested in Stocks)
 
 - MP:
 

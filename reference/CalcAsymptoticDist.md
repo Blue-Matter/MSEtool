@@ -30,6 +30,11 @@ CalcAsymptoticDist(M, V = NULL, nits = 50, plot = F)
 
   Should the convergence to a stable distribution be plotted?
 
+## Superseded
+
+**\[superseded\]** `CalcAsymptoticDist()` is superseded as of MSEtool
+4.0.0 and will be removed in a future release.
+
 ## See also
 
 [simmov2](https://msetool.openmse.com/reference/simmov2.md)

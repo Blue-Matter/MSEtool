@@ -21,3 +21,8 @@ select_MP(PPD, MP = 1)
 ## Value
 
 A nested list `Data` objects (`nstock` by `nfleet`)
+
+## Superseded
+
+**\[superseded\]** `select_MP()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.

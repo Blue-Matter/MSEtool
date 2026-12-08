@@ -17,13 +17,13 @@ Source:
 [`DESCRIPTION`](https://github.com/Blue-Matter/MSEtool/blob/master/DESCRIPTION)
 
 Hordyk A, Huynh Q, Carruthers T (2026). *MSEtool: Management Strategy
-Evaluation Toolkit*. R package version 3.7.6,
+Evaluation Toolkit*. R package version 4.0.0,
 <https://msetool.openmse.com/>.
 
     @Manual{,
       title = {MSEtool: Management Strategy Evaluation Toolkit},
       author = {Adrian Hordyk and Quang Huynh and Tom Carruthers},
       year = {2026},
-      note = {R package version 3.7.6},
+      note = {R package version 4.0.0},
       url = {https://msetool.openmse.com/},
     }

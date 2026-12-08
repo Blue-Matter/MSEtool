@@ -31,6 +31,11 @@ XL2Data(name, dec = c(".", ","), sheet = 1, silent = FALSE)
 
 An object of class 'Data'
 
+## Superseded
+
+**\[superseded\]** `XL2Data()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 A. Hordyk

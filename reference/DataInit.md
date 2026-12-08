@@ -34,6 +34,11 @@ DataInit(name = "Data", ext = c("xlsx", "csv"), overwrite = FALSE, dir = NULL)
 
 Nothing. Creates template data files in the working directory.
 
+## Superseded
+
+**\[superseded\]** `DataInit()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 A. Hordyk

@@ -16,8 +16,6 @@ BAM2MOM(
   report = FALSE,
   ...
 )
-
-BAM2OM(rdat, nsim = 48, proyears = 50, interval = 2, report = FALSE, ...)
 ```
 
 ## Arguments
@@ -66,6 +64,9 @@ BAM2OM(rdat, nsim = 48, proyears = 50, interval = 2, report = FALSE, ...)
 
 An object of class `MOM`
 
-## Functions
+## Superseded
 
-- `BAM2OM()`: Create a single stock/fleet OM from a BAM object
+**\[superseded\]** `BAM2MOM()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release. Use
+[`ImportBAM()`](https://msetool.openmse.com/reference/ImportBAM.md)
+instead.

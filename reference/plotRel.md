@@ -34,6 +34,11 @@ plotRel(Stocks, Rel, Relno, Snams, leg = F, extras = 0)
 
   Integer. The number of blank plots to create at the end.
 
+## Superseded
+
+**\[superseded\]** `plotRel()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T.Carruthers

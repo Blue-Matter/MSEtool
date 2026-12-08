@@ -14,6 +14,11 @@ OMexample(dir = getwd())
 
   the file path to copy the files to.
 
+## Superseded
+
+**\[superseded\]** `OMexample()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Examples
 
 ``` r

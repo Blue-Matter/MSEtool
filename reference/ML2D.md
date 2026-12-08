@@ -37,6 +37,11 @@ ML2D(OM, ML, nsim = 100, ploty = T, Dlim = c(0.05, 0.6))
 
 An object of class 'OM' with 'D' slot populated
 
+## Superseded
+
+**\[superseded\]** `ML2D()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
+
 ## Author
 
 T. Carruthers

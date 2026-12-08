@@ -24,6 +24,11 @@ CALsimp(Data, nbins = 10, simno = 1)
   Integer. An optional argument to specify the simulation number if
   writing simulated data
 
+## Superseded
+
+**\[superseded\]** `CALsimp()` is superseded as of MSEtool 4.0.0 and
+will be removed in a future release.
+
 ## Author
 
 T. Carruthers

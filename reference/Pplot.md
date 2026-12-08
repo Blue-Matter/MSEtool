@@ -31,6 +31,11 @@ Pplot(MSEobj, nam = NA, maxMP = 10, MPs = NA, maxsims = 20)
 
   Integer, the maximum number of simulations to plot
 
+## Superseded
+
+**\[superseded\]** `Pplot()` is superseded as of MSEtool 4.0.0 and will
+be removed in a future release.
+
 ## Author
 
 T. Carruthers
