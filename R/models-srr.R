@@ -206,7 +206,7 @@ Ricker_RelRec <- function(Pars, SPR) {
   
   hR <- Pars$hR
   CR <- (5 * hR)^1.25
-  relrec <- (log(CR * SPR) / log(CR))
+  relrec <- log(CR * SPR) / (log(CR) * SPR)
   pmax(relrec, 0)
 }
 

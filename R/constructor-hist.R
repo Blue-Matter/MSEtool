@@ -84,10 +84,8 @@ Hist <- function(MSE=NULL) {
   # Create Time Series Arrays
   Hist <- .InitializeTimeSeries(Hist)
   
-  # Add values included in Misc
-  # These values won't be over-written by the model
-  # TODO - new feature not used or testedd
-  Hist <- .FillFromMisc(Hist)
+  # Not currently implemented
+  # Hist <- .FillFromMisc(Hist)
   
   # Extend all arrays for all sims, ages, historical years, and area
   Hist <- .ExtendHist(Hist, HistYears, silent, id)
