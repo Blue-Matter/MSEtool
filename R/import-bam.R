@@ -155,13 +155,6 @@ ImportBAM <- function(Stock='Red Snapper',
                      populate = FALSE,
                      silent = TRUE)
 
-  if (BAMdata$parms$spawn.time > 0) {
-    OM@Misc$SProduction <- data.frame(Sim = 1,
-                                      Stock = BAMdata$info$species,
-                                      Year = BAMdata$t.series$year[1],
-                                      Value = BAMdata$t.series$SSB[1])
-  }
-
   if (incData) {
     if (!silent) cli::cli_alert("Importing Data")
     OM <- ImportBAMData(OM,
@@ -331,7 +324,7 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
 
   YearArray <- function(v) array(v, c(1, nYear), dimnames = list(Sim = 1, Year = HistYears))
   Reported <- list(Recruits = YearArray(recruits[rowInd]),
-                   SProduction = YearArray(BAMdata$t.series$SSB[match(HistYears, BAMdata$t.series$year)]))
+                   SProduction = YearArray(.GetBAMSpawnOutput(BAMdata)[match(HistYears, BAMdata$t.series$year)]))
   B <- .BAMBiomassKg(BAMdata)
   if (!is.null(B)) {
     B <- B[match(HistYears, BAMdata$t.series$year)]
