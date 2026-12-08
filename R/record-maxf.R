@@ -20,6 +20,24 @@
 
 .MaxFHit <- function(Rec) !is.na(Rec) & Rec < 1 - 1e-6
 
+# A TAC solve left short where the cap bound every short fleet is the cap, not a solver failure
+.DropMaxFConvergence <- function(Proj) {
+  Rec <- Proj@Misc$MaxF
+  if (is.null(Rec) || !length(Proj@Log$warning)) return(Proj)
+  Hit   <- .MaxFHit(Rec)
+  Years <- as.numeric(dimnames(Rec)$Year)
+  Capped <- \(e) {
+    if (!.IsLogEntry(e) || !identical(e$name, 'EffortConvergence')) return(FALSE)
+    yr <- match(e$year, Years)
+    if (is.null(e$sim) || is.na(yr)) return(FALSE)
+    Fl <- if (identical(e$Level, 'Fleet'))
+      e$Names[e$TAC - e$Catch > .TACShortfallTol(e$TAC)] else dimnames(Rec)$Fleet
+    length(Fl) > 0 && all(Hit[e$sim, yr, Fl])
+  }
+  Proj@Log$warning <- Filter(Negate(Capped), Proj@Log$warning)
+  Proj
+}
+
 # One log warning per MP; drops the record when the cap never bound
 .LogMaxF <- function(Proj, Seasons = 1) {
   Rec <- Proj@Misc$MaxF

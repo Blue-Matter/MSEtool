@@ -58,6 +58,7 @@ Suggests:
     mvtnorm,
     openxlsx,
     pak,
+    parallelly,
     pbapply,
     pkgload,
     r4ss (>= 1.52.1),
