@@ -58,24 +58,25 @@ Estimates are only available for MPs run with `Diagnostics = 'min'` or
 ## Examples
 
 ``` r
+# \donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [417ms]
-#> ✔ Initialized hist object [307ms]
-#> ✔ Calculated equilibrium unfished conditions [268ms]
-#> ✔ Calculated dynamic unfished conditions [17ms]
-#> ✔ Optimized catchability (q) for final depletion [30ms]
-#> ✔ Calculated MSY reference points [82ms]
-#> ✔ Calculated historical fishery dynamics [4ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [281ms]
-#> ✔ Generated historical data [50ms]
-#> ✔ `Simulate()` completed [1.6s]
+#> ✔ Populated OM [485ms]
+#> ✔ Initialized hist object [386ms]
+#> ✔ Calculated equilibrium unfished conditions [346ms]
+#> ✔ Calculated dynamic unfished conditions [19ms]
+#> ✔ Optimized catchability (q) for final depletion [37ms]
+#> ✔ Calculated MSY reference points [87ms]
+#> ✔ Calculated historical fishery dynamics [5ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [314ms]
+#> ✔ Generated historical data [26ms]
+#> ✔ `Simulate()` completed [1.9s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE  <- Project(Hist, MPs = list(SP = SurplusProduction))
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [58ms]
-#> ✔ [1/1] SP [2.6s]
-#> ✔ `Project()` completed [2.7s]
+#> ✔ Prepared projections [89ms]
+#> ✔ [1/1] SP [3.0s]
+#> ✔ `Project()` completed [3.1s]
 #> ! 3 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 Est  <- SPEstimates(MSE)
 
@@ -98,4 +99,5 @@ table(Est$Message[Est$Fallback])
 plot(Est$OM_B_BMSY, Est$B_BMSY, xlab = 'OM B/BMSY', ylab = 'Estimated B/BMSY')
 abline(0, 1)
 
+# }
 ```

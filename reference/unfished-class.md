@@ -76,16 +76,16 @@ Conditions](https://docs.openmse.com/tech-unfished.html)
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [400ms]
-#> ✔ Initialized hist object [279ms]
-#> ✔ Calculated equilibrium unfished conditions [292ms]
-#> ✔ Calculated dynamic unfished conditions [15ms]
-#> ✔ Optimized catchability (q) for final depletion [30ms]
-#> ✔ Calculated MSY reference points [58ms]
-#> ✔ Calculated historical fishery dynamics [6ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [264ms]
-#> ✔ Generated historical data [24ms]
-#> ✔ `Simulate()` completed [1.5s]
+#> ✔ Populated OM [471ms]
+#> ✔ Initialized hist object [355ms]
+#> ✔ Calculated equilibrium unfished conditions [304ms]
+#> ✔ Calculated dynamic unfished conditions [17ms]
+#> ✔ Optimized catchability (q) for final depletion [34ms]
+#> ✔ Calculated MSY reference points [81ms]
+#> ✔ Calculated historical fishery dynamics [4ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [296ms]
+#> ✔ Generated historical data [25ms]
+#> ✔ `Simulate()` completed [1.7s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 unf  <- Unfished(Hist)
 eq   <- Equilibrium(unf)

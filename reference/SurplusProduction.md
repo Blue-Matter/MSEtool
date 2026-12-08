@@ -514,16 +514,16 @@ target fishing mortality proportionally. See
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [401ms]
-#> ✔ Initialized hist object [287ms]
-#> ✔ Calculated equilibrium unfished conditions [292ms]
-#> ✔ Calculated dynamic unfished conditions [15ms]
-#> ✔ Optimized catchability (q) for final depletion [31ms]
-#> ✔ Calculated MSY reference points [52ms]
-#> ✔ Calculated historical fishery dynamics [4ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [287ms]
-#> ✔ Generated historical data [22ms]
-#> ✔ `Simulate()` completed [1.5s]
+#> ✔ Populated OM [436ms]
+#> ✔ Initialized hist object [338ms]
+#> ✔ Calculated equilibrium unfished conditions [331ms]
+#> ✔ Calculated dynamic unfished conditions [39ms]
+#> ✔ Optimized catchability (q) for final depletion [33ms]
+#> ✔ Calculated MSY reference points [56ms]
+#> ✔ Calculated historical fishery dynamics [5ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [303ms]
+#> ✔ Generated historical data [47ms]
+#> ✔ `Simulate()` completed [1.7s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 Adv <- SurplusProduction(Hist@Data[[1]][[1]], plot = TRUE)
 #> 
@@ -541,11 +541,12 @@ SP_Fox <- SetMPArgs(SurplusProduction, Shape = 1, FTarget = 0.8)
 # threshold at 0.4 SB0 and limit at 0.1 SB0, assuming K stands in for SB0
 SP_SB0 <- SetMPArgs(SurplusProduction, HCRControlPointsBiomass = c(0.1, 0.4) / 0.5,
                     HCRSpec = RecordSpec('SB/SB0', Names = c('LRP', 'ThRP')))
+# \donttest{
 MSE <- Project(Hist, MPs = list(SP_Fox = SP_Fox))
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [65ms]
-#> ✔ [1/1] SP_Fox [1.7s]
-#> ✔ `Project()` completed [1.8s]
+#> ✔ Prepared projections [62ms]
+#> ✔ [1/1] SP_Fox [1.9s]
+#> ✔ `Project()` completed [2.0s]
 #> ℹ 1 assumption recorded. Use `Log(mse)` to view.
 SPEstimates(MSE)
 #>        MP Sim                  Stock AdviceYear LastDataYear Converged Fallback
@@ -731,4 +732,5 @@ SPEstimates(MSE)
 #> 58 Converged 1.8515096 0.2848734
 #> 59 Converged 1.2162806 0.6269450
 #> 60 Converged 1.8495416 0.2900850
+# }
 ```

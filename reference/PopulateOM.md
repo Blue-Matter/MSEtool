@@ -101,6 +101,6 @@ Operating Model
 
 ``` r
 OM <- PopulateOM(SingleStockOM)
-#> ✔ Populated OM [396ms]
+#> ✔ Populated OM [426ms]
 
 ```

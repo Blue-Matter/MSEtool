@@ -24,9 +24,17 @@ engine alongside the existing one:
   and real fishery data, so MPs can be applied directly to observed
   data.
 - Operating models and data can be imported from Stock Synthesis 3
-  ([`ImportSS()`](https://msetool.openmse.com/reference/ImportSS.md))
-  and BAM
-  ([`ImportBAM()`](https://msetool.openmse.com/reference/ImportBAM.md)).
+  ([`ImportSS()`](https://msetool.openmse.com/reference/ImportSS.md)),
+  BAM
+  ([`ImportBAM()`](https://msetool.openmse.com/reference/ImportBAM.md)),
+  WHAM
+  ([`ImportWHAM()`](https://msetool.openmse.com/reference/ImportWHAM.md)),
+  JJM
+  ([`ImportJJM()`](https://msetool.openmse.com/reference/ImportJJM.md)),
+  and frasam
+  ([`ImportFRASAM()`](https://msetool.openmse.com/reference/ImportFRASAM.md)),
+  and from the output of any age-structured assessment with
+  [`ImportAssess()`](https://msetool.openmse.com/reference/ImportAssess.md).
 - New performance metric functions, and export of MSE results to Slick
   ([`MSE2Slick()`](https://msetool.openmse.com/reference/MSE2Slick.md)).
 - Legacy `OM`, `MOM`, `Hist`, `MSE`, and `Data` objects are still

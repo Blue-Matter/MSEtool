@@ -219,17 +219,17 @@ includes the slot's `Units` (e.g. "Age (years)") when set.
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2, control = SimControl(CalcCatchAtSize = TRUE))
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [390ms]
-#> ✔ Initialized hist object [274ms]
-#> ✔ Calculated equilibrium unfished conditions [288ms]
-#> ✔ Calculated dynamic unfished conditions [15ms]
-#> ✔ Optimized catchability (q) for final depletion [30ms]
-#> ✔ Calculated MSY reference points [52ms]
-#> ✔ Calculated historical fishery dynamics [4ms]
-#> ✔ Calculated historical catch-at-size [6ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [278ms]
-#> ✔ Generated historical data [22ms]
-#> ✔ `Simulate()` completed [1.5s]
+#> ✔ Populated OM [429ms]
+#> ✔ Initialized hist object [334ms]
+#> ✔ Calculated equilibrium unfished conditions [315ms]
+#> ✔ Calculated dynamic unfished conditions [18ms]
+#> ✔ Optimized catchability (q) for final depletion [60ms]
+#> ✔ Calculated MSY reference points [57ms]
+#> ✔ Calculated historical fishery dynamics [5ms]
+#> ✔ Calculated historical catch-at-size [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [306ms]
+#> ✔ Generated historical data [26ms]
+#> ✔ `Simulate()` completed [1.8s]
 PlotLandingsAtAge(Hist)
 
 PlotLandingsAtSize(Hist)
@@ -237,18 +237,20 @@ PlotLandingsAtSize(Hist)
 PlotLandingsAtSize(Hist, Sim = 2)
 
 
-MSE <- Project(Hist, ExampleMPs())
-#> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 3 MPs ───────────────
-#> ✔ Prepared projections [47ms]
-#> ✔ [1/3] CurrentEffort [626ms]
-#> ✔ [2/3] CurrentCatch [830ms]
-#> ✔ [3/3] AverageCatch [825ms]
-#> ✔ `Project()` completed [2.5s]
-#> ! 2 warnings recorded. Use `Log(mse)` to view.
-PlotDiscardsAtSize(MSE)
-
-
 dat <- Hist@Data[[1]][[1]]
 PlotLandingsAtSize(dat)
 #> ℹ No LandingsAtSize data found in this `data` object; nothing to plot.
+
+# \donttest{
+MSE <- Project(Hist, ExampleMPs())
+#> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 3 MPs ───────────────
+#> ✔ Prepared projections [52ms]
+#> ✔ [1/3] CurrentEffort [795ms]
+#> ✔ [2/3] CurrentCatch [1.0s]
+#> ✔ [3/3] AverageCatch [1.0s]
+#> ✔ `Project()` completed [3.1s]
+#> ! 2 warnings recorded. Use `Log(mse)` to view.
+PlotDiscardsAtSize(MSE)
+
+# }
 ```

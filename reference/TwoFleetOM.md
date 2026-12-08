@@ -176,20 +176,20 @@ nFleet(TwoFleetOM)
 
 MSE <- runMSE(TwoFleetOM, MPs = 'CurrentEffort', nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Two Fleets · 2 sims · 1 stock × 2 fleets ───
-#> ✔ Populated OM [488ms]
-#> ✔ Initialized hist object [373ms]
-#> ✔ Calculated equilibrium unfished conditions [355ms]
-#> ✔ Calculated dynamic unfished conditions [17ms]
-#> ✔ Optimized catchability (q) for final depletion [144ms]
-#> ✔ Calculated MSY reference points [73ms]
-#> ✔ Calculated historical fishery dynamics [6ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [252ms]
-#> ✔ Generated historical data [71ms]
-#> ✔ `Simulate()` completed [1.9s]
+#> ✔ Populated OM [601ms]
+#> ✔ Initialized hist object [422ms]
+#> ✔ Calculated equilibrium unfished conditions [434ms]
+#> ✔ Calculated dynamic unfished conditions [20ms]
+#> ✔ Optimized catchability (q) for final depletion [179ms]
+#> ✔ Calculated MSY reference points [57ms]
+#> ✔ Calculated historical fishery dynamics [5ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [303ms]
+#> ✔ Generated historical data [54ms]
+#> ✔ `Simulate()` completed [2.3s]
 #> ℹ 4 assumptions recorded. Use `Log(hist)` to view.
 #> ── `Project()` · OM Single Stock - Two Fleets · 2 sims · 1 stock × 2 fleets · 1 
-#> ✔ Prepared projections [63ms]
-#> ✔ [1/1] CurrentEffort [652ms]
-#> ✔ `Project()` completed [785ms]
+#> ✔ Prepared projections [94ms]
+#> ✔ [1/1] CurrentEffort [773ms]
+#> ✔ `Project()` completed [924ms]
 #> ℹ 4 assumptions recorded. Use `Log(mse)` to view.
 ```

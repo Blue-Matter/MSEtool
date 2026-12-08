@@ -58,16 +58,16 @@ Results](https://docs.openmse.com/concept-diagnostics.html)
 ``` r
   Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [372ms]
-#> ✔ Initialized hist object [304ms]
-#> ✔ Calculated equilibrium unfished conditions [263ms]
-#> ✔ Calculated dynamic unfished conditions [14ms]
-#> ✔ Optimized catchability (q) for final depletion [42ms]
-#> ✔ Calculated MSY reference points [52ms]
-#> ✔ Calculated historical fishery dynamics [3ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [259ms]
-#> ✔ Generated historical data [23ms]
-#> ✔ `Simulate()` completed [1.5s]
+#> ✔ Populated OM [467ms]
+#> ✔ Initialized hist object [315ms]
+#> ✔ Calculated equilibrium unfished conditions [315ms]
+#> ✔ Calculated dynamic unfished conditions [17ms]
+#> ✔ Optimized catchability (q) for final depletion [33ms]
+#> ✔ Calculated MSY reference points [74ms]
+#> ✔ Calculated historical fishery dynamics [4ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [280ms]
+#> ✔ Generated historical data [39ms]
+#> ✔ `Simulate()` completed [1.7s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
   Log(Hist)
 #> ── Assumptions (1) ─────────────────────────────────────────────────────────────

@@ -45,7 +45,7 @@ Invisibly returns the full file path of the saved object.
 ``` r
 x <- list(a = 1, b = 2)
 path <- Save(x, path = tempfile(fileext = ".rds"))
-#> ℹ Saving "x" of class <list> to "/tmp/Rtmpnynvoe/file25dd1826a897.rds"
+#> ℹ Saving "x" of class <list> to "/tmp/RtmpW1kpf4/file230f36984710.rds"
 path
-#> [1] "/tmp/Rtmpnynvoe/file25dd1826a897.rds"
+#> [1] "/tmp/RtmpW1kpf4/file230f36984710.rds"
 ```

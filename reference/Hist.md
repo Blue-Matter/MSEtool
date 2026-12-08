@@ -50,28 +50,28 @@ MSE](https://docs.openmse.com/example-mse.html)
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [747ms]
-#> ✔ Initialized hist object [251ms]
-#> ✔ Calculated equilibrium unfished conditions [242ms]
-#> ✔ Calculated dynamic unfished conditions [15ms]
-#> ✔ Optimized catchability (q) for final depletion [29ms]
-#> ✔ Calculated MSY reference points [59ms]
-#> ✔ Calculated historical fishery dynamics [4ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [235ms]
-#> ✔ Generated historical data [21ms]
-#> ✔ `Simulate()` completed [1.7s]
+#> ✔ Populated OM [423ms]
+#> ✔ Initialized hist object [325ms]
+#> ✔ Calculated equilibrium unfished conditions [301ms]
+#> ✔ Calculated dynamic unfished conditions [17ms]
+#> ✔ Optimized catchability (q) for final depletion [35ms]
+#> ✔ Calculated MSY reference points [83ms]
+#> ✔ Calculated historical fishery dynamics [5ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [267ms]
+#> ✔ Generated historical data [25ms]
+#> ✔ `Simulate()` completed [1.6s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE  <- Project(Hist, MPs = c('CurrentCatch', 'CurrentEffort'))
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 2 MPs ───────────────
-#> ✔ Prepared projections [50ms]
-#> ✔ [1/2] CurrentCatch [727ms]
-#> ✔ [2/2] CurrentEffort [541ms]
-#> ✔ `Project()` completed [1.4s]
+#> ✔ Prepared projections [49ms]
+#> ✔ [1/2] CurrentCatch [952ms]
+#> ✔ [2/2] CurrentEffort [676ms]
+#> ✔ `Project()` completed [1.8s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 MSE2 <- Project(Hist(MSE), MPs = 'NoFishing')
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [38ms]
-#> ✔ [1/1] NoFishing [578ms]
-#> ✔ `Project()` completed [667ms]
+#> ✔ Prepared projections [58ms]
+#> ✔ [1/1] NoFishing [673ms]
+#> ✔ `Project()` completed [785ms]
 #> ℹ 1 assumption recorded. Use `Log(mse)` to view.
 ```

@@ -2,7 +2,7 @@
 
 `ImportiSCAM()` is not currently available. The iSCAM importer is not
 yet implemented, and calling this function returns an error. Please
-contact Blue Matter support (<adrian@bluematterscience.com>) for help
+contact Blue Matter support (<office@bluematterscience.com>) for help
 building an operating model from an iSCAM assessment.
 
 ## Usage

@@ -286,22 +286,22 @@ if (requireNamespace('Slick', quietly = TRUE)) {
   Slick <- MSE2Slick(MSE)
 }
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [421ms]
-#> ✔ Initialized hist object [308ms]
-#> ✔ Calculated equilibrium unfished conditions [377ms]
+#> ✔ Populated OM [486ms]
+#> ✔ Initialized hist object [324ms]
+#> ✔ Calculated equilibrium unfished conditions [309ms]
 #> ✔ Calculated dynamic unfished conditions [16ms]
-#> ✔ Optimized catchability (q) for final depletion [32ms]
-#> ✔ Calculated MSY reference points [80ms]
-#> ✔ Calculated historical fishery dynamics [4ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [310ms]
-#> ✔ Generated historical data [24ms]
+#> ✔ Optimized catchability (q) for final depletion [63ms]
+#> ✔ Calculated MSY reference points [60ms]
+#> ✔ Calculated historical fishery dynamics [5ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [322ms]
+#> ✔ Generated historical data [27ms]
 #> ✔ `Simulate()` completed [1.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 2 MPs ───────────────
-#> ✔ Prepared projections [52ms]
-#> ✔ [1/2] CurrentEffort [713ms]
-#> ✔ [2/2] CurrentCatch [969ms]
-#> ✔ `Project()` completed [1.8s]
+#> ✔ Prepared projections [63ms]
+#> ✔ [1/2] CurrentEffort [892ms]
+#> ✔ [2/2] CurrentCatch [1.0s]
+#> ✔ `Project()` completed [2.1s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 
 if (FALSE) { # \dontrun{

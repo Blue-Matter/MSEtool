@@ -251,16 +251,16 @@ model in continuous time. Fish and Fisheries 18: 226-243.
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [368ms]
-#> ✔ Initialized hist object [265ms]
-#> ✔ Calculated equilibrium unfished conditions [246ms]
-#> ✔ Calculated dynamic unfished conditions [24ms]
-#> ✔ Optimized catchability (q) for final depletion [30ms]
-#> ✔ Calculated MSY reference points [52ms]
-#> ✔ Calculated historical fishery dynamics [4ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [252ms]
-#> ✔ Generated historical data [21ms]
-#> ✔ `Simulate()` completed [1.4s]
+#> ✔ Populated OM [406ms]
+#> ✔ Initialized hist object [320ms]
+#> ✔ Calculated equilibrium unfished conditions [299ms]
+#> ✔ Calculated dynamic unfished conditions [17ms]
+#> ✔ Optimized catchability (q) for final depletion [49ms]
+#> ✔ Calculated MSY reference points [60ms]
+#> ✔ Calculated historical fishery dynamics [5ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [268ms]
+#> ✔ Generated historical data [523ms]
+#> ✔ `Simulate()` completed [2.1s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 Fit  <- FitSP(Hist@Data[[1]][[1]])
 Fit$Terminal

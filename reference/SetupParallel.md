@@ -7,7 +7,7 @@ openMSE framework via the `future` backend.
 
 ``` r
 SetupParallel(
-  workers = future::availableCores(),
+  workers = parallelly::availableCores(),
   backend = c("auto", "multisession", "multicore", "sequential"),
   max_workers = c("physical", "logical"),
   silent = FALSE
@@ -23,7 +23,7 @@ CheckParallel(parallel)
 - workers:
 
   Integer. Number of parallel workers. Defaults to
-  [`future::availableCores()`](https://parallelly.futureverse.org/reference/availableCores.html).
+  [`parallelly::availableCores()`](https://parallelly.futureverse.org/reference/availableCores.html).
 
 - backend:
 
@@ -115,7 +115,7 @@ inherit this plan until it is changed or reset with `DisableParallel()`.
 ## See also
 
 [`future::plan()`](https://future.futureverse.org/reference/plan.html),
-[`future::availableCores()`](https://parallelly.futureverse.org/reference/availableCores.html),
+[`parallelly::availableCores()`](https://parallelly.futureverse.org/reference/availableCores.html),
 [`furrr::future_map()`](https://furrr.futureverse.org/reference/future_map.html),
 [`ListParallelWorkers()`](https://msetool.openmse.com/reference/ListParallelWorkers.md),
 [`CleanupOrphanWorkers()`](https://msetool.openmse.com/reference/ListParallelWorkers.md)

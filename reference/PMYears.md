@@ -64,25 +64,26 @@ Years](https://docs.openmse.com/performance.html#sec-performance-years)
 ## Examples
 
 ``` r
+# \donttest{
 MSE <- runMSE(SingleStockOM, MPs = ExampleMPs(), nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [428ms]
-#> ✔ Initialized hist object [267ms]
-#> ✔ Calculated equilibrium unfished conditions [252ms]
-#> ✔ Calculated dynamic unfished conditions [15ms]
-#> ✔ Optimized catchability (q) for final depletion [32ms]
-#> ✔ Calculated MSY reference points [52ms]
-#> ✔ Calculated historical fishery dynamics [4ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [257ms]
-#> ✔ Generated historical data [21ms]
-#> ✔ `Simulate()` completed [1.5s]
+#> ✔ Populated OM [466ms]
+#> ✔ Initialized hist object [318ms]
+#> ✔ Calculated equilibrium unfished conditions [318ms]
+#> ✔ Calculated dynamic unfished conditions [17ms]
+#> ✔ Optimized catchability (q) for final depletion [34ms]
+#> ✔ Calculated MSY reference points [80ms]
+#> ✔ Calculated historical fishery dynamics [5ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [290ms]
+#> ✔ Generated historical data [25ms]
+#> ✔ `Simulate()` completed [1.7s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 3 MPs ───────────────
-#> ✔ Prepared projections [54ms]
-#> ✔ [1/3] CurrentEffort [594ms]
-#> ✔ [2/3] CurrentCatch [782ms]
-#> ✔ [3/3] AverageCatch [774ms]
-#> ✔ `Project()` completed [2.3s]
+#> ✔ Prepared projections [79ms]
+#> ✔ [1/3] CurrentEffort [695ms]
+#> ✔ [2/3] CurrentCatch [944ms]
+#> ✔ [3/3] AverageCatch [969ms]
+#> ✔ `Project()` completed [2.8s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 PMYears(MSE)                      # all years the MPs are active
 #>  [1] 2027 2028 2029 2030 2031 2032 2033 2034 2035 2036 2037 2038 2039 2040 2041
@@ -110,4 +111,5 @@ PM_Status(MSE, Years = PMYears(MSE, 'last', n = 15))
 #>                         MP
 #> Stock                    AverageCatch CurrentCatch CurrentEffort
 #>   Example Albacore Stock          0.5          0.5           0.5
+# }
 ```

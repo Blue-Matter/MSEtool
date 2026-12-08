@@ -54,16 +54,16 @@ itself appear large.
 # Inspect the top 10 slots of a hist object
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [396ms]
-#> ✔ Initialized hist object [275ms]
-#> ✔ Calculated equilibrium unfished conditions [284ms]
-#> ✔ Calculated dynamic unfished conditions [15ms]
-#> ✔ Optimized catchability (q) for final depletion [31ms]
-#> ✔ Calculated MSY reference points [53ms]
-#> ✔ Calculated historical fishery dynamics [4ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [280ms]
-#> ✔ Generated historical data [22ms]
-#> ✔ `Simulate()` completed [1.5s]
+#> ✔ Populated OM [485ms]
+#> ✔ Initialized hist object [349ms]
+#> ✔ Calculated equilibrium unfished conditions [338ms]
+#> ✔ Calculated dynamic unfished conditions [18ms]
+#> ✔ Optimized catchability (q) for final depletion [36ms]
+#> ✔ Calculated MSY reference points [82ms]
+#> ✔ Calculated historical fishery dynamics [5ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [332ms]
+#> ✔ Generated historical data [26ms]
+#> ✔ `Simulate()` completed [1.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 S4SlotSizes(Hist, n = 10)
 #> 

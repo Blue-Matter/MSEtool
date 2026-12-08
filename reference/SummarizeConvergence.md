@@ -5,9 +5,10 @@ tolerance during a
 [`Project()`](https://msetool.openmse.com/reference/Project.md)/[`runMSE()`](https://msetool.openmse.com/reference/runMSE.md)
 run, and — where recorded — the per-fleet or per-complex TAC vs.
 achieved-catch shortfall behind each failure. A TAC that cannot be
-caught at the fleets' effort ceiling, and a multi-complex TAC not caught
-because another complex's TAC was reached first, are not solver failures
-and are not reported here; see
+caught at the fleets' effort ceiling or because the fishing mortality
+cap (`OM@maxF`) bound, and a multi-complex TAC not caught because
+another complex's TAC was reached first, are not solver failures and are
+not reported here; see
 [`TACAttainment()`](https://msetool.openmse.com/reference/TACAttainment.md)
 for every TAC shortfall and its cause.
 

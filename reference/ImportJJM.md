@@ -1,8 +1,8 @@
 # Import a JJM Assessment into an Operating Model
 
-`ImportJJM()` imports output from the Joint Jack Mackerel model
-([JJM](https://github.com/SPRFMO/jjm)) and converts it into an operating
-model ([`OM()`](https://msetool.openmse.com/reference/OM.md)) with
+`ImportJJM()` imports output from the Joint Jack Mackerel model (JJM)
+and converts it into an operating model
+([`OM()`](https://msetool.openmse.com/reference/OM.md)) with
 [`ImportAssess()`](https://msetool.openmse.com/reference/ImportAssess.md).
 `ReadJJM()` reads the JJM R report file (`<model>_R.rep` or
 `<model>_1_R.rep`) into a list.

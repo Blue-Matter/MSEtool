@@ -110,16 +110,16 @@ historical and projection periods are row-bound and labelled via the
 ``` r
 Hist <- Simulate(SingleStockOM)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 8 sims ──────────────────────
-#> ✔ Populated OM [351ms]
-#> ✔ Initialized hist object [31ms]
-#> ✔ Calculated equilibrium unfished conditions [19ms]
-#> ✔ Calculated dynamic unfished conditions [21ms]
-#> ✔ Optimized catchability (q) for final depletion [129ms]
-#> ✔ Calculated MSY reference points [206ms]
-#> ✔ Calculated historical fishery dynamics [5ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [251ms]
-#> ✔ Generated historical data [89ms]
-#> ✔ `Simulate()` completed [1.3s]
+#> ✔ Populated OM [651ms]
+#> ✔ Initialized hist object [53ms]
+#> ✔ Calculated equilibrium unfished conditions [29ms]
+#> ✔ Calculated dynamic unfished conditions [28ms]
+#> ✔ Optimized catchability (q) for final depletion [191ms]
+#> ✔ Calculated MSY reference points [354ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [575ms]
+#> ✔ Generated historical data [98ms]
+#> ✔ `Simulate()` completed [2.2s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 Recruits(Hist)
 #> # A tibble: 160 × 7
