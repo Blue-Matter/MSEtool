@@ -1,7 +1,12 @@
 #' CatchData Constructor
 #'
-#' Construct a [catchdata-class] object storing observed landed or discarded
-#' catch and associated uncertainty.
+#' Construct a [catchdata-class] object storing observed landed catch or dead
+#' discards and associated uncertainty.
+#'
+#' `Discards` always means dead discards. If discards were recorded as total
+#' discards (dead and alive), multiply them by the discard mortality assumed in
+#' the operating model (see [DiscardMortality()]) before adding them to a
+#' [data-class] object.
 #'
 #' @param Name `character` or `NULL`. Fleet names, length `nFleet`.
 #'   Default `NULL`.
@@ -59,7 +64,7 @@
 #'                 Units = c("Biomass", "Biomass"))
 #'
 #' @export
-#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html)
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/mp-data-object.html)
 CatchData <- function(Name  = NULL,
                       Value = NULL,
                       CV    = NULL,
@@ -185,7 +190,7 @@ CatchData <- function(Name  = NULL,
 #'                Units   = "years")
 #' @name CompData
 #' @export
-#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html)
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/mp-data-object.html)
 CompData <- function(Name    = NULL,
                      Value   = NULL,
                      Classes = NULL,
@@ -263,7 +268,7 @@ CompData <- function(Name    = NULL,
 #'
 #' @name EffortData
 #' @export
-#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html)
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/mp-data-object.html)
 EffortData <- function(Name  = NULL,
                        Value = NULL,
                        CV    = NULL,
@@ -341,7 +346,7 @@ EffortData <- function(Name  = NULL,
 #'                   Units = "Biomass")
 #'
 #' @export
-#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html)
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/mp-data-object.html)
 IndicesData <- function(Name        = NULL,
                         Value       = NULL,
                         CV          = NULL,
@@ -416,8 +421,8 @@ IndicesData <- function(Name        = NULL,
 #' @param Reference Optional. An object of class [referencedata-class].
 #' @param Effort Optional. An object of class [effortdata-class].
 #' @param Landings Optional. An object of class [catchdata-class] for landed catch.
-#' @param Discards Optional. An object of class [catchdata-class] for discarded
-#'   catch.
+#' @param Discards Optional. An object of class [catchdata-class] for dead
+#'   discards (fish released alive are not included).
 #' @param CPUE Optional. An object of class [indicesdata-class] for catch-per-unit-
 #'   effort indices.
 #' @param Survey Optional. An object of class [indicesdata-class] for fishery-
@@ -425,11 +430,11 @@ IndicesData <- function(Name        = NULL,
 #' @param LandingsAtAge Optional. An object of class [compdata-class] for age
 #'   composition of landings.
 #' @param DiscardsAtAge Optional. An object of class [compdata-class] for age
-#'   composition of discards.
+#'   composition of dead discards.
 #' @param LandingsAtSize Optional. An object of class [compdata-class] for size
 #'   composition of landings.
 #' @param DiscardsAtSize Optional. An object of class [compdata-class] for size
-#'   composition of discards.
+#'   composition of dead discards.
 #' @param SurveyAtAge Optional. An object of class [compdata-class] for age
 #'   composition of survey samples, named by survey.
 #' @param SurveyAtSize Optional. An object of class [compdata-class] for size
@@ -483,7 +488,7 @@ IndicesData <- function(Name        = NULL,
 #' @seealso [data-class], [LastTAC()], [LastHistYearInd()], [ProjectionYear()]
 #' @name Data
 #' @export
-#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html), [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/mp-data-object.html), [The Operating Model: Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)
 Data <- function(Name = 'New Data Object',
                  CommonName = NULL,
                  Species = NULL,

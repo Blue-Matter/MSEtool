@@ -108,7 +108,7 @@
 #'
 #' @name Imp
 #' @export
-#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html), [Implementing Management Advice](https://docs.openmse.com/concept-advice-implementation.html), [Resolving TAC and Effort Values](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-resolve)
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/start-objects.html), [Implementing Management Advice](https://docs.openmse.com/concept-advice-implementation.html), [Resolving TAC and Effort Values](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-resolve)
 Imp <- function(Name   = NULL,
                 TAC    = NULL,
                 Effort = NULL,

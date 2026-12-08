@@ -777,3 +777,49 @@ FixFleetNames <- function(FleetNames) {
   }
   gsub('^L.', '', FleetNames) |> as.character()
 }
+
+.BAMPredictedCatch <- function(BAMdata, catchData, prefix) {
+  t.series <- BAMdata$t.series
+  years    <- t.series$year
+  fleets   <- dimnames(catchData@Value)$Fleet
+
+  pr <- array(NA_real_, dim = c(length(years), length(fleets)),
+             dimnames = list(Year = years, Fleet = fleets))
+
+  ob_years <- as.numeric(dimnames(catchData@Value)$Year)
+  yr_idx   <- match(years, ob_years)
+
+  ob.cols <- grep(paste0('^', prefix, '[.].*[.]ob$'), colnames(t.series), value = TRUE)
+
+  for (fl in fleets) {
+    ob.converted <- catchData@Value[yr_idx, fl]
+    if (all(is.na(ob.converted))) next
+
+    best.col <- NULL
+    best.cv  <- Inf
+    for (ob.col in ob.cols) {
+      ob.raw <- t.series[[ob.col]]
+      valid  <- which(!is.na(ob.raw) & ob.raw != 0 & !is.na(ob.converted))
+      if (length(valid) < 2) next
+
+      ratio <- ob.converted[valid] / ob.raw[valid]
+      cv <- stats::sd(ratio) / abs(mean(ratio))
+      if (is.finite(cv) && cv < best.cv) {
+        best.cv <- cv
+        best.col <- ob.col
+      }
+    }
+    if (is.null(best.col) || best.cv > 0.01) next
+
+    pr.col <- sub('[.]ob$', '.pr', best.col)
+    if (!(pr.col %in% colnames(t.series))) next
+
+    ob.raw <- t.series[[best.col]]
+    pr.raw <- t.series[[pr.col]]
+    valid  <- which(!is.na(ob.raw) & ob.raw != 0 & !is.na(ob.converted))
+
+    scale <- stats::median(ob.converted[valid] / ob.raw[valid])
+    pr[, fl] <- pr.raw * scale
+  }
+  pr
+}

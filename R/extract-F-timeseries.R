@@ -58,7 +58,7 @@
 #' @rdname F_timeseries
 #' @seealso [ExtendSims()]
 #' @export
-#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html), [Fishing Mortality](https://docs.openmse.com/tech-historical.html#sec-tech-historical-f)
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/start-example-mse.html), [Fishing Mortality](https://docs.openmse.com/tech-historical.html#sec-tech-historical-f)
 FInteract <- function(object,
                       df = TRUE,
                       byAge = TRUE,

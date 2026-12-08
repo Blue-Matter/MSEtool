@@ -80,11 +80,10 @@ test_that(".GetBAMSpawnOutput applies each year's Z, including the first year", 
   expect_equal(SSB[1], sum(N1 * BAMdata$a.series$reprod))
 })
 
-.BAMMaxMARE <- function(Out) {
-  vapply(c("Recruits", "Number", "Biomass", "Landings", "Discards"), \(s) {
-    m <- Out[[s]]$MARE$MARE
-    if (is.null(m) || all(is.na(m))) 0 else max(m, na.rm = TRUE)
-  }, numeric(1))
+.BAMMaxMARE <- function(OM) {
+  Summary <- CompareImport(OM, silent = TRUE, thresh = Inf)@Misc$Compare[[1]]$Summary
+  m <- Summary[c("Recruits", "Number", "Biomass", "Landings", "Discards")]
+  ifelse(is.na(m), 0, m)
 }
 
 test_that("ImportBAM matches BAM with closed and discard-only fleets (Black Sea Bass)", {
@@ -97,14 +96,12 @@ test_that("ImportBAM matches BAM with closed and discard-only fleets (Black Sea 
                                    DiscMortDF = DiscMortDF))
   expect_true(all(c("cTW", "cGN") %in% FleetNames(OM)))
   expect_gt(OM@maxF, 3)
-  Out <- suppressMessages(CompareBAM("BlackSeaBass", OM))
-  expect_true(all(.BAMMaxMARE(Out) < 0.01))
+  expect_true(all(.BAMMaxMARE(OM) < 0.01))
 })
 
 test_that("ImportBAM matches BAM with a recruitment lag (Snowy Grouper)", {
   skip_on_cran()
   skip_if_not_installed("bamExtras")
   OM <- suppressMessages(ImportBAM("SnowyGrouper", nSim = 1, pYear = 1, silent = TRUE))
-  Out <- suppressMessages(CompareBAM("SnowyGrouper", OM))
-  expect_true(all(.BAMMaxMARE(Out) < 0.01))
+  expect_true(all(.BAMMaxMARE(OM) < 0.01))
 })

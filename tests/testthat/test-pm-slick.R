@@ -242,3 +242,16 @@ test_that("MSE2Slick handles PM specs, mixed metric types, and annual time serie
   df <- df[df$Sim == 2 & df$MP == 'CE', ]
   expect_equal(sl@Kobe@Value[2, 1, 2, 2, ], df$F[match(sl@Kobe@Time, df$Year)])
 })
+
+test_that('.MSE2Spider keeps a statistic that is 0 for every MP at 0', {
+  skip_if_not_installed('Slick')
+  Mean <- array(c(0, 0, 0,     # all-zero statistic, e.g. AAVY of constant TACs
+                  2, 4, NA),   # statistic with an MP that has no value
+                dim = c(1, 3, 2))
+  panel <- list(Code = c('Zero', 'Stat'), Label = c('Zero', 'Stat'),
+                Description = c('Zero', 'Stat'), Mean = Mean,
+                isProb = c(FALSE, FALSE))
+  Value <- .MSE2Spider(panel)@Value
+  expect_equal(Value[1, , 1], c(0, 0, 0))
+  expect_equal(Value[1, , 2], c(0.5, 1, NA))
+})

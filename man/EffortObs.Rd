@@ -178,7 +178,7 @@ obs <- Obs(Effort = EffortObs(CV = 0.15))
 \item \code{\link[=Obs]{Obs()}} for the enclosing observation model constructor.
 }
 
-openMSE Technical Manual: \href{https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation}{Simulated Data Generation}, \href{https://docs.openmse.com/conditioning-obs.html}{Conditioning the Obs Object}
+openMSE Technical Manual: \href{https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation}{Simulated Data Generation}, \href{https://docs.openmse.com/mp-conditioning-obs.html}{Conditioning the Obs Object}
 
 Other obs:
 \code{\link[=CatchObs]{CatchObs()}},

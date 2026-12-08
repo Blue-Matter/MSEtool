@@ -24,7 +24,7 @@
 #' @include class-hist.R
 #' @rdname Hist
 #' @export
-#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/start-example-mse.html)
 Hist <- function(MSE=NULL) {
   if (is.null(MSE)) {
     return(methods::new("hist"))

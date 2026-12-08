@@ -77,7 +77,7 @@
 #' @section Superseded:
 #' `r lifecycle::badge("superseded")` These functions are superseded as of MSEtool 4.0.0 and will be removed in a future release:
 #' - `iSCAM2OM()`
-#' - `iSCAM2Data()` (use [ImportiSCAMData()] instead)
+#' - `iSCAM2Data()`
 iSCAM2OM<-function(iSCAMdir, nsim=48, proyears=50, mcmc=FALSE, spawn_time_frac = 0, Name="iSCAM model",
                    Source="No source provided", length_timestep=1,
                    nyr_par_mu=2, Author="No author provided", report=FALSE, silent=FALSE) {
@@ -422,7 +422,7 @@ iSCAMcomps<-function(replist,Year){
 #' @export
 iSCAM2Data<-function(iSCAMdir,Name="iSCAM assessment",Source="No source provided",
                      length_timestep=1,Author="No author provided"){
-  .SupersedeLegacy("iSCAM2Data()", "ImportiSCAMData()")
+  .SupersedeLegacy("iSCAM2Data()")
   
   if (is.character(iSCAMdir)) {
     message("-- Using function of Chris Grandin (DFO PBS) to extract data from iSCAM file structure --")

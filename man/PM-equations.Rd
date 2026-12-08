@@ -148,5 +148,5 @@ objective (\code{NA} for metrics with no such objective, e.g. \code{PM_Yield});
 \link{PM} for the full list of performance metric functions and their
 arguments; \code{\link[=NewPM]{NewPM()}} to create a custom metric.
 
-openMSE Technical Manual: \href{https://docs.openmse.com/performance.html#sec-performance-builtin}{Built-In Metrics}
+openMSE Technical Manual: \href{https://docs.openmse.com/results-performance-metrics.html#sec-performance-builtin}{Built-In Metrics}
 }

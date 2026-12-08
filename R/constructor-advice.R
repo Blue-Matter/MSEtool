@@ -406,7 +406,7 @@
 #' @rdname Advice
 #' @export
 #' @example man-examples/class-Advice.R
-#' @seealso openMSE Technical Manual: [The Advice Object](https://docs.openmse.com/object-advice.html), [Management Procedures](https://docs.openmse.com/management-procedures.html)
+#' @seealso openMSE Technical Manual: [The Advice Object](https://docs.openmse.com/mp-advice-object.html), [Management Procedures](https://docs.openmse.com/mp-management-procedures.html)
 Advice <- function(TAC              = NULL,
                    TACType          = 'Removals',
                    TACUnit          = 'Biomass',

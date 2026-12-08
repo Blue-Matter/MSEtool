@@ -174,23 +174,15 @@ reference:
 - subtitle: Beaufort Assessment Model (BAM)
   contents:
   - BAMFleetNames
-  - CompareBAM
   - ImportBAM
   - ImportBAMData
 
 - subtitle: Stock Synthesis 3 (SS3)
   contents:
-  - CompareSS
   - ImportSS
   - ImportSSData
   - ImportSSReport
   - GetSSRefPoints
-
-- subtitle: iSCAM
-  contents:
-  - CompareiSCAM
-  - ImportiSCAM
-  - ImportiSCAMData
 
 - subtitle: WHAM
   contents:

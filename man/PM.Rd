@@ -350,7 +350,7 @@ calendar year. In all metrics, \code{Years} refers to calendar years; see
 \seealso{
 \link{PM-equations} for the mathematical definition of each metric.
 
-openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}
+openMSE Technical Manual: \href{https://docs.openmse.com/start-example-mse.html}{An Example MSE}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/performance.html#sec-performance-builtin}{Built-In Metrics}
+openMSE Technical Manual: \href{https://docs.openmse.com/results-performance-metrics.html#sec-performance-builtin}{Built-In Metrics}
 }

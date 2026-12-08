@@ -54,7 +54,8 @@
 #' @slot Landings Total landed biomass by stock and fleet. Array with
 #'   dimensions `Sim × Stock × Year × Fleet`.
 #'
-#' @slot Discards Total discarded biomass by stock and fleet. Array with
+#' @slot Discards Total dead discards (biomass) by stock and fleet. Fish
+#'   released alive are not included. Array with
 #'   dimensions `Sim × Stock × Year × Fleet`.
 #'
 #' @slot InteractAtAge List of interactions-at-age arrays (numbers), one
@@ -64,14 +65,14 @@
 #' @slot LandingsAtAge List of landings-at-age arrays (numbers), one element
 #'   per stock. Each array has dimensions `Sim × Age × Year × Fleet × Area`.
 #'
-#' @slot DiscardsAtAge List of discards-at-age arrays (numbers), one element
+#' @slot DiscardsAtAge List of dead discards-at-age arrays (numbers), one element
 #'   per stock. Each array has dimensions `Sim × Age × Year × Fleet × Area`.
 #'
 #' @slot LandingsAtSize Nested list of landings-at-size arrays (numbers),
 #'   indexed by stock then fleet. Each array has dimensions
 #'   `Sim × Class × Year × Area`.
 #'
-#' @slot DiscardsAtSize Nested list of discards-at-size arrays (numbers),
+#' @slot DiscardsAtSize Nested list of dead discards-at-size arrays (numbers),
 #'   indexed by stock then fleet. Each array has dimensions
 #'   `Sim × Class × Year × Area`.
 #'
@@ -113,7 +114,7 @@
 #' @include class-reference.R
 #' @name hist-class
 #' @export
-#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/start-example-mse.html)
 setClass(
   "hist",
   slots = c(

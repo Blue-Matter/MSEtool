@@ -20,7 +20,7 @@
 #' @slot DiscardsAtAge List of dead discards-at-age (numbers) arrays. Stock: Sim × Age × Year × Fleet × Area (x MP for `MSE` objects).
 #' 
 #' @slot LandingsAtSize Nested list of landings-at-size (numbers) arrays Stock, Fleet: Sim × Class × Year × Area (x MP for `MSE` objects). 
-#' @slot DiscardsAtSize Nested list of discards-at-size (numbers) arrays Stock, Fleet: Sim × Class × Year × Area (x MP for `MSE` objects).
+#' @slot DiscardsAtSize Nested list of dead discards-at-size (numbers) arrays Stock, Fleet: Sim × Class × Year × Area (x MP for `MSE` objects).
 #'
 #' @slot Effort Effort array Sim × Year × Fleet (x MP for `MSE` objects).
 #' @slot Distribution Fleet effort distribution by area: Sim × Year × Fleet × Area (x MP for `MSE` objects).

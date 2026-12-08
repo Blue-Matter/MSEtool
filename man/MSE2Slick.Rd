@@ -159,7 +159,8 @@ show the per-simulation \code{Prob} of a probability and the per-simulation
 \code{Stat} of a statistic, and the \code{Tradeoff} and \code{Spider} the \code{Mean} over
 simulations. The \code{Quilt} colour scale of a probability spans 0 to 1. In
 the \code{Spider}, which needs values from 0 to 1, a statistic is divided by its
-largest absolute value among the MPs in each OM.
+largest absolute value among the MPs in each OM; a statistic that is 0 for
+every MP is left at 0.
 
 \code{TimeseriesCode} selects the variables of the \code{Timeseries} panel, one value
 per calendar year: \code{'SB_SBMSY'}, \code{'F_FMSY'} (see \code{\link[=SB_SBMSY]{SB_SBMSY()}},
@@ -252,5 +253,5 @@ Slick <- MSE2Slick(
 \code{\link[Slick:Slick]{Slick::Slick()}}, \code{\link[Slick:App]{Slick::App()}}, \link[=mse-class]{mse}, \code{\link[=DefaultSlickPMs]{DefaultSlickPMs()}},
 \link{PM}, \code{\link[=PMYears]{PMYears()}}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/performance.html#sec-performance-slick}{Visualizing Performance with Slick}
+openMSE Technical Manual: \href{https://docs.openmse.com/results-slick.html}{Slick}
 }

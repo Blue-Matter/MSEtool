@@ -36,7 +36,7 @@ discard mortality is below 1.}
 
 \item{\code{LandingsAtSize}}{Nested list of landings-at-size (numbers) arrays Stock, Fleet: Sim × Class × Year × Area (x MP for \code{MSE} objects).}
 
-\item{\code{DiscardsAtSize}}{Nested list of discards-at-size (numbers) arrays Stock, Fleet: Sim × Class × Year × Area (x MP for \code{MSE} objects).}
+\item{\code{DiscardsAtSize}}{Nested list of dead discards-at-size (numbers) arrays Stock, Fleet: Sim × Class × Year × Area (x MP for \code{MSE} objects).}
 
 \item{\code{Effort}}{Effort array Sim × Year × Fleet (x MP for \code{MSE} objects).}
 

@@ -34,5 +34,5 @@ MSE2 <- Project(Hist(MSE), MPs = 'NoFishing')
 \seealso{
 \link[=hist-class]{hist}, \link[=mse-class]{mse}, \code{\link[=Simulate]{Simulate()}}, \code{\link[=Project]{Project()}}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}
+openMSE Technical Manual: \href{https://docs.openmse.com/start-example-mse.html}{An Example MSE}
 }

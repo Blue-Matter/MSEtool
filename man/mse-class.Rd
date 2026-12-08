@@ -53,5 +53,5 @@ the MSE results.}
 \link[=hist-class]{hist}, \link[=timeseries-class]{timeseries}, \link[=om-class]{om}, \link[=unfished-class]{unfished},
 \link[=reference-class]{reference}, \code{\link[=Hist]{Hist()}}, \code{\link[=Advice]{Advice()}}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}
+openMSE Technical Manual: \href{https://docs.openmse.com/start-example-mse.html}{An Example MSE}
 }

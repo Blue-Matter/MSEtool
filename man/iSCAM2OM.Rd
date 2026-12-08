@@ -127,7 +127,7 @@ iSCAM parameters and the mean unfished spawners per recruit in the first \code{a
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#superseded}{\figure{lifecycle-superseded.svg}{options: alt='[Superseded]'}}}{\strong{[Superseded]}} These functions are superseded as of MSEtool 4.0.0 and will be removed in a future release:
 \itemize{
 \item \code{iSCAM2OM()}
-\item \code{iSCAM2Data()} (use \code{\link[=ImportiSCAMData]{ImportiSCAMData()}} instead)
+\item \code{iSCAM2Data()}
 }
 }
 
