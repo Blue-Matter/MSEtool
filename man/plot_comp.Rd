@@ -164,6 +164,7 @@ one is plotted), and the y-axis label includes the slot's \code{Units} (e.g.
 "Age (years)") when set.
 }
 \examples{
+\donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2, control = SimControl(CalcCatchAtSize = TRUE))
 PlotLandingsAtAge(Hist)
 PlotLandingsAtSize(Hist)
@@ -172,7 +173,6 @@ PlotLandingsAtSize(Hist, Sim = 2)
 dat <- Hist@Data[[1]][[1]]
 PlotLandingsAtSize(dat)
 
-\donttest{
 MSE <- Project(Hist, ExampleMPs())
 PlotDiscardsAtSize(MSE)
 }

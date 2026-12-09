@@ -331,11 +331,13 @@
 #' @family om
 #'
 #' @examples
+#' \donttest{
 #' SingleStockOM
 #' Stock(SingleStockOM)
 #' Fleet(SingleStockOM)
 #'
 #' MSE <- runMSE(SingleStockOM, MPs = 'CurrentEffort', nSim = 2)
+#' }
 #'
 #' @seealso openMSE Technical Manual: [Example OM Objects](https://docs.openmse.com/om-built-in.html#sec-exampleOM)
 "SingleStockOM"

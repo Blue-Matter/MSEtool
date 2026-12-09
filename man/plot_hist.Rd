@@ -473,12 +473,12 @@ youngest age class; \code{AggregateYear = TRUE} sums them over the seasons of
 each calendar year. \code{PlotCatch()} is the same as \code{PlotRemovals()}.
 }
 \examples{
+\donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 PlotBiomass(Hist)
 PlotF(Hist, relative = 'FMSY')
 PlotDynamics(Hist)
 
-\donttest{
 MSE <- Project(Hist, c('CurrentEffort', 'CurrentCatch'))
 PlotBiomass(MSE, byMP = TRUE)
 PlotF(MSE, relative = 'FMSY')

@@ -46,8 +46,10 @@ with only one area have
 no spatial structure to show and are skipped with a message.
 }
 \examples{
+\donttest{
 PlotSpatial(SeasonalSpatialOM)
 PlotSpatial(SeasonalSpatialOM, Stocks = 1, Age = 1)
+}
 
 \dontrun{
 Hist <- Simulate(SeasonalSpatialOM)

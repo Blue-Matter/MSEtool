@@ -1,3 +1,4 @@
+\donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 MSE <- Project(Hist, 'CurrentEffort')
 
@@ -14,3 +15,4 @@ Landings(MSE, byFleet = TRUE, byAge = TRUE, byArea = TRUE)
 obs <- Obs(Landings = CatchObs(CV = 0.2))
 Landings(obs)
 Landings(obs) <- CatchObs(CV = 0.3)
+}

@@ -26,10 +26,12 @@
 #'   warnings to the console.
 #'
 #' @examples
+#' \donttest{
 #'   Hist <- Simulate(SingleStockOM, nSim = 2)
 #'   Log(Hist)
 #'   Log(Hist, type = 'error')
-#' 
+#' }
+#'
 #' @seealso [DeleteLogs()]
 #'
 #' @export

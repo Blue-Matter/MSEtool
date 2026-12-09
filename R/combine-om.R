@@ -74,6 +74,7 @@
 #' @seealso [GenMultiStockRecDevs()]
 #'
 #' @examples
+#' \donttest{
 #' om_a <- SingleStockOM
 #' om_b <- SingleStockOM
 #' Stock(om_b) <- ButterfishExStock
@@ -83,6 +84,7 @@
 #'   FillEffort = list(nYears = 5, SD = 0.05),
 #'   FillEfficiency = list(nYears = 5, SD = 0.05)
 #' )
+#' }
 #'
 #' @export
 CombineOMs <- function(

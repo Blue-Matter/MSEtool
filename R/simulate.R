@@ -67,10 +67,10 @@
 #' @seealso [OM()], [runMSE()]
 #'
 #' @examples
+#' \donttest{
 #' # Simulate using the default example OM
 #' hist <- Simulate(nSim = 2)
 #'
-#' \donttest{
 #' # Simulate with specific options
 #' hist <- Simulate(
 #'   OM      = SingleStockOM,

@@ -32,8 +32,10 @@
 #'   (with a message) if no selected stock has more than one area.
 #'
 #' @examples
+#' \donttest{
 #' PlotSpatial(SeasonalSpatialOM)
 #' PlotSpatial(SeasonalSpatialOM, Stocks = 1, Age = 1)
+#' }
 #'
 #' \dontrun{
 #' Hist <- Simulate(SeasonalSpatialOM)

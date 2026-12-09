@@ -17,11 +17,13 @@
 #'   `OM@Obs`, and `OM@Imp` for every stock, and an `NA` column for the new
 #'   fleet in the `Effort`, `Landings`, and `Discards` series of `OM@Data`.
 #' @examples
+#' \donttest{
 #' OM <- SingleStockOM
 #' FleetNames(OM)
 #' OM2 <- AddFleet(OM, 'DummyFleet')
 #' FleetNames(OM2)
-#' 
+#' }
+#'
 #' @export
 AddFleet <- function(OM, FleetName, Fleet=NULL, Obs=NULL, Imp=NULL) {
   

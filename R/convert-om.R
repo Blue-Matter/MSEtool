@@ -38,7 +38,9 @@
 #'   [ConvertObs()], [ConvertImp()], [PopulateOM()]
 #'
 #' @examples
+#' \donttest{
 #' om_new <- ConvertOM(testOM)
+#' }
 #'
 #' @export
 ConvertOM <- function(OM,

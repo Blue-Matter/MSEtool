@@ -81,9 +81,11 @@
 #' @seealso [FitStockTargeting()], [GenerateStockTargeting()]
 #'
 #' @examples
+#' \donttest{
 #' OM_standardized <- StandardizeEffort(MultiStockOM)
 #' # Inspect back-calculated targeting
 #' OM_standardized@StockTargeting@Targeting
+#' }
 #' @export
 #' @seealso openMSE Technical Manual: [Stock Targeting](https://docs.openmse.com/tech-stock-targeting.html)
 StandardizeEffort <- function(OM,

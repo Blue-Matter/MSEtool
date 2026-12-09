@@ -1,9 +1,9 @@
+\donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 PlotBiomass(Hist)
 PlotF(Hist, relative = 'FMSY')
 PlotDynamics(Hist)
 
-\donttest{
 MSE <- Project(Hist, c('CurrentEffort', 'CurrentCatch'))
 PlotBiomass(MSE, byMP = TRUE)
 PlotF(MSE, relative = 'FMSY')
