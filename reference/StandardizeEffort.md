@@ -120,6 +120,7 @@ Targeting](https://docs.openmse.com/tech-stock-targeting.html)
 ## Examples
 
 ``` r
+# \donttest{
 OM_standardized <- StandardizeEffort(MultiStockOM)
 # Inspect back-calculated targeting
 OM_standardized@StockTargeting@Targeting
@@ -363,4 +364,5 @@ OM_standardized@StockTargeting@Targeting
 #> Sim Example Albacore Stock Example Butterfish Stock
 #>   1                      1                        1
 #> 
+# }
 ```

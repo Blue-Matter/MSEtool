@@ -95,7 +95,9 @@ described in
 ## Examples
 
 ``` r
+# \donttest{
 om_new <- ConvertOM(testOM)
 #> → Converting object of class <OM> to class <om>
-#> ✔ Populated OM [791ms]
+#> ✔ Populated OM [802ms]
+# }
 ```

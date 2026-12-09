@@ -69,11 +69,13 @@ skipped with a message.
 ## Examples
 
 ``` r
+# \donttest{
 PlotSpatial(SeasonalSpatialOM)
 #> ℹ Stock "Example Seasonal Spatial Stock": plotting movement/distribution at Age = "0", Year = "2007" (override via `Age`/`Year`).
 
 PlotSpatial(SeasonalSpatialOM, Stocks = 1, Age = 1)
 
+# }
 
 if (FALSE) { # \dontrun{
 Hist <- Simulate(SeasonalSpatialOM)

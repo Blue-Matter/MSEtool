@@ -161,7 +161,8 @@ the desired global configuration.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">om_a</span> <span class="op">&lt;-</span> <span class="va">SingleStockOM</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="va">om_a</span> <span class="op">&lt;-</span> <span class="va">SingleStockOM</span></span></span>
 <span class="r-in"><span><span class="va">om_b</span> <span class="op">&lt;-</span> <span class="va">SingleStockOM</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="Stock.html">Stock</a></span><span class="op">(</span><span class="va">om_b</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">ButterfishExStock</span></span></span>
 <span class="r-in"><span><span class="va">combined</span> <span class="op">&lt;-</span> <span class="fu">CombineOMs</span><span class="op">(</span></span></span>
@@ -170,6 +171,7 @@ the desired global configuration.</p>
 <span class="r-in"><span>  FillEffort <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>nYears <span class="op">=</span> <span class="fl">5</span>, SD <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  FillEfficiency <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>nYears <span class="op">=</span> <span class="fl">5</span>, SD <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

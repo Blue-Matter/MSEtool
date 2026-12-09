@@ -188,16 +188,16 @@ nStock(ComplexOM)
 # \donttest{
 Hist <- Simulate(ComplexOM, nSim = 2)
 #> ── `Simulate()` · OM Stock Complex - Single Fleet · 2 sims · 2 stocks × 1 fleet 
-#> ✔ Populated OM [1.3s]
-#> ✔ Initialized hist object [918ms]
-#> ✔ Calculated equilibrium unfished conditions [935ms]
-#> ✔ Calculated dynamic unfished conditions [41ms]
-#> ✔ Optimized catchability (q) for final depletion [233ms]
-#> ✔ Calculated MSY reference points [153ms]
+#> ✔ Populated OM [1.4s]
+#> ✔ Initialized hist object [1.4s]
+#> ✔ Calculated equilibrium unfished conditions [905ms]
+#> ✔ Calculated dynamic unfished conditions [40ms]
+#> ✔ Optimized catchability (q) for final depletion [232ms]
+#> ✔ Calculated MSY reference points [131ms]
 #> ✔ Calculated historical fishery dynamics [8ms]
 #> ✔ Calculated historical catch-at-size [14ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [706ms]
-#> ✔ Generated historical data [66ms]
-#> ✔ `Simulate()` completed [4.7s]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [613ms]
+#> ✔ Generated historical data [63ms]
+#> ✔ `Simulate()` completed [5.2s]
 # }
 ```

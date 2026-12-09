@@ -159,22 +159,23 @@ MSE](https://docs.openmse.com/start-example-mse.html)
 ## Examples
 
 ``` r
+# \donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [677ms]
-#> ✔ Initialized hist object [537ms]
-#> ✔ Calculated equilibrium unfished conditions [506ms]
-#> ✔ Calculated dynamic unfished conditions [30ms]
-#> ✔ Optimized catchability (q) for final depletion [62ms]
-#> ✔ Calculated MSY reference points [109ms]
-#> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [531ms]
-#> ✔ Generated historical data [44ms]
-#> ✔ `Simulate()` completed [2.8s]
+#> ✔ Populated OM [696ms]
+#> ✔ Initialized hist object [498ms]
+#> ✔ Calculated equilibrium unfished conditions [472ms]
+#> ✔ Calculated dynamic unfished conditions [28ms]
+#> ✔ Optimized catchability (q) for final depletion [88ms]
+#> ✔ Calculated MSY reference points [96ms]
+#> ✔ Calculated historical fishery dynamics [8ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [497ms]
+#> ✔ Generated historical data [39ms]
+#> ✔ `Simulate()` completed [2.7s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE <- Project(Hist, 'CurrentEffort')
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [82ms]
+#> ✔ Prepared projections [78ms]
 #> ✔ [1/1] CurrentEffort [1.2s]
 #> ✔ `Project()` completed [1.4s]
 #> ℹ 1 assumption recorded. Use `Log(mse)` to view.
@@ -259,4 +260,5 @@ SProduction(MSE, df = TRUE, byArea = TRUE)
 #>  9     1 Example Albacore Stock  2011 Historic…     1  491. SProduc… eggs… Hist…
 #> 10     1 Example Albacore Stock  2011 Historic…     2 4427. SProduc… eggs… Hist…
 #> # ℹ 390 more rows
+# }
 ```

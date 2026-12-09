@@ -56,18 +56,19 @@ Results](https://docs.openmse.com/concept-diagnostics.html)
 ## Examples
 
 ``` r
+# \donttest{
   Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [695ms]
-#> ✔ Initialized hist object [541ms]
-#> ✔ Calculated equilibrium unfished conditions [483ms]
-#> ✔ Calculated dynamic unfished conditions [30ms]
-#> ✔ Optimized catchability (q) for final depletion [79ms]
-#> ✔ Calculated MSY reference points [112ms]
-#> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [568ms]
-#> ✔ Generated historical data [46ms]
-#> ✔ `Simulate()` completed [2.8s]
+#> ✔ Populated OM [838ms]
+#> ✔ Initialized hist object [546ms]
+#> ✔ Calculated equilibrium unfished conditions [536ms]
+#> ✔ Calculated dynamic unfished conditions [31ms]
+#> ✔ Optimized catchability (q) for final depletion [60ms]
+#> ✔ Calculated MSY reference points [126ms]
+#> ✔ Calculated historical fishery dynamics [8ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [496ms]
+#> ✔ Generated historical data [44ms]
+#> ✔ `Simulate()` completed [2.9s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
   Log(Hist)
 #> ── Assumptions (1) ─────────────────────────────────────────────────────────────
@@ -76,4 +77,5 @@ Results](https://docs.openmse.com/concept-diagnostics.html)
 #>     computationally expensive generation of catch-at-size. Set
 #>     `SimControl(CalcCatchAtSize = TRUE)` to force it.
   Log(Hist, type = 'error')
+# }
 ```

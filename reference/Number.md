@@ -56,18 +56,19 @@ MSE](https://docs.openmse.com/start-example-mse.html)
 ## Examples
 
 ``` r
+# \donttest{
 Hist <- Simulate(SingleStockOM)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 8 sims ──────────────────────
-#> ✔ Populated OM [693ms]
-#> ✔ Initialized hist object [90ms]
-#> ✔ Calculated equilibrium unfished conditions [37ms]
-#> ✔ Calculated dynamic unfished conditions [42ms]
-#> ✔ Optimized catchability (q) for final depletion [241ms]
-#> ✔ Calculated MSY reference points [429ms]
-#> ✔ Calculated historical fishery dynamics [9ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [560ms]
-#> ✔ Generated historical data [147ms]
-#> ✔ `Simulate()` completed [2.5s]
+#> ✔ Populated OM [703ms]
+#> ✔ Initialized hist object [59ms]
+#> ✔ Calculated equilibrium unfished conditions [39ms]
+#> ✔ Calculated dynamic unfished conditions [43ms]
+#> ✔ Optimized catchability (q) for final depletion [239ms]
+#> ✔ Calculated MSY reference points [392ms]
+#> ✔ Calculated historical fishery dynamics [10ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [480ms]
+#> ✔ Generated historical data [208ms]
+#> ✔ `Simulate()` completed [2.4s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 Number(Hist)
 #> # A tibble: 160 × 7
@@ -114,4 +115,5 @@ Number(Hist, byAge = TRUE, byArea = TRUE)
 #>  9     1 Example Albacore Stock  2007 Historic…     4     1  20.4 Number    1000
 #> 10     1 Example Albacore Stock  2007 Historic…     4     2 185.  Number    1000
 #> # ℹ 6,710 more rows
+# }
 ```

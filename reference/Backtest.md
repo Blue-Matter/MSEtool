@@ -108,15 +108,15 @@ OM <- SingleStockOM
 nSim(OM) <- 4
 Hist <- Simulate(OM)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 4 sims ──────────────────────
-#> ✔ Populated OM [626ms]
-#> ✔ Initialized hist object [68ms]
-#> ✔ Calculated equilibrium unfished conditions [38ms]
-#> ✔ Calculated dynamic unfished conditions [33ms]
-#> ✔ Optimized catchability (q) for final depletion [114ms]
-#> ✔ Calculated MSY reference points [222ms]
-#> ✔ Calculated historical fishery dynamics [8ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [523ms]
-#> ✔ Generated historical data [94ms]
+#> ✔ Populated OM [680ms]
+#> ✔ Initialized hist object [63ms]
+#> ✔ Calculated equilibrium unfished conditions [40ms]
+#> ✔ Calculated dynamic unfished conditions [55ms]
+#> ✔ Optimized catchability (q) for final depletion [109ms]
+#> ✔ Calculated MSY reference points [204ms]
+#> ✔ Calculated historical fishery dynamics [9ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [468ms]
+#> ✔ Generated historical data [78ms]
 #> ✔ `Simulate()` completed [2.0s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 
@@ -126,10 +126,10 @@ BT <- Backtest(Hist, CurrentYear = CurrentYear(Hist) - 10, pYear = 10)
 MSE <- Project(BT, MPs = list(Realised = RealisedMP(Hist),
                               CurrentCatch = CurrentCatch))
 #> ── `Project()` · OM Single Stock - Single Fleet · 4 sims · 2 MPs ───────────────
-#> ✔ Prepared projections [99ms]
-#> ✔ [1/2] Realised [651ms]
-#> ✔ [2/2] CurrentCatch [898ms]
-#> ✔ `Project()` completed [1.8s]
+#> ✔ Prepared projections [87ms]
+#> ✔ [1/2] Realised [631ms]
+#> ✔ [2/2] CurrentCatch [844ms]
+#> ✔ `Project()` completed [1.7s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 SBiomass(MSE)
 #> # A tibble: 120 × 8

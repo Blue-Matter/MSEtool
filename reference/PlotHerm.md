@@ -85,7 +85,10 @@ A `ggplot` object, or `NULL` invisibly when `OM@Herm` is empty.
 ## Examples
 
 ``` r
+# \donttest{
 PlotHerm(HermOM)
 
 PlotHerm(HermOM, x = 'Length')
+
+# }
 ```

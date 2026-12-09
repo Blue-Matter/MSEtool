@@ -111,9 +111,9 @@ more detail on the stocks, fleets, and data.
 ## Examples
 
 ``` r
+# \donttest{
 PlotOM(SingleStockOM)
 
-# \donttest{
 plot(MultiStockOM)
 
 plot(HermOM)

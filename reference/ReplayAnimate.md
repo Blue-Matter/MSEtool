@@ -81,42 +81,42 @@ saves it.
 # \donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [703ms]
-#> ✔ Initialized hist object [583ms]
-#> ✔ Calculated equilibrium unfished conditions [537ms]
-#> ✔ Calculated dynamic unfished conditions [31ms]
-#> ✔ Optimized catchability (q) for final depletion [62ms]
-#> ✔ Calculated MSY reference points [158ms]
-#> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [564ms]
-#> ✔ Generated historical data [44ms]
-#> ✔ `Simulate()` completed [3.0s]
+#> ✔ Populated OM [726ms]
+#> ✔ Initialized hist object [556ms]
+#> ✔ Calculated equilibrium unfished conditions [503ms]
+#> ✔ Calculated dynamic unfished conditions [29ms]
+#> ✔ Optimized catchability (q) for final depletion [58ms]
+#> ✔ Calculated MSY reference points [147ms]
+#> ✔ Calculated historical fishery dynamics [8ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [496ms]
+#> ✔ Generated historical data [89ms]
+#> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE <- Project(Hist, 'IndexRate')
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [116ms]
+#> ✔ Prepared projections [83ms]
 #> ✔ [1/1] IndexRate [1.9s]
-#> ✔ `Project()` completed [2.2s]
+#> ✔ `Project()` completed [2.1s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 if (requireNamespace('gganimate', quietly = TRUE) && requireNamespace('gifski', quietly = TRUE)) {
   R <- ReplayMP(MSE, 'IndexRate', Sim = 1)
   ReplayAnimate(R, fps = 1)
 }
-#> Drawing frames ■■■                                7% | ETA: 22s
-#> Drawing frames ■■■■■                             13% | ETA: 32s
-#> Drawing frames ■■■■■■                            17% | ETA: 33s
-#> Drawing frames ■■■■■■■■                          23% | ETA: 33s
-#> Drawing frames ■■■■■■■■■■                        30% | ETA: 31s
-#> Drawing frames ■■■■■■■■■■■■                      37% | ETA: 29s
-#> Drawing frames ■■■■■■■■■■■■■■                    43% | ETA: 26s
-#> Drawing frames ■■■■■■■■■■■■■■■                   47% | ETA: 25s
-#> Drawing frames ■■■■■■■■■■■■■■■■■                 53% | ETA: 22s
-#> Drawing frames ■■■■■■■■■■■■■■■■■■■               60% | ETA: 19s
-#> Drawing frames ■■■■■■■■■■■■■■■■■■■■■             67% | ETA: 16s
-#> Drawing frames ■■■■■■■■■■■■■■■■■■■■■■■           73% | ETA: 13s
-#> Drawing frames ■■■■■■■■■■■■■■■■■■■■■■■■■         80% | ETA:  9s
-#> Drawing frames ■■■■■■■■■■■■■■■■■■■■■■■■■■■       87% | ETA:  6s
-#> Drawing frames ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■     93% | ETA:  3s
+#> Drawing frames ■■■                                7% | ETA: 21s
+#> Drawing frames ■■■■                              10% | ETA: 28s
+#> Drawing frames ■■■■■■                            17% | ETA: 31s
+#> Drawing frames ■■■■■■■■                          23% | ETA: 31s
+#> Drawing frames ■■■■■■■■■■                        30% | ETA: 30s
+#> Drawing frames ■■■■■■■■■■■                       33% | ETA: 29s
+#> Drawing frames ■■■■■■■■■■■■■                     40% | ETA: 27s
+#> Drawing frames ■■■■■■■■■■■■■■■                   47% | ETA: 24s
+#> Drawing frames ■■■■■■■■■■■■■■■■                  50% | ETA: 24s
+#> Drawing frames ■■■■■■■■■■■■■■■■■■                57% | ETA: 20s
+#> Drawing frames ■■■■■■■■■■■■■■■■■■■■              63% | ETA: 17s
+#> Drawing frames ■■■■■■■■■■■■■■■■■■■■■■            70% | ETA: 14s
+#> Drawing frames ■■■■■■■■■■■■■■■■■■■■■■■■          77% | ETA: 11s
+#> Drawing frames ■■■■■■■■■■■■■■■■■■■■■■■■■■        83% | ETA:  8s
+#> Drawing frames ■■■■■■■■■■■■■■■■■■■■■■■■■■■■      90% | ETA:  5s
 #> Drawing frames ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■    97% | ETA:  2s
 #> Drawing frames ■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  100% | ETA:  0s
 # }

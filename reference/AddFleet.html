@@ -84,12 +84,14 @@ fleet in the <code>Effort</code>, <code>Landings</code>, and <code>Discards</cod
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">OM</span> <span class="op">&lt;-</span> <span class="va">SingleStockOM</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="va">OM</span> <span class="op">&lt;-</span> <span class="va">SingleStockOM</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="Names.html">FleetNames</a></span><span class="op">(</span><span class="va">OM</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "AsympExFleet"</span>
 <span class="r-in"><span><span class="va">OM2</span> <span class="op">&lt;-</span> <span class="fu">AddFleet</span><span class="op">(</span><span class="va">OM</span>, <span class="st">'DummyFleet'</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="Names.html">FleetNames</a></span><span class="op">(</span><span class="va">OM2</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "AsympExFleet" "DummyFleet"  </span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

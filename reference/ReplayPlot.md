@@ -122,22 +122,22 @@ units for the year shown.
 # \donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [723ms]
-#> ✔ Initialized hist object [521ms]
-#> ✔ Calculated equilibrium unfished conditions [490ms]
-#> ✔ Calculated dynamic unfished conditions [30ms]
-#> ✔ Optimized catchability (q) for final depletion [61ms]
-#> ✔ Calculated MSY reference points [139ms]
+#> ✔ Populated OM [702ms]
+#> ✔ Initialized hist object [532ms]
+#> ✔ Calculated equilibrium unfished conditions [496ms]
+#> ✔ Calculated dynamic unfished conditions [75ms]
+#> ✔ Optimized catchability (q) for final depletion [59ms]
+#> ✔ Calculated MSY reference points [99ms]
 #> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [531ms]
-#> ✔ Generated historical data [45ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [512ms]
+#> ✔ Generated historical data [41ms]
 #> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE <- Project(Hist, 'IndexRate')
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [120ms]
-#> ✔ [1/1] IndexRate [1.7s]
-#> ✔ `Project()` completed [1.9s]
+#> ✔ Prepared projections [82ms]
+#> ✔ [1/1] IndexRate [1.8s]
+#> ✔ `Project()` completed [2.0s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 if (requireNamespace('gganimate', quietly = TRUE)) {
   R <- ReplayMP(MSE, 'IndexRate', Sim = 1)

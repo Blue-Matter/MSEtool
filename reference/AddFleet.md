@@ -51,10 +51,12 @@ The `om` object with the new fleet appended to `OM@Fleet`, `OM@Obs`, and
 ## Examples
 
 ``` r
+# \donttest{
 OM <- SingleStockOM
 FleetNames(OM)
 #> [1] "AsympExFleet"
 OM2 <- AddFleet(OM, 'DummyFleet')
 FleetNames(OM2)
 #> [1] "AsympExFleet" "DummyFleet"  
+# }
 ```

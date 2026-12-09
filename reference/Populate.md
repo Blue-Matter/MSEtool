@@ -98,13 +98,15 @@ Operating Model
 ## Examples
 
 ``` r
+# \donttest{
 # Populate a full operating model
 OM <- Populate(SingleStockOM)
-#> ✔ Populated OM [705ms]
+#> ✔ Populated OM [710ms]
 
 # Populate a stock with specific arguments
 Stock <- Populate(AlbacoreExStock, nYear = 40, pYear = 20, nSim = 10)
 
 # Populate a fleet using an already-populated stock
 Fleet <- Populate(AsympExFleet, Stock = Stock)
+# }
 ```

@@ -138,22 +138,22 @@ if (requireNamespace('Slick', quietly = TRUE)) {
   PlotPMTimeseries(MSE, PI = 'F_FMSY')
 }
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 4 sims ──────────────────────
-#> ✔ Populated OM [725ms]
-#> ✔ Initialized hist object [558ms]
-#> ✔ Calculated equilibrium unfished conditions [496ms]
-#> ✔ Calculated dynamic unfished conditions [68ms]
-#> ✔ Optimized catchability (q) for final depletion [115ms]
-#> ✔ Calculated MSY reference points [210ms]
+#> ✔ Populated OM [701ms]
+#> ✔ Initialized hist object [582ms]
+#> ✔ Calculated equilibrium unfished conditions [474ms]
+#> ✔ Calculated dynamic unfished conditions [33ms]
+#> ✔ Optimized catchability (q) for final depletion [165ms]
+#> ✔ Calculated MSY reference points [182ms]
 #> ✔ Calculated historical fishery dynamics [8ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [556ms]
-#> ✔ Generated historical data [79ms]
-#> ✔ `Simulate()` completed [3.1s]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [515ms]
+#> ✔ Generated historical data [72ms]
+#> ✔ `Simulate()` completed [3.0s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 #> ── `Project()` · OM Single Stock - Single Fleet · 4 sims · 2 MPs ───────────────
-#> ✔ Prepared projections [152ms]
-#> ✔ [1/2] CurrentCatch [2.9s]
-#> ✔ [2/2] AverageCatch [2.9s]
-#> ✔ `Project()` completed [6.2s]
+#> ✔ Prepared projections [104ms]
+#> ✔ [1/2] CurrentCatch [2.8s]
+#> ✔ [2/2] AverageCatch [2.8s]
+#> ✔ `Project()` completed [5.9s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 
 # }

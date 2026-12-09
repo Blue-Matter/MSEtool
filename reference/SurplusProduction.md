@@ -512,17 +512,18 @@ target fishing mortality proportionally. See
 ## Examples
 
 ``` r
+# \donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [692ms]
-#> ✔ Initialized hist object [606ms]
+#> ✔ Populated OM [687ms]
+#> ✔ Initialized hist object [527ms]
 #> ✔ Calculated equilibrium unfished conditions [495ms]
 #> ✔ Calculated dynamic unfished conditions [30ms]
-#> ✔ Optimized catchability (q) for final depletion [61ms]
-#> ✔ Calculated MSY reference points [141ms]
-#> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [532ms]
-#> ✔ Generated historical data [45ms]
+#> ✔ Optimized catchability (q) for final depletion [58ms]
+#> ✔ Calculated MSY reference points [100ms]
+#> ✔ Calculated historical fishery dynamics [8ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [529ms]
+#> ✔ Generated historical data [43ms]
 #> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 Adv <- SurplusProduction(Hist@Data[[1]][[1]], plot = TRUE)
@@ -541,12 +542,11 @@ SP_Fox <- SetMPArgs(SurplusProduction, Shape = 1, FTarget = 0.8)
 # threshold at 0.4 SB0 and limit at 0.1 SB0, assuming K stands in for SB0
 SP_SB0 <- SetMPArgs(SurplusProduction, HCRControlPointsBiomass = c(0.1, 0.4) / 0.5,
                     HCRSpec = RecordSpec('SB/SB0', Names = c('LRP', 'ThRP')))
-# \donttest{
 MSE <- Project(Hist, MPs = list(SP_Fox = SP_Fox))
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [150ms]
-#> ✔ [1/1] SP_Fox [3.7s]
-#> ✔ `Project()` completed [4.0s]
+#> ✔ Prepared projections [107ms]
+#> ✔ [1/1] SP_Fox [3.8s]
+#> ✔ `Project()` completed [4.1s]
 #> ℹ 1 assumption recorded. Use `Log(mse)` to view.
 SPEstimates(MSE)
 #>        MP Sim                  Stock AdviceYear LastDataYear Converged Fallback

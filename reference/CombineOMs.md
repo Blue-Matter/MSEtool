@@ -144,6 +144,7 @@ configuration.
 ## Examples
 
 ``` r
+# \donttest{
 om_a <- SingleStockOM
 om_b <- SingleStockOM
 Stock(om_b) <- ButterfishExStock
@@ -153,4 +154,5 @@ combined <- CombineOMs(
   FillEffort = list(nYears = 5, SD = 0.05),
   FillEfficiency = list(nYears = 5, SD = 0.05)
 )
+# }
 ```

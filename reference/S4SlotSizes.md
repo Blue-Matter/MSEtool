@@ -51,19 +51,20 @@ itself appear large.
 ## Examples
 
 ``` r
+# \donttest{
 # Inspect the top 10 slots of a hist object
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [684ms]
-#> ✔ Initialized hist object [551ms]
-#> ✔ Calculated equilibrium unfished conditions [517ms]
-#> ✔ Calculated dynamic unfished conditions [29ms]
-#> ✔ Optimized catchability (q) for final depletion [60ms]
-#> ✔ Calculated MSY reference points [110ms]
+#> ✔ Populated OM [704ms]
+#> ✔ Initialized hist object [528ms]
+#> ✔ Calculated equilibrium unfished conditions [481ms]
+#> ✔ Calculated dynamic unfished conditions [30ms]
+#> ✔ Optimized catchability (q) for final depletion [88ms]
+#> ✔ Calculated MSY reference points [96ms]
 #> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [569ms]
-#> ✔ Generated historical data [45ms]
-#> ✔ `Simulate()` completed [2.8s]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [463ms]
+#> ✔ Generated historical data [71ms]
+#> ✔ `Simulate()` completed [2.7s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 S4SlotSizes(Hist, n = 10)
 #> 
@@ -89,4 +90,5 @@ sizes <- S4SlotSizes(Hist, verbose = FALSE)
 sizes[sizes$mb > 1, ]  # slots larger than 1 MB
 #> [1] path mb  
 #> <0 rows> (or 0-length row.names)
+# }
 ```
