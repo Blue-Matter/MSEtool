@@ -97,13 +97,15 @@ calculated is set by \code{control} (see \code{\link[=SimControl]{SimControl()}}
 # Simulate using the default example OM
 hist <- Simulate(nSim = 2)
 
+\donttest{
 # Simulate with specific options
 hist <- Simulate(
-  OM      = TwoFleetOM,
+  OM      = SingleStockOM,
   nSim    = 2,
   control = SimControl(RefLandings = TRUE, GenerateData = FALSE),
   silent  = TRUE
 )
+}
 
 }
 \seealso{

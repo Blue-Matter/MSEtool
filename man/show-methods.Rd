@@ -50,9 +50,6 @@
 \alias{show,impslot-method}
 \alias{show,reference-method}
 \title{Show Methods}
-\arguments{
-\item{object}{An S4 object of the relevant class.}
-}
 \description{
 Display a formatted summary of MSEtool S4 objects in the console.
 }

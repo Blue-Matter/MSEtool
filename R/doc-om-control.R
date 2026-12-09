@@ -133,6 +133,7 @@
 #'
 #' @examples
 #' OM <- SingleStockOM
+#' pYear(OM) <- 10
 #' maxF(OM) <- 2
 #' Control(OM)$MSYType <- 'Landings'
 #' Control(OM)$DataOM  <- list(Reference = TRUE)
@@ -144,8 +145,10 @@
 #' class(myMP) <- 'mp'
 #' attr(myMP, 'DataOM') <- 'Biomass'
 #'
+#' \donttest{
 #' Hist <- Simulate(OM, nSim = 2)
 #' MSE  <- Project(Hist, MPs = c('refFMSY', 'myMP'))
+#' }
 #' @name OMControl
 NULL
 

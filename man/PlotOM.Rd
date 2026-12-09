@@ -25,7 +25,7 @@ plot. \code{NULL} takes the median across all simulations, cell by cell, and
 adds a \code{probs} quantile ribbon behind it (unless \code{nSim == 1} or values
 constant across simulations.}
 
-\item{byStock, byFleet}{See \link{plot_schedule}. \code{byStock = FALSE} (default)
+\item{byStock, byFleet}{See \code{\link[=PlotSelectivity]{PlotSelectivity()}}. \code{byStock = FALSE} (default)
 draws each stock as its own line on the same panel.}
 
 \item{Stocks}{Character or numeric vector. Restrict the plot to specific

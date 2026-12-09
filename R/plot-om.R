@@ -12,9 +12,9 @@
 #' already. See [PlotStock()], [PlotFleet()], and [PlotData()] for more
 #' detail on the stocks, fleets, and data.
 #'
-#' @inheritParams plot_schedule
+#' @inheritParams PlotSelectivity
 #' @param object An [om-class], [hist-class], or [mse-class] object.
-#' @param byStock,byFleet See [plot_schedule]. `byStock = FALSE` (default)
+#' @param byStock,byFleet See [PlotSelectivity()]. `byStock = FALSE` (default)
 #'   draws each stock as its own line on the same panel.
 #' @param x An [om-class] object.
 #' @param y Unused.
