@@ -77,7 +77,7 @@ Suggests:
 LinkingTo: Rcpp, RcppArmadillo
 BugReports: https://github.com/Blue-Matter/MSEtool/issues
 Additional_repositories: https://r4ss.r-universe.dev, https://flr.r-universe.dev
-URL: https://msetool.openmse.com/
+URL: https://msetool.openmse.com/, https://github.com/Blue-Matter/MSEtool
 Collate: 
     'MSEtool-package.R'
     'RcppExports.R'
