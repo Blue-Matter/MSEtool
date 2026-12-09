@@ -229,17 +229,17 @@ one is plotted), and the y-axis label includes the slot's <code>Units</code> (e.
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">Hist</span> <span class="op">&lt;-</span> <span class="fu"><a href="Simulate.html">Simulate</a></span><span class="op">(</span><span class="va">SingleStockOM</span>, nSim <span class="op">=</span> <span class="fl">2</span>, control <span class="op">=</span> <span class="fu"><a href="SimControl.html">SimControl</a></span><span class="op">(</span>CalcCatchAtSize <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Simulate()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 2 sims ──────────────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Populated OM <span style="color: #B2B2B2;">[666ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Initialized hist object <span style="color: #B2B2B2;">[509ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated equilibrium unfished conditions <span style="color: #B2B2B2;">[501ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated dynamic unfished conditions <span style="color: #B2B2B2;">[30ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimized catchability (q) for final depletion <span style="color: #B2B2B2;">[57ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated MSY reference points <span style="color: #B2B2B2;">[98ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated historical fishery dynamics <span style="color: #B2B2B2;">[7ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated historical catch-at-size <span style="color: #B2B2B2;">[12ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) <span style="color: #B2B2B2;">[529ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Generated historical data <span style="color: #B2B2B2;">[43ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Simulate()`</span> completed <span style="color: #B2B2B2;">[2.8s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Populated OM <span style="color: #B2B2B2;">[663ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Initialized hist object <span style="color: #B2B2B2;">[478ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated equilibrium unfished conditions <span style="color: #B2B2B2;">[457ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated dynamic unfished conditions <span style="color: #B2B2B2;">[24ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimized catchability (q) for final depletion <span style="color: #B2B2B2;">[49ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated MSY reference points <span style="color: #B2B2B2;">[115ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated historical fishery dynamics <span style="color: #B2B2B2;">[6ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated historical catch-at-size <span style="color: #B2B2B2;">[10ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) <span style="color: #B2B2B2;">[460ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Generated historical data <span style="color: #B2B2B2;">[39ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Simulate()`</span> completed <span style="color: #B2B2B2;">[2.5s]</span></span>
 <span class="r-in"><span><span class="fu">PlotLandingsAtAge</span><span class="op">(</span><span class="va">Hist</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_comp-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">PlotLandingsAtSize</span><span class="op">(</span><span class="va">Hist</span><span class="op">)</span></span></span>
@@ -253,11 +253,11 @@ one is plotted), and the y-axis label includes the slot's <code>Units</code> (e.
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">MSE</span> <span class="op">&lt;-</span> <span class="fu"><a href="Project.html">Project</a></span><span class="op">(</span><span class="va">Hist</span>, <span class="fu"><a href="ExampleMPs.html">ExampleMPs</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Project()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 2 sims · 3 MPs ───────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[114ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/3] <span style="color: #BB00BB;">CurrentEffort</span> <span style="color: #B2B2B2;">[1.2s]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [2/3] <span style="color: #BB00BB;">CurrentCatch</span> <span style="color: #B2B2B2;">[1.6s]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [3/3] <span style="color: #BB00BB;">AverageCatch</span> <span style="color: #B2B2B2;">[1.6s]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[4.8s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[77ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/3] <span style="color: #BB00BB;">CurrentEffort</span> <span style="color: #B2B2B2;">[1.1s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [2/3] <span style="color: #BB00BB;">CurrentCatch</span> <span style="color: #B2B2B2;">[1.4s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [3/3] <span style="color: #BB00BB;">AverageCatch</span> <span style="color: #B2B2B2;">[1.4s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[4.2s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> 2 warnings recorded. Use `Log(mse)` to view.</span>
 <span class="r-in"><span><span class="fu">PlotDiscardsAtSize</span><span class="op">(</span><span class="va">MSE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_comp-4.png" alt="" width="700" height="433"></span>

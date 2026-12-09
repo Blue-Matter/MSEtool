@@ -101,7 +101,7 @@ Operating Model
 # \donttest{
 # Populate a full operating model
 OM <- Populate(SingleStockOM)
-#> ✔ Populated OM [710ms]
+#> ✔ Populated OM [712ms]
 
 # Populate a stock with specific arguments
 Stock <- Populate(AlbacoreExStock, nYear = 40, pYear = 20, nSim = 10)

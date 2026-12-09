@@ -220,17 +220,17 @@ includes the slot's `Units` (e.g. "Age (years)") when set.
 # \donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2, control = SimControl(CalcCatchAtSize = TRUE))
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [666ms]
-#> ✔ Initialized hist object [509ms]
-#> ✔ Calculated equilibrium unfished conditions [501ms]
-#> ✔ Calculated dynamic unfished conditions [30ms]
-#> ✔ Optimized catchability (q) for final depletion [57ms]
-#> ✔ Calculated MSY reference points [98ms]
-#> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated historical catch-at-size [12ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [529ms]
-#> ✔ Generated historical data [43ms]
-#> ✔ `Simulate()` completed [2.8s]
+#> ✔ Populated OM [663ms]
+#> ✔ Initialized hist object [478ms]
+#> ✔ Calculated equilibrium unfished conditions [457ms]
+#> ✔ Calculated dynamic unfished conditions [24ms]
+#> ✔ Optimized catchability (q) for final depletion [49ms]
+#> ✔ Calculated MSY reference points [115ms]
+#> ✔ Calculated historical fishery dynamics [6ms]
+#> ✔ Calculated historical catch-at-size [10ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [460ms]
+#> ✔ Generated historical data [39ms]
+#> ✔ `Simulate()` completed [2.5s]
 PlotLandingsAtAge(Hist)
 
 PlotLandingsAtSize(Hist)
@@ -244,11 +244,11 @@ PlotLandingsAtSize(dat)
 
 MSE <- Project(Hist, ExampleMPs())
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 3 MPs ───────────────
-#> ✔ Prepared projections [114ms]
-#> ✔ [1/3] CurrentEffort [1.2s]
-#> ✔ [2/3] CurrentCatch [1.6s]
-#> ✔ [3/3] AverageCatch [1.6s]
-#> ✔ `Project()` completed [4.8s]
+#> ✔ Prepared projections [77ms]
+#> ✔ [1/3] CurrentEffort [1.1s]
+#> ✔ [2/3] CurrentCatch [1.4s]
+#> ✔ [3/3] AverageCatch [1.4s]
+#> ✔ `Project()` completed [4.2s]
 #> ! 2 warnings recorded. Use `Log(mse)` to view.
 PlotDiscardsAtSize(MSE)
 

@@ -57,7 +57,7 @@ openMSE Technical Manual:
 ``` r
 # \donttest{
 CalcUnfishedSurvival(SingleStockOM)
-#> ✔ Populated OM [687ms]
+#> ✔ Populated OM [614ms]
 #> $`Example Albacore Stock`
 #> , , Year = 2007
 #> 

@@ -216,16 +216,16 @@ Status](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-d
 # \donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [716ms]
-#> ✔ Initialized hist object [552ms]
-#> ✔ Calculated equilibrium unfished conditions [493ms]
-#> ✔ Calculated dynamic unfished conditions [29ms]
-#> ✔ Optimized catchability (q) for final depletion [89ms]
-#> ✔ Calculated MSY reference points [106ms]
-#> ✔ Calculated historical fishery dynamics [8ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [536ms]
+#> ✔ Populated OM [681ms]
+#> ✔ Initialized hist object [487ms]
+#> ✔ Calculated equilibrium unfished conditions [468ms]
+#> ✔ Calculated dynamic unfished conditions [26ms]
+#> ✔ Optimized catchability (q) for final depletion [79ms]
+#> ✔ Calculated MSY reference points [90ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [494ms]
 #> ✔ Generated historical data [40ms]
-#> ✔ `Simulate()` completed [2.8s]
+#> ✔ `Simulate()` completed [2.6s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 B_B0(Hist)
 #> # A tibble: 40 × 6
@@ -275,9 +275,9 @@ F_FMSY(Hist)
 
 MSE <- Project(Hist, 'CurrentEffort')
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [124ms]
-#> ✔ [1/1] CurrentEffort [1.2s]
-#> ✔ `Project()` completed [1.4s]
+#> ✔ Prepared projections [99ms]
+#> ✔ [1/1] CurrentEffort [1.1s]
+#> ✔ `Project()` completed [1.3s]
 #> ℹ 1 assumption recorded. Use `Log(mse)` to view.
 B_BMSY(MSE, df = TRUE)
 #> # A tibble: 100 × 7

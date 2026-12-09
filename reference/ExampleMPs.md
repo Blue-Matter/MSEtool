@@ -121,16 +121,16 @@ Procedures](https://docs.openmse.com/mp-example-mps.html)
 # \donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [680ms]
-#> ✔ Initialized hist object [1.0s]
-#> ✔ Calculated equilibrium unfished conditions [485ms]
-#> ✔ Calculated dynamic unfished conditions [30ms]
-#> ✔ Optimized catchability (q) for final depletion [56ms]
-#> ✔ Calculated MSY reference points [94ms]
+#> ✔ Populated OM [607ms]
+#> ✔ Initialized hist object [446ms]
+#> ✔ Calculated equilibrium unfished conditions [432ms]
+#> ✔ Calculated dynamic unfished conditions [25ms]
+#> ✔ Optimized catchability (q) for final depletion [54ms]
+#> ✔ Calculated MSY reference points [89ms]
 #> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [432ms]
-#> ✔ Generated historical data [40ms]
-#> ✔ `Simulate()` completed [3.1s]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [419ms]
+#> ✔ Generated historical data [39ms]
+#> ✔ `Simulate()` completed [2.4s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 Data <- Hist@Data[[1]][[1]]
 CurrentEffort(Data)

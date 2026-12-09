@@ -36,7 +36,7 @@ The [`OM()`](https://msetool.openmse.com/reference/OM.md) or
 ``` r
 
 OM <- Populate(SingleStockOM)
-#> ✔ Populated OM [744ms]
+#> ✔ Populated OM [698ms]
 nSim(OM)
 #> [1] 8
 OM |> Stock(1) |> Length() |> MeanAtAge() |> Dim()

@@ -162,16 +162,16 @@ Dynamics](https://docs.openmse.com/tech-historical.html)
 # Simulate using the default example OM
 hist <- Simulate(nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [714ms]
-#> ✔ Initialized hist object [548ms]
-#> ✔ Calculated equilibrium unfished conditions [492ms]
-#> ✔ Calculated dynamic unfished conditions [29ms]
-#> ✔ Optimized catchability (q) for final depletion [88ms]
-#> ✔ Calculated MSY reference points [97ms]
+#> ✔ Populated OM [672ms]
+#> ✔ Initialized hist object [508ms]
+#> ✔ Calculated equilibrium unfished conditions [481ms]
+#> ✔ Calculated dynamic unfished conditions [25ms]
+#> ✔ Optimized catchability (q) for final depletion [52ms]
+#> ✔ Calculated MSY reference points [121ms]
 #> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [478ms]
-#> ✔ Generated historical data [43ms]
-#> ✔ `Simulate()` completed [2.8s]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [469ms]
+#> ✔ Generated historical data [40ms]
+#> ✔ `Simulate()` completed [2.6s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 
 # Simulate with specific options

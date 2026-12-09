@@ -101,7 +101,7 @@ including `Advice@Misc` set by an MP, is subset only by `Sims` and
 ``` r
 nSim(SingleStockOM) <- 10
 OM <- Populate(SingleStockOM)
-#> ✔ Populated OM [724ms]
+#> ✔ Populated OM [706ms]
 
 # Subset Sims and Years
 RecDevs <- OM |>

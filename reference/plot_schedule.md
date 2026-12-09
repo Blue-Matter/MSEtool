@@ -67,16 +67,16 @@ OM <- SingleStockOM
 pYear(OM) <- 10
 Hist <- Simulate(OM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [697ms]
-#> ✔ Initialized hist object [493ms]
-#> ✔ Calculated equilibrium unfished conditions [472ms]
-#> ✔ Calculated dynamic unfished conditions [26ms]
-#> ✔ Optimized catchability (q) for final depletion [58ms]
-#> ✔ Calculated MSY reference points [136ms]
-#> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [517ms]
-#> ✔ Generated historical data [41ms]
-#> ✔ `Simulate()` completed [2.7s]
+#> ✔ Populated OM [656ms]
+#> ✔ Initialized hist object [476ms]
+#> ✔ Calculated equilibrium unfished conditions [452ms]
+#> ✔ Calculated dynamic unfished conditions [22ms]
+#> ✔ Optimized catchability (q) for final depletion [49ms]
+#> ✔ Calculated MSY reference points [117ms]
+#> ✔ Calculated historical fishery dynamics [6ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [458ms]
+#> ✔ Generated historical data [38ms]
+#> ✔ `Simulate()` completed [2.5s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 PlotSelectivityCurve(Hist)
 
@@ -85,9 +85,9 @@ PlotMaturityCurve(Hist)
 
 MSE <- Project(Hist, MPs = 'CurrentEffort')
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [113ms]
-#> ✔ [1/1] CurrentEffort [385ms]
-#> ✔ `Project()` completed [587ms]
+#> ✔ Prepared projections [92ms]
+#> ✔ [1/1] CurrentEffort [331ms]
+#> ✔ `Project()` completed [501ms]
 #> ℹ 1 assumption recorded. Use `Log(mse)` to view.
 PlotRetentionCurve(MSE)
 

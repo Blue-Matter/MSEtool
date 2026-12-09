@@ -502,16 +502,16 @@ target fishing mortality proportionally. See <code><a href="TuneMP.html">TuneMP(
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">Hist</span> <span class="op">&lt;-</span> <span class="fu"><a href="Simulate.html">Simulate</a></span><span class="op">(</span><span class="va">SingleStockOM</span>, nSim <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Simulate()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 2 sims ──────────────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Populated OM <span style="color: #B2B2B2;">[687ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Initialized hist object <span style="color: #B2B2B2;">[527ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated equilibrium unfished conditions <span style="color: #B2B2B2;">[495ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated dynamic unfished conditions <span style="color: #B2B2B2;">[30ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimized catchability (q) for final depletion <span style="color: #B2B2B2;">[58ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated MSY reference points <span style="color: #B2B2B2;">[100ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated historical fishery dynamics <span style="color: #B2B2B2;">[8ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) <span style="color: #B2B2B2;">[529ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Generated historical data <span style="color: #B2B2B2;">[43ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Simulate()`</span> completed <span style="color: #B2B2B2;">[2.8s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Populated OM <span style="color: #B2B2B2;">[674ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Initialized hist object <span style="color: #B2B2B2;">[526ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated equilibrium unfished conditions <span style="color: #B2B2B2;">[459ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated dynamic unfished conditions <span style="color: #B2B2B2;">[29ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimized catchability (q) for final depletion <span style="color: #B2B2B2;">[51ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated MSY reference points <span style="color: #B2B2B2;">[93ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated historical fishery dynamics <span style="color: #B2B2B2;">[7ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) <span style="color: #B2B2B2;">[492ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Generated historical data <span style="color: #B2B2B2;">[48ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Simulate()`</span> completed <span style="color: #B2B2B2;">[2.7s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 assumption recorded. Use `Log(hist)` to view.</span>
 <span class="r-in"><span><span class="va">Adv</span> <span class="op">&lt;-</span> <span class="fu">SurplusProduction</span><span class="op">(</span><span class="va">Hist</span><span class="op">@</span><span class="va">Data</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, plot <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
@@ -531,9 +531,9 @@ target fishing mortality proportionally. See <code><a href="TuneMP.html">TuneMP(
 <span class="r-in"><span>                    HCRSpec <span class="op">=</span> <span class="fu"><a href="RecordMP.html">RecordSpec</a></span><span class="op">(</span><span class="st">'SB/SB0'</span>, Names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">'LRP'</span>, <span class="st">'ThRP'</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">MSE</span> <span class="op">&lt;-</span> <span class="fu"><a href="Project.html">Project</a></span><span class="op">(</span><span class="va">Hist</span>, MPs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>SP_Fox <span class="op">=</span> <span class="va">SP_Fox</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Project()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 2 sims · 1 MP ────────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[107ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/1] <span style="color: #BB00BB;">SP_Fox</span> <span style="color: #B2B2B2;">[3.8s]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[4.1s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[94ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/1] <span style="color: #BB00BB;">SP_Fox</span> <span style="color: #B2B2B2;">[2.9s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[3.1s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 assumption recorded. Use `Log(mse)` to view.</span>
 <span class="r-in"><span><span class="fu"><a href="SPEstimates.html">SPEstimates</a></span><span class="op">(</span><span class="va">MSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        MP Sim                  Stock AdviceYear LastDataYear Converged Fallback</span>
@@ -598,126 +598,126 @@ target fishing mortality proportionally. See <code><a href="TuneMP.html">TuneMP(
 <span class="r-out co"><span class="r-pr">#&gt;</span> 59 SP_Fox   1 Example Albacore Stock       2056         2055      TRUE    FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 60 SP_Fox   2 Example Albacore Stock       2056         2055      TRUE    FALSE</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       B_BMSY    F_FMSY BAdvice_BMSY       MSY      FMSY    FAdvice    Advice</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  0.1873267 2.1200736    0.1873267 1951.5136 0.5430710 0.16277070  319.8271</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  0.1885243 2.1091610    0.1885243 1954.4044 0.5457260 0.16461215  319.8271</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2  0.3449260 3.4462081    0.3449260  499.1150 0.1386141 0.07649861  329.2229</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  0.2922592 0.7877170    0.2922592 1961.8454 0.5526473 0.25842597  423.4308</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  0.2935744 0.7845225    0.2935744 1963.7364 0.5544264 0.26042469  427.4653</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4  0.4639308 1.3247134    0.4639308  568.0990 0.1747415 0.12970878  213.5111</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  0.2644188 1.3152560    0.2644188 1811.6097 0.4334661 0.18338654  301.1660</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  0.2619706 1.3367834    0.2619706 1807.0747 0.4304338 0.18041761  294.9488</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6  0.5502310 0.8070471    0.5502310  573.3734 0.1780402 0.14243215  270.4221</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7  0.2767534 0.8964468    0.2767534 1786.1950 0.4168224 0.18457124  316.2865</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  0.2738006 0.8905878    0.2738006 1779.7979 0.4127628 0.18082355  308.4076</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8  0.7233797 0.6537157    0.7233797  621.0853 0.2124255 0.16994041  379.1957</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  0.2974347 0.8280932    0.2974347 1769.6222 0.4064085 0.19340794  351.1960</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  0.2982924 0.8082239    0.2982924 1759.0426 0.3999321 0.19087472  349.0320</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10 0.8319781 0.8204210    0.8319781  638.3801 0.2269946 0.18159572  443.0015</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11 0.3903315 0.6528605    0.3903315 1754.6656 0.3972906 0.24812008  526.7940</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11 0.3901914 0.6503011    0.3901914 1737.9759 0.3874156 0.24186600  523.5479</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12 0.8068414 1.0635161    0.8068414  614.8358 0.2072461 0.16579686  413.6030</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13 0.4953393 0.7848346    0.4953393 1738.2196 0.3875576 0.30715599  790.1910</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13 0.4954717 0.7831150    0.4954717 1720.6820 0.3775003 0.29926517  785.3219</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14 0.7773156 0.8434072    0.7773156  577.0366 0.1793266 0.14346127  373.1770</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15 0.5253323 0.9955266    0.5253323 1720.8563 0.3775987 0.30207900  840.1103</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15 0.5203250 1.0092503    0.5203250 1688.5267 0.3598696 0.28789568  812.4520</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16 0.7874041 0.8696697    0.7874041  560.0815 0.1680550 0.13444398  365.6521</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17 0.4502232 1.1568179    0.4502232 1705.4957 0.3690473 0.26584583  667.7881</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17 0.4584880 1.1267236    0.4584880 1643.6896 0.3368864 0.24713337  653.7730</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18 0.8436927 0.7891591    0.8436927  559.4691 0.1676571 0.13412567  389.1308</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19 0.4408919 0.9893360    0.4408919 1696.7993 0.3643094 0.25699373  639.7370</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19 0.4526784 0.9898581    0.4526784 1550.3961 0.2942077 0.21309037  590.9648</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 20 0.8302427 1.0144269    0.8302427  546.4661 0.1593594 0.12748754  373.9554</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21 0.4986756 0.9434306    0.4986756 1688.2632 0.3597294 0.28702127  782.4532</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21 0.4555073 1.0872488    0.4555073 1384.1456 0.2316428 0.16882400  517.3296</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 22 0.9319254 0.7598788    0.9319254  561.5567 0.1691110 0.13528880  428.0265</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23 0.5460464 1.0026147    0.5460464 1680.7446 0.3557519 0.28460149  840.3949</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23 0.5515790 0.7824681    0.5515790 1378.1240 0.2296409 0.18371273  664.0356</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 24 0.9942274 0.8056991    0.9942274  568.4232 0.1738056 0.13904451  459.9862</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25 0.5938030 0.9073062    0.5938030 1674.1323 0.3522967 0.28183738  896.3812</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25 0.6360447 0.7844521    0.6360447 1368.7143 0.2265446 0.18123568  747.7716</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 26 1.0523192 0.7319991    1.0523192  572.0859 0.1763870 0.14110957  487.7538</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27 0.6631837 1.0139555    0.6631837 1667.4071 0.3488230 0.27905838  977.8066</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27 0.7385258 0.8908940    0.7385258 1381.8356 0.2308733 0.18469868  863.1703</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 28 1.0841050 0.8545934    1.0841050  576.5386 0.1796082 0.14368652  505.2060</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29 0.7291972 0.8382339    0.7291972 1660.9209 0.3455105 0.27640841 1053.4326</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29 0.8331539 0.7468946    0.8331539 1383.1073 0.2312970 0.18503759  961.7336</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 30 1.1242101 0.8211579    1.1242101  582.7658 0.1842393 0.14739141  527.9849</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31 0.6669822 1.0591005    0.6669822 1382.9643 0.2312494 0.18499951  789.2107</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31 0.9231570 0.7013164    0.9231570 1383.3940 0.2313926 0.18511407 1053.7737</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 32 1.1732111 0.7762769    1.1732111  590.5530 0.1902336 0.15218688  556.3154</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33 0.7063874 0.8710767    0.7063874 1366.5545 0.2258390 0.18067121  819.5062</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33 0.9498353 0.8350021    0.9498353 1370.9077 0.2272624 0.18180996 1070.5427</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 34 1.2329268 0.7255590    1.2329268  600.4278 0.1981567 0.15852535  591.6995</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35 0.7484370 0.7219304    0.7484370 1346.1752 0.2192820 0.17542556  848.6957</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 36 1.2440921 0.8456498    1.2440921  607.6385 0.2041744 0.16333954  603.6812</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37 0.7387320 1.1204797    0.7387320 1331.8569 0.2147786 0.17182285  829.0638</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35 0.9823849 0.6955206    0.9823849 1350.7448 0.2207363 0.17658902 1086.2416</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 36 1.2440920 0.8456498    1.2440920  607.6385 0.2041744 0.16333954  603.6812</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37 0.9326025 1.1057289    0.9326025 1333.2237 0.2152038 0.17216302 1022.7474</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 38 1.2007611 1.0290284    1.2007611  612.3123 0.2081742 0.16653938  589.1908</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39 0.7761228 0.8600547    0.7761228 1321.5949 0.2116019 0.16928153  859.3165</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39 0.9353503 0.8638465    0.9353503 1317.2691 0.2102740 0.16821923 1022.7474</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 40 1.2311638 0.7814677    1.2311638  619.2278 0.2142137 0.17137099  609.4007</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41 0.8171606 0.8603269    0.8171606 1314.5197 0.2094359 0.16754871  894.8161</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41 0.9372170 0.8832313    0.9372170 1304.1188 0.2062857 0.16502852 1003.7678</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 42 1.1960819 0.9900284    1.1960819  623.6416 0.2181661 0.17453289  598.0431</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43 0.8489195 0.7540138    0.8489195 1300.9145 0.2053249 0.16425992  915.7964</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43 0.9373363 0.7656231    0.9373363 1284.4787 0.2004509 0.16036070  988.0613</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 44 1.1943790 0.9016055    1.1943790  629.8543 0.2238315 0.17906516  598.0431</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45 0.8726587 1.0193400    0.8726587 1300.9558 0.2053373 0.16426983  938.8651</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45 0.9302444 1.0384679    0.9302444 1280.2269 0.1992064 0.15936514  977.9049</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 46 1.2064072 0.8153041    1.2064072  633.4155 0.2271384 0.18171075  612.1425</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47 0.9191119 0.8361611    0.9191119 1299.2985 0.2048412 0.16387300  982.4568</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47 0.9539420 0.8494594    0.9539420 1275.1732 0.1977357 0.15818856  996.2793</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 48 1.2406075 0.7447775    1.2406075  639.2599 0.2326659 0.18613271  633.3634</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49 0.9573164 0.8849390    0.9573164 1300.3519 0.2051564 0.16412514 1020.0507</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49 0.9761433 0.8950363    0.9761433 1273.5872 0.1972760 0.15782082 1015.9189</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 50 1.2243884 0.8650378    1.2243884  641.1041 0.2344375 0.18754996  633.3634</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 51 0.9976563 0.8335178    0.9976563 1300.8941 0.2053188 0.16425507 1059.1678</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51 1.0051736 0.8405024    1.0051736 1272.1652 0.1968646 0.15749167 1042.0186</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 52 1.1956715 0.9116945    1.1956715  641.4461 0.2347673 0.18781388  615.0260</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 53 1.0218298 0.7966131    1.0218298 1294.6008 0.2034405 0.16275240 1076.8693</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53 1.0192477 0.8028872    1.0192477 1265.1952 0.1948581 0.15588647 1042.0186</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 54 1.2129901 0.7843951    1.2129901  644.1013 0.2373404 0.18987234  625.5178</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 55 1.0257392 0.9115562    1.0257392 1290.7597 0.2023012 0.16184097 1076.8693</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 55 1.0197739 0.9086790    1.0197739 1261.0216 0.1936646 0.15493172 1042.0186</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 56 1.2127183 0.8421560    1.2127183  647.2590 0.2404339 0.19234712  625.5178</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 57 1.0735308 0.7161782    1.0735308 1289.5011 0.2019291 0.16154327 1121.3745</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 57 1.0649354 0.7150860    1.0649354 1259.5759 0.1932526 0.15460211 1086.8336</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 58 1.1998682 0.8815405    1.1998682  649.7020 0.2428491 0.19427926  625.5178</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 59 1.0910169 0.8595056    1.0910169 1291.0633 0.2023911 0.16191288 1139.2618</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59 1.0838294 0.8590338    1.0838294 1260.8765 0.1936233 0.15489865 1105.4719</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 60 1.2055110 0.8172793    1.2055110  651.5768 0.2447141 0.19577126  625.5178</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      Message OM_B_BMSY OM_F_FMSY</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1  Converged 0.2084090 2.5024377</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 2  Converged 0.6442688 0.8948246</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 3  Converged 0.2322202 1.3076205</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 4  Converged 0.6945780 0.4738285</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  Converged 0.2478489 1.6346405</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  Converged 0.2471095 1.6537110</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 6  Converged 0.7511697 0.2672355</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7  Converged 0.2899042 1.0278303</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  Converged 0.2900762 1.0078119</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 8  Converged 0.8168622 0.3107759</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  Converged 0.3457022 0.8797770</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  Converged 0.3472715 0.8542811</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 10 Converged 0.8875846 0.4160951</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11 Converged 0.4180248 0.8191606</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11 Converged 0.4203498 0.8089051</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12 Converged 0.9538390 0.4568618</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13 Converged 0.4745164 1.0602183</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13 Converged 0.4779905 1.0457954</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14 Converged 1.0212570 0.3857551</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 15 Converged 0.4929198 1.4141493</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15 Converged 0.4979801 1.3908371</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16 Converged 1.0919825 0.3205258</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17 Converged 0.5106810 1.4374462</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17 Converged 0.5214894 1.3630642</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18 Converged 1.1806414 0.2922314</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19 Converged 0.5727138 1.0741866</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19 Converged 0.5877917 1.0205429</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 20 Converged 1.2998109 0.2909954</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 21 Converged 0.6399219 0.8989543</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 21 Converged 0.6653426 0.7971758</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 22 Converged 1.4436758 0.2588111</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23 Converged 0.6710262 0.9549638</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 23 Converged 0.7423872 0.5780786</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 24 Converged 1.5921234 0.2651366</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25 Converged 0.6756753 0.9384088</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 25 Converged 0.7774697 0.6382460</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 26 Converged 1.7334162 0.2548840</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 27 Converged 0.6729086 0.9927099</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27 Converged 0.7992394 0.6819685</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 28 Converged 1.8458585 0.2456524</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 29 Converged 0.6611495 1.1199638</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29 Converged 0.8055641 0.7823967</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 30 Converged 1.9184953 0.2340820</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31 Converged 0.6418231 1.2709002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 31 Converged 0.8016374 0.8870842</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 32 Converged 1.9563218 0.2321551</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33 Converged 0.6630187 0.9405646</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 33 Converged 0.7831086 0.9852731</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 34 Converged 1.9723317 0.2397577</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 35 Converged 0.6954631 0.9440034</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 35 Converged 0.7803578 1.0419406</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 36 Converged 1.9865551 0.2547233</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 37 Converged 0.7435437 0.9462814</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 37 Converged 0.7963648 1.0894966</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 38 Converged 2.0062439 0.2612231</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 39 Converged 0.7871577 0.8756634</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 39 Converged 0.8134511 1.0233634</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 40 Converged 2.0228210 0.2543276</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 41 Converged 0.8240965 0.8101741</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 41 Converged 0.8262181 0.9492391</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 42 Converged 2.0335682 0.2594303</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 43 Converged 0.8543770 0.7986050</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43 Converged 0.8398420 0.9070657</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 44 Converged 2.0378029 0.2528419</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 45 Converged 0.8747828 0.8015267</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 45 Converged 0.8493061 0.8924916</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 46 Converged 2.0211778 0.2521217</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 47 Converged 0.9217619 0.7769192</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 47 Converged 0.8900743 0.8434636</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 48 Converged 1.9914369 0.2574933</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 49 Converged 0.9895837 0.8076496</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 49 Converged 0.9554097 0.8576772</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 50 Converged 1.9666351 0.2710777</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 51 Converged 1.0520610 0.7976726</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 51 Converged 1.0182743 0.8304022</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 52 Converged 1.9434891 0.2782083</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 53 Converged 1.1254063 0.7361492</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53 Converged 1.0939820 0.7523099</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 54 Converged 1.9201929 0.2731559</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 55 Converged 1.1859629 0.7103772</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 55 Converged 1.1600597 0.7093183</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 56 Converged 1.8873333 0.2799997</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 57 Converged 1.2208592 0.6620845</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 57 Converged 1.2009337 0.6558553</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 58 Converged 1.8515096 0.2848734</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 59 Converged 1.2299742 0.6363344</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 59 Converged 1.2162806 0.6269450</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 60 Converged 1.8495416 0.2900850</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

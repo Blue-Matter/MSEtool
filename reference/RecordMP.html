@@ -361,22 +361,22 @@ rule.</p>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="va">Hist</span> <span class="op">&lt;-</span> <span class="fu"><a href="Simulate.html">Simulate</a></span><span class="op">(</span><span class="va">SingleStockOM</span>, nSim <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Simulate()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 2 sims ──────────────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Populated OM <span style="color: #B2B2B2;">[683ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Initialized hist object <span style="color: #B2B2B2;">[517ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated equilibrium unfished conditions <span style="color: #B2B2B2;">[468ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated dynamic unfished conditions <span style="color: #B2B2B2;">[29ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimized catchability (q) for final depletion <span style="color: #B2B2B2;">[57ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated MSY reference points <span style="color: #B2B2B2;">[166ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Populated OM <span style="color: #B2B2B2;">[733ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Initialized hist object <span style="color: #B2B2B2;">[563ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated equilibrium unfished conditions <span style="color: #B2B2B2;">[514ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated dynamic unfished conditions <span style="color: #B2B2B2;">[27ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimized catchability (q) for final depletion <span style="color: #B2B2B2;">[50ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated MSY reference points <span style="color: #B2B2B2;">[130ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated historical fishery dynamics <span style="color: #B2B2B2;">[7ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) <span style="color: #B2B2B2;">[468ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) <span style="color: #B2B2B2;">[499ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Generated historical data <span style="color: #B2B2B2;">[40ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Simulate()`</span> completed <span style="color: #B2B2B2;">[2.7s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Simulate()`</span> completed <span style="color: #B2B2B2;">[2.9s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 assumption recorded. Use `Log(hist)` to view.</span>
 <span class="r-in"><span><span class="va">MSE</span>  <span class="op">&lt;-</span> <span class="fu"><a href="Project.html">Project</a></span><span class="op">(</span><span class="va">Hist</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>IndexRatioMP <span class="op">=</span> <span class="fu"><a href="SetMPArgs.html">SetMPArgs</a></span><span class="op">(</span><span class="va">IndexRatioMP</span>, Target <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Project()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 2 sims · 1 MP ────────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[82ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/1] <span style="color: #BB00BB;">IndexRatioMP</span> <span style="color: #B2B2B2;">[1.6s]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[1.8s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[76ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/1] <span style="color: #BB00BB;">IndexRatioMP</span> <span style="color: #B2B2B2;">[1.7s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[1.9s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.</span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">'gganimate'</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">R</span> <span class="op">&lt;-</span> <span class="fu"><a href="ReplayMP.html">ReplayMP</a></span><span class="op">(</span><span class="va">MSE</span>, <span class="st">'IndexRatioMP'</span><span class="op">)</span></span></span>
@@ -385,22 +385,21 @@ rule.</p>
 <span class="r-in"><span>  <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">'gifski'</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="fu"><a href="ReplayAnimate.html">ReplayAnimate</a></span><span class="op">(</span><span class="va">R</span>, fps <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■                             </span>   7% | ETA: 27s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■                            </span>  10% | ETA: 31s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■                          </span>  17% | ETA: 34s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■                        </span>  23% | ETA: 33s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■                      </span>  30% | ETA: 31s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■                    </span>  37% | ETA: 29s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■                   </span>  40% | ETA: 28s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■                 </span>  47% | ETA: 25s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■               </span>  53% | ETA: 22s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■              </span>  57% | ETA: 21s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■            </span>  63% | ETA: 18s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■          </span>  70% | ETA: 15s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■                             </span>   7% | ETA: 21s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■                           </span>  13% | ETA: 29s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■                         </span>  20% | ETA: 30s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■                       </span>  27% | ETA: 29s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■                      </span>  30% | ETA: 29s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■                    </span>  37% | ETA: 27s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■                  </span>  43% | ETA: 25s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■                </span>  50% | ETA: 22s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■              </span>  57% | ETA: 20s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■             </span>  60% | ETA: 18s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■           </span>  67% | ETA: 15s</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■         </span>  73% | ETA: 13s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■       </span>  80% | ETA: 10s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■     </span>  87% | ETA:  7s</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■   </span>  93% | ETA:  3s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■        </span>  77% | ETA: 11s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■      </span>  83% | ETA:  8s</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■    </span>  90% | ETA:  5s</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■  </span>  97% | ETA:  2s</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Drawing frames <span style="color: #00BB00;">■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■ </span> 100% | ETA:  0s</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>

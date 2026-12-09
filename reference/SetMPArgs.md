@@ -43,23 +43,23 @@ OM <- SingleStockOM
 pYear(OM) <- 10
 Hist <- Simulate(OM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [716ms]
-#> ✔ Initialized hist object [544ms]
-#> ✔ Calculated equilibrium unfished conditions [483ms]
-#> ✔ Calculated dynamic unfished conditions [27ms]
-#> ✔ Optimized catchability (q) for final depletion [58ms]
-#> ✔ Calculated MSY reference points [99ms]
-#> ✔ Calculated historical fishery dynamics [8ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [480ms]
-#> ✔ Generated historical data [43ms]
-#> ✔ `Simulate()` completed [2.7s]
+#> ✔ Populated OM [675ms]
+#> ✔ Initialized hist object [481ms]
+#> ✔ Calculated equilibrium unfished conditions [474ms]
+#> ✔ Calculated dynamic unfished conditions [23ms]
+#> ✔ Optimized catchability (q) for final depletion [55ms]
+#> ✔ Calculated MSY reference points [92ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [466ms]
+#> ✔ Generated historical data [39ms]
+#> ✔ `Simulate()` completed [2.5s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE <- Project(Hist, MPs = list(IR5 = IR5, IR2 = IndexRate))
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 2 MPs ───────────────
-#> ✔ Prepared projections [83ms]
-#> ✔ [1/2] IR5 [548ms]
-#> ✔ [2/2] IR2 [599ms]
-#> ✔ `Project()` completed [1.4s]
+#> ✔ Prepared projections [76ms]
+#> ✔ [1/2] IR5 [516ms]
+#> ✔ [2/2] IR2 [524ms]
+#> ✔ `Project()` completed [1.3s]
 #> ℹ 1 assumption recorded. Use `Log(mse)` to view.
 # }
 ```

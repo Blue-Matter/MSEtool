@@ -284,22 +284,22 @@ The MP is run with the version of MSEtool currently loaded. Multi-stock
 # \donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [728ms]
-#> ✔ Initialized hist object [499ms]
-#> ✔ Calculated equilibrium unfished conditions [516ms]
-#> ✔ Calculated dynamic unfished conditions [30ms]
-#> ✔ Optimized catchability (q) for final depletion [56ms]
-#> ✔ Calculated MSY reference points [96ms]
-#> ✔ Calculated historical fishery dynamics [8ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [500ms]
-#> ✔ Generated historical data [44ms]
-#> ✔ `Simulate()` completed [2.7s]
+#> ✔ Populated OM [693ms]
+#> ✔ Initialized hist object [468ms]
+#> ✔ Calculated equilibrium unfished conditions [469ms]
+#> ✔ Calculated dynamic unfished conditions [29ms]
+#> ✔ Optimized catchability (q) for final depletion [53ms]
+#> ✔ Calculated MSY reference points [91ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [454ms]
+#> ✔ Generated historical data [41ms]
+#> ✔ `Simulate()` completed [2.6s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE <- Project(Hist, 'IndexRate')
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [113ms]
-#> ✔ [1/1] IndexRate [1.7s]
-#> ✔ `Project()` completed [1.9s]
+#> ✔ Prepared projections [72ms]
+#> ✔ [1/1] IndexRate [1.6s]
+#> ✔ `Project()` completed [1.8s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 R <- ReplayMP(MSE, 'IndexRate', Sim = 1)
 R$Table
