@@ -6,6 +6,11 @@ Major release (4.0.0).
 - Legacy engine and objects remain supported 
 - Legacy code and objects will be deprecated and remove in future releases
 
+
+Fixed issues raised by pre-check
+- Fixed Rd files without \usage (plot_schedule, show-methods)
+- Reduced example run times
+
 ## Test environments
 * local - Windows, R 4.6.1
 * Github actions - windows-latest (release)

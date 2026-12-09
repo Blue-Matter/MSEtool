@@ -6,7 +6,7 @@
 #' has no stock transitions, a message is printed and `NULL` is returned
 #' invisibly.
 #'
-#' @inheritParams plot_schedule
+#' @inheritParams PlotSelectivity
 #' @param object An [om-class], [hist-class], or [mse-class] object.
 #' @param x `"Age"` (default) or `"Length"`. `"Length"` projects the
 #'   at-age fraction onto the length classes of the `From` stock with its

@@ -88,10 +88,15 @@ set, each curve is shown for its last year (or the last of \code{Years}),
 colored by fleet and faceted by stock (and by MP for \link[=mse-class]{mse}
 objects). In \code{PlotSelectivity()}, the curves are added to every panel.}
 
-\item{x}{\code{PlotSelectivityCurve()} only; see \link{plot_schedule}. Also accepts
-\code{"Weight"}, projecting the curve through the stock's \verb{[Weight()]}
-age-weight key (\verb{@AWK}) onto a weight axis; requires
-\code{Weight@CVatAge} to be set.}
+\item{x}{\code{PlotSelectivityCurve()} only. \code{"Age"} (default), \code{"Length"}, or
+\code{"Weight"}. \code{"Length"} projects the curve through the stock's
+\verb{[Length()]} age-length key (\verb{@ALK}) onto a length axis instead -- e.g.
+\code{PlotWeightCurve(x = "Length")} gives the weight-length relationship,
+\code{PlotMaturityCurve(x = "Length")} gives maturity-at-length. The length
+axis is always labelled in the stock's native \code{Length@Units},
+independent of \code{units}. \code{"Weight"} projects the curve through the
+stock's \verb{[Weight()]} age-weight key (\verb{@AWK}) onto a weight axis;
+requires \code{Weight@CVatAge} to be set.}
 }
 \value{
 \code{PlotSelectivityCurve()} returns a \code{ggplot} object;

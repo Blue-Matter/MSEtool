@@ -26,9 +26,13 @@ object from an \link[=mse-class]{mse} object, combining the historical time-seri
 data stored in the \code{mse} object.
 }
 \examples{
-Hist <- Simulate(SingleStockOM, nSim = 2)
-MSE  <- Project(Hist, MPs = c('CurrentCatch', 'CurrentEffort'))
+OM <- SingleStockOM
+pYear(OM) <- 10
+Hist <- Simulate(OM, nSim = 2)
+\donttest{
+MSE  <- Project(Hist, MPs = 'CurrentCatch')
 MSE2 <- Project(Hist(MSE), MPs = 'NoFishing')
+}
 
 }
 \seealso{

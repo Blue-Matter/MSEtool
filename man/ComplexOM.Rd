@@ -95,7 +95,9 @@ ComplexOM
 ComplexOM@Complexes
 nStock(ComplexOM)
 
-MSE <- runMSE(ComplexOM, MPs = 'CurrentEffort', nSim = 2)
+\donttest{
+Hist <- Simulate(ComplexOM, nSim = 2)
+}
 
 }
 \seealso{
