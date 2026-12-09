@@ -94,7 +94,7 @@ PlotWeightCurve(
 - x:
 
   `PlotWeightCurve()` only; see
-  [plot_schedule](https://msetool.openmse.com/reference/plot_schedule.md).
+  [`PlotSelectivityCurve()`](https://msetool.openmse.com/reference/PlotSelectivity.md).
 
 ## Value
 

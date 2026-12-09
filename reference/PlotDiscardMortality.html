@@ -142,14 +142,8 @@ Ignored when <code>Sim</code> is a specific replicate.</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p><code>"Age"</code> (default) or <code>"Length"</code>. <code>"Length"</code> projects the curve
-through the stock's <code>[Length()]</code> age-length key (<code>@ALK</code>) onto a length
-axis instead – e.g. <code>PlotWeightCurve(x = "Length")</code> gives the
-weight-length relationship, <code>PlotMaturityCurve(x = "Length")</code> gives
-maturity-at-length. Not meaningful for <code><a href="PlotLength.html">PlotLengthCurve()</a></code> itself (see
-<code><a href="PlotLength.html">PlotLength()</a></code>; length-at-length is a trivial identity, and errors if
-requested). The length axis is always labelled in the stock's native
-<code>Length@Units</code>, independent of <code>units</code>.</p></dd>
+<dd><p><code>PlotDiscardMortalityCurve()</code> only. <code>"Age"</code> (default) or
+<code>"Length"</code>; see <code><a href="PlotSelectivity.html">PlotSelectivityCurve()</a></code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

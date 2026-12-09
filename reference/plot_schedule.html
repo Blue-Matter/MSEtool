@@ -53,81 +53,6 @@ year only; pass <code>Years</code> to see more.</p>
 
 
     <div class="section level2">
-    <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
-
-
-<dl><dt id="arg-object">object<a class="anchor" aria-label="anchor" href="#arg-object"></a></dt>
-<dd><p>An <a href="om-class.html">om</a>, <a href="hist-class.html">hist</a>, or <a href="mse-class.html">mse</a> object (<code>om</code>
-objects are populated via <code><a href="PopulateOM.html">PopulateOM()</a></code> if not already), or – for the
-<code>*Curve()</code> functions only – a <a href="stock-class.html">stock</a>/<a href="fleet-class.html">fleet</a> object.</p></dd>
-
-
-<dt id="arg-sim">Sim<a class="anchor" aria-label="anchor" href="#arg-sim"></a></dt>
-<dd><p>Integer or <code>NULL</code> (default). Which simulation replicate to
-plot. <code>NULL</code> takes the median across all simulations, cell by cell, and
-adds a <code>probs</code> quantile ribbon behind it (unless <code>nSim == 1</code> or values
-constant across simulations.</p></dd>
-
-
-<dt id="arg-probs">probs<a class="anchor" aria-label="anchor" href="#arg-probs"></a></dt>
-<dd><p>Numeric vector of length 2. Lower and upper quantiles of the
-across-simulation ribbon drawn when <code>Sim = NULL</code>. Default <code>c(0.05, 0.95)</code>.
-Ignored when <code>Sim</code> is a specific replicate.</p></dd>
-
-
-<dt id="arg-bystock-byfleet">byStock, byFleet<a class="anchor" aria-label="anchor" href="#arg-bystock-byfleet"></a></dt>
-<dd><p><code>TRUE</code>, <code>FALSE</code>, or <code>NULL</code>. Curves are never
-summed or averaged across stocks or fleets. <code>TRUE</code> facets by
-<code>Stock</code>/<code>Fleet</code>; <code>FALSE</code> draws each stock/fleet as its own colored line
-on the same panel. <code>byStock</code> defaults to <code>FALSE</code>. <code>byFleet</code> defaults to
-<code>NULL</code>, which facets when <code>object</code> has more than one fleet. When both
-stocks and fleets would need a color, the second variable is drawn with
-linetype, or faceted when linetype is used for year.</p></dd>
-
-
-<dt id="arg-years">Years<a class="anchor" aria-label="anchor" href="#arg-years"></a></dt>
-<dd><p>Optional numeric vector, or <code>"all"</code>. Default <code>NULL</code> shows
-each independent curve's own last calendar year, labelled by year in
-the legend (legend dropped if the curve is constant over that year).
-<code>"all"</code> shows every available year. Both <code>NULL</code> and <code>"all"</code> collapse
-consecutive years with an identical curve to just the breakpoint
-years. A numeric vector shows exactly those years, uncompressed.</p></dd>
-
-
-<dt id="arg-units">units<a class="anchor" aria-label="anchor" href="#arg-units"></a></dt>
-<dd><p>Logical or a character unit string. <code>TRUE</code> (default) labels
-axes with the relevant <code>Units</code> slot (e.g. <code>Ages@Units</code>; also
-<code>Length@Units</code>/<code>Weight@Units</code> for <code><a href="PlotLength.html">PlotLengthCurve()</a></code>/
-<code><a href="PlotWeight.html">PlotWeightCurve()</a></code>). <code>FALSE</code> suppresses unit labelling. For
-<code><a href="PlotLength.html">PlotLengthCurve()</a></code>/<code><a href="PlotWeight.html">PlotWeightCurve()</a></code> only, a unit string (e.g.
-<code>"cm"</code>, <code>"kg"</code>) relabels <em>and rescales</em> the y-axis into that unit; an
-unconvertible unit is an error. No effect beyond the x-axis label for
-the unitless-proportion plots (<code><a href="PlotMaturity.html">PlotMaturityCurve()</a></code>,
-<code><a href="PlotSelectivity.html">PlotSelectivityCurve()</a></code>, etc.).</p></dd>
-
-
-<dt id="arg-stocks">Stocks<a class="anchor" aria-label="anchor" href="#arg-stocks"></a></dt>
-<dd><p>Character or numeric vector. Restrict the plot to specific
-stocks, either by name (matching <code><a href="Names.html">StockNames()</a></code>) or by index. Default
-<code>NULL</code> (all stocks).</p></dd>
-
-
-<dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p><code>"Age"</code> (default) or <code>"Length"</code>. <code>"Length"</code> projects the curve
-through the stock's <code>[Length()]</code> age-length key (<code>@ALK</code>) onto a length
-axis instead – e.g. <code>PlotWeightCurve(x = "Length")</code> gives the
-weight-length relationship, <code>PlotMaturityCurve(x = "Length")</code> gives
-maturity-at-length. Not meaningful for <code><a href="PlotLength.html">PlotLengthCurve()</a></code> itself (see
-<code><a href="PlotLength.html">PlotLength()</a></code>; length-at-length is a trivial identity, and errors if
-requested). The length axis is always labelled in the stock's native
-<code>Length@Units</code>, independent of <code>units</code>.</p></dd>
-
-</dl></div>
-    <div class="section level2">
-    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A <code>ggplot</code> object.</p>
-    </div>
-    <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p><code><a href="PlotSelectivity.html">PlotSelectivityCurve()</a></code>, <code><a href="PlotRetention.html">PlotRetentionCurve()</a></code>, and
 <code><a href="PlotDiscardMortality.html">PlotDiscardMortalityCurve()</a></code> plot a single fleet-level gear curve
@@ -156,18 +81,20 @@ when populated, and an age-size key where one exists) into one figure.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">Hist</span> <span class="op">&lt;-</span> <span class="fu"><a href="Simulate.html">Simulate</a></span><span class="op">(</span><span class="va">SingleStockOM</span>, nSim <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">OM</span> <span class="op">&lt;-</span> <span class="va">SingleStockOM</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="Years.html">pYear</a></span><span class="op">(</span><span class="va">OM</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">10</span></span></span>
+<span class="r-in"><span><span class="va">Hist</span> <span class="op">&lt;-</span> <span class="fu"><a href="Simulate.html">Simulate</a></span><span class="op">(</span><span class="va">OM</span>, nSim <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Simulate()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 2 sims ──────────────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Populated OM <span style="color: #B2B2B2;">[728ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Initialized hist object <span style="color: #B2B2B2;">[538ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated equilibrium unfished conditions <span style="color: #B2B2B2;">[483ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated dynamic unfished conditions <span style="color: #B2B2B2;">[29ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Populated OM <span style="color: #B2B2B2;">[670ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Initialized hist object <span style="color: #B2B2B2;">[493ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated equilibrium unfished conditions <span style="color: #B2B2B2;">[469ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated dynamic unfished conditions <span style="color: #B2B2B2;">[27ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimized catchability (q) for final depletion <span style="color: #B2B2B2;">[61ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated MSY reference points <span style="color: #B2B2B2;">[134ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated historical fishery dynamics <span style="color: #B2B2B2;">[7ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) <span style="color: #B2B2B2;">[519ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Generated historical data <span style="color: #B2B2B2;">[74ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Simulate()`</span> completed <span style="color: #B2B2B2;">[2.8s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated MSY reference points <span style="color: #B2B2B2;">[135ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated historical fishery dynamics <span style="color: #B2B2B2;">[10ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) <span style="color: #B2B2B2;">[526ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Generated historical data <span style="color: #B2B2B2;">[46ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Simulate()`</span> completed <span style="color: #B2B2B2;">[2.7s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 assumption recorded. Use `Log(hist)` to view.</span>
 <span class="r-in"><span><span class="fu"><a href="PlotSelectivity.html">PlotSelectivityCurve</a></span><span class="op">(</span><span class="va">Hist</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_schedule-1.png" alt="" width="700" height="433"></span>
@@ -175,14 +102,12 @@ when populated, and an age-size key where one exists) into one figure.</p>
 <span class="r-plt img"><img src="plot_schedule-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">MSE</span> <span class="op">&lt;-</span> <span class="fu"><a href="Project.html">Project</a></span><span class="op">(</span><span class="va">Hist</span>, <span class="fu"><a href="ExampleMPs.html">ExampleMPs</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Project()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 2 sims · 3 MPs ───────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[91ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/3] <span style="color: #BB00BB;">CurrentEffort</span> <span style="color: #B2B2B2;">[1.2s]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [2/3] <span style="color: #BB00BB;">CurrentCatch</span> <span style="color: #B2B2B2;">[1.6s]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [3/3] <span style="color: #BB00BB;">AverageCatch</span> <span style="color: #B2B2B2;">[1.6s]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[4.6s]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.</span>
+<span class="r-in"><span><span class="va">MSE</span> <span class="op">&lt;-</span> <span class="fu"><a href="Project.html">Project</a></span><span class="op">(</span><span class="va">Hist</span>, MPs <span class="op">=</span> <span class="st">'CurrentEffort'</span><span class="op">)</span></span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Project()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 2 sims · 1 MP ────────────────</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[80ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/1] <span style="color: #BB00BB;">CurrentEffort</span> <span style="color: #B2B2B2;">[401ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[571ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 assumption recorded. Use `Log(mse)` to view.</span>
 <span class="r-in"><span><span class="fu"><a href="PlotRetention.html">PlotRetentionCurve</a></span><span class="op">(</span><span class="va">MSE</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_schedule-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu"><a href="PlotWeight.html">PlotWeightCurve</a></span><span class="op">(</span><span class="va">MSE</span>, Sim <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>

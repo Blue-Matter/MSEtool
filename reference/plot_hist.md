@@ -588,15 +588,15 @@ MSE](https://docs.openmse.com/start-example-mse.html)
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [713ms]
-#> ✔ Initialized hist object [547ms]
-#> ✔ Calculated equilibrium unfished conditions [484ms]
+#> ✔ Populated OM [709ms]
+#> ✔ Initialized hist object [508ms]
+#> ✔ Calculated equilibrium unfished conditions [516ms]
 #> ✔ Calculated dynamic unfished conditions [29ms]
-#> ✔ Optimized catchability (q) for final depletion [61ms]
-#> ✔ Calculated MSY reference points [141ms]
+#> ✔ Optimized catchability (q) for final depletion [60ms]
+#> ✔ Calculated MSY reference points [110ms]
 #> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [527ms]
-#> ✔ Generated historical data [45ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [600ms]
+#> ✔ Generated historical data [47ms]
 #> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 PlotBiomass(Hist)
@@ -609,10 +609,10 @@ PlotDynamics(Hist)
 # \donttest{
 MSE <- Project(Hist, c('CurrentEffort', 'CurrentCatch'))
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 2 MPs ───────────────
-#> ✔ Prepared projections [88ms]
+#> ✔ Prepared projections [120ms]
 #> ✔ [1/2] CurrentEffort [1.2s]
 #> ✔ [2/2] CurrentCatch [1.6s]
-#> ✔ `Project()` completed [3.1s]
+#> ✔ `Project()` completed [3.0s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 PlotBiomass(MSE, byMP = TRUE)
 

@@ -514,15 +514,15 @@ target fishing mortality proportionally. See
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [712ms]
-#> ✔ Initialized hist object [522ms]
-#> ✔ Calculated equilibrium unfished conditions [501ms]
-#> ✔ Calculated dynamic unfished conditions [60ms]
+#> ✔ Populated OM [692ms]
+#> ✔ Initialized hist object [606ms]
+#> ✔ Calculated equilibrium unfished conditions [495ms]
+#> ✔ Calculated dynamic unfished conditions [30ms]
 #> ✔ Optimized catchability (q) for final depletion [61ms]
-#> ✔ Calculated MSY reference points [108ms]
-#> ✔ Calculated historical fishery dynamics [8ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [593ms]
-#> ✔ Generated historical data [46ms]
+#> ✔ Calculated MSY reference points [141ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [532ms]
+#> ✔ Generated historical data [45ms]
 #> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 Adv <- SurplusProduction(Hist@Data[[1]][[1]], plot = TRUE)
@@ -544,9 +544,9 @@ SP_SB0 <- SetMPArgs(SurplusProduction, HCRControlPointsBiomass = c(0.1, 0.4) / 0
 # \donttest{
 MSE <- Project(Hist, MPs = list(SP_Fox = SP_Fox))
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [142ms]
+#> ✔ Prepared projections [150ms]
 #> ✔ [1/1] SP_Fox [3.7s]
-#> ✔ `Project()` completed [3.9s]
+#> ✔ `Project()` completed [4.0s]
 #> ℹ 1 assumption recorded. Use `Log(mse)` to view.
 SPEstimates(MSE)
 #>        MP Sim                  Stock AdviceYear LastDataYear Converged Fallback

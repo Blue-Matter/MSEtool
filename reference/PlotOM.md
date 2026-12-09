@@ -48,7 +48,7 @@ plot(x, y, ...)
 - byStock, byFleet:
 
   See
-  [plot_schedule](https://msetool.openmse.com/reference/plot_schedule.md).
+  [`PlotSelectivity()`](https://msetool.openmse.com/reference/PlotSelectivity.md).
   `byStock = FALSE` (default) draws each stock as its own line on the
   same panel.
 

@@ -281,28 +281,32 @@ openMSE Technical Manual:
 ## Examples
 
 ``` r
+# \donttest{
 if (requireNamespace('Slick', quietly = TRUE)) {
-  MSE <- runMSE(SingleStockOM, MPs = c('CurrentEffort', 'CurrentCatch'), nSim = 2)
+  OM <- SingleStockOM
+  pYear(OM) <- 10
+  MSE <- runMSE(OM, MPs = c('CurrentEffort', 'CurrentCatch'), nSim = 2)
   Slick <- MSE2Slick(MSE)
 }
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [754ms]
-#> ✔ Initialized hist object [548ms]
-#> ✔ Calculated equilibrium unfished conditions [564ms]
-#> ✔ Calculated dynamic unfished conditions [30ms]
-#> ✔ Optimized catchability (q) for final depletion [60ms]
-#> ✔ Calculated MSY reference points [143ms]
+#> ✔ Populated OM [770ms]
+#> ✔ Initialized hist object [554ms]
+#> ✔ Calculated equilibrium unfished conditions [544ms]
+#> ✔ Calculated dynamic unfished conditions [29ms]
+#> ✔ Optimized catchability (q) for final depletion [61ms]
+#> ✔ Calculated MSY reference points [149ms]
 #> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [598ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [581ms]
 #> ✔ Generated historical data [47ms]
 #> ✔ `Simulate()` completed [3.0s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 2 MPs ───────────────
 #> ✔ Prepared projections [103ms]
-#> ✔ [1/2] CurrentEffort [1.4s]
-#> ✔ [2/2] CurrentCatch [1.7s]
-#> ✔ `Project()` completed [3.3s]
+#> ✔ [1/2] CurrentEffort [439ms]
+#> ✔ [2/2] CurrentCatch [558ms]
+#> ✔ `Project()` completed [1.2s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
+# }
 
 if (FALSE) { # \dontrun{
 Slick::App(slick=Slick)

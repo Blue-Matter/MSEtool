@@ -159,10 +159,15 @@ objects). In <code>PlotSelectivity()</code>, the curves are added to every panel
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p><code>PlotSelectivityCurve()</code> only; see <a href="plot_schedule.html">plot_schedule</a>. Also accepts
-<code>"Weight"</code>, projecting the curve through the stock's <code>[Weight()]</code>
-age-weight key (<code>@AWK</code>) onto a weight axis; requires
-<code>Weight@CVatAge</code> to be set.</p></dd>
+<dd><p><code>PlotSelectivityCurve()</code> only. <code>"Age"</code> (default), <code>"Length"</code>, or
+<code>"Weight"</code>. <code>"Length"</code> projects the curve through the stock's
+<code>[Length()]</code> age-length key (<code>@ALK</code>) onto a length axis instead – e.g.
+<code>PlotWeightCurve(x = "Length")</code> gives the weight-length relationship,
+<code>PlotMaturityCurve(x = "Length")</code> gives maturity-at-length. The length
+axis is always labelled in the stock's native <code>Length@Units</code>,
+independent of <code>units</code>. <code>"Weight"</code> projects the curve through the
+stock's <code>[Weight()]</code> age-weight key (<code>@AWK</code>) onto a weight axis;
+requires <code>Weight@CVatAge</code> to be set.</p></dd>
 
 </dl></div>
     <div class="section level2">

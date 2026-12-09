@@ -185,21 +185,19 @@ ComplexOM@Complexes
 nStock(ComplexOM)
 #> [1] 2
 
-MSE <- runMSE(ComplexOM, MPs = 'CurrentEffort', nSim = 2)
+# \donttest{
+Hist <- Simulate(ComplexOM, nSim = 2)
 #> ── `Simulate()` · OM Stock Complex - Single Fleet · 2 sims · 2 stocks × 1 fleet 
 #> ✔ Populated OM [1.3s]
-#> ✔ Initialized hist object [903ms]
-#> ✔ Calculated equilibrium unfished conditions [850ms]
-#> ✔ Calculated dynamic unfished conditions [40ms]
-#> ✔ Optimized catchability (q) for final depletion [239ms]
-#> ✔ Calculated MSY reference points [140ms]
-#> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated historical catch-at-size [13ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [720ms]
-#> ✔ Generated historical data [68ms]
-#> ✔ `Simulate()` completed [4.6s]
-#> ── `Project()` · OM Stock Complex - Single Fleet · 2 sims · 2 stocks × 1 fleet ·
-#> ✔ Prepared projections [151ms]
-#> ✔ [1/1] CurrentEffort [1.6s]
-#> ✔ `Project()` completed [1.9s]
+#> ✔ Initialized hist object [918ms]
+#> ✔ Calculated equilibrium unfished conditions [935ms]
+#> ✔ Calculated dynamic unfished conditions [41ms]
+#> ✔ Optimized catchability (q) for final depletion [233ms]
+#> ✔ Calculated MSY reference points [153ms]
+#> ✔ Calculated historical fishery dynamics [8ms]
+#> ✔ Calculated historical catch-at-size [14ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [706ms]
+#> ✔ Generated historical data [66ms]
+#> ✔ `Simulate()` completed [4.7s]
+# }
 ```

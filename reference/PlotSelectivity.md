@@ -125,11 +125,15 @@ PlotSelectivityCurve(
 
 - x:
 
-  `PlotSelectivityCurve()` only; see
-  [plot_schedule](https://msetool.openmse.com/reference/plot_schedule.md).
-  Also accepts `"Weight"`, projecting the curve through the stock's
-  `[Weight()]` age-weight key (`@AWK`) onto a weight axis; requires
-  `Weight@CVatAge` to be set.
+  `PlotSelectivityCurve()` only. `"Age"` (default), `"Length"`, or
+  `"Weight"`. `"Length"` projects the curve through the stock's
+  `[Length()]` age-length key (`@ALK`) onto a length axis instead – e.g.
+  `PlotWeightCurve(x = "Length")` gives the weight-length relationship,
+  `PlotMaturityCurve(x = "Length")` gives maturity-at-length. The length
+  axis is always labelled in the stock's native `Length@Units`,
+  independent of `units`. `"Weight"` projects the curve through the
+  stock's `[Weight()]` age-weight key (`@AWK`) onto a weight axis;
+  requires `Weight@CVatAge` to be set.
 
 ## Value
 

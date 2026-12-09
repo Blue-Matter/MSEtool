@@ -245,15 +245,15 @@ the number of projections in each stage and an estimate of the run time.
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [712ms]
-#> ✔ Initialized hist object [518ms]
-#> ✔ Calculated equilibrium unfished conditions [516ms]
-#> ✔ Calculated dynamic unfished conditions [31ms]
-#> ✔ Optimized catchability (q) for final depletion [61ms]
-#> ✔ Calculated MSY reference points [109ms]
+#> ✔ Populated OM [711ms]
+#> ✔ Initialized hist object [509ms]
+#> ✔ Calculated equilibrium unfished conditions [522ms]
+#> ✔ Calculated dynamic unfished conditions [30ms]
+#> ✔ Optimized catchability (q) for final depletion [60ms]
+#> ✔ Calculated MSY reference points [110ms]
 #> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [560ms]
-#> ✔ Generated historical data [46ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [580ms]
+#> ✔ Generated historical data [47ms]
 #> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 
@@ -262,7 +262,7 @@ TuneMP(Hist, IndexTarget, Constraints = TuneConstraint(PM_SBSBMSY, Min = 0.6),
        Control = TuneControl(DryRun = TRUE))
 #> Dry run: 1 configuration x 1 Hist object.
 #> • Stage 1: 0 MP projections; Stage 2: up to 25.
-#> • About 1.9 s per MP projection: up to 0.8 min (less when MPs are projected
+#> • About 2 s per MP projection: up to 0.8 min (less when MPs are projected
 #>   together or in parallel).
 
 if (FALSE) { # \dontrun{

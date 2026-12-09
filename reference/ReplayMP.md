@@ -284,20 +284,20 @@ The MP is run with the version of MSEtool currently loaded. Multi-stock
 # \donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [686ms]
+#> ✔ Populated OM [658ms]
 #> ✔ Initialized hist object [514ms]
-#> ✔ Calculated equilibrium unfished conditions [507ms]
-#> ✔ Calculated dynamic unfished conditions [32ms]
-#> ✔ Optimized catchability (q) for final depletion [63ms]
-#> ✔ Calculated MSY reference points [118ms]
+#> ✔ Calculated equilibrium unfished conditions [474ms]
+#> ✔ Calculated dynamic unfished conditions [31ms]
+#> ✔ Optimized catchability (q) for final depletion [65ms]
+#> ✔ Calculated MSY reference points [108ms]
 #> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [518ms]
-#> ✔ Generated historical data [71ms]
-#> ✔ `Simulate()` completed [2.8s]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [523ms]
+#> ✔ Generated historical data [44ms]
+#> ✔ `Simulate()` completed [2.7s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE <- Project(Hist, 'IndexRate')
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [86ms]
+#> ✔ Prepared projections [85ms]
 #> ✔ [1/1] IndexRate [1.7s]
 #> ✔ `Project()` completed [1.9s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.

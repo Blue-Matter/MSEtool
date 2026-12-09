@@ -222,6 +222,7 @@ Other om:
 
 ``` r
 OM <- SingleStockOM
+pYear(OM) <- 10
 maxF(OM) <- 2
 Control(OM)$MSYType <- 'Landings'
 Control(OM)$DataOM  <- list(Reference = TRUE)
@@ -233,19 +234,21 @@ myMP <- function(Data) {
 class(myMP) <- 'mp'
 attr(myMP, 'DataOM') <- 'Biomass'
 
+# \donttest{
 Hist <- Simulate(OM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [742ms]
-#> ✔ Initialized hist object [601ms]
-#> ✔ Calculated equilibrium unfished conditions [569ms]
-#> ✔ Calculated dynamic unfished conditions [31ms]
-#> ✔ Optimized catchability (q) for final depletion [62ms]
-#> ✔ Calculated MSY reference points [144ms]
+#> ✔ Populated OM [672ms]
+#> ✔ Initialized hist object [532ms]
+#> ✔ Calculated equilibrium unfished conditions [493ms]
+#> ✔ Calculated dynamic unfished conditions [27ms]
+#> ✔ Optimized catchability (q) for final depletion [89ms]
+#> ✔ Calculated MSY reference points [105ms]
 #> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [604ms]
-#> ✔ Generated historical data [50ms]
-#> ✔ `Simulate()` completed [3.1s]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [555ms]
+#> ✔ Generated historical data [49ms]
+#> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE  <- Project(Hist, MPs = c('refFMSY', 'myMP'))
 #> Error in .ResolveMPs(MPs): MP "myMP" not found.
+# }
 ```

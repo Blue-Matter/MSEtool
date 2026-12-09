@@ -110,17 +110,9 @@ PlotDiscardMortalityCurve(
 
 - x:
 
-  `"Age"` (default) or `"Length"`. `"Length"` projects the curve through
-  the stock's `[Length()]` age-length key (`@ALK`) onto a length axis
-  instead – e.g. `PlotWeightCurve(x = "Length")` gives the weight-length
-  relationship, `PlotMaturityCurve(x = "Length")` gives
-  maturity-at-length. Not meaningful for
-  [`PlotLengthCurve()`](https://msetool.openmse.com/reference/PlotLength.md)
-  itself (see
-  [`PlotLength()`](https://msetool.openmse.com/reference/PlotLength.md);
-  length-at-length is a trivial identity, and errors if requested). The
-  length axis is always labelled in the stock's native `Length@Units`,
-  independent of `units`.
+  `PlotDiscardMortalityCurve()` only. `"Age"` (default) or `"Length"`;
+  see
+  [`PlotSelectivityCurve()`](https://msetool.openmse.com/reference/PlotSelectivity.md).
 
 ## Value
 

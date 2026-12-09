@@ -272,14 +272,14 @@ every value (across sims/years/ fleets) is zero, unless
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [715ms]
-#> ✔ Initialized hist object [513ms]
-#> ✔ Calculated equilibrium unfished conditions [551ms]
+#> ✔ Populated OM [717ms]
+#> ✔ Initialized hist object [516ms]
+#> ✔ Calculated equilibrium unfished conditions [501ms]
 #> ✔ Calculated dynamic unfished conditions [30ms]
-#> ✔ Optimized catchability (q) for final depletion [60ms]
-#> ✔ Calculated MSY reference points [111ms]
+#> ✔ Optimized catchability (q) for final depletion [101ms]
+#> ✔ Calculated MSY reference points [109ms]
 #> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [567ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [536ms]
 #> ✔ Generated historical data [45ms]
 #> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.

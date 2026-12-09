@@ -8,92 +8,6 @@ projection schedule for
 [mse](https://msetool.openmse.com/reference/mse-class.md) objects) is
 drawn for its own last available year only; pass `Years` to see more.
 
-## Arguments
-
-- object:
-
-  An [om](https://msetool.openmse.com/reference/om-class.md),
-  [hist](https://msetool.openmse.com/reference/hist-class.md), or
-  [mse](https://msetool.openmse.com/reference/mse-class.md) object (`om`
-  objects are populated via
-  [`PopulateOM()`](https://msetool.openmse.com/reference/PopulateOM.md)
-  if not already), or – for the `*Curve()` functions only – a
-  [stock](https://msetool.openmse.com/reference/stock-class.md)/[fleet](https://msetool.openmse.com/reference/fleet-class.md)
-  object.
-
-- Sim:
-
-  Integer or `NULL` (default). Which simulation replicate to plot.
-  `NULL` takes the median across all simulations, cell by cell, and adds
-  a `probs` quantile ribbon behind it (unless `nSim == 1` or values
-  constant across simulations.
-
-- probs:
-
-  Numeric vector of length 2. Lower and upper quantiles of the
-  across-simulation ribbon drawn when `Sim = NULL`. Default
-  `c(0.05, 0.95)`. Ignored when `Sim` is a specific replicate.
-
-- byStock, byFleet:
-
-  `TRUE`, `FALSE`, or `NULL`. Curves are never summed or averaged across
-  stocks or fleets. `TRUE` facets by `Stock`/`Fleet`; `FALSE` draws each
-  stock/fleet as its own colored line on the same panel. `byStock`
-  defaults to `FALSE`. `byFleet` defaults to `NULL`, which facets when
-  `object` has more than one fleet. When both stocks and fleets would
-  need a color, the second variable is drawn with linetype, or faceted
-  when linetype is used for year.
-
-- Years:
-
-  Optional numeric vector, or `"all"`. Default `NULL` shows each
-  independent curve's own last calendar year, labelled by year in the
-  legend (legend dropped if the curve is constant over that year).
-  `"all"` shows every available year. Both `NULL` and `"all"` collapse
-  consecutive years with an identical curve to just the breakpoint
-  years. A numeric vector shows exactly those years, uncompressed.
-
-- units:
-
-  Logical or a character unit string. `TRUE` (default) labels axes with
-  the relevant `Units` slot (e.g. `Ages@Units`; also
-  `Length@Units`/`Weight@Units` for
-  [`PlotLengthCurve()`](https://msetool.openmse.com/reference/PlotLength.md)/
-  [`PlotWeightCurve()`](https://msetool.openmse.com/reference/PlotWeight.md)).
-  `FALSE` suppresses unit labelling. For
-  [`PlotLengthCurve()`](https://msetool.openmse.com/reference/PlotLength.md)/[`PlotWeightCurve()`](https://msetool.openmse.com/reference/PlotWeight.md)
-  only, a unit string (e.g. `"cm"`, `"kg"`) relabels *and rescales* the
-  y-axis into that unit; an unconvertible unit is an error. No effect
-  beyond the x-axis label for the unitless-proportion plots
-  ([`PlotMaturityCurve()`](https://msetool.openmse.com/reference/PlotMaturity.md),
-  [`PlotSelectivityCurve()`](https://msetool.openmse.com/reference/PlotSelectivity.md),
-  etc.).
-
-- Stocks:
-
-  Character or numeric vector. Restrict the plot to specific stocks,
-  either by name (matching
-  [`StockNames()`](https://msetool.openmse.com/reference/Names.md)) or
-  by index. Default `NULL` (all stocks).
-
-- x:
-
-  `"Age"` (default) or `"Length"`. `"Length"` projects the curve through
-  the stock's `[Length()]` age-length key (`@ALK`) onto a length axis
-  instead – e.g. `PlotWeightCurve(x = "Length")` gives the weight-length
-  relationship, `PlotMaturityCurve(x = "Length")` gives
-  maturity-at-length. Not meaningful for
-  [`PlotLengthCurve()`](https://msetool.openmse.com/reference/PlotLength.md)
-  itself (see
-  [`PlotLength()`](https://msetool.openmse.com/reference/PlotLength.md);
-  length-at-length is a trivial identity, and errors if requested). The
-  length axis is always labelled in the stock's native `Length@Units`,
-  independent of `units`.
-
-## Value
-
-A `ggplot` object.
-
 ## Details
 
 [`PlotSelectivityCurve()`](https://msetool.openmse.com/reference/PlotSelectivity.md),
@@ -148,18 +62,20 @@ one exists) into one figure.
 ## Examples
 
 ``` r
-Hist <- Simulate(SingleStockOM, nSim = 2)
+OM <- SingleStockOM
+pYear(OM) <- 10
+Hist <- Simulate(OM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [728ms]
-#> ✔ Initialized hist object [538ms]
-#> ✔ Calculated equilibrium unfished conditions [483ms]
-#> ✔ Calculated dynamic unfished conditions [29ms]
+#> ✔ Populated OM [670ms]
+#> ✔ Initialized hist object [493ms]
+#> ✔ Calculated equilibrium unfished conditions [469ms]
+#> ✔ Calculated dynamic unfished conditions [27ms]
 #> ✔ Optimized catchability (q) for final depletion [61ms]
-#> ✔ Calculated MSY reference points [134ms]
-#> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [519ms]
-#> ✔ Generated historical data [74ms]
-#> ✔ `Simulate()` completed [2.8s]
+#> ✔ Calculated MSY reference points [135ms]
+#> ✔ Calculated historical fishery dynamics [10ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [526ms]
+#> ✔ Generated historical data [46ms]
+#> ✔ `Simulate()` completed [2.7s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 PlotSelectivityCurve(Hist)
 
@@ -167,14 +83,12 @@ PlotMaturityCurve(Hist)
 
 
 # \donttest{
-MSE <- Project(Hist, ExampleMPs())
-#> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 3 MPs ───────────────
-#> ✔ Prepared projections [91ms]
-#> ✔ [1/3] CurrentEffort [1.2s]
-#> ✔ [2/3] CurrentCatch [1.6s]
-#> ✔ [3/3] AverageCatch [1.6s]
-#> ✔ `Project()` completed [4.6s]
-#> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
+MSE <- Project(Hist, MPs = 'CurrentEffort')
+#> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
+#> ✔ Prepared projections [80ms]
+#> ✔ [1/1] CurrentEffort [401ms]
+#> ✔ `Project()` completed [571ms]
+#> ℹ 1 assumption recorded. Use `Log(mse)` to view.
 PlotRetentionCurve(MSE)
 
 PlotWeightCurve(MSE, Sim = 2)
