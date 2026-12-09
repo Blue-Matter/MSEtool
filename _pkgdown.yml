@@ -510,7 +510,6 @@ reference:
   - FullComplianceImp
   - OverageImp
   - UnderageImp
-  - PartialSizeComplianceImp
 
 - subtitle: Operating Models
   contents:

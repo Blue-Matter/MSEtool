@@ -54,7 +54,6 @@ Other imp:
 \code{\link[=Imp]{Imp()}},
 \code{\link[=ImpSlot]{ImpSlot()}},
 \code{\link{OverageImp}},
-\code{\link{PartialSizeComplianceImp}},
 \code{\link{UnderageImp}},
 \code{\link{impslot-class}}
 }

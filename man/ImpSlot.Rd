@@ -107,7 +107,6 @@ Other imp:
 \code{\link{FullComplianceImp}},
 \code{\link[=Imp]{Imp()}},
 \code{\link{OverageImp}},
-\code{\link{PartialSizeComplianceImp}},
 \code{\link{UnderageImp}},
 \code{\link{imp-class}},
 \code{\link{impslot-class}}
