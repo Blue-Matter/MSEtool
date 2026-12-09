@@ -67,8 +67,8 @@ already. See \code{\link[=PlotStock]{PlotStock()}}, \code{\link[=PlotFleet]{Plot
 detail on the stocks, fleets, and data.
 }
 \examples{
-PlotOM(SingleStockOM)
 \donttest{
+PlotOM(SingleStockOM)
 plot(MultiStockOM)
 plot(HermOM)
 }

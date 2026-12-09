@@ -238,11 +238,13 @@
 #'   `Misc$Plots` holds them as a named list of `ggplot` objects.
 #'
 #' @examples
+#' \donttest{
 #' Hist <- Simulate(SingleStockOM, nSim = 2)
 #' Data <- Hist@@Data[[1]][[1]]
 #' Adv <- IndexRate(Data, plot = TRUE)
 #' Adv@@Misc$Plots$HCR
 #' IndexTarget(Data, TrendYears = 5, plot = 'Index')
+#' }
 #'
 #' @seealso [Advice()], [CheckCatch()], [LastTAC()], [FilterTAC()],
 #'   [HockeyStickHCR()], [ConstrainTAC()], [SmoothSeries()], [data-class],

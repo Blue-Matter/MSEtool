@@ -31,13 +31,13 @@ available for that schedule (the age-based curve, the length-based curve
 when populated, and an age-size key where one exists) into one figure.
 }
 \examples{
+\donttest{
 OM <- SingleStockOM
 pYear(OM) <- 10
 Hist <- Simulate(OM, nSim = 2)
 PlotSelectivityCurve(Hist)
 PlotMaturityCurve(Hist)
 
-\donttest{
 MSE <- Project(Hist, MPs = 'CurrentEffort')
 PlotRetentionCurve(MSE)
 PlotWeightCurve(MSE, Sim = 2)

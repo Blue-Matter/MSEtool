@@ -169,6 +169,7 @@ complex names, matching the convention already used for \code{FMSY} in
 \link[=refpointsMSY-class]{refpointsMSY}.
 }
 \examples{
+\donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 B_B0(Hist)
 SB_SB0(Hist, type = 'Dynamic')
@@ -179,6 +180,7 @@ B_BMSY(MSE, df = TRUE)
 SB_SBMSY(MSE, df = TRUE)
 SP_SPMSY(MSE, df = TRUE)
 F_FMSY(MSE, df = TRUE)
+}
 
 }
 \seealso{

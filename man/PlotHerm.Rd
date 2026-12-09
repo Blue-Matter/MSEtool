@@ -57,8 +57,10 @@ has no stock transitions, a message is printed and \code{NULL} is returned
 invisibly.
 }
 \examples{
+\donttest{
 PlotHerm(HermOM)
 PlotHerm(HermOM, x = 'Length')
+}
 }
 \seealso{
 \code{\link[=Herm]{Herm()}}, \link[=stocktransition-class]{stocktransition}

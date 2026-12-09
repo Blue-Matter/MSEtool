@@ -11,9 +11,11 @@
 #' 
 #' @return A list of length [nStock()] with an array with the unfished survival for each Stocks
 #' @examples
+#' \donttest{
 #' CalcUnfishedSurvival(SingleStockOM)
 #' CalcUnfishedSurvival(AlbacoreExStock |> Populate(nYear = 40, pYear = 20))
-#' 
+#' }
+#'
 #' @export
 #' @seealso openMSE Technical Manual: [Survival-at-Age](https://docs.openmse.com/tech-unfished.html#sec-tech-unfished-survival)
 CalcUnfishedSurvival <- function(OM, SP = FALSE, Years = NULL, silent = FALSE, Extend = TRUE) {

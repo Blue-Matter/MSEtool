@@ -33,10 +33,12 @@ Returns the number of individuals (abundance) from a \link[=hist-class]{hist} or
 a \code{data.frame}.
 }
 \examples{
+\donttest{
 Hist <- Simulate(SingleStockOM)
 Number(Hist)
 Number(Hist, byAge = TRUE)
 Number(Hist, byAge = TRUE, byArea = TRUE)
+}
 }
 \seealso{
 \code{\link[=Biomass]{Biomass()}}, \code{\link[=SBiomass]{SBiomass()}}, \code{\link[=SProduction]{SProduction()}}

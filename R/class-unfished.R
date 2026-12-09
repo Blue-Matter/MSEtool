@@ -23,10 +23,12 @@
 #' - `Dynamic()` returns a [popdynamics-class] object
 #'
 #' @examples
+#' \donttest{
 #' Hist <- Simulate(SingleStockOM, nSim = 2)
 #' unf  <- Unfished(Hist)
 #' eq   <- Equilibrium(unf)
 #' dyn  <- Dynamic(unf)
+#' }
 #'
 #' @seealso [popdynamics-class]
 #' @include class-unions.R

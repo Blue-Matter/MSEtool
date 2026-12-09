@@ -1,3 +1,4 @@
+\donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 MSE <- Project(Hist, 'CurrentEffort')
 
@@ -16,3 +17,4 @@ FDead(MSE, df = TRUE, byAge = FALSE)
 # Retain fleet and area dimensions
 FDead(MSE, df = TRUE, byFleet = TRUE)
 FDead(MSE, df = TRUE, byAge = FALSE, byArea = TRUE, byFleet = TRUE)
+}

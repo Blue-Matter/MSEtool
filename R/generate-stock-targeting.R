@@ -71,8 +71,10 @@
 #' throughout.
 #'
 #' @examples
+#' \donttest{
 #' OM <- StandardizeEffort(MultiStockOM)
 #' OM <- GenerateStockTargeting(OM, Period = "Projection", TruncSD = 2, n_recent = 5)
+#' }
 #'
 #' @seealso [FitStockTargeting()], [StandardizeEffort()]
 #'

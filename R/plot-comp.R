@@ -83,6 +83,7 @@
 #'   [data-class] slot isn't populated.
 #'
 #' @examples
+#' \donttest{
 #' Hist <- Simulate(SingleStockOM, nSim = 2, control = SimControl(CalcCatchAtSize = TRUE))
 #' PlotLandingsAtAge(Hist)
 #' PlotLandingsAtSize(Hist)
@@ -91,7 +92,6 @@
 #' dat <- Hist@Data[[1]][[1]]
 #' PlotLandingsAtSize(dat)
 #'
-#' \donttest{
 #' MSE <- Project(Hist, ExampleMPs())
 #' PlotDiscardsAtSize(MSE)
 #' }

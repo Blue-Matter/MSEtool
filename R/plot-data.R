@@ -136,6 +136,7 @@
 #'   `NULL` invisibly if the relevant slot isn't populated.
 #'
 #' @examples
+#' \donttest{
 #' Hist <- Simulate(SingleStockOM, nSim = 2)
 #' dat  <- Hist@Data[[1]][[1]]
 #'
@@ -148,6 +149,7 @@
 #'
 #' PlotLandings(dat, byFleet = TRUE)
 #' PlotLandings(dat, byFleet = FALSE)
+#' }
 #'
 #' @name plot_data
 #' @seealso [plot_hist], [plot_comp], [Landings()], [Discards()], [CPUE()], [Survey()]

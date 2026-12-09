@@ -61,11 +61,13 @@
 #' * `ExampleMPs`: a character vector of the example MP names.
 #'
 #' @examples
+#' \donttest{
 #' Hist <- Simulate(SingleStockOM, nSim = 2)
 #' Data <- Hist@@Data[[1]][[1]]
 #' CurrentEffort(Data)
 #' CurrentCatch(Data)
 #' AverageCatch(Data)
+#' }
 #'
 #' \dontrun{
 #' MSE <- runMSE(SingleStockOM, MPs = ExampleMPs())

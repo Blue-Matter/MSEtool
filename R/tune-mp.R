@@ -140,11 +140,13 @@
 #'   Results in Details.
 #'
 #' @examples
+#' \donttest{
 #' Hist <- Simulate(SingleStockOM, nSim = 2)
 #'
 #' # check the run time first
 #' TuneMP(Hist, IndexTarget, Constraints = TuneConstraint(PM_SBSBMSY, Min = 0.6),
 #'        Control = TuneControl(DryRun = TRUE))
+#' }
 #'
 #' \dontrun{
 #' Hist <- Simulate(SingleStockOM)

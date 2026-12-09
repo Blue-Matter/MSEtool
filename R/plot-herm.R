@@ -14,8 +14,10 @@
 #'
 #' @return A `ggplot` object, or `NULL` invisibly when `OM@Herm` is empty.
 #' @examples
+#' \donttest{
 #' PlotHerm(HermOM)
 #' PlotHerm(HermOM, x = 'Length')
+#' }
 #' @seealso [Herm()], [stocktransition-class]
 #' @export
 PlotHerm <- function(object, Sim = NULL, Years = NULL, units = TRUE, x = c('Age', 'Length'),

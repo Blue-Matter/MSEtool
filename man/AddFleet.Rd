@@ -32,9 +32,11 @@ Adds a new fleet to an \link[=om-class]{om} object, appending a
 stock in the OM.
 }
 \examples{
+\donttest{
 OM <- SingleStockOM
 FleetNames(OM)
 OM2 <- AddFleet(OM, 'DummyFleet')
 FleetNames(OM2)
+}
 
 }
