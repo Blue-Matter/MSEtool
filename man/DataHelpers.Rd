@@ -83,5 +83,5 @@ must be supplied.
 \seealso{
 \code{\link[=DataTrim]{DataTrim()}}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/object-data.html}{The Data Object}, \href{https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-datayear}{Data Passed to the MP}
+openMSE Technical Manual: \href{https://docs.openmse.com/mp-data-object.html}{The Data Object}, \href{https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-datayear}{Data Passed to the MP}
 }

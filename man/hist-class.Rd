@@ -63,7 +63,8 @@ fleet. Array with dimensions \verb{Sim × Stock × Year × Fleet}.}
 \item{\code{Landings}}{Total landed biomass by stock and fleet. Array with
 dimensions \verb{Sim × Stock × Year × Fleet}.}
 
-\item{\code{Discards}}{Total discarded biomass by stock and fleet. Array with
+\item{\code{Discards}}{Total dead discards (biomass) by stock and fleet. Fish
+released alive are not included. Array with
 dimensions \verb{Sim × Stock × Year × Fleet}.}
 
 \item{\code{InteractAtAge}}{List of interactions-at-age arrays (numbers), one
@@ -73,14 +74,14 @@ element per stock. Each array has dimensions
 \item{\code{LandingsAtAge}}{List of landings-at-age arrays (numbers), one element
 per stock. Each array has dimensions \verb{Sim × Age × Year × Fleet × Area}.}
 
-\item{\code{DiscardsAtAge}}{List of discards-at-age arrays (numbers), one element
+\item{\code{DiscardsAtAge}}{List of dead discards-at-age arrays (numbers), one element
 per stock. Each array has dimensions \verb{Sim × Age × Year × Fleet × Area}.}
 
 \item{\code{LandingsAtSize}}{Nested list of landings-at-size arrays (numbers),
 indexed by stock then fleet. Each array has dimensions
 \verb{Sim × Class × Year × Area}.}
 
-\item{\code{DiscardsAtSize}}{Nested list of discards-at-size arrays (numbers),
+\item{\code{DiscardsAtSize}}{Nested list of dead discards-at-size arrays (numbers),
 indexed by stock then fleet. Each array has dimensions
 \verb{Sim × Class × Year × Area}.}
 
@@ -116,5 +117,5 @@ fish, as a list by stock. Each element has dimensions
 \link[=om-class]{om}, \link[=unfished-class]{unfished}, \link[=reference-class]{reference}, \link[=timeseries-class]{timeseries},
 \link[=data-class]{data}, \link[=popdynamics-class]{popdynamics}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}
+openMSE Technical Manual: \href{https://docs.openmse.com/start-example-mse.html}{An Example MSE}
 }

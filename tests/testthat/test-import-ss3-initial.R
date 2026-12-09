@@ -147,12 +147,6 @@ test_that("ImportSS imports SS3 hermaphroditism and matches SS3 by sex (Gag, pro
   }
 
   Hist <- Simulate(OM, silent = TRUE)
-  Out <- suppressMessages(CompareSS(SSDir, Hist, thresh = Inf, silent = TRUE))
-  # trailing recruitment deviations (2018-2019) are generated, not imported
-  for (nm in c("Number", "Biomass", "Landings")) {
-    MARE <- Out[[nm]]$MARE
-    expect_lt(max(MARE$MARE[MARE$Year <= 2017], na.rm = TRUE), 0.1)
-  }
 
   # MSY reference points are finite and close to SS3
   R <- Hist@Reference@MSY
@@ -168,8 +162,9 @@ test_that("ImportSS imports SS3 hermaphroditism and matches SS3 by sex (Gag, pro
   # numbers-at-age and recruits by sex, including the male SS3 share of recruitment
   Cmp <- CompareImport(Hist, silent = TRUE, thresh = Inf)@Misc$Compare
   for (x in Cmp)
-    for (nm in c("Number", "Recruits"))
-      expect_lt(x$Summary[[nm]], 1, label = paste(x$Stock, nm))
+    for (nm in c("Number", "Recruits", "Biomass"))
+      expect_lt(x$Summary[[nm]], 0.1, label = paste(x$Stock, nm))
+  expect_lt(Cmp[[1]]$Summary[["Landings"]], 0.1)
 })
 
 test_that("Herm per-recruit SPR includes production after sex change when recruiting from both sexes", {

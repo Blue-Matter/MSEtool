@@ -81,5 +81,5 @@ calculation does not account for spatial structure.
 \code{\link[=Advice]{Advice()}}, \link[=data-class]{data}, \link[=advice-class]{advice}, \code{\link[=CalcMSY]{CalcMSY()}}, \code{\link[=F_FMSY]{F_FMSY()}},
 \code{\link[=CurrentEffort]{CurrentEffort()}}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/example-mps.html}{Example Management Procedures}, \href{https://docs.openmse.com/management-procedures.html}{Management Procedures}
+openMSE Technical Manual: \href{https://docs.openmse.com/mp-example-mps.html}{Example Management Procedures}, \href{https://docs.openmse.com/mp-management-procedures.html}{Management Procedures}
 }

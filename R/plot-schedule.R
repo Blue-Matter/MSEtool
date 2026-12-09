@@ -681,13 +681,14 @@ PlotFecundityCurve <- function(object, Sim = NULL, byStock = FALSE, Years = NULL
     if (isFALSE(units)) return('Weight')
     return(.AppendUnits('Weight', .GetStockUnits(OM, 'Weight', stockNames)))
   }
-  .AgeAxisLabel(OM, stockNames, units)
+  .AgeAxisLabel(units)
 }
 
 
-.AgeAxisLabel <- function(OM, stockNames, units) {
+# Age classes are always in years; Ages@Units only sets the class width
+.AgeAxisLabel <- function(units) {
   if (isFALSE(units)) return('Age')
-  .AppendUnits('Age', .GetStockUnits(OM, 'Ages', stockNames))
+  'Age (years)'
 }
 
 .SelectDefaultYears <- function(df) {

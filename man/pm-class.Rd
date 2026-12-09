@@ -40,7 +40,7 @@ calculated.}
 \link{PM} for the full list of performance metric functions,
 \link{PM-equations} for their mathematical definitions, and \code{\link[=CombineMSE]{CombineMSE()}}.
 
-openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}
+openMSE Technical Manual: \href{https://docs.openmse.com/start-example-mse.html}{An Example MSE}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/performance.html#sec-performance-pm}{The pm Object}
+openMSE Technical Manual: \href{https://docs.openmse.com/results-performance-metrics.html#sec-performance-pm}{The pm Object}
 }

@@ -172,5 +172,5 @@ ExtendYears(array, Years)
 \code{\link[=ExtendSims]{ExtendSims()}}, \code{\link[=ExtendAges]{ExtendAges()}}, \code{\link[=ExtendClasses]{ExtendClasses()}},
 \code{\link[=ExtendYears]{ExtendYears()}}, \code{\link[=ExtendAreas]{ExtendAreas()}}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/example-mse.html}{An Example MSE}
+openMSE Technical Manual: \href{https://docs.openmse.com/start-example-mse.html}{An Example MSE}
 }

@@ -245,7 +245,7 @@
 #' Years(om)
 #'
 #' @export
-#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html), [Populating an Operating Model](https://docs.openmse.com/concept-populate.html)
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/start-objects.html), [Populating an Operating Model](https://docs.openmse.com/concept-populate.html)
 OM <- function(Name        = "A new OM object",
                Agency      = "",
                Author      = "",

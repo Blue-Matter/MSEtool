@@ -54,7 +54,7 @@ observation error for landed catch.}
 
 \item{Discards}{A \link[=catchobs-class]{catchobs} object, or \code{NULL} (default). When
 \code{NULL}, an empty \link[=catchobs-class]{catchobs} is created via \code{\link[=CatchObs]{CatchObs()}}. Defines
-observation error for discarded catch.}
+observation error for dead discards.}
 
 \item{CPUE}{An \link[=indicesobs-class]{indicesobs} object, or \code{NULL} (default). When
 \code{NULL}, an empty \link[=indicesobs-class]{indicesobs} is created via \code{\link[=IndicesObs]{IndicesObs()}}.
@@ -70,7 +70,7 @@ observation error for landed catch-at-age composition.}
 
 \item{DiscardsAtAge}{A \link[=compobs-class]{compobs} object, or \code{NULL} (default). When
 \code{NULL}, an empty \link[=compobs-class]{compobs} is created via \code{\link[=CompObs]{CompObs()}}. Defines
-observation error for discarded catch-at-age composition.}
+observation error for dead discards-at-age composition.}
 
 \item{LandingsAtSize}{A \link[=compobs-class]{compobs} object, or \code{NULL} (default). When
 \code{NULL}, an empty \link[=compobs-class]{compobs} is created via \code{\link[=CompObs]{CompObs()}}. Defines
@@ -78,7 +78,7 @@ observation error for landed catch-at-length composition.}
 
 \item{DiscardsAtSize}{A \link[=compobs-class]{compobs} object, or \code{NULL} (default). When
 \code{NULL}, an empty \link[=compobs-class]{compobs} is created via \code{\link[=CompObs]{CompObs()}}. Defines
-observation error for discarded catch-at-length composition.}
+observation error for dead discards-at-length composition.}
 
 \item{SurveyAtAge, SurveyAtSize}{\link[=compobs-class]{compobs} objects, or \code{NULL}
 (default). Observation error for survey age and length composition, set
@@ -164,7 +164,7 @@ sub-object constructors.
 \item \code{\link[=ConvertObs]{ConvertObs()}} for converting legacy \link[=Obs-legacy-class]{Obs-legacy} objects.
 }
 
-openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html}{The Operating Model: Classes and Components}, \href{https://docs.openmse.com/generate-data.html}{Generating Data}, \href{https://docs.openmse.com/conditioning-obs.html}{Conditioning the Obs Object}, \href{https://docs.openmse.com/tech-observations.html}{Fishery Data and Observations}
+openMSE Technical Manual: \href{https://docs.openmse.com/start-objects.html}{The Operating Model: Classes and Components}, \href{https://docs.openmse.com/mp-generate-data.html}{Generating Data}, \href{https://docs.openmse.com/mp-conditioning-obs.html}{Conditioning the Obs Object}, \href{https://docs.openmse.com/tech-observations.html}{Fishery Data and Observations}
 
 Other obs:
 \code{\link[=CatchObs]{CatchObs()}},

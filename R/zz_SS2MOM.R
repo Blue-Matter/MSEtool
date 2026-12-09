@@ -33,10 +33,10 @@
 #' @section Superseded:
 #' `r lifecycle::badge("superseded")` These functions are superseded as of MSEtool 4.0.0 and will be removed in a future release:
 #' - `SS2MOM()` (use [ImportSS()] instead)
-#' - `plot_SS2MOM()` (use [CompareSS()] instead)
+#' - `plot_SS2MOM()` (use [CompareImport()] instead)
 #' - `SS2OM()` (use [ImportSS()] instead)
 #' - `SSMOM2OM()`
-#' - `plot_SS2OM()` (use [CompareSS()] instead)
+#' - `plot_SS2OM()` (use [CompareImport()] instead)
 #' - `MOM_agg_fleets()`
 SS2MOM <- function(SSdir, nsim = 48, proyears = 50, reps = 1, maxF = 3, seed = 1,
                    interval = 1, pstar = 0.5, comp_partition = 2,
@@ -154,7 +154,7 @@ SS2DataMOM <- function(SSdir, age_M = NULL, comp_partition = 2, silent = FALSE, 
 #' @export
 plot_SS2MOM <- function(x, SSdir, gender = 1:2,
                        filename = "SS2MOM", dir = tempdir(), open_file = TRUE, silent = FALSE, ...) {
-  .SupersedeLegacy("plot_SS2MOM()", "CompareSS()")
+  .SupersedeLegacy("plot_SS2MOM()", "CompareImport()")
   if(missing(SSdir)) stop("SSdir not found.")
   
   if(inherits(x, "MOM")) {

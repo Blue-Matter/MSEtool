@@ -10,7 +10,6 @@
 #' | JJM R report file (`*_R.rep`) or the list returned by [ReadJJM()] | Joint Jack Mackerel model | [ImportJJM()] |
 #' | Fitted `frasam` object, a list of them, or an `.rda`/`.RData`/`.rds` file containing one | frasam | [ImportFRASAM()] |
 #' | Name of a stock in the `bamExtras` package, the object returned by [GetBAMOutput()], or a list with elements `rdat` and `dat` | Beaufort Assessment Model (BAM) | [ImportBAM()] |
-#' | Directory of iSCAM output files (containing `iscam.dat`) | iSCAM | [ImportiSCAM()] |
 #' | Fitted WHAM model (the list returned by `wham::fit_wham()`), or an `.rds`/`.rda`/`.RData` file containing one | Woods Hole Assessment Model (WHAM) | [ImportWHAM()] |
 #'
 #' @param x The assessment output; see the table.
@@ -29,7 +28,6 @@ Import <- function(x, ...) {
          JJM = ImportJJM(x, ...),
          frasam = ImportFRASAM(x, ...),
          BAM = ImportBAM(x, ...),
-         iSCAM = ImportiSCAM(x, ...),
          WHAM = ImportWHAM(x, ...))
 }
 
@@ -43,7 +41,6 @@ Import <- function(x, ...) {
     if (dir.exists(x)) {
       Files <- list.files(x)
       if (any(grepl('^Report\\.sso', Files))) return('SS3')
-      if ('iscam.dat' %in% tolower(Files)) return('iSCAM')
       cli::cli_abort('Could not identify the assessment framework from the files in {.file {x}}.', call = NULL)
     }
     if (file.exists(x)) {

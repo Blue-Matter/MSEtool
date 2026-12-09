@@ -94,8 +94,8 @@ fleet. See \emph{Life History and Exploitation} below.}
 
 \item{Landings}{Optional. An object of class \link[=catchdata-class]{catchdata} for landed catch.}
 
-\item{Discards}{Optional. An object of class \link[=catchdata-class]{catchdata} for discarded
-catch.}
+\item{Discards}{Optional. An object of class \link[=catchdata-class]{catchdata} for dead
+discards (fish released alive are not included).}
 
 \item{CPUE}{Optional. An object of class \link[=indicesdata-class]{indicesdata} for catch-per-unit-
 effort indices.}
@@ -107,13 +107,13 @@ independent survey indices.}
 composition of landings.}
 
 \item{DiscardsAtAge}{Optional. An object of class \link[=compdata-class]{compdata} for age
-composition of discards.}
+composition of dead discards.}
 
 \item{LandingsAtSize}{Optional. An object of class \link[=compdata-class]{compdata} for size
 composition of landings.}
 
 \item{DiscardsAtSize}{Optional. An object of class \link[=compdata-class]{compdata} for size
-composition of discards.}
+composition of dead discards.}
 
 \item{SurveyAtAge}{Optional. An object of class \link[=compdata-class]{compdata} for age
 composition of survey samples, named by survey.}
@@ -198,5 +198,5 @@ named \verb{<parameter>_CV}, e.g. \code{Linf_CV}. A component with values in
 \seealso{
 \link[=data-class]{data}, \code{\link[=LastTAC]{LastTAC()}}, \code{\link[=LastHistYearInd]{LastHistYearInd()}}, \code{\link[=ProjectionYear]{ProjectionYear()}}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/object-data.html}{The Data Object}, \href{https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data}{The Operating Model: Data}
+openMSE Technical Manual: \href{https://docs.openmse.com/mp-data-object.html}{The Data Object}, \href{https://docs.openmse.com/start-objects.html#sec-primaryobjects-data}{The Operating Model: Data}
 }

@@ -36,5 +36,5 @@ or start from \code{DefaultSlickPMs()} and append/replace entries (see
 \seealso{
 \code{\link[=MSE2Slick]{MSE2Slick()}}, \link{PM}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/performance.html#sec-performance-slick}{Visualizing Performance with Slick}
+openMSE Technical Manual: \href{https://docs.openmse.com/results-slick.html}{Slick}
 }

@@ -15,8 +15,7 @@ stochastic variation.
 effort-based advice.
 }
 
-Empty slots: \code{Size} (this example isolates TAC/effort overage; see
-\link{PartialSizeComplianceImp} for a size-regulation-focused example).
+Empty slots: \code{Size} (this example isolates TAC/effort overage).
 }
 \usage{
 OverageImp
@@ -32,8 +31,7 @@ slot(OverageImp, "TAC")
 
 }
 \seealso{
-\link[=imp-class]{imp}, \code{\link[=Imp]{Imp()}}, \code{\link[=ImpSlot]{ImpSlot()}}, \link{FullComplianceImp}, \link{UnderageImp},
-\link{PartialSizeComplianceImp}
+\link[=imp-class]{imp}, \code{\link[=Imp]{Imp()}}, \code{\link[=ImpSlot]{ImpSlot()}}, \link{FullComplianceImp}, \link{UnderageImp}
 
 openMSE Technical Manual: \href{https://docs.openmse.com/om-built-in.html#sec-exampleimp}{Example Imp Objects}
 
@@ -41,7 +39,6 @@ Other imp:
 \code{\link{FullComplianceImp}},
 \code{\link[=Imp]{Imp()}},
 \code{\link[=ImpSlot]{ImpSlot()}},
-\code{\link{PartialSizeComplianceImp}},
 \code{\link{UnderageImp}},
 \code{\link{imp-class}},
 \code{\link{impslot-class}}

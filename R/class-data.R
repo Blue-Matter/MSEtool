@@ -1,8 +1,9 @@
 #' The `catchdata` S4 Class
 #'
-#' Stores time series observations of landed or discarded catch and associated
-#' uncertainty. Used in the `Landings` and `Discards` slots of a [data-class]
-#' object. Objects are typically created via [CatchData()], which documents all
+#' Stores time series observations of landed catch or dead discards and
+#' associated uncertainty. Used in the `Landings` and `Discards` slots of a
+#' [data-class] object. `Discards` always means dead discards: fish released
+#' alive are not included. Objects are typically created via [CatchData()], which documents all
 #' parameters in detail.
 #'
 #' @slot Name `character` or `NULL`. Fleet names, length `nFleet`.
@@ -26,7 +27,7 @@
 #'
 #' @include class-unions.R
 #' @name catchdata-class
-#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)
 setClass(
   "catchdata",
   slots = c(
@@ -62,7 +63,7 @@ setClass(
 #'
 #' @include class-unions.R
 #' @name effortdata-class
-#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)
 NULL
 
 setClass(
@@ -110,7 +111,7 @@ setClass(
 #'
 #' @include class-unions.R
 #' @name indicesdata-class
-#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)
 setClass(
   "indicesdata",
   slots = c(
@@ -189,7 +190,7 @@ setValidity("indicesdata", function(object) {
 #'
 #' @include class-unions.R
 #' @name compdata-class
-#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)
 NULL
 
 setClass(
@@ -290,7 +291,7 @@ methods::setValidity("compdata", function(object) {
 #' @include class-stock.R
 #'
 #' @export
-#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)
 setClass(
   "lifehistorydata",
   slots = c(
@@ -357,7 +358,7 @@ methods::setClassUnion("CompDataList", c("compdata", "list"))
 #' @include class-discardmortality.R
 #'
 #' @export
-#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)
 setClass(
   "exploitationdata",
   slots = c(
@@ -397,7 +398,7 @@ methods::setClassUnion("ExploitationList", c("exploitationdata", "list"))
 #' @include class-refpointsMSY.R
 #' @name referencedata-class
 #' @export
-#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+#' @seealso openMSE Technical Manual: [The Operating Model: Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)
 setClass(
   "referencedata",
   slots = c(
@@ -505,8 +506,10 @@ AdviceData <- function() {
 #'
 #' @slot Landings An object of class [catchdata-class] containing landed catch
 #'   time series.
-#' @slot Discards An object of class [catchdata-class] containing discarded catch
-#'   time series.
+#' @slot Discards An object of class [catchdata-class] containing dead
+#'   discards time series. Fish released alive are not included: convert total
+#'   discards to dead discards with the discard mortality assumed in the
+#'   operating model before adding them.
 #'
 #' @slot CPUE An object of class [indicesdata-class] containing catch-per-unit-effort
 #'   indices.
@@ -516,11 +519,11 @@ AdviceData <- function() {
 #' @slot LandingsAtAge An object of class [compdata-class] containing age composition
 #'   of landed catch.
 #' @slot DiscardsAtAge An object of class [compdata-class] containing age composition
-#'   of discarded catch.
+#'   of dead discards.
 #' @slot LandingsAtSize An object of class [compdata-class] containing size
 #'   composition of landed catch.
 #' @slot DiscardsAtSize An object of class [compdata-class] containing size
-#'   composition of discarded catch.
+#'   composition of dead discards.
 #' @slot SurveyAtAge An object of class [compdata-class] containing age
 #'   composition of survey samples, named by survey (matching `Survey`).
 #' @slot SurveyAtSize An object of class [compdata-class] containing size
@@ -569,7 +572,7 @@ AdviceData <- function() {
 #' @seealso [Data()]
 #' @name data-class
 #' @export
-#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html), [The Operating Model: Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/mp-data-object.html), [The Operating Model: Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)
 setClass(
   "data",
   slots = c(

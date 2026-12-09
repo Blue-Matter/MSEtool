@@ -32,5 +32,5 @@ Combines a list of \link[=mse-class]{mse} objects into a single \code{MSE} objec
 \seealso{
 \code{\link[=CombineOMs]{CombineOMs()}}, \code{\link[=CombineFleets]{CombineFleets()}}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/performance.html#sec-performance-multiple-oms}{Several Operating Models}
+openMSE Technical Manual: \href{https://docs.openmse.com/results-performance-metrics.html#sec-performance-multiple-oms}{Several Operating Models}
 }

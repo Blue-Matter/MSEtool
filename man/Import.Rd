@@ -26,7 +26,6 @@ matching importer to build an operating model (\code{\link[=OM]{OM()}}). Use
    JJM R report file (\verb{*_R.rep}) or the list returned by \code{\link[=ReadJJM]{ReadJJM()}} \tab Joint Jack Mackerel model \tab \code{\link[=ImportJJM]{ImportJJM()}} \cr
    Fitted \code{frasam} object, a list of them, or an \code{.rda}/\code{.RData}/\code{.rds} file containing one \tab frasam \tab \code{\link[=ImportFRASAM]{ImportFRASAM()}} \cr
    Name of a stock in the \code{bamExtras} package, the object returned by \code{\link[=GetBAMOutput]{GetBAMOutput()}}, or a list with elements \code{rdat} and \code{dat} \tab Beaufort Assessment Model (BAM) \tab \code{\link[=ImportBAM]{ImportBAM()}} \cr
-   Directory of iSCAM output files (containing \code{iscam.dat}) \tab iSCAM \tab \code{\link[=ImportiSCAM]{ImportiSCAM()}} \cr
    Fitted WHAM model (the list returned by \code{wham::fit_wham()}), or an \code{.rds}/\code{.rda}/\code{.RData} file containing one \tab Woods Hole Assessment Model (WHAM) \tab \code{\link[=ImportWHAM]{ImportWHAM()}} \cr
 }
 }

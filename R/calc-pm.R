@@ -151,8 +151,8 @@
 #' @seealso [PM-equations] for the mathematical definition of each metric.
 #'
 #' @name PM
-#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
-#' @seealso openMSE Technical Manual: [Built-In Metrics](https://docs.openmse.com/performance.html#sec-performance-builtin)
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/start-example-mse.html)
+#' @seealso openMSE Technical Manual: [Built-In Metrics](https://docs.openmse.com/results-performance-metrics.html#sec-performance-builtin)
 NULL
 
 #' Performance Metric Equations
@@ -288,7 +288,7 @@ NULL
 #' @seealso [PM] for the full list of performance metric functions and their
 #'   arguments; [NewPM()] to create a custom metric.
 #' @name PM-equations
-#' @seealso openMSE Technical Manual: [Built-In Metrics](https://docs.openmse.com/performance.html#sec-performance-builtin)
+#' @seealso openMSE Technical Manual: [Built-In Metrics](https://docs.openmse.com/results-performance-metrics.html#sec-performance-builtin)
 NULL
 
 # Cache so repeated PM_* calls on the same `MSE_List` don't re-run CombineMSE.
@@ -1082,7 +1082,7 @@ class(PM_LogYield) <- 'pm'
 #'
 #' @seealso [PM], [TuneMP()]
 #' @export
-#' @seealso openMSE Technical Manual: [Custom Performance Metrics](https://docs.openmse.com/performance.html#sec-performance-custom)
+#' @seealso openMSE Technical Manual: [Custom Performance Metrics](https://docs.openmse.com/results-performance-metrics.html#sec-performance-custom)
 NewPM <- function(df, Name, Caption = Name, Ref = NULL, Op = NULL, Years = NULL, OM = NULL) {
   Missing <- setdiff(c('Sim', 'Stock', 'Year', 'MP', 'Value'), names(df))
   if (length(Missing))

@@ -178,7 +178,7 @@
 #' @include class-stocktransition.R
 #' @include zz_Class_definitions.R
 #' @name om-class
-#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html)
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/start-objects.html)
 NULL
 
 methods::setClassUnion(name = "StockList",      members = c("stock", "Stock", "list", "NULL"))

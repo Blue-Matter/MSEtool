@@ -90,7 +90,7 @@
 #'
 #' WriteDataCSV(dat, file.path(tempdir(), "ExampleData.csv"), overwrite = TRUE)
 #' @export
-#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html)
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/mp-data-object.html)
 ReadDataCSV <- function(file, Years = NULL, silent = FALSE) {
   if (!file.exists(file)) cli::cli_abort("File {.file {file}} not found.")
   df <- utils::read.csv(file, stringsAsFactors = FALSE, na.strings = c("", "NA"),

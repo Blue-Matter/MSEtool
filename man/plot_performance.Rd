@@ -100,5 +100,5 @@ if (requireNamespace('Slick', quietly = TRUE)) {
 \seealso{
 \code{\link[=MSE2Slick]{MSE2Slick()}}, \code{\link[=DefaultSlickPMs]{DefaultSlickPMs()}}, \link{PM}, \link{plot_hist}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/performance.html#sec-performance-slick}{Visualizing Performance with Slick}
+openMSE Technical Manual: \href{https://docs.openmse.com/results-slick.html#sec-slick-plots}{Plotting Slick Results in R}
 }

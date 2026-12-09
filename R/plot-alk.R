@@ -58,7 +58,7 @@ PlotALK <- function(object, Sim = NULL, byStock = NULL, Stocks = NULL, Years = N
   }
 
   ylab <- if (isFALSE(units)) 'Length' else .AppendUnits('Length', .GetStockUnits(OM, 'Length', stockNames))
-  xlab <- .AgeAxisLabel(OM, stockNames, units)
+  xlab <- .AgeAxisLabel(units)
 
   plots <- purrr::map(dfs, \(df) {
     p <- ggplot2::ggplot(df, ggplot2::aes(xmin = .data$Age, xmax = .data$Age + .data$AgeWidth,

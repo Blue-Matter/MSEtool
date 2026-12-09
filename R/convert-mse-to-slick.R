@@ -51,7 +51,8 @@
 #' `Stat` of a statistic, and the `Tradeoff` and `Spider` the `Mean` over
 #' simulations. The `Quilt` colour scale of a probability spans 0 to 1. In
 #' the `Spider`, which needs values from 0 to 1, a statistic is divided by its
-#' largest absolute value among the MPs in each OM.
+#' largest absolute value among the MPs in each OM; a statistic that is 0 for
+#' every MP is left at 0.
 #'
 #' `TimeseriesCode` selects the variables of the `Timeseries` panel, one value
 #' per calendar year: `'SB_SBMSY'`, `'F_FMSY'` (see [SB_SBMSY()],
@@ -188,7 +189,7 @@
 #' @seealso [Slick::Slick()], [Slick::App()], [mse-class], [DefaultSlickPMs()],
 #'   [PM], [PMYears()]
 #' @export
-#' @seealso openMSE Technical Manual: [Visualizing Performance with Slick](https://docs.openmse.com/performance.html#sec-performance-slick)
+#' @seealso openMSE Technical Manual: [Slick](https://docs.openmse.com/results-slick.html)
 MSE2Slick <- function(MSE,
                       Title        = NULL,
                       Subtitle     = "",
@@ -332,7 +333,7 @@ MSE2Slick <- function(MSE,
 #'   `PMs` argument expects.
 #' @seealso [MSE2Slick()], [PM]
 #' @export
-#' @seealso openMSE Technical Manual: [Visualizing Performance with Slick](https://docs.openmse.com/performance.html#sec-performance-slick)
+#' @seealso openMSE Technical Manual: [Slick](https://docs.openmse.com/results-slick.html)
 DefaultSlickPMs <- function() {
   list(
     PM_Yield,
@@ -865,7 +866,9 @@ DefaultSlickPMs <- function() {
   for (pi in which(!panel$isProb)) {
     Max <- apply(abs(Value[, , pi, drop = FALSE]), 1,
                  \(x) if (all(is.na(x))) NA_real_ else max(x, na.rm = TRUE))
-    Value[, , pi] <- Value[, , pi] / ifelse(is.finite(Max) & Max > 0, Max, NA_real_)
+    # a statistic that is 0 for every MP (e.g. a constant TAC with zero AAVY)
+    # stays 0; only an OM with no values at all is left NA
+    Value[, , pi] <- Value[, , pi] / ifelse(is.finite(Max), ifelse(Max > 0, Max, 1), NA_real_)
   }
   Slick::Spider(Code = panel$Code, Label = panel$Label,
                 Description = panel$Description, Value = Value)

@@ -60,7 +60,7 @@
 #' }
 #' @seealso [MSE2Slick()], [DefaultSlickPMs()], [PM], [plot_hist]
 #' @name plot_performance
-#' @seealso openMSE Technical Manual: [Visualizing Performance with Slick](https://docs.openmse.com/performance.html#sec-performance-slick)
+#' @seealso openMSE Technical Manual: [Plotting Slick Results in R](https://docs.openmse.com/results-slick.html#sec-slick-plots)
 NULL
 
 #' @rdname plot_performance

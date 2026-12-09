@@ -9,7 +9,7 @@
 #' @seealso [DataTrim()]
 #'
 #' @name DataHelpers
-#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/object-data.html), [Data Passed to the MP](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-datayear)
+#' @seealso openMSE Technical Manual: [The Data Object](https://docs.openmse.com/mp-data-object.html), [Data Passed to the MP](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-datayear)
 NULL
 
 #' @describeIn DataHelpers Get the last TAC (Total Allowable Catch) from the

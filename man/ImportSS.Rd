@@ -266,7 +266,7 @@ FleetNames(OM)
 \itemize{
 \item \code{\link[=OM]{OM()}}
 \item \code{\link[=PopulateOM]{PopulateOM()}}
-\item \code{\link[=CompareSS]{CompareSS()}}
+\item \code{\link[=CompareImport]{CompareImport()}}
 \item \url{https://nmfs-ost.github.io/ss3-website/} (Stock Synthesis 3)
 }
 

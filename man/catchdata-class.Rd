@@ -5,9 +5,10 @@
 \alias{catchdata-class}
 \title{The \code{catchdata} S4 Class}
 \description{
-Stores time series observations of landed or discarded catch and associated
-uncertainty. Used in the \code{Landings} and \code{Discards} slots of a \link[=data-class]{data}
-object. Objects are typically created via \code{\link[=CatchData]{CatchData()}}, which documents all
+Stores time series observations of landed catch or dead discards and
+associated uncertainty. Used in the \code{Landings} and \code{Discards} slots of a
+\link[=data-class]{data} object. \code{Discards} always means dead discards: fish released
+alive are not included. Objects are typically created via \code{\link[=CatchData]{CatchData()}}, which documents all
 parameters in detail.
 }
 \section{Slots}{
@@ -37,7 +38,7 @@ values, matching the dimensions of \code{Ref}. See \code{\link[=CatchData]{Catch
 \code{\link[=CatchData]{CatchData()}} for the constructor and full parameter documentation.
 \link[=data-class]{data} for the enclosing data object.
 
-openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data}{The Operating Model: Data}
+openMSE Technical Manual: \href{https://docs.openmse.com/start-objects.html#sec-primaryobjects-data}{The Operating Model: Data}
 
 Other data:
 \code{\link[=CatchData]{CatchData()}},
