@@ -46,7 +46,7 @@
 #' @seealso [Advice()], [data-class], [advice-class], [CalcMSY()], [F_FMSY()],
 #'   [CurrentEffort()]
 #' @name ReferenceMPs
-#' @seealso openMSE Technical Manual: [Example Management Procedures](https://docs.openmse.com/example-mps.html), [Management Procedures](https://docs.openmse.com/management-procedures.html)
+#' @seealso openMSE Technical Manual: [Example Management Procedures](https://docs.openmse.com/mp-example-mps.html), [Management Procedures](https://docs.openmse.com/mp-management-procedures.html)
 NULL
 
 

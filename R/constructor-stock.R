@@ -136,7 +136,7 @@
 #' @example man-examples/class-Stock.R
 #'
 #' @export
-#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html), [Life History Schedules](https://docs.openmse.com/tech-life-history.html)
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/start-objects.html), [Life History Schedules](https://docs.openmse.com/tech-life-history.html)
 Stock <- function(Name = "New Stock Object",
                   CommonName = NULL,
                   Species = NULL,

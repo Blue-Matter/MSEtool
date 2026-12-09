@@ -63,8 +63,8 @@ effort. See \code{\link[=EffortObs]{EffortObs()}}.}
 \item{\code{Landings}}{A \link[=catchobs-class]{catchobs} object. Observation error on landed
 catch. See \code{\link[=CatchObs]{CatchObs()}}.}
 
-\item{\code{Discards}}{A \link[=catchobs-class]{catchobs} object. Observation error on discarded
-catch. See \code{\link[=CatchObs]{CatchObs()}}.}
+\item{\code{Discards}}{A \link[=catchobs-class]{catchobs} object. Observation error on dead
+discards. See \code{\link[=CatchObs]{CatchObs()}}.}
 
 \item{\code{CPUE}}{An \link[=indicesobs-class]{indicesobs} object. Observation error on
 catch-per-unit-effort indices. See \code{\link[=IndicesObs]{IndicesObs()}}.}
@@ -76,13 +76,13 @@ fishery-independent survey indices. See \code{\link[=IndicesObs]{IndicesObs()}}.
 landed catch-at-age composition. See \code{\link[=CompObs]{CompObs()}}.}
 
 \item{\code{DiscardsAtAge}}{A \link[=compobs-class]{compobs} object. Observation error on
-discarded catch-at-age composition. See \code{\link[=CompObs]{CompObs()}}.}
+dead discards-at-age composition. See \code{\link[=CompObs]{CompObs()}}.}
 
 \item{\code{LandingsAtSize}}{A \link[=compobs-class]{compobs} object. Observation error on
 landed catch-at-length composition. See \code{\link[=CompObs]{CompObs()}}.}
 
 \item{\code{DiscardsAtSize}}{A \link[=compobs-class]{compobs} object. Observation error on
-discarded catch-at-length composition. See \code{\link[=CompObs]{CompObs()}}.}
+dead discards-at-length composition. See \code{\link[=CompObs]{CompObs()}}.}
 
 \item{\code{SurveyAtAge}}{A \link[=compobs-class]{compobs} object. Observation error on survey
 age composition. Used in the \code{obs} object of a survey. See \code{\link[=CompObs]{CompObs()}}.}
@@ -105,7 +105,7 @@ sub-object constructors.
 \item \code{\link[=ConvertObs]{ConvertObs()}} for converting legacy \link[=Obs-legacy-class]{Obs-legacy} objects.
 }
 
-openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html}{The Operating Model: Classes and Components}, \href{https://docs.openmse.com/tech-observations.html}{Fishery Data and Observations}
+openMSE Technical Manual: \href{https://docs.openmse.com/start-objects.html}{The Operating Model: Classes and Components}, \href{https://docs.openmse.com/tech-observations.html}{Fishery Data and Observations}
 
 Other obs:
 \code{\link[=CatchObs]{CatchObs()}},

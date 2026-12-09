@@ -149,7 +149,7 @@
 #' @include class-unions.R
 #' @name CatchObs
 #' @export
-#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation), [Conditioning the Obs Object](https://docs.openmse.com/conditioning-obs.html)
+#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation), [Conditioning the Obs Object](https://docs.openmse.com/mp-conditioning-obs.html)
 CatchObs <- function(CV    = NULL,
                      Bias  = NULL,
                      Error = NULL,
@@ -375,7 +375,7 @@ CatchObs <- function(CV    = NULL,
 #' @include class-unions.R
 #' @name CompObs
 #' @export
-#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation), [Conditioning the Obs Object](https://docs.openmse.com/conditioning-obs.html)
+#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation), [Conditioning the Obs Object](https://docs.openmse.com/mp-conditioning-obs.html)
 CompObs <- function(SampleSize = NULL,
                     ESS        = NULL,
                     Theta      = NULL,
@@ -542,7 +542,7 @@ CompObs <- function(SampleSize = NULL,
 #' @include class-unions.R
 #' @name EffortObs
 #' @export
-#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation), [Conditioning the Obs Object](https://docs.openmse.com/conditioning-obs.html)
+#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation), [Conditioning the Obs Object](https://docs.openmse.com/mp-conditioning-obs.html)
 EffortObs <- function(CV    = NULL,
                       Bias  = NULL,
                       Error = NULL,
@@ -911,7 +911,7 @@ ExploitationObs <- function(Selectivity      = list(),
 #' @include class-unions.R
 #' @name IndicesObs
 #' @export
-#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation), [Conditioning the Obs Object](https://docs.openmse.com/conditioning-obs.html)
+#' @seealso openMSE Technical Manual: [Simulated Data Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation), [Conditioning the Obs Object](https://docs.openmse.com/mp-conditioning-obs.html)
 IndicesObs <- function(CV          = NULL,
                        Error       = NULL,
                        Areas       = NULL,
@@ -1111,7 +1111,7 @@ LifeHistoryObs <- function(Ages             = list(),
 #'
 #' @param Discards A [catchobs-class] object, or `NULL` (default). When
 #'   `NULL`, an empty [catchobs-class] is created via [CatchObs()]. Defines
-#'   observation error for discarded catch.
+#'   observation error for dead discards.
 #'
 #' @param CPUE An [indicesobs-class] object, or `NULL` (default). When
 #'   `NULL`, an empty [indicesobs-class] is created via [IndicesObs()].
@@ -1127,7 +1127,7 @@ LifeHistoryObs <- function(Ages             = list(),
 #'
 #' @param DiscardsAtAge A [compobs-class] object, or `NULL` (default). When
 #'   `NULL`, an empty [compobs-class] is created via [CompObs()]. Defines
-#'   observation error for discarded catch-at-age composition.
+#'   observation error for dead discards-at-age composition.
 #'
 #' @param LandingsAtSize A [compobs-class] object, or `NULL` (default). When
 #'   `NULL`, an empty [compobs-class] is created via [CompObs()]. Defines
@@ -1135,7 +1135,7 @@ LifeHistoryObs <- function(Ages             = list(),
 #'
 #' @param DiscardsAtSize A [compobs-class] object, or `NULL` (default). When
 #'   `NULL`, an empty [compobs-class] is created via [CompObs()]. Defines
-#'   observation error for discarded catch-at-length composition.
+#'   observation error for dead discards-at-length composition.
 #'
 #' @param SurveyAtAge,SurveyAtSize [compobs-class] objects, or `NULL`
 #'   (default). Observation error for survey age and length composition, set
@@ -1198,7 +1198,7 @@ LifeHistoryObs <- function(Ages             = list(),
 #' @rdname Obs
 #'
 #' @export
-#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html), [Generating Data](https://docs.openmse.com/generate-data.html), [Conditioning the Obs Object](https://docs.openmse.com/conditioning-obs.html), [Fishery Data and Observations](https://docs.openmse.com/tech-observations.html)
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/start-objects.html), [Generating Data](https://docs.openmse.com/mp-generate-data.html), [Conditioning the Obs Object](https://docs.openmse.com/mp-conditioning-obs.html), [Fishery Data and Observations](https://docs.openmse.com/tech-observations.html)
 Obs <- function(Name           = NULL,
                 LifeHistory    = NULL,
                 Exploitation   = NULL,

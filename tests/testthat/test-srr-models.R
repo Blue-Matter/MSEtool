@@ -73,6 +73,20 @@ test_that("Ricker_RelRec recovers SPR=1 -> RelRec=1 at unfished conditions", {
   expect_equal(out, 1, tolerance = 1e-6)
 })
 
+test_that("BevertonHolt_RelRec and Ricker_RelRec solve R = f(R * SPR)", {
+  for (SPR in c(0.3, 0.6, 0.9)) {
+    for (h in c(0.5, 0.9)) {
+      r <- BevertonHolt_RelRec(list(h = h), SPR)
+      expect_equal(r, BevertonHolt(r * SPR, 1, 1, h), tolerance = 1e-10)
+    }
+    for (hR in c(0.6, 1, 1.4)) {
+      r <- Ricker_RelRec(list(hR = hR), SPR)
+      expect_gt(r, 0)
+      expect_equal(r, Ricker(r * SPR, 1, 1, hR), tolerance = 1e-10)
+    }
+  }
+})
+
 test_that("RelRec functions are floored at zero", {
   expect_equal(BevertonHolt_RelRec(Pars = list(h = 0.7), SPR = 0), 0)
   expect_gte(Ricker_RelRec(Pars = list(hR = 0.6), SPR = 1e-6), 0)

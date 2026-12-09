@@ -75,7 +75,7 @@
 #'
 #' @seealso [Advice()], [CheckCatch()], [data-class], [advice-class]
 #' @name ExampleMPs
-#' @seealso openMSE Technical Manual: [Example Management Procedures](https://docs.openmse.com/example-mps.html)
+#' @seealso openMSE Technical Manual: [Example Management Procedures](https://docs.openmse.com/mp-example-mps.html)
 NULL
 
 

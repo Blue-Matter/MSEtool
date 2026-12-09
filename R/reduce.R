@@ -31,7 +31,7 @@
 #'   where applicable. 
 #' @seealso [ReduceNSim()]
 #' @export
-#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/start-example-mse.html)
 ReduceDims <- function(array,
                        IncSim  = TRUE,
                        IncAge  = FALSE,

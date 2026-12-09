@@ -40,7 +40,7 @@
 #' @include class-imp-slot.R
 #' @name imp-class
 #' @export
-#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html), [Implementing Management Advice](https://docs.openmse.com/concept-advice-implementation.html)
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/start-objects.html), [Implementing Management Advice](https://docs.openmse.com/concept-advice-implementation.html)
 setClass(
   "imp",
   slots = c(

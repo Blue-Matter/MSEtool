@@ -32,5 +32,5 @@ covered by the inherited \link[=refpointsMSY-class]{refpointsMSY} slots.
 \seealso{
 \link[=data-class]{data}, \code{\link[=Data]{Data()}}, \link[=refpointsMSY-class]{refpointsMSY}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data}{The Operating Model: Data}
+openMSE Technical Manual: \href{https://docs.openmse.com/start-objects.html#sec-primaryobjects-data}{The Operating Model: Data}
 }

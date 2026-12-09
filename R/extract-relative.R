@@ -82,7 +82,7 @@
 #' @name relative_ref
 #' @seealso [Biomass()], [B0()], [BMSY()], [FDead()], [FMSY()], [ExtendSims()]
 #' @export
-#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html), [Depletion and Stock Status](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-depletion)
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/start-example-mse.html), [Depletion and Stock Status](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-depletion)
 B_B0 <- function(object,
                  type    = c('Equilibrium', 'Dynamic'),
                  df      = TRUE,

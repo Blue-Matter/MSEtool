@@ -20,12 +20,10 @@
 #' An [om-class] object with an empty `Imp` slot gives the same results as one
 #' with `FullComplianceImp` for every stock and fleet. See
 #' [OverageImp] and [UnderageImp] for TAC/effort implementation error
-#' examples, and [PartialSizeComplianceImp] for an example with
-#' `Size@Compliance` below 1.
+#' examples.
 #'
 #' @seealso
-#' [imp-class], [Imp()], [ImpSlot()], [OverageImp], [UnderageImp],
-#' [PartialSizeComplianceImp]
+#' [imp-class], [Imp()], [ImpSlot()], [OverageImp], [UnderageImp]
 #'
 #' @family imp
 #'
@@ -53,12 +51,10 @@
 #' - **`Effort`** ([impslot-class]): same `Mean`/`SD` ranges, applied to
 #'   effort-based advice.
 #'
-#' Empty slots: `Size` (this example isolates TAC/effort overage; see
-#' [PartialSizeComplianceImp] for a size-regulation-focused example).
+#' Empty slots: `Size` (this example isolates TAC/effort overage).
 #'
 #' @seealso
-#' [imp-class], [Imp()], [ImpSlot()], [FullComplianceImp], [UnderageImp],
-#' [PartialSizeComplianceImp]
+#' [imp-class], [Imp()], [ImpSlot()], [FullComplianceImp], [UnderageImp]
 #'
 #' @family imp
 #'
@@ -68,37 +64,6 @@
 #'
 #' @seealso openMSE Technical Manual: [Example Imp Objects](https://docs.openmse.com/om-built-in.html#sec-exampleimp)
 "OverageImp"
-
-
-#' Partial Size-Regulation Compliance Implementation Error
-#'
-#' An [imp-class] object with `Size@Compliance` below 1 and perfect
-#' implementation of TAC and effort advice. Size-based regulations (a change to
-#' `Advice@Retention` and/or `Advice@Selectivity`) are adopted in full by the
-#' whole fleet; see [Imp()].
-#'
-#' @format An [imp-class] object. Populated slots:
-#'
-#' - **`TAC`** ([impslot-class]): `Mean = 1`, `SD = 0` -- perfect TAC
-#'   implementation, as in [FullComplianceImp].
-#' - **`Effort`** ([impslot-class]): `Mean = 1`, `SD = 0` -- perfect effort
-#'   implementation, as in [FullComplianceImp].
-#' - **`Size`** ([impslot-class]): `Compliance = 0.6`. `Size@Compliance` is
-#'   not applied, so a newly-advised size regulation takes effect for the
-#'   whole fleet in the year it changes.
-#'
-#' @seealso
-#' [imp-class], [Imp()], [ImpSlot()], [FullComplianceImp], [OverageImp],
-#' [UnderageImp]
-#'
-#' @family imp
-#'
-#' @examples
-#' PartialSizeComplianceImp
-#' slot(PartialSizeComplianceImp, "Size")
-#'
-#' @seealso openMSE Technical Manual: [Example Imp Objects](https://docs.openmse.com/om-built-in.html#sec-exampleimp)
-"PartialSizeComplianceImp"
 
 
 #' Underage Implementation Error
@@ -117,12 +82,10 @@
 #' - **`Effort`** ([impslot-class]): same `Mean`/`SD` ranges, applied to
 #'   effort-based advice.
 #'
-#' Empty slots: `Size` (this example isolates TAC/effort underage; see
-#' [PartialSizeComplianceImp] for a size-regulation-focused example).
+#' Empty slots: `Size` (this example isolates TAC/effort underage).
 #'
 #' @seealso
-#' [imp-class], [Imp()], [ImpSlot()], [FullComplianceImp], [OverageImp],
-#' [PartialSizeComplianceImp]
+#' [imp-class], [Imp()], [ImpSlot()], [FullComplianceImp], [OverageImp]
 #'
 #' @family imp
 #'

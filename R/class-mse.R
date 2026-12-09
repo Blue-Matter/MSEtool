@@ -50,7 +50,7 @@
 #' @include class-reference.R
 #' @name mse-class
 #' @export
-#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/start-example-mse.html)
 setClass("mse",
          slots = c(
            OM        = "om",

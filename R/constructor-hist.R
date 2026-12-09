@@ -24,7 +24,7 @@
 #' @include class-hist.R
 #' @rdname Hist
 #' @export
-#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/start-example-mse.html)
 Hist <- function(MSE=NULL) {
   if (is.null(MSE)) {
     return(methods::new("hist"))
@@ -84,10 +84,8 @@ Hist <- function(MSE=NULL) {
   # Create Time Series Arrays
   Hist <- .InitializeTimeSeries(Hist)
   
-  # Add values included in Misc
-  # These values won't be over-written by the model
-  # TODO - new feature not used or testedd
-  Hist <- .FillFromMisc(Hist)
+  # Not currently implemented
+  # Hist <- .FillFromMisc(Hist)
   
   # Extend all arrays for all sims, ages, historical years, and area
   Hist <- .ExtendHist(Hist, HistYears, silent, id)

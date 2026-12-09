@@ -171,7 +171,7 @@
 #' @seealso
 #' * [OM()]
 #' * [PopulateOM()]
-#' * [CompareSS()]
+#' * [CompareImport()]
 #' * <https://nmfs-ost.github.io/ss3-website/> (Stock Synthesis 3)
 #'
 #' @export
@@ -455,7 +455,7 @@ ImportSS <- function(SSDir,
   if (x$Seasons > 1)
     cli::cli_warn(c(
       "!" = "SS3 hermaphroditism imported for a seasonal model (SS3 {.field Hermaphro_season} = {.val {Settings$Season}}).",
-      "i" = "Sex change in the OM is applied as fish age; check the numbers by sex with {.fn CompareSS}."
+      "i" = "Sex change in the OM is applied as fish age; check the numbers by sex with {.fn CompareImport}."
     ))
 
   Frac <- lapply(RepList, \(rep) .GetSSHermFrac(rep, FromSex, x$Ages[[FromSex]])) |>

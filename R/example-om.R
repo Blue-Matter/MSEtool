@@ -66,7 +66,7 @@
 #' any size-regulation advice (a change to
 #' `Advice@Retention`/`Advice@Selectivity`) is adopted immediately by the
 #' whole fleet. See [Imp()] for details,
-#' and [OverageImp], [UnderageImp], [PartialSizeComplianceImp] for
+#' and [OverageImp], [UnderageImp] for
 #' contrasting examples.
 #'
 #' @seealso
@@ -158,7 +158,7 @@
 #' any size-regulation advice (a change to
 #' `Advice@Retention`/`Advice@Selectivity`) is adopted immediately by the
 #' whole fleet. See [Imp()] for details,
-#' and [OverageImp], [UnderageImp], [PartialSizeComplianceImp] for
+#' and [OverageImp], [UnderageImp] for
 #' contrasting examples.
 #'
 #' @seealso
@@ -246,7 +246,7 @@
 #' any size-regulation advice (a change to
 #' `Advice@Retention`/`Advice@Selectivity`) is adopted immediately by the
 #' whole fleet. See [Imp()] for details,
-#' and [OverageImp], [UnderageImp], [PartialSizeComplianceImp] for
+#' and [OverageImp], [UnderageImp] for
 #' contrasting examples.
 #'
 #' @seealso
@@ -317,7 +317,7 @@
 #' any size-regulation advice (a change to
 #' `Advice@Retention`/`Advice@Selectivity`) is adopted immediately by the
 #' whole fleet. See [Imp()] for details,
-#' and [OverageImp], [UnderageImp], [PartialSizeComplianceImp] for
+#' and [OverageImp], [UnderageImp] for
 #' contrasting examples.
 #'
 #' @seealso
@@ -398,7 +398,7 @@
 #' any size-regulation advice (a change to
 #' `Advice@Retention`/`Advice@Selectivity`) is adopted immediately by the
 #' whole fleet. See [Imp()] for details,
-#' and [OverageImp], [UnderageImp], [PartialSizeComplianceImp] for
+#' and [OverageImp], [UnderageImp] for
 #' contrasting examples.
 #'
 #' @seealso

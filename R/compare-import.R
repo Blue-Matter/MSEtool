@@ -184,8 +184,8 @@ CompareImport <- function(x, sim = 1, plot = FALSE, thresh = 1,
     Units <- attr(as, 'Units')
     AllStocks <- isTRUE(attr(as, 'AllStocks'))
     om <- OMAll(Fun(Hist, byFleet = TRUE), 'Fleet', AllStocks)
-    if (!is.null(Units) && any(Units == 'Number')) {
-      NumFleets <- names(Units)[Units == 'Number']
+    NumFleets <- names(Units)[Units %in% 'Number']
+    if (length(NumFleets)) {
       n <- OMAll(Fun(Hist, byFleet = TRUE, byAge = TRUE), 'Fleet', AllStocks)
       om <- rbind(om[!om$Group %in% NumFleets, ], n[n$Group %in% NumFleets, ])
     }

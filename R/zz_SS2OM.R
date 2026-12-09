@@ -288,7 +288,7 @@ SSMOM2OM <- function(MOM, SSdir, gender = 1:2, import_mov = TRUE, seed = 1, sile
 #' @export
 plot_SS2OM <- function(x, SSdir, gender = 1:2,
                        filename = "SS2OM", dir = tempdir(), open_file = TRUE, silent = FALSE, ...) {
-  .SupersedeLegacy("plot_SS2OM()", "CompareSS()")
+  .SupersedeLegacy("plot_SS2OM()", "CompareImport()")
   if(missing(SSdir)) stop("SSdir not found.")
 
   if(inherits(x, "OM")) {

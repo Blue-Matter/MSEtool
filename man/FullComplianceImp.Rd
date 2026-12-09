@@ -30,8 +30,7 @@ object (e.g. \link{SingleStockOM}, \link{TwoFleetOM}).
 An \link[=om-class]{om} object with an empty \code{Imp} slot gives the same results as one
 with \code{FullComplianceImp} for every stock and fleet. See
 \link{OverageImp} and \link{UnderageImp} for TAC/effort implementation error
-examples, and \link{PartialSizeComplianceImp} for an example with
-\code{Size@Compliance} below 1.
+examples.
 }
 \examples{
 FullComplianceImp
@@ -40,8 +39,7 @@ slot(FullComplianceImp, "Size")
 
 }
 \seealso{
-\link[=imp-class]{imp}, \code{\link[=Imp]{Imp()}}, \code{\link[=ImpSlot]{ImpSlot()}}, \link{OverageImp}, \link{UnderageImp},
-\link{PartialSizeComplianceImp}
+\link[=imp-class]{imp}, \code{\link[=Imp]{Imp()}}, \code{\link[=ImpSlot]{ImpSlot()}}, \link{OverageImp}, \link{UnderageImp}
 
 openMSE Technical Manual: \href{https://docs.openmse.com/om-built-in.html#sec-exampleimp}{Example Imp Objects}
 
@@ -49,7 +47,6 @@ Other imp:
 \code{\link[=Imp]{Imp()}},
 \code{\link[=ImpSlot]{ImpSlot()}},
 \code{\link{OverageImp}},
-\code{\link{PartialSizeComplianceImp}},
 \code{\link{UnderageImp}},
 \code{\link{imp-class}},
 \code{\link{impslot-class}}

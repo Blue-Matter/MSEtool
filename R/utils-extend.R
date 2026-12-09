@@ -70,7 +70,7 @@
 #' @seealso [ExtendSims()], [ExtendAges()], [ExtendClasses()], 
 #' [ExtendYears()], [ExtendAreas()]
 #' @export
-#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/example-mse.html)
+#' @seealso openMSE Technical Manual: [An Example MSE](https://docs.openmse.com/start-example-mse.html)
 Extend <- function(array,
                    nSim       = NULL,
                    AgeClasses = NULL,

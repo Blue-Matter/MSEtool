@@ -75,8 +75,10 @@ time series.}
 \item{\code{Landings}}{An object of class \link[=catchdata-class]{catchdata} containing landed catch
 time series.}
 
-\item{\code{Discards}}{An object of class \link[=catchdata-class]{catchdata} containing discarded catch
-time series.}
+\item{\code{Discards}}{An object of class \link[=catchdata-class]{catchdata} containing dead
+discards time series. Fish released alive are not included: convert total
+discards to dead discards with the discard mortality assumed in the
+operating model before adding them.}
 
 \item{\code{CPUE}}{An object of class \link[=indicesdata-class]{indicesdata} containing catch-per-unit-effort
 indices.}
@@ -88,13 +90,13 @@ survey indices.}
 of landed catch.}
 
 \item{\code{DiscardsAtAge}}{An object of class \link[=compdata-class]{compdata} containing age composition
-of discarded catch.}
+of dead discards.}
 
 \item{\code{LandingsAtSize}}{An object of class \link[=compdata-class]{compdata} containing size
 composition of landed catch.}
 
 \item{\code{DiscardsAtSize}}{An object of class \link[=compdata-class]{compdata} containing size
-composition of discarded catch.}
+composition of dead discards.}
 
 \item{\code{SurveyAtAge}}{An object of class \link[=compdata-class]{compdata} containing age
 composition of survey samples, named by survey (matching \code{Survey}).}
@@ -151,5 +153,5 @@ unless the MP function has the attribute \code{ByArea} set to \code{TRUE} (see t
 \seealso{
 \code{\link[=Data]{Data()}}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/object-data.html}{The Data Object}, \href{https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data}{The Operating Model: Data}
+openMSE Technical Manual: \href{https://docs.openmse.com/mp-data-object.html}{The Data Object}, \href{https://docs.openmse.com/start-objects.html#sec-primaryobjects-data}{The Operating Model: Data}
 }

@@ -514,8 +514,8 @@ methods::setClassUnion("CompObsList", c("compobs", "list"))
 #'   effort. See [EffortObs()].
 #' @slot Landings A [catchobs-class] object. Observation error on landed
 #'   catch. See [CatchObs()].
-#' @slot Discards A [catchobs-class] object. Observation error on discarded
-#'   catch. See [CatchObs()].
+#' @slot Discards A [catchobs-class] object. Observation error on dead
+#'   discards. See [CatchObs()].
 #' @slot CPUE An [indicesobs-class] object. Observation error on
 #'   catch-per-unit-effort indices. See [IndicesObs()].
 #' @slot Survey An [indicesobs-class] object. Observation error on
@@ -523,11 +523,11 @@ methods::setClassUnion("CompObsList", c("compobs", "list"))
 #' @slot LandingsAtAge A [compobs-class] object. Observation error on
 #'   landed catch-at-age composition. See [CompObs()].
 #' @slot DiscardsAtAge A [compobs-class] object. Observation error on
-#'   discarded catch-at-age composition. See [CompObs()].
+#'   dead discards-at-age composition. See [CompObs()].
 #' @slot LandingsAtSize A [compobs-class] object. Observation error on
 #'   landed catch-at-length composition. See [CompObs()].
 #' @slot DiscardsAtSize A [compobs-class] object. Observation error on
-#'   discarded catch-at-length composition. See [CompObs()].
+#'   dead discards-at-length composition. See [CompObs()].
 #' @slot SurveyAtAge A [compobs-class] object. Observation error on survey
 #'   age composition. Used in the `obs` object of a survey. See [CompObs()].
 #' @slot SurveyAtSize A [compobs-class] object. Observation error on survey
@@ -580,7 +580,7 @@ methods::setClassUnion("CompObsList", c("compobs", "list"))
 #' @include class-unions.R
 #' @name obs-class
 #' @rdname obs-class
-#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html), [Fishery Data and Observations](https://docs.openmse.com/tech-observations.html)
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/start-objects.html), [Fishery Data and Observations](https://docs.openmse.com/tech-observations.html)
 setClass(
   "obs",
   slots = c(

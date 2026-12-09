@@ -87,7 +87,7 @@ id <- IndicesData(Name  = "Survey1",
 \link[=indicesdata-class]{indicesdata} objects during simulation.
 }
 
-openMSE Technical Manual: \href{https://docs.openmse.com/object-data.html}{The Data Object}
+openMSE Technical Manual: \href{https://docs.openmse.com/mp-data-object.html}{The Data Object}
 
 Other data:
 \code{\link[=CatchData]{CatchData()}},

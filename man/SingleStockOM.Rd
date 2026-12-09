@@ -63,7 +63,7 @@ equal advice exactly, and
 any size-regulation advice (a change to
 \code{Advice@Retention}/\code{Advice@Selectivity}) is adopted immediately by the
 whole fleet. See \code{\link[=Imp]{Imp()}} for details,
-and \link{OverageImp}, \link{UnderageImp}, \link{PartialSizeComplianceImp} for
+and \link{OverageImp}, \link{UnderageImp} for
 contrasting examples.
 }
 }

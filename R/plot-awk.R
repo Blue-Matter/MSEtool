@@ -56,7 +56,7 @@ PlotAWK <- function(object, Sim = NULL, byStock = NULL, Stocks = NULL, Years = N
   if (!length(dfs)) return(invisible(NULL))
 
   ylab <- if (isFALSE(units)) 'Weight' else .AppendUnits('Weight', .GetStockUnits(OM, 'Weight', stockNames))
-  xlab <- .AgeAxisLabel(OM, stockNames, units)
+  xlab <- .AgeAxisLabel(units)
 
   plots <- purrr::map(dfs, \(df) {
     p <- ggplot2::ggplot(df, ggplot2::aes(xmin = .data$Age, xmax = .data$Age + .data$AgeWidth,

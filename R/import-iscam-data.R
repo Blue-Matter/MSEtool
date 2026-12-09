@@ -14,8 +14,7 @@
 #'
 #' @return None. The function stops with an error.
 #'
-#' @seealso [ImportiSCAM()]
-#' @export
+#' @noRd
 ImportiSCAMData <- function(iSCAMdir,
                             Name      = "Imported by ImportiSCAMData",
                             FleetName = "iSCAM Fleet",

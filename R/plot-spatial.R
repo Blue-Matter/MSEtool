@@ -7,7 +7,9 @@
 #'
 #' Both panels are evaluated at a single age class and calendar year, since
 #' the underlying `Movement` and `UnfishedDist` arrays can vary by age and
-#' year. Simulation replicates are averaged. Stocks with only one area have
+#' year; when they vary over either, the age class (in years) and year shown
+#' are given in the subtitle. Simulation replicates are averaged. Stocks
+#' with only one area have
 #' no spatial structure to show and are skipped with a message.
 #'
 #' @param object A [stock-class], [om-class], [hist-class], or [mse-class]
@@ -77,8 +79,9 @@ PlotSpatial <- function(object, Stocks = NULL, byStock = NULL, Age = NULL, Year 
     data.frame(Stock = s$Stock, Area = names(s$Dist), Value = as.numeric(s$Dist))
   })
 
-  pMove <- .PlotMovementHeatmap(moveDF, facet)
-  pDist <- .PlotAreaDistribution(distDF, facet)
+  subtitle <- .SpatialSliceLabel(sliceData)
+  pMove <- .PlotMovementHeatmap(moveDF, facet) + ggplot2::labs(subtitle = subtitle)
+  pDist <- .PlotAreaDistribution(distDF, facet) + ggplot2::labs(subtitle = subtitle)
 
   patchwork::wrap_plots(list(pMove, pDist), ncol = 2)
 }
@@ -111,9 +114,9 @@ PlotSpatial <- function(object, Stocks = NULL, byStock = NULL, Age = NULL, Year 
         "i" = "Available years span {.val {range(as.numeric(dn$Year))}}"
       ))
 
-    ageMatters  <- is.null(Age)  && (.DimVaries(mv, 'Age')  || .DimVaries(ud, 'Age'))
-    yearMatters <- is.null(Year) && (.DimVaries(mv, 'Year') || .DimVaries(ud, 'Year'))
-    if (ageMatters || yearMatters)
+    ageVaries  <- .DimVaries(mv, 'Age')  || .DimVaries(ud, 'Age')
+    yearVaries <- .DimVaries(mv, 'Year') || .DimVaries(ud, 'Year')
+    if ((is.null(Age) && ageVaries) || (is.null(Year) && yearVaries))
       cli::cli_alert_info(
         "Stock {.val {nm}}: plotting movement/distribution at Age = {.val {ageChar}}, Year = {.val {yearChar}} (override via {.arg Age}/{.arg Year})."
       )
@@ -124,8 +127,21 @@ PlotSpatial <- function(object, Stocks = NULL, byStock = NULL, Age = NULL, Year 
     distVec <- apply(ud[, , ageChar, yearChar, drop = FALSE], 2, mean, na.rm = TRUE)
     names(distVec) <- dimnames(ud)$Area
 
-    list(Stock = nm, Movement = moveMat, Dist = distVec)
+    list(Stock = nm, Movement = moveMat, Dist = distVec,
+         Age = if (ageVaries) ageChar, Year = if (yearVaries) yearChar)
   })
+}
+
+.SpatialSliceLabel <- function(sliceData) {
+  parts <- purrr::map_chr(sliceData, \(s) {
+    lab <- c(if (!is.null(s$Age)) paste0('Age ', s$Age, ' (years)'),
+             if (!is.null(s$Year)) paste0('Year ', s$Year))
+    paste(lab, collapse = ', ')
+  })
+  if (all(parts == '')) return(NULL)
+  if (length(unique(parts)) == 1) return(parts[1])
+  stocks <- purrr::map_chr(sliceData, 'Stock')
+  paste(paste0(stocks, ': ', parts)[parts != ''], collapse = '; ')
 }
 
 .DimVaries <- function(arr, dimName) {
@@ -172,6 +188,8 @@ PlotSpatial <- function(object, Stocks = NULL, byStock = NULL, Age = NULL, Year 
     p <- p +
       ggplot2::geom_col(fill = '#2c7fb8') +
       ggplot2::facet_wrap(~ .data$Stock)
+  } else if (length(unique(df$Stock)) == 1) {
+    p <- p + ggplot2::geom_col(fill = '#2c7fb8')
   } else {
     p <- p + ggplot2::geom_col(ggplot2::aes(fill = .data$Stock), position = 'dodge')
   }

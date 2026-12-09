@@ -39,10 +39,14 @@ values, matching the dimensions of \code{Ref}. Default \code{NULL}.}
 A \link[=catchdata-class]{catchdata} object.
 }
 \description{
-Construct a \link[=catchdata-class]{catchdata} object storing observed landed or discarded
-catch and associated uncertainty.
+Construct a \link[=catchdata-class]{catchdata} object storing observed landed catch or dead
+discards and associated uncertainty.
 }
 \details{
+\code{Discards} always means dead discards. If discards were recorded as total
+discards (dead and alive), multiply them by the discard mortality assumed in
+the operating model (see \code{\link[=DiscardMortality]{DiscardMortality()}}) before adding them to a
+\link[=data-class]{data} object.
 \subsection{Usage}{
 
 All arguments are optional; an empty object is valid and slots are
@@ -80,7 +84,7 @@ cd <- CatchData(Name  = fleets,
 \link[=catchdata-class]{catchdata} objects during simulation.
 }
 
-openMSE Technical Manual: \href{https://docs.openmse.com/object-data.html}{The Data Object}
+openMSE Technical Manual: \href{https://docs.openmse.com/mp-data-object.html}{The Data Object}
 
 Other data:
 \code{\link[=CompData]{CompData()}},

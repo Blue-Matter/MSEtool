@@ -56,7 +56,7 @@ Access and replace the slots of \link[=pm-class]{pm} objects.
 \seealso{
 \code{\link[=PM]{PM()}}, \code{\link[=PerformanceMetric]{PerformanceMetric()}}
 
-openMSE Technical Manual: \href{https://docs.openmse.com/performance.html#sec-performance-pm}{The pm Object}
+openMSE Technical Manual: \href{https://docs.openmse.com/results-performance-metrics.html#sec-performance-pm}{The pm Object}
 
 Other slot-accessors:
 \code{\link{Data-accessors}},

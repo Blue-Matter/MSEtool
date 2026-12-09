@@ -83,7 +83,7 @@
 #' @include class-processerror.R
 #' @name stock-class
 #' @rdname stock-class
-#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/overview-objects.html)
+#' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/start-objects.html)
 setClass(
   "stock",
   slots = c(
