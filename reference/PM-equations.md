@@ -141,4 +141,4 @@ performance metric functions and their arguments;
 custom metric.
 
 openMSE Technical Manual: [Built-In
-Metrics](https://docs.openmse.com/performance.html#sec-performance-builtin)
+Metrics](https://docs.openmse.com/results-performance-metrics.html#sec-performance-builtin)

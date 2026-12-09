@@ -85,9 +85,8 @@ exactly, and any size-regulation advice (a change to
 whole fleet. See [`Imp()`](https://msetool.openmse.com/reference/Imp.md)
 for details, and
 [OverageImp](https://msetool.openmse.com/reference/OverageImp.md),
-[UnderageImp](https://msetool.openmse.com/reference/UnderageImp.md),
-[PartialSizeComplianceImp](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md)
-for contrasting examples.
+[UnderageImp](https://msetool.openmse.com/reference/UnderageImp.md) for
+contrasting examples.
 
 ## See also
 
@@ -191,20 +190,20 @@ Fleet(SingleStockOM)
 
 MSE <- runMSE(SingleStockOM, MPs = 'CurrentEffort', nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [510ms]
-#> ✔ Initialized hist object [364ms]
-#> ✔ Calculated equilibrium unfished conditions [358ms]
-#> ✔ Calculated dynamic unfished conditions [18ms]
-#> ✔ Optimized catchability (q) for final depletion [37ms]
-#> ✔ Calculated MSY reference points [96ms]
-#> ✔ Calculated historical fishery dynamics [5ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [349ms]
-#> ✔ Generated historical data [27ms]
-#> ✔ `Simulate()` completed [1.9s]
+#> ✔ Populated OM [719ms]
+#> ✔ Initialized hist object [549ms]
+#> ✔ Calculated equilibrium unfished conditions [483ms]
+#> ✔ Calculated dynamic unfished conditions [29ms]
+#> ✔ Optimized catchability (q) for final depletion [61ms]
+#> ✔ Calculated MSY reference points [109ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [545ms]
+#> ✔ Generated historical data [45ms]
+#> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [58ms]
-#> ✔ [1/1] CurrentEffort [1.3s]
-#> ✔ `Project()` completed [1.5s]
+#> ✔ Prepared projections [100ms]
+#> ✔ [1/1] CurrentEffort [1.2s]
+#> ✔ `Project()` completed [1.4s]
 #> ℹ 1 assumption recorded. Use `Log(mse)` to view.
 ```

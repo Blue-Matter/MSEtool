@@ -134,16 +134,16 @@ period the effort of the last realised time step is kept.</p>
 <span class="r-in"><span><span class="fu"><a href="Dimensions.html">nSim</a></span><span class="op">(</span><span class="va">OM</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">4</span></span></span>
 <span class="r-in"><span><span class="va">Hist</span> <span class="op">&lt;-</span> <span class="fu"><a href="Simulate.html">Simulate</a></span><span class="op">(</span><span class="va">OM</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Simulate()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 4 sims ──────────────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Populated OM <span style="color: #B2B2B2;">[384ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Initialized hist object <span style="color: #B2B2B2;">[37ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated equilibrium unfished conditions <span style="color: #B2B2B2;">[30ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated dynamic unfished conditions <span style="color: #B2B2B2;">[20ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimized catchability (q) for final depletion <span style="color: #B2B2B2;">[65ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated MSY reference points <span style="color: #B2B2B2;">[122ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated historical fishery dynamics <span style="color: #B2B2B2;">[5ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) <span style="color: #B2B2B2;">[278ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Generated historical data <span style="color: #B2B2B2;">[47ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Simulate()`</span> completed <span style="color: #B2B2B2;">[1.2s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Populated OM <span style="color: #B2B2B2;">[624ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Initialized hist object <span style="color: #B2B2B2;">[73ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated equilibrium unfished conditions <span style="color: #B2B2B2;">[39ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated dynamic unfished conditions <span style="color: #B2B2B2;">[34ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimized catchability (q) for final depletion <span style="color: #B2B2B2;">[123ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated MSY reference points <span style="color: #B2B2B2;">[216ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated historical fishery dynamics <span style="color: #B2B2B2;">[8ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) <span style="color: #B2B2B2;">[511ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Generated historical data <span style="color: #B2B2B2;">[85ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Simulate()`</span> completed <span style="color: #B2B2B2;">[2.0s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 assumption recorded. Use `Log(hist)` to view.</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># history ends 10 years earlier; projection covers the realised years</span></span></span>
@@ -152,10 +152,10 @@ period the effort of the last realised time step is kept.</p>
 <span class="r-in"><span><span class="va">MSE</span> <span class="op">&lt;-</span> <span class="fu"><a href="Project.html">Project</a></span><span class="op">(</span><span class="va">BT</span>, MPs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Realised <span class="op">=</span> <span class="fu">RealisedMP</span><span class="op">(</span><span class="va">Hist</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>                              CurrentCatch <span class="op">=</span> <span class="va">CurrentCatch</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Project()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 4 sims · 2 MPs ───────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[52ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/2] <span style="color: #BB00BB;">Realised</span> <span style="color: #B2B2B2;">[376ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [2/2] <span style="color: #BB00BB;">CurrentCatch</span> <span style="color: #B2B2B2;">[501ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[1.0s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[103ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/2] <span style="color: #BB00BB;">Realised</span> <span style="color: #B2B2B2;">[616ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [2/2] <span style="color: #BB00BB;">CurrentCatch</span> <span style="color: #B2B2B2;">[861ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[1.8s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.</span>
 <span class="r-in"><span><span class="fu"><a href="bio_timeseries.html">SBiomass</a></span><span class="op">(</span><span class="va">MSE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 120 × 8</span></span>

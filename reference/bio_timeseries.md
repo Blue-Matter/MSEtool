@@ -154,29 +154,29 @@ historical and projection periods are row-bound and labelled via the
 [`ExtendSims()`](https://msetool.openmse.com/reference/Extend.md)
 
 openMSE Technical Manual: [An Example
-MSE](https://docs.openmse.com/example-mse.html)
+MSE](https://docs.openmse.com/start-example-mse.html)
 
 ## Examples
 
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [442ms]
-#> ✔ Initialized hist object [346ms]
-#> ✔ Calculated equilibrium unfished conditions [329ms]
-#> ✔ Calculated dynamic unfished conditions [18ms]
-#> ✔ Optimized catchability (q) for final depletion [59ms]
-#> ✔ Calculated MSY reference points [58ms]
-#> ✔ Calculated historical fishery dynamics [5ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [322ms]
-#> ✔ Generated historical data [27ms]
-#> ✔ `Simulate()` completed [1.8s]
+#> ✔ Populated OM [673ms]
+#> ✔ Initialized hist object [541ms]
+#> ✔ Calculated equilibrium unfished conditions [486ms]
+#> ✔ Calculated dynamic unfished conditions [30ms]
+#> ✔ Optimized catchability (q) for final depletion [60ms]
+#> ✔ Calculated MSY reference points [138ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [521ms]
+#> ✔ Generated historical data [46ms]
+#> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE <- Project(Hist, 'CurrentEffort')
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [46ms]
-#> ✔ [1/1] CurrentEffort [805ms]
-#> ✔ `Project()` completed [905ms]
+#> ✔ Prepared projections [84ms]
+#> ✔ [1/1] CurrentEffort [1.2s]
+#> ✔ `Project()` completed [1.4s]
 #> ℹ 1 assumption recorded. Use `Log(mse)` to view.
 
 # Tidy data frames

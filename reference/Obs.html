@@ -107,7 +107,7 @@ observation error for landed catch.</p></dd>
 <dt id="arg-discards">Discards<a class="anchor" aria-label="anchor" href="#arg-discards"></a></dt>
 <dd><p>A <a href="catchobs-class.html">catchobs</a> object, or <code>NULL</code> (default). When
 <code>NULL</code>, an empty <a href="catchobs-class.html">catchobs</a> is created via <code><a href="CatchObs.html">CatchObs()</a></code>. Defines
-observation error for discarded catch.</p></dd>
+observation error for dead discards.</p></dd>
 
 
 <dt id="arg-cpue">CPUE<a class="anchor" aria-label="anchor" href="#arg-cpue"></a></dt>
@@ -131,7 +131,7 @@ observation error for landed catch-at-age composition.</p></dd>
 <dt id="arg-discardsatage">DiscardsAtAge<a class="anchor" aria-label="anchor" href="#arg-discardsatage"></a></dt>
 <dd><p>A <a href="compobs-class.html">compobs</a> object, or <code>NULL</code> (default). When
 <code>NULL</code>, an empty <a href="compobs-class.html">compobs</a> is created via <code><a href="CompObs.html">CompObs()</a></code>. Defines
-observation error for discarded catch-at-age composition.</p></dd>
+observation error for dead discards-at-age composition.</p></dd>
 
 
 <dt id="arg-landingsatsize">LandingsAtSize<a class="anchor" aria-label="anchor" href="#arg-landingsatsize"></a></dt>
@@ -143,7 +143,7 @@ observation error for landed catch-at-length composition.</p></dd>
 <dt id="arg-discardsatsize">DiscardsAtSize<a class="anchor" aria-label="anchor" href="#arg-discardsatsize"></a></dt>
 <dd><p>A <a href="compobs-class.html">compobs</a> object, or <code>NULL</code> (default). When
 <code>NULL</code>, an empty <a href="compobs-class.html">compobs</a> is created via <code><a href="CompObs.html">CompObs()</a></code>. Defines
-observation error for discarded catch-at-length composition.</p></dd>
+observation error for dead discards-at-length composition.</p></dd>
 
 
 <dt id="arg-surveyatage-surveyatsize">SurveyAtAge, SurveyAtSize<a class="anchor" aria-label="anchor" href="#arg-surveyatage-surveyatsize"></a></dt>
@@ -222,7 +222,7 @@ sub-object constructors.</p></li>
 <li><p><a href="data-class.html">data</a> and <code><a href="Data.html">Data()</a></code> for the complementary observed-values object.</p></li>
 <li><p><code><a href="OM.html">OM()</a></code> for the operating model constructor.</p></li>
 <li><p><code><a href="ConvertObs.html">ConvertObs()</a></code> for converting legacy <a href="Obs-legacy-class.html">Obs-legacy</a> objects.</p></li>
-</ul><p>openMSE Technical Manual: <a href="https://docs.openmse.com/overview-objects.html" class="external-link">The Operating Model: Classes and Components</a>, <a href="https://docs.openmse.com/generate-data.html" class="external-link">Generating Data</a>, <a href="https://docs.openmse.com/conditioning-obs.html" class="external-link">Conditioning the Obs Object</a>, <a href="https://docs.openmse.com/tech-observations.html" class="external-link">Fishery Data and Observations</a></p>
+</ul><p>openMSE Technical Manual: <a href="https://docs.openmse.com/start-objects.html" class="external-link">The Operating Model: Classes and Components</a>, <a href="https://docs.openmse.com/mp-generate-data.html" class="external-link">Generating Data</a>, <a href="https://docs.openmse.com/mp-conditioning-obs.html" class="external-link">Conditioning the Obs Object</a>, <a href="https://docs.openmse.com/tech-observations.html" class="external-link">Fishery Data and Observations</a></p>
 <p>Other obs:
 <code><a href="CatchObs.html">CatchObs()</a></code>,
 <code><a href="CompObs.html">CompObs()</a></code>,

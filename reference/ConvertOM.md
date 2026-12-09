@@ -97,5 +97,5 @@ described in
 ``` r
 om_new <- ConvertOM(testOM)
 #> → Converting object of class <OM> to class <om>
-#> ✔ Populated OM [503ms]
+#> ✔ Populated OM [790ms]
 ```

@@ -79,10 +79,7 @@
 <url><loc>https://msetool.openmse.com/reference/CommercialFleetObs.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/CompData.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/CompObs.html</loc></url>
-<url><loc>https://msetool.openmse.com/reference/CompareBAM.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/CompareImport.html</loc></url>
-<url><loc>https://msetool.openmse.com/reference/CompareSS.html</loc></url>
-<url><loc>https://msetool.openmse.com/reference/CompareiSCAM.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/ComplexOM.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/Complexes.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/ConditioningReport.html</loc></url>
@@ -190,8 +187,6 @@
 <url><loc>https://msetool.openmse.com/reference/ImportSSData.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/ImportSSReport.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/ImportWHAM.html</loc></url>
-<url><loc>https://msetool.openmse.com/reference/ImportiSCAM.html</loc></url>
-<url><loc>https://msetool.openmse.com/reference/ImportiSCAMData.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/IndexFitTable.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/IndexMPs.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/IndexSelectivity.html</loc></url>
@@ -264,7 +259,6 @@
 <url><loc>https://msetool.openmse.com/reference/PMobj-class.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/PPD.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/PWhisker.html</loc></url>
-<url><loc>https://msetool.openmse.com/reference/PartialSizeComplianceImp.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/PerformanceMetric.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/PlotALK.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/PlotAWK.html</loc></url>
@@ -522,7 +516,6 @@
 <url><loc>https://msetool.openmse.com/reference/dot-ExtendPars.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/dot-ExtractAdviceLogs.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/dot-ExtractEffort.html</loc></url>
-<url><loc>https://msetool.openmse.com/reference/dot-FillFromMisc.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/dot-FindModel.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/dot-FindModels.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/dot-FitMovement2Area.html</loc></url>
@@ -566,7 +559,6 @@
 <url><loc>https://msetool.openmse.com/reference/dot-MeanAtAge2MeanAtWeight.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/dot-MeanAtLength2MeanAtAge.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/dot-MeanAtWeight2MeanAtAge.html</loc></url>
-<url><loc>https://msetool.openmse.com/reference/dot-Misc2Hist.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/dot-NameParDimensions.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/dot-OptEffortChoke.html</loc></url>
 <url><loc>https://msetool.openmse.com/reference/dot-OptEffortSingleStock.html</loc></url>

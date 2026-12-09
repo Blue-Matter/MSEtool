@@ -251,7 +251,7 @@ and will be removed in a future release:
   instead)
 
 - `plot_SS2MOM()` (use
-  [`CompareSS()`](https://msetool.openmse.com/reference/CompareSS.md)
+  [`CompareImport()`](https://msetool.openmse.com/reference/CompareImport.md)
   instead)
 
 - `SS2OM()` (use
@@ -261,7 +261,7 @@ and will be removed in a future release:
 - `SSMOM2OM()`
 
 - `plot_SS2OM()` (use
-  [`CompareSS()`](https://msetool.openmse.com/reference/CompareSS.md)
+  [`CompareImport()`](https://msetool.openmse.com/reference/CompareImport.md)
   instead)
 
 - `MOM_agg_fleets()`

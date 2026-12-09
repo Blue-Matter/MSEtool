@@ -2,7 +2,7 @@
 
 Construct a
 [catchdata](https://msetool.openmse.com/reference/catchdata-class.md)
-object storing observed landed or discarded catch and associated
+object storing observed landed catch or dead discards and associated
 uncertainty.
 
 ## Usage
@@ -61,6 +61,13 @@ object.
 
 ## Details
 
+`Discards` always means dead discards. If discards were recorded as
+total discards (dead and alive), multiply them by the discard mortality
+assumed in the operating model (see
+[`DiscardMortality()`](https://msetool.openmse.com/reference/DiscardMortality.md))
+before adding them to a
+[data](https://msetool.openmse.com/reference/data-class.md) object.
+
 ### Usage
 
 All arguments are optional; an empty object is valid and slots are
@@ -88,7 +95,7 @@ generates historical data).
   objects during simulation.
 
 openMSE Technical Manual: [The Data
-Object](https://docs.openmse.com/object-data.html)
+Object](https://docs.openmse.com/mp-data-object.html)
 
 Other data:
 [`CompData()`](https://msetool.openmse.com/reference/CompData.md),

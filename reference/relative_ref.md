@@ -206,7 +206,8 @@ already used for `FMSY` in
 [`ExtendSims()`](https://msetool.openmse.com/reference/Extend.md)
 
 openMSE Technical Manual: [An Example
-MSE](https://docs.openmse.com/example-mse.html), [Depletion and Stock
+MSE](https://docs.openmse.com/start-example-mse.html), [Depletion and
+Stock
 Status](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-depletion)
 
 ## Examples
@@ -214,16 +215,16 @@ Status](https://docs.openmse.com/tech-reference-points.html#sec-tech-refpoints-d
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [477ms]
-#> ✔ Initialized hist object [342ms]
-#> ✔ Calculated equilibrium unfished conditions [862ms]
-#> ✔ Calculated dynamic unfished conditions [16ms]
-#> ✔ Optimized catchability (q) for final depletion [53ms]
-#> ✔ Calculated MSY reference points [54ms]
-#> ✔ Calculated historical fishery dynamics [4ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [288ms]
+#> ✔ Populated OM [704ms]
+#> ✔ Initialized hist object [518ms]
+#> ✔ Calculated equilibrium unfished conditions [515ms]
+#> ✔ Calculated dynamic unfished conditions [30ms]
+#> ✔ Optimized catchability (q) for final depletion [60ms]
+#> ✔ Calculated MSY reference points [109ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [554ms]
 #> ✔ Generated historical data [45ms]
-#> ✔ `Simulate()` completed [2.3s]
+#> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 B_B0(Hist)
 #> # A tibble: 40 × 6
@@ -273,9 +274,9 @@ F_FMSY(Hist)
 
 MSE <- Project(Hist, 'CurrentEffort')
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [68ms]
-#> ✔ [1/1] CurrentEffort [670ms]
-#> ✔ `Project()` completed [790ms]
+#> ✔ Prepared projections [112ms]
+#> ✔ [1/1] CurrentEffort [1.2s]
+#> ✔ `Project()` completed [1.4s]
 #> ℹ 1 assumption recorded. Use `Log(mse)` to view.
 B_BMSY(MSE, df = TRUE)
 #> # A tibble: 100 × 7

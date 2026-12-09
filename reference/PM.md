@@ -389,7 +389,7 @@ years in which the MPs are active, or a window of them.
 for the mathematical definition of each metric.
 
 openMSE Technical Manual: [An Example
-MSE](https://docs.openmse.com/example-mse.html)
+MSE](https://docs.openmse.com/start-example-mse.html)
 
 openMSE Technical Manual: [Built-In
-Metrics](https://docs.openmse.com/performance.html#sec-performance-builtin)
+Metrics](https://docs.openmse.com/results-performance-metrics.html#sec-performance-builtin)

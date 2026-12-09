@@ -131,9 +131,8 @@ exactly, and any size-regulation advice (a change to
 whole fleet. See [`Imp()`](https://msetool.openmse.com/reference/Imp.md)
 for details, and
 [OverageImp](https://msetool.openmse.com/reference/OverageImp.md),
-[UnderageImp](https://msetool.openmse.com/reference/UnderageImp.md),
-[PartialSizeComplianceImp](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md)
-for contrasting examples.
+[UnderageImp](https://msetool.openmse.com/reference/UnderageImp.md) for
+contrasting examples.
 
 ## See also
 

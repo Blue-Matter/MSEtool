@@ -95,8 +95,8 @@ serve as the starting point for forward projections in the MSE.
 
 - `Discards`:
 
-  Total discarded biomass by stock and fleet. Array with dimensions
-  `Sim × Stock × Year × Fleet`.
+  Total dead discards (biomass) by stock and fleet. Fish released alive
+  are not included. Array with dimensions `Sim × Stock × Year × Fleet`.
 
 - `InteractAtAge`:
 
@@ -110,8 +110,8 @@ serve as the starting point for forward projections in the MSE.
 
 - `DiscardsAtAge`:
 
-  List of discards-at-age arrays (numbers), one element per stock. Each
-  array has dimensions `Sim × Age × Year × Fleet × Area`.
+  List of dead discards-at-age arrays (numbers), one element per stock.
+  Each array has dimensions `Sim × Age × Year × Fleet × Area`.
 
 - `LandingsAtSize`:
 
@@ -120,8 +120,9 @@ serve as the starting point for forward projections in the MSE.
 
 - `DiscardsAtSize`:
 
-  Nested list of discards-at-size arrays (numbers), indexed by stock
-  then fleet. Each array has dimensions `Sim × Class × Year × Area`.
+  Nested list of dead discards-at-size arrays (numbers), indexed by
+  stock then fleet. Each array has dimensions
+  `Sim × Class × Year × Area`.
 
 - `Effort`:
 
@@ -175,4 +176,4 @@ serve as the starting point for forward projections in the MSE.
 [popdynamics](https://msetool.openmse.com/reference/popdynamics-class.md)
 
 openMSE Technical Manual: [An Example
-MSE](https://docs.openmse.com/example-mse.html)
+MSE](https://docs.openmse.com/start-example-mse.html)

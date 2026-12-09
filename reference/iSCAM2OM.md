@@ -165,9 +165,7 @@ and will be removed in a future release:
 
 - `iSCAM2OM()`
 
-- `iSCAM2Data()` (use
-  [`ImportiSCAMData()`](https://msetool.openmse.com/reference/ImportiSCAMData.md)
-  instead)
+- `iSCAM2Data()`
 
 ## Author
 

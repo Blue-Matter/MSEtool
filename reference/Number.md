@@ -51,23 +51,23 @@ Number(object, df = TRUE, byAge = FALSE, byArea = FALSE)
 [`SProduction()`](https://msetool.openmse.com/reference/bio_timeseries.md)
 
 openMSE Technical Manual: [An Example
-MSE](https://docs.openmse.com/example-mse.html)
+MSE](https://docs.openmse.com/start-example-mse.html)
 
 ## Examples
 
 ``` r
 Hist <- Simulate(SingleStockOM)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 8 sims ──────────────────────
-#> ✔ Populated OM [568ms]
-#> ✔ Initialized hist object [40ms]
-#> ✔ Calculated equilibrium unfished conditions [23ms]
-#> ✔ Calculated dynamic unfished conditions [25ms]
-#> ✔ Optimized catchability (q) for final depletion [160ms]
-#> ✔ Calculated MSY reference points [285ms]
-#> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [338ms]
-#> ✔ Generated historical data [84ms]
-#> ✔ `Simulate()` completed [1.7s]
+#> ✔ Populated OM [768ms]
+#> ✔ Initialized hist object [66ms]
+#> ✔ Calculated equilibrium unfished conditions [70ms]
+#> ✔ Calculated dynamic unfished conditions [43ms]
+#> ✔ Optimized catchability (q) for final depletion [251ms]
+#> ✔ Calculated MSY reference points [482ms]
+#> ✔ Calculated historical fishery dynamics [10ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [605ms]
+#> ✔ Generated historical data [196ms]
+#> ✔ `Simulate()` completed [2.7s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 Number(Hist)
 #> # A tibble: 160 × 7

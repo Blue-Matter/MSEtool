@@ -113,9 +113,8 @@ exactly, and any size-regulation advice (a change to
 whole fleet. See [`Imp()`](https://msetool.openmse.com/reference/Imp.md)
 for details, and
 [OverageImp](https://msetool.openmse.com/reference/OverageImp.md),
-[UnderageImp](https://msetool.openmse.com/reference/UnderageImp.md),
-[PartialSizeComplianceImp](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md)
-for contrasting examples.
+[UnderageImp](https://msetool.openmse.com/reference/UnderageImp.md) for
+contrasting examples.
 
 ## See also
 
@@ -188,19 +187,19 @@ nStock(ComplexOM)
 
 MSE <- runMSE(ComplexOM, MPs = 'CurrentEffort', nSim = 2)
 #> ── `Simulate()` · OM Stock Complex - Single Fleet · 2 sims · 2 stocks × 1 fleet 
-#> ✔ Populated OM [799ms]
-#> ✔ Initialized hist object [552ms]
-#> ✔ Calculated equilibrium unfished conditions [579ms]
-#> ✔ Calculated dynamic unfished conditions [23ms]
-#> ✔ Optimized catchability (q) for final depletion [127ms]
-#> ✔ Calculated MSY reference points [92ms]
-#> ✔ Calculated historical fishery dynamics [6ms]
-#> ✔ Calculated historical catch-at-size [9ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [371ms]
-#> ✔ Generated historical data [36ms]
-#> ✔ `Simulate()` completed [2.8s]
+#> ✔ Populated OM [1.3s]
+#> ✔ Initialized hist object [903ms]
+#> ✔ Calculated equilibrium unfished conditions [850ms]
+#> ✔ Calculated dynamic unfished conditions [40ms]
+#> ✔ Optimized catchability (q) for final depletion [239ms]
+#> ✔ Calculated MSY reference points [140ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated historical catch-at-size [13ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [720ms]
+#> ✔ Generated historical data [68ms]
+#> ✔ `Simulate()` completed [4.6s]
 #> ── `Project()` · OM Stock Complex - Single Fleet · 2 sims · 2 stocks × 1 fleet ·
-#> ✔ Prepared projections [85ms]
-#> ✔ [1/1] CurrentEffort [978ms]
-#> ✔ `Project()` completed [1.1s]
+#> ✔ Prepared projections [151ms]
+#> ✔ [1/1] CurrentEffort [1.6s]
+#> ✔ `Project()` completed [1.9s]
 ```

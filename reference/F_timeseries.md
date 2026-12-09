@@ -133,7 +133,7 @@ historical and projection periods are row-bound and labelled via the
 [`ExtendSims()`](https://msetool.openmse.com/reference/Extend.md)
 
 openMSE Technical Manual: [An Example
-MSE](https://docs.openmse.com/example-mse.html), [Fishing
+MSE](https://docs.openmse.com/start-example-mse.html), [Fishing
 Mortality](https://docs.openmse.com/tech-historical.html#sec-tech-historical-f)
 
 ## Examples
@@ -141,22 +141,22 @@ Mortality](https://docs.openmse.com/tech-historical.html#sec-tech-historical-f)
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [423ms]
-#> ✔ Initialized hist object [306ms]
-#> ✔ Calculated equilibrium unfished conditions [284ms]
-#> ✔ Calculated dynamic unfished conditions [17ms]
-#> ✔ Optimized catchability (q) for final depletion [48ms]
-#> ✔ Calculated MSY reference points [59ms]
-#> ✔ Calculated historical fishery dynamics [5ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [260ms]
-#> ✔ Generated historical data [39ms]
-#> ✔ `Simulate()` completed [1.6s]
+#> ✔ Populated OM [649ms]
+#> ✔ Initialized hist object [479ms]
+#> ✔ Calculated equilibrium unfished conditions [464ms]
+#> ✔ Calculated dynamic unfished conditions [29ms]
+#> ✔ Optimized catchability (q) for final depletion [59ms]
+#> ✔ Calculated MSY reference points [118ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [507ms]
+#> ✔ Generated historical data [44ms]
+#> ✔ `Simulate()` completed [2.6s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE <- Project(Hist, 'CurrentEffort')
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [46ms]
-#> ✔ [1/1] CurrentEffort [680ms]
-#> ✔ `Project()` completed [782ms]
+#> ✔ Prepared projections [94ms]
+#> ✔ [1/1] CurrentEffort [1.2s]
+#> ✔ `Project()` completed [1.4s]
 #> ℹ 1 assumption recorded. Use `Log(mse)` to view.
 
 # Raw array slots

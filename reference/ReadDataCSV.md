@@ -105,7 +105,7 @@ annual data.
 ## See also
 
 openMSE Technical Manual: [The Data
-Object](https://docs.openmse.com/object-data.html)
+Object](https://docs.openmse.com/mp-data-object.html)
 
 ## Examples
 
@@ -163,5 +163,5 @@ dat
 #> object
 
 WriteDataCSV(dat, file.path(tempdir(), "ExampleData.csv"), overwrite = TRUE)
-#> ✔ Wrote 436 rows to /tmp/RtmpW1kpf4/ExampleData.csv.
+#> ✔ Wrote 436 rows to /tmp/RtmpoLWI7K/ExampleData.csv.
 ```

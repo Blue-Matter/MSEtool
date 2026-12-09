@@ -55,8 +55,10 @@ a message) if no selected stock has more than one area.
 
 Both panels are evaluated at a single age class and calendar year, since
 the underlying `Movement` and `UnfishedDist` arrays can vary by age and
-year. Simulation replicates are averaged. Stocks with only one area have
-no spatial structure to show and are skipped with a message.
+year; when they vary over either, the age class (in years) and year
+shown are given in the subtitle. Simulation replicates are averaged.
+Stocks with only one area have no spatial structure to show and are
+skipped with a message.
 
 ## See also
 

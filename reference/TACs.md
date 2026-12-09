@@ -69,4 +69,4 @@ limits, and size regulations.
 [`PPD()`](https://msetool.openmse.com/reference/PPD.md)
 
 openMSE Technical Manual: [The Advice
-Object](https://docs.openmse.com/object-advice.html)
+Object](https://docs.openmse.com/mp-advice-object.html)

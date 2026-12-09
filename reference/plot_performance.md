@@ -120,8 +120,8 @@ Requires the Slick package.
 [PM](https://msetool.openmse.com/reference/PM.md),
 [plot_hist](https://msetool.openmse.com/reference/plot_hist.md)
 
-openMSE Technical Manual: [Visualizing Performance with
-Slick](https://docs.openmse.com/performance.html#sec-performance-slick)
+openMSE Technical Manual: [Plotting Slick Results in
+R](https://docs.openmse.com/results-slick.html#sec-slick-plots)
 
 ## Examples
 
@@ -138,22 +138,22 @@ if (requireNamespace('Slick', quietly = TRUE)) {
   PlotPMTimeseries(MSE, PI = 'F_FMSY')
 }
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 4 sims ──────────────────────
-#> ✔ Populated OM [440ms]
-#> ✔ Initialized hist object [352ms]
-#> ✔ Calculated equilibrium unfished conditions [316ms]
-#> ✔ Calculated dynamic unfished conditions [19ms]
-#> ✔ Optimized catchability (q) for final depletion [61ms]
-#> ✔ Calculated MSY reference points [130ms]
-#> ✔ Calculated historical fishery dynamics [5ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [328ms]
-#> ✔ Generated historical data [71ms]
-#> ✔ `Simulate()` completed [1.9s]
+#> ✔ Populated OM [722ms]
+#> ✔ Initialized hist object [530ms]
+#> ✔ Calculated equilibrium unfished conditions [536ms]
+#> ✔ Calculated dynamic unfished conditions [34ms]
+#> ✔ Optimized catchability (q) for final depletion [113ms]
+#> ✔ Calculated MSY reference points [247ms]
+#> ✔ Calculated historical fishery dynamics [8ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [542ms]
+#> ✔ Generated historical data [118ms]
+#> ✔ `Simulate()` completed [3.1s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 #> ── `Project()` · OM Single Stock - Single Fleet · 4 sims · 2 MPs ───────────────
-#> ✔ Prepared projections [91ms]
-#> ✔ [1/2] CurrentCatch [1.8s]
-#> ✔ [2/2] AverageCatch [1.8s]
-#> ✔ `Project()` completed [3.8s]
+#> ✔ Prepared projections [114ms]
+#> ✔ [1/2] CurrentCatch [3.0s]
+#> ✔ [2/2] AverageCatch [3.0s]
+#> ✔ `Project()` completed [6.3s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 
 # }

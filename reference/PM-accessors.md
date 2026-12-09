@@ -64,7 +64,7 @@ Stat(x) <- value
 [`PerformanceMetric()`](https://msetool.openmse.com/reference/PerformanceMetric.md)
 
 openMSE Technical Manual: [The pm
-Object](https://docs.openmse.com/performance.html#sec-performance-pm)
+Object](https://docs.openmse.com/results-performance-metrics.html#sec-performance-pm)
 
 Other slot-accessors:
 [`Data-accessors`](https://msetool.openmse.com/reference/Data-accessors.md),

@@ -125,7 +125,8 @@ dimensions <code>Sim × Stock × Year × Fleet</code>.</p></dd>
 
 
 <dt><code>Discards</code></dt>
-<dd><p>Total discarded biomass by stock and fleet. Array with
+<dd><p>Total dead discards (biomass) by stock and fleet. Fish
+released alive are not included. Array with
 dimensions <code>Sim × Stock × Year × Fleet</code>.</p></dd>
 
 
@@ -141,7 +142,7 @@ per stock. Each array has dimensions <code>Sim × Age × Year × Fleet × Area</
 
 
 <dt><code>DiscardsAtAge</code></dt>
-<dd><p>List of discards-at-age arrays (numbers), one element
+<dd><p>List of dead discards-at-age arrays (numbers), one element
 per stock. Each array has dimensions <code>Sim × Age × Year × Fleet × Area</code>.</p></dd>
 
 
@@ -152,7 +153,7 @@ indexed by stock then fleet. Each array has dimensions
 
 
 <dt><code>DiscardsAtSize</code></dt>
-<dd><p>Nested list of discards-at-size arrays (numbers),
+<dd><p>Nested list of dead discards-at-size arrays (numbers),
 indexed by stock then fleet. Each array has dimensions
 <code>Sim × Class × Year × Area</code>.</p></dd>
 
@@ -205,7 +206,7 @@ fish, as a list by stock. Each element has dimensions
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><a href="om-class.html">om</a>, <a href="unfished-class.html">unfished</a>, <a href="reference-class.html">reference</a>, <a href="timeseries-class.html">timeseries</a>,
 <a href="data-class.html">data</a>, <a href="popdynamics-class.html">popdynamics</a></p>
-<p>openMSE Technical Manual: <a href="https://docs.openmse.com/example-mse.html" class="external-link">An Example MSE</a></p></div>
+<p>openMSE Technical Manual: <a href="https://docs.openmse.com/start-example-mse.html" class="external-link">An Example MSE</a></p></div>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

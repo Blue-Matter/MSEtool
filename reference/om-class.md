@@ -360,7 +360,7 @@ as pass-through accessors when called with an om argument.
   for downstream use of the operating model.
 
 openMSE Technical Manual: [The Operating Model: Classes and
-Components](https://docs.openmse.com/overview-objects.html)
+Components](https://docs.openmse.com/start-objects.html)
 
 Other om:
 [`CatchFrac()`](https://msetool.openmse.com/reference/FleetAllocation.md),

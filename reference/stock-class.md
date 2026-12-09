@@ -188,6 +188,6 @@ which validates inputs and initialises all sub-objects.
   sub-objects.
 
 openMSE Technical Manual: [The Operating Model: Classes and
-Components](https://docs.openmse.com/overview-objects.html)
+Components](https://docs.openmse.com/start-objects.html)
 
 Other stock: [`Stock()`](https://msetool.openmse.com/reference/Stock.md)

@@ -149,7 +149,7 @@ constructor and full parameter documentation.
 for sub-object constructors.
 
 openMSE Technical Manual: [The Operating Model: Classes and
-Components](https://docs.openmse.com/overview-objects.html)
+Components](https://docs.openmse.com/start-objects.html)
 
 Other fleet:
 [`Bioeconomic()`](https://msetool.openmse.com/reference/Bioeconomic.md),

@@ -101,7 +101,7 @@ add an index and its selectivity to an operating model in one step.
   objects during simulation.
 
 openMSE Technical Manual: [The Data
-Object](https://docs.openmse.com/object-data.html)
+Object](https://docs.openmse.com/mp-data-object.html)
 
 Other data:
 [`CatchData()`](https://msetool.openmse.com/reference/CatchData.md),

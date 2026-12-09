@@ -43,9 +43,7 @@ an empty `Imp` slot gives the same results as one with
 `FullComplianceImp` for every stock and fleet. See
 [OverageImp](https://msetool.openmse.com/reference/OverageImp.md) and
 [UnderageImp](https://msetool.openmse.com/reference/UnderageImp.md) for
-TAC/effort implementation error examples, and
-[PartialSizeComplianceImp](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md)
-for an example with `Size@Compliance` below 1.
+TAC/effort implementation error examples.
 
 ## See also
 
@@ -53,8 +51,7 @@ for an example with `Size@Compliance` below 1.
 [`Imp()`](https://msetool.openmse.com/reference/Imp.md),
 [`ImpSlot()`](https://msetool.openmse.com/reference/ImpSlot.md),
 [OverageImp](https://msetool.openmse.com/reference/OverageImp.md),
-[UnderageImp](https://msetool.openmse.com/reference/UnderageImp.md),
-[PartialSizeComplianceImp](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md)
+[UnderageImp](https://msetool.openmse.com/reference/UnderageImp.md)
 
 openMSE Technical Manual: [Example Imp
 Objects](https://docs.openmse.com/om-built-in.html#sec-exampleimp)
@@ -62,7 +59,6 @@ Objects](https://docs.openmse.com/om-built-in.html#sec-exampleimp)
 Other imp: [`Imp()`](https://msetool.openmse.com/reference/Imp.md),
 [`ImpSlot()`](https://msetool.openmse.com/reference/ImpSlot.md),
 [`OverageImp`](https://msetool.openmse.com/reference/OverageImp.md),
-[`PartialSizeComplianceImp`](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md),
 [`UnderageImp`](https://msetool.openmse.com/reference/UnderageImp.md),
 [`imp-class`](https://msetool.openmse.com/reference/imp-class.md),
 [`impslot-class`](https://msetool.openmse.com/reference/impslot-class.md)

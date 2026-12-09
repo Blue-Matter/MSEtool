@@ -35,7 +35,6 @@ An [om](https://msetool.openmse.com/reference/om-class.md) object.
 | JJM R report file (`*_R.rep`) or the list returned by [`ReadJJM()`](https://msetool.openmse.com/reference/ImportJJM.md) | Joint Jack Mackerel model | [`ImportJJM()`](https://msetool.openmse.com/reference/ImportJJM.md) |
 | Fitted `frasam` object, a list of them, or an `.rda`/`.RData`/`.rds` file containing one | frasam | [`ImportFRASAM()`](https://msetool.openmse.com/reference/ImportFRASAM.md) |
 | Name of a stock in the `bamExtras` package, the object returned by [`GetBAMOutput()`](https://msetool.openmse.com/reference/ImportBAM.md), or a list with elements `rdat` and `dat` | Beaufort Assessment Model (BAM) | [`ImportBAM()`](https://msetool.openmse.com/reference/ImportBAM.md) |
-| Directory of iSCAM output files (containing `iscam.dat`) | iSCAM | [`ImportiSCAM()`](https://msetool.openmse.com/reference/ImportiSCAM.md) |
 | Fitted WHAM model (the list returned by `wham::fit_wham()`), or an `.rds`/`.rda`/`.RData` file containing one | Woods Hole Assessment Model (WHAM) | [`ImportWHAM()`](https://msetool.openmse.com/reference/ImportWHAM.md) |
 
 ## See also

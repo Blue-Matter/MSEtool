@@ -67,7 +67,7 @@ with `df = TRUE`), and returns `NewPM(...)`.
 [`TuneMP()`](https://msetool.openmse.com/reference/TuneMP.md)
 
 openMSE Technical Manual: [Custom Performance
-Metrics](https://docs.openmse.com/performance.html#sec-performance-custom)
+Metrics](https://docs.openmse.com/results-performance-metrics.html#sec-performance-custom)
 
 ## Examples
 

@@ -147,7 +147,7 @@ If already length `nArea`, the array is returned unchanged.
 `ExtendAreas()`
 
 openMSE Technical Manual: [An Example
-MSE](https://docs.openmse.com/example-mse.html)
+MSE](https://docs.openmse.com/start-example-mse.html)
 
 ## Examples
 

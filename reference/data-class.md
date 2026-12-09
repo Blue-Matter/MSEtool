@@ -125,7 +125,9 @@ appropriate class when not supplied.
 
   An object of class
   [catchdata](https://msetool.openmse.com/reference/catchdata-class.md)
-  containing discarded catch time series.
+  containing dead discards time series. Fish released alive are not
+  included: convert total discards to dead discards with the discard
+  mortality assumed in the operating model before adding them.
 
 - `CPUE`:
 
@@ -149,7 +151,7 @@ appropriate class when not supplied.
 
   An object of class
   [compdata](https://msetool.openmse.com/reference/compdata-class.md)
-  containing age composition of discarded catch.
+  containing age composition of dead discards.
 
 - `LandingsAtSize`:
 
@@ -161,7 +163,7 @@ appropriate class when not supplied.
 
   An object of class
   [compdata](https://msetool.openmse.com/reference/compdata-class.md)
-  containing size composition of discarded catch.
+  containing size composition of dead discards.
 
 - `SurveyAtAge`:
 
@@ -238,6 +240,6 @@ attribute `ByArea` set to `TRUE` (see the `MPs` argument of
 [`Data()`](https://msetool.openmse.com/reference/Data.md)
 
 openMSE Technical Manual: [The Data
-Object](https://docs.openmse.com/object-data.html), [The Operating
+Object](https://docs.openmse.com/mp-data-object.html), [The Operating
 Model:
-Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)

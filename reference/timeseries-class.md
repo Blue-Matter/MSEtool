@@ -62,8 +62,8 @@ catch, effort, and fishing mortality components.
 
 - `DiscardsAtSize`:
 
-  Nested list of discards-at-size (numbers) arrays Stock, Fleet: Sim ×
-  Class × Year × Area (x MP for `MSE` objects).
+  Nested list of dead discards-at-size (numbers) arrays Stock, Fleet:
+  Sim × Class × Year × Area (x MP for `MSE` objects).
 
 - `Effort`:
 

@@ -113,23 +113,23 @@ unaffected by `DataLag`.
 [advice](https://msetool.openmse.com/reference/advice-class.md)
 
 openMSE Technical Manual: [Example Management
-Procedures](https://docs.openmse.com/example-mps.html)
+Procedures](https://docs.openmse.com/mp-example-mps.html)
 
 ## Examples
 
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [383ms]
-#> ✔ Initialized hist object [294ms]
-#> ✔ Calculated equilibrium unfished conditions [282ms]
-#> ✔ Calculated dynamic unfished conditions [16ms]
-#> ✔ Optimized catchability (q) for final depletion [33ms]
-#> ✔ Calculated MSY reference points [65ms]
-#> ✔ Calculated historical fishery dynamics [4ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [249ms]
-#> ✔ Generated historical data [24ms]
-#> ✔ `Simulate()` completed [1.5s]
+#> ✔ Populated OM [651ms]
+#> ✔ Initialized hist object [509ms]
+#> ✔ Calculated equilibrium unfished conditions [456ms]
+#> ✔ Calculated dynamic unfished conditions [30ms]
+#> ✔ Optimized catchability (q) for final depletion [70ms]
+#> ✔ Calculated MSY reference points [107ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [511ms]
+#> ✔ Generated historical data [44ms]
+#> ✔ `Simulate()` completed [2.6s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 Data <- Hist@Data[[1]][[1]]
 CurrentEffort(Data)

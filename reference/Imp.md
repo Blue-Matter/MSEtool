@@ -200,8 +200,8 @@ ignored and recorded in the log. `Size@Mean`/`SD`/`Error` are not used.
   for converting legacy implementation objects.
 
 openMSE Technical Manual: [The Operating Model: Classes and
-Components](https://docs.openmse.com/overview-objects.html),
-[Implementing Management
+Components](https://docs.openmse.com/start-objects.html), [Implementing
+Management
 Advice](https://docs.openmse.com/concept-advice-implementation.html),
 [Resolving TAC and Effort
 Values](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-resolve)
@@ -210,7 +210,6 @@ Other imp:
 [`FullComplianceImp`](https://msetool.openmse.com/reference/FullComplianceImp.md),
 [`ImpSlot()`](https://msetool.openmse.com/reference/ImpSlot.md),
 [`OverageImp`](https://msetool.openmse.com/reference/OverageImp.md),
-[`PartialSizeComplianceImp`](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md),
 [`UnderageImp`](https://msetool.openmse.com/reference/UnderageImp.md),
 [`imp-class`](https://msetool.openmse.com/reference/imp-class.md),
 [`impslot-class`](https://msetool.openmse.com/reference/impslot-class.md)

@@ -56,7 +56,7 @@ for their mathematical definitions, and
 [`CombineMSE()`](https://msetool.openmse.com/reference/CombineMSE.md).
 
 openMSE Technical Manual: [An Example
-MSE](https://docs.openmse.com/example-mse.html)
+MSE](https://docs.openmse.com/start-example-mse.html)
 
 openMSE Technical Manual: [The pm
-Object](https://docs.openmse.com/performance.html#sec-performance-pm)
+Object](https://docs.openmse.com/results-performance-metrics.html#sec-performance-pm)

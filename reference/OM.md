@@ -507,8 +507,8 @@ object.
   for converting legacy objects.
 
 openMSE Technical Manual: [The Operating Model: Classes and
-Components](https://docs.openmse.com/overview-objects.html), [Populating
-an Operating Model](https://docs.openmse.com/concept-populate.html)
+Components](https://docs.openmse.com/start-objects.html), [Populating an
+Operating Model](https://docs.openmse.com/concept-populate.html)
 
 Other om:
 [`CatchFrac()`](https://msetool.openmse.com/reference/FleetAllocation.md),

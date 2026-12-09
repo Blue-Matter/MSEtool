@@ -581,23 +581,23 @@ same as `PlotRemovals()`.
 [`F_FMSY()`](https://msetool.openmse.com/reference/relative_ref.md)
 
 openMSE Technical Manual: [An Example
-MSE](https://docs.openmse.com/example-mse.html)
+MSE](https://docs.openmse.com/start-example-mse.html)
 
 ## Examples
 
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [992ms]
-#> ✔ Initialized hist object [308ms]
-#> ✔ Calculated equilibrium unfished conditions [282ms]
-#> ✔ Calculated dynamic unfished conditions [17ms]
-#> ✔ Optimized catchability (q) for final depletion [33ms]
-#> ✔ Calculated MSY reference points [58ms]
-#> ✔ Calculated historical fishery dynamics [4ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [292ms]
+#> ✔ Populated OM [713ms]
+#> ✔ Initialized hist object [547ms]
+#> ✔ Calculated equilibrium unfished conditions [484ms]
+#> ✔ Calculated dynamic unfished conditions [29ms]
+#> ✔ Optimized catchability (q) for final depletion [61ms]
+#> ✔ Calculated MSY reference points [141ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [527ms]
 #> ✔ Generated historical data [45ms]
-#> ✔ `Simulate()` completed [2.2s]
+#> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 PlotBiomass(Hist)
 
@@ -609,10 +609,10 @@ PlotDynamics(Hist)
 # \donttest{
 MSE <- Project(Hist, c('CurrentEffort', 'CurrentCatch'))
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 2 MPs ───────────────
-#> ✔ Prepared projections [48ms]
-#> ✔ [1/2] CurrentEffort [740ms]
-#> ✔ [2/2] CurrentCatch [1.1s]
-#> ✔ `Project()` completed [2.0s]
+#> ✔ Prepared projections [88ms]
+#> ✔ [1/2] CurrentEffort [1.2s]
+#> ✔ [2/2] CurrentCatch [1.6s]
+#> ✔ `Project()` completed [3.1s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 PlotBiomass(MSE, byMP = TRUE)
 

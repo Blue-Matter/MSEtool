@@ -87,7 +87,7 @@ be updated manually after conversion.
 [`ConvertData()`](https://msetool.openmse.com/reference/ConvertData.md)
 
 openMSE Technical Manual: [Overview of Major
-Changes](https://docs.openmse.com/z-app-changes_overview.html)
+Changes](https://docs.openmse.com/app-changes.html)
 
 ## Examples
 

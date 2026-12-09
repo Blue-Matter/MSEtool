@@ -583,8 +583,8 @@ TAC advice alone.
   within-trip catch overdispersion parameter.
 
 openMSE Technical Manual: [The Advice
-Object](https://docs.openmse.com/object-advice.html), [Management
-Procedures](https://docs.openmse.com/management-procedures.html)
+Object](https://docs.openmse.com/mp-advice-object.html), [Management
+Procedures](https://docs.openmse.com/mp-management-procedures.html)
 
 ## Examples
 

@@ -48,5 +48,5 @@ Details section).
 [`MSE2Slick()`](https://msetool.openmse.com/reference/MSE2Slick.md),
 [PM](https://msetool.openmse.com/reference/PM.md)
 
-openMSE Technical Manual: [Visualizing Performance with
-Slick](https://docs.openmse.com/performance.html#sec-performance-slick)
+openMSE Technical Manual:
+[Slick](https://docs.openmse.com/results-slick.html)

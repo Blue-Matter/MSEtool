@@ -79,7 +79,7 @@ documents all parameters in detail.
   enclosing data object.
 
 openMSE Technical Manual: [The Operating Model:
-Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)
 
 Other data:
 [`CatchData()`](https://msetool.openmse.com/reference/CatchData.md),

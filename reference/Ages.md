@@ -178,8 +178,8 @@ for accepted unit strings.
 to retrieve the derived age-class vector.
 
 openMSE Technical Manual: [The Operating Model: Classes and
-Components](https://docs.openmse.com/overview-objects.html), [Life
-History Schedules](https://docs.openmse.com/tech-life-history.html)
+Components](https://docs.openmse.com/start-objects.html), [Life History
+Schedules](https://docs.openmse.com/tech-life-history.html)
 
 Other ages:
 [`ages-class`](https://msetool.openmse.com/reference/ages-class.md)

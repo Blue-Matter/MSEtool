@@ -68,4 +68,4 @@ For arrays, the function detects dimensions named `Sim`, `Age`, and
 [`ReduceNSim()`](https://msetool.openmse.com/reference/ReduceNSim.md)
 
 openMSE Technical Manual: [An Example
-MSE](https://docs.openmse.com/example-mse.html)
+MSE](https://docs.openmse.com/start-example-mse.html)

@@ -230,7 +230,7 @@ object is populated.
 openMSE Technical Manual: [Simulated Data
 Generation](https://docs.openmse.com/tech-observations.html#sec-tech-observations-simulation),
 [Conditioning the Obs
-Object](https://docs.openmse.com/conditioning-obs.html)
+Object](https://docs.openmse.com/mp-conditioning-obs.html)
 
 Other obs:
 [`CompObs()`](https://msetool.openmse.com/reference/CompObs.md),

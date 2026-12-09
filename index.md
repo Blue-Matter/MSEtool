@@ -72,3 +72,14 @@ pak::pak("Blue-Matter/MSEtool")
   simulation, and MSE analysis
 - **[msetool.openmse.com](https://msetool.openmse.com)**: full function
   reference for `MSEtool`
+
+## About
+
+[![Blue Matter
+Science](reference/figures/bluematter.png)](https://www.bluematterscience.com/)
+`MSEtool` is developed and maintained by [Blue Matter
+Science](https://www.bluematterscience.com/), a consultancy that
+provides quantitative fisheries science, stock assessment and management
+strategy evaluation (MSE) services. Blue Matter also develops the other
+[openMSE](https://openMSE.com) packages and
+[Slick](https://slick.bluematterscience.com/).

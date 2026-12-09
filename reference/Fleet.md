@@ -303,7 +303,7 @@ Individual slots may be accessed or modified using
   for how fleet components are expanded across simulations and years.
 
 openMSE Technical Manual: [The Operating Model: Classes and
-Components](https://docs.openmse.com/overview-objects.html), [Fleet
+Components](https://docs.openmse.com/start-objects.html), [Fleet
 Schedules](https://docs.openmse.com/tech-fleet-schedules.html)
 
 Other fleet:

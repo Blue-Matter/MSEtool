@@ -127,7 +127,6 @@ Other imp:
 [`FullComplianceImp`](https://msetool.openmse.com/reference/FullComplianceImp.md),
 [`Imp()`](https://msetool.openmse.com/reference/Imp.md),
 [`OverageImp`](https://msetool.openmse.com/reference/OverageImp.md),
-[`PartialSizeComplianceImp`](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md),
 [`UnderageImp`](https://msetool.openmse.com/reference/UnderageImp.md),
 [`imp-class`](https://msetool.openmse.com/reference/imp-class.md),
 [`impslot-class`](https://msetool.openmse.com/reference/impslot-class.md)

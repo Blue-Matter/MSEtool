@@ -102,5 +102,5 @@ for the class definition.
 per-stock advice object aggregate bag limits complement.
 
 openMSE Technical Manual: [The Advice
-Object](https://docs.openmse.com/object-advice.html), [Bag-Limit
+Object](https://docs.openmse.com/mp-advice-object.html), [Bag-Limit
 Regulations](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-baglimit)

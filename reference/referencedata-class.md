@@ -40,4 +40,4 @@ additional reference point data not covered by the parent class.
 [refpointsMSY](https://msetool.openmse.com/reference/refpointsMSY-class.md)
 
 openMSE Technical Manual: [The Operating Model:
-Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)

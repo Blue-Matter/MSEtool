@@ -66,8 +66,8 @@ retrieved with `Imp(om)`.
   for converting legacy implementation objects.
 
 openMSE Technical Manual: [The Operating Model: Classes and
-Components](https://docs.openmse.com/overview-objects.html),
-[Implementing Management
+Components](https://docs.openmse.com/start-objects.html), [Implementing
+Management
 Advice](https://docs.openmse.com/concept-advice-implementation.html)
 
 Other imp:
@@ -75,6 +75,5 @@ Other imp:
 [`Imp()`](https://msetool.openmse.com/reference/Imp.md),
 [`ImpSlot()`](https://msetool.openmse.com/reference/ImpSlot.md),
 [`OverageImp`](https://msetool.openmse.com/reference/OverageImp.md),
-[`PartialSizeComplianceImp`](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md),
 [`UnderageImp`](https://msetool.openmse.com/reference/UnderageImp.md),
 [`impslot-class`](https://msetool.openmse.com/reference/impslot-class.md)

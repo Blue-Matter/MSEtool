@@ -27,9 +27,7 @@ Populated slots:
   ([impslot](https://msetool.openmse.com/reference/impslot-class.md)):
   same `Mean`/`SD` ranges, applied to effort-based advice.
 
-Empty slots: `Size` (this example isolates TAC/effort underage; see
-[PartialSizeComplianceImp](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md)
-for a size-regulation-focused example).
+Empty slots: `Size` (this example isolates TAC/effort underage).
 
 ## See also
 
@@ -37,8 +35,7 @@ for a size-regulation-focused example).
 [`Imp()`](https://msetool.openmse.com/reference/Imp.md),
 [`ImpSlot()`](https://msetool.openmse.com/reference/ImpSlot.md),
 [FullComplianceImp](https://msetool.openmse.com/reference/FullComplianceImp.md),
-[OverageImp](https://msetool.openmse.com/reference/OverageImp.md),
-[PartialSizeComplianceImp](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md)
+[OverageImp](https://msetool.openmse.com/reference/OverageImp.md)
 
 openMSE Technical Manual: [Example Imp
 Objects](https://docs.openmse.com/om-built-in.html#sec-exampleimp)
@@ -48,7 +45,6 @@ Other imp:
 [`Imp()`](https://msetool.openmse.com/reference/Imp.md),
 [`ImpSlot()`](https://msetool.openmse.com/reference/ImpSlot.md),
 [`OverageImp`](https://msetool.openmse.com/reference/OverageImp.md),
-[`PartialSizeComplianceImp`](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md),
 [`imp-class`](https://msetool.openmse.com/reference/imp-class.md),
 [`impslot-class`](https://msetool.openmse.com/reference/impslot-class.md)
 

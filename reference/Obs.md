@@ -91,7 +91,7 @@ Obs(x) <- value
   [catchobs](https://msetool.openmse.com/reference/catchobs-class.md) is
   created via
   [`CatchObs()`](https://msetool.openmse.com/reference/CatchObs.md).
-  Defines observation error for discarded catch.
+  Defines observation error for dead discards.
 
 - CPUE:
 
@@ -129,7 +129,7 @@ Obs(x) <- value
   [compobs](https://msetool.openmse.com/reference/compobs-class.md) is
   created via
   [`CompObs()`](https://msetool.openmse.com/reference/CompObs.md).
-  Defines observation error for discarded catch-at-age composition.
+  Defines observation error for dead discards-at-age composition.
 
 - LandingsAtSize:
 
@@ -147,7 +147,7 @@ Obs(x) <- value
   [compobs](https://msetool.openmse.com/reference/compobs-class.md) is
   created via
   [`CompObs()`](https://msetool.openmse.com/reference/CompObs.md).
-  Defines observation error for discarded catch-at-length composition.
+  Defines observation error for dead discards-at-length composition.
 
 - SurveyAtAge, SurveyAtSize:
 
@@ -252,9 +252,9 @@ object before it is inserted into the OM.
   objects.
 
 openMSE Technical Manual: [The Operating Model: Classes and
-Components](https://docs.openmse.com/overview-objects.html), [Generating
-Data](https://docs.openmse.com/generate-data.html), [Conditioning the
-Obs Object](https://docs.openmse.com/conditioning-obs.html), [Fishery
+Components](https://docs.openmse.com/start-objects.html), [Generating
+Data](https://docs.openmse.com/mp-generate-data.html), [Conditioning the
+Obs Object](https://docs.openmse.com/mp-conditioning-obs.html), [Fishery
 Data and Observations](https://docs.openmse.com/tech-observations.html)
 
 Other obs:

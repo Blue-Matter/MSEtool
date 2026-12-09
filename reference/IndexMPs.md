@@ -425,16 +425,16 @@ the index fluctuates around `IndexTarget`.
 ``` r
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [413ms]
-#> ✔ Initialized hist object [356ms]
-#> ✔ Calculated equilibrium unfished conditions [285ms]
-#> ✔ Calculated dynamic unfished conditions [17ms]
-#> ✔ Optimized catchability (q) for final depletion [47ms]
-#> ✔ Calculated MSY reference points [61ms]
-#> ✔ Calculated historical fishery dynamics [5ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [268ms]
-#> ✔ Generated historical data [38ms]
-#> ✔ `Simulate()` completed [1.6s]
+#> ✔ Populated OM [662ms]
+#> ✔ Initialized hist object [510ms]
+#> ✔ Calculated equilibrium unfished conditions [486ms]
+#> ✔ Calculated dynamic unfished conditions [30ms]
+#> ✔ Optimized catchability (q) for final depletion [79ms]
+#> ✔ Calculated MSY reference points [110ms]
+#> ✔ Calculated historical fishery dynamics [9ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [532ms]
+#> ✔ Generated historical data [44ms]
+#> ✔ `Simulate()` completed [2.7s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 Data <- Hist@Data[[1]][[1]]
 Adv <- IndexRate(Data, plot = TRUE)

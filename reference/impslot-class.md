@@ -64,6 +64,5 @@ Other imp:
 [`Imp()`](https://msetool.openmse.com/reference/Imp.md),
 [`ImpSlot()`](https://msetool.openmse.com/reference/ImpSlot.md),
 [`OverageImp`](https://msetool.openmse.com/reference/OverageImp.md),
-[`PartialSizeComplianceImp`](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md),
 [`UnderageImp`](https://msetool.openmse.com/reference/UnderageImp.md),
 [`imp-class`](https://msetool.openmse.com/reference/imp-class.md)

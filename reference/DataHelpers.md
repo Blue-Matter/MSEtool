@@ -91,5 +91,6 @@ SeasonOfYear(x, Seasons = NULL, Year = NULL)
 [`DataTrim()`](https://msetool.openmse.com/reference/DataTrim.md)
 
 openMSE Technical Manual: [The Data
-Object](https://docs.openmse.com/object-data.html), [Data Passed to the
+Object](https://docs.openmse.com/mp-data-object.html), [Data Passed to
+the
 MP](https://docs.openmse.com/tech-advice-implementation.html#sec-tech-advice-datayear)

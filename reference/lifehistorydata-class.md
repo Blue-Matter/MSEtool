@@ -104,4 +104,4 @@ The same values are used in projection years.
 [`Data()`](https://msetool.openmse.com/reference/Data.md)
 
 openMSE Technical Manual: [The Operating Model:
-Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)

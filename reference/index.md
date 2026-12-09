@@ -667,8 +667,6 @@ Import operating model parameters from stock assessment software.
 - [`GetBAMFleetNames()`](https://msetool.openmse.com/reference/BAMFleetNames.md)
   [`FixFleetNames()`](https://msetool.openmse.com/reference/BAMFleetNames.md)
   : Get and Fix BAM Fleet Names
-- [`CompareBAM()`](https://msetool.openmse.com/reference/CompareBAM.md)
-  : Compare BAM and OM Output
 - [`ImportBAM()`](https://msetool.openmse.com/reference/ImportBAM.md)
   [`GetBAMOutput()`](https://msetool.openmse.com/reference/ImportBAM.md)
   [`ListBAMStocks()`](https://msetool.openmse.com/reference/ImportBAM.md)
@@ -678,12 +676,6 @@ Import operating model parameters from stock assessment software.
 
 ### Stock Synthesis 3 (SS3)
 
-- [`CompareSS()`](https://msetool.openmse.com/reference/CompareSS.md)
-  [`CompareSS_Number()`](https://msetool.openmse.com/reference/CompareSS.md)
-  [`CompareSS_Biomass()`](https://msetool.openmse.com/reference/CompareSS.md)
-  [`CompareSS_Landings()`](https://msetool.openmse.com/reference/CompareSS.md)
-  [`CompareSS_Discards()`](https://msetool.openmse.com/reference/CompareSS.md)
-  : Compare SS3 and OM fishery dynamics
 - [`ImportSS()`](https://msetool.openmse.com/reference/ImportSS.md) :
   Import a Stock Synthesis Model into an Operating Model
 - [`ImportSSData()`](https://msetool.openmse.com/reference/ImportSSData.md)
@@ -692,15 +684,6 @@ Import operating model parameters from stock assessment software.
   : Import SS3 Report directories with optional parallel processing
 - [`GetSSRefPoints()`](https://msetool.openmse.com/reference/GetSSRefPoints.md)
   : Get Reference Points from Stock Synthesis Output
-
-### iSCAM
-
-- [`CompareiSCAM()`](https://msetool.openmse.com/reference/CompareiSCAM.md)
-  : Compare iSCAM and OM Output
-- [`ImportiSCAM()`](https://msetool.openmse.com/reference/ImportiSCAM.md)
-  : Import an iSCAM Model into an Operating Model
-- [`ImportiSCAMData()`](https://msetool.openmse.com/reference/ImportiSCAMData.md)
-  : Import iSCAM Data into a Data Object
 
 ### WHAM
 
@@ -1638,8 +1621,6 @@ started and testing.
   Overage Implementation Error
 - [`UnderageImp`](https://msetool.openmse.com/reference/UnderageImp.md)
   : Underage Implementation Error
-- [`PartialSizeComplianceImp`](https://msetool.openmse.com/reference/PartialSizeComplianceImp.md)
-  : Partial Size-Regulation Compliance Implementation Error
 
 ### Operating Models
 

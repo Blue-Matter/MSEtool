@@ -224,7 +224,7 @@ and the per-simulation `Stat` of a statistic, and the `Tradeoff` and
 `Spider` the `Mean` over simulations. The `Quilt` colour scale of a
 probability spans 0 to 1. In the `Spider`, which needs values from 0 to
 1, a statistic is divided by its largest absolute value among the MPs in
-each OM.
+each OM; a statistic that is 0 for every MP is left at 0.
 
 `TimeseriesCode` selects the variables of the `Timeseries` panel, one
 value per calendar year: `'SB_SBMSY'`, `'F_FMSY'` (see
@@ -275,8 +275,8 @@ list of MP or PI indices into that object's own `Code`; see
 [PM](https://msetool.openmse.com/reference/PM.md),
 [`PMYears()`](https://msetool.openmse.com/reference/PMYears.md)
 
-openMSE Technical Manual: [Visualizing Performance with
-Slick](https://docs.openmse.com/performance.html#sec-performance-slick)
+openMSE Technical Manual:
+[Slick](https://docs.openmse.com/results-slick.html)
 
 ## Examples
 
@@ -286,22 +286,22 @@ if (requireNamespace('Slick', quietly = TRUE)) {
   Slick <- MSE2Slick(MSE)
 }
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [486ms]
-#> ✔ Initialized hist object [324ms]
-#> ✔ Calculated equilibrium unfished conditions [309ms]
-#> ✔ Calculated dynamic unfished conditions [16ms]
-#> ✔ Optimized catchability (q) for final depletion [63ms]
-#> ✔ Calculated MSY reference points [60ms]
-#> ✔ Calculated historical fishery dynamics [5ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [322ms]
-#> ✔ Generated historical data [27ms]
-#> ✔ `Simulate()` completed [1.8s]
+#> ✔ Populated OM [754ms]
+#> ✔ Initialized hist object [548ms]
+#> ✔ Calculated equilibrium unfished conditions [564ms]
+#> ✔ Calculated dynamic unfished conditions [30ms]
+#> ✔ Optimized catchability (q) for final depletion [60ms]
+#> ✔ Calculated MSY reference points [143ms]
+#> ✔ Calculated historical fishery dynamics [7ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [598ms]
+#> ✔ Generated historical data [47ms]
+#> ✔ `Simulate()` completed [3.0s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 2 MPs ───────────────
-#> ✔ Prepared projections [63ms]
-#> ✔ [1/2] CurrentEffort [892ms]
-#> ✔ [2/2] CurrentCatch [1.0s]
-#> ✔ `Project()` completed [2.1s]
+#> ✔ Prepared projections [103ms]
+#> ✔ [1/2] CurrentEffort [1.4s]
+#> ✔ [2/2] CurrentCatch [1.7s]
+#> ✔ `Project()` completed [3.3s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 
 if (FALSE) { # \dontrun{

@@ -282,8 +282,8 @@ they need not be set manually.
   sub-objects.
 
 openMSE Technical Manual: [The Operating Model: Classes and
-Components](https://docs.openmse.com/overview-objects.html), [Life
-History Schedules](https://docs.openmse.com/tech-life-history.html)
+Components](https://docs.openmse.com/start-objects.html), [Life History
+Schedules](https://docs.openmse.com/tech-life-history.html)
 
 Other stock:
 [`stock-class`](https://msetool.openmse.com/reference/stock-class.md)

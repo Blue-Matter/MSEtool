@@ -148,7 +148,7 @@ accessors.
 [`CompData()`](https://msetool.openmse.com/reference/CompData.md)
 
 openMSE Technical Manual: [The Data
-Object](https://docs.openmse.com/object-data.html)
+Object](https://docs.openmse.com/mp-data-object.html)
 
 Other slot-accessors:
 [`Dimensions`](https://msetool.openmse.com/reference/Dimensions.md),

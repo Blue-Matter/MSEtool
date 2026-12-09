@@ -1,9 +1,10 @@
 # The `catchdata` S4 Class
 
-Stores time series observations of landed or discarded catch and
+Stores time series observations of landed catch or dead discards and
 associated uncertainty. Used in the `Landings` and `Discards` slots of a
 [data](https://msetool.openmse.com/reference/data-class.md) object.
-Objects are typically created via
+`Discards` always means dead discards: fish released alive are not
+included. Objects are typically created via
 [`CatchData()`](https://msetool.openmse.com/reference/CatchData.md),
 which documents all parameters in detail.
 
@@ -58,7 +59,7 @@ the constructor and full parameter documentation.
 enclosing data object.
 
 openMSE Technical Manual: [The Operating Model:
-Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)
 
 Other data:
 [`CatchData()`](https://msetool.openmse.com/reference/CatchData.md),

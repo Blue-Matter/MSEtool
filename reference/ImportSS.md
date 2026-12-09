@@ -343,7 +343,7 @@ standardized list of SS3 report lists.
 
 - [`PopulateOM()`](https://msetool.openmse.com/reference/PopulateOM.md)
 
-- [`CompareSS()`](https://msetool.openmse.com/reference/CompareSS.md)
+- [`CompareImport()`](https://msetool.openmse.com/reference/CompareImport.md)
 
 - <https://nmfs-ost.github.io/ss3-website/> (Stock Synthesis 3)
 

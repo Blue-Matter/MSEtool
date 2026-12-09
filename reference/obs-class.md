@@ -85,7 +85,7 @@ instead, which initialises all sub-objects automatically.
 - `Discards`:
 
   A [catchobs](https://msetool.openmse.com/reference/catchobs-class.md)
-  object. Observation error on discarded catch. See
+  object. Observation error on dead discards. See
   [`CatchObs()`](https://msetool.openmse.com/reference/CatchObs.md).
 
 - `CPUE`:
@@ -111,7 +111,7 @@ instead, which initialises all sub-objects automatically.
 - `DiscardsAtAge`:
 
   A [compobs](https://msetool.openmse.com/reference/compobs-class.md)
-  object. Observation error on discarded catch-at-age composition. See
+  object. Observation error on dead discards-at-age composition. See
   [`CompObs()`](https://msetool.openmse.com/reference/CompObs.md).
 
 - `LandingsAtSize`:
@@ -123,8 +123,8 @@ instead, which initialises all sub-objects automatically.
 - `DiscardsAtSize`:
 
   A [compobs](https://msetool.openmse.com/reference/compobs-class.md)
-  object. Observation error on discarded catch-at-length composition.
-  See [`CompObs()`](https://msetool.openmse.com/reference/CompObs.md).
+  object. Observation error on dead discards-at-length composition. See
+  [`CompObs()`](https://msetool.openmse.com/reference/CompObs.md).
 
 - `SurveyAtAge`:
 
@@ -172,8 +172,8 @@ instead, which initialises all sub-objects automatically.
   objects.
 
 openMSE Technical Manual: [The Operating Model: Classes and
-Components](https://docs.openmse.com/overview-objects.html), [Fishery
-Data and Observations](https://docs.openmse.com/tech-observations.html)
+Components](https://docs.openmse.com/start-objects.html), [Fishery Data
+and Observations](https://docs.openmse.com/tech-observations.html)
 
 Other obs:
 [`CatchObs()`](https://msetool.openmse.com/reference/CatchObs.md),

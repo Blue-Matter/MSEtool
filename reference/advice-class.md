@@ -124,4 +124,4 @@ details on valid entries and options for each slot.
 [`DiscardMortality()`](https://msetool.openmse.com/reference/DiscardMortality.md)
 
 openMSE Technical Manual: [The Advice
-Object](https://docs.openmse.com/object-advice.html)
+Object](https://docs.openmse.com/mp-advice-object.html)

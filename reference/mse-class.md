@@ -90,4 +90,4 @@ for full slot descriptions including `Number`, `Biomass`, `Landings`,
 [`Advice()`](https://msetool.openmse.com/reference/Advice.md)
 
 openMSE Technical Manual: [An Example
-MSE](https://docs.openmse.com/example-mse.html)
+MSE](https://docs.openmse.com/start-example-mse.html)

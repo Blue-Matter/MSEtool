@@ -59,7 +59,7 @@ first `Skip` years are dropped, and `Window` selects:
 [PM](https://msetool.openmse.com/reference/PM.md)
 
 openMSE Technical Manual: [Choosing the Evaluation
-Years](https://docs.openmse.com/performance.html#sec-performance-years)
+Years](https://docs.openmse.com/results-performance-metrics.html#sec-performance-years)
 
 ## Examples
 
@@ -67,23 +67,23 @@ Years](https://docs.openmse.com/performance.html#sec-performance-years)
 # \donttest{
 MSE <- runMSE(SingleStockOM, MPs = ExampleMPs(), nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [466ms]
-#> ✔ Initialized hist object [318ms]
-#> ✔ Calculated equilibrium unfished conditions [318ms]
-#> ✔ Calculated dynamic unfished conditions [17ms]
-#> ✔ Optimized catchability (q) for final depletion [34ms]
-#> ✔ Calculated MSY reference points [80ms]
-#> ✔ Calculated historical fishery dynamics [5ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [290ms]
-#> ✔ Generated historical data [25ms]
-#> ✔ `Simulate()` completed [1.7s]
+#> ✔ Populated OM [768ms]
+#> ✔ Initialized hist object [557ms]
+#> ✔ Calculated equilibrium unfished conditions [561ms]
+#> ✔ Calculated dynamic unfished conditions [30ms]
+#> ✔ Optimized catchability (q) for final depletion [93ms]
+#> ✔ Calculated MSY reference points [111ms]
+#> ✔ Calculated historical fishery dynamics [8ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [610ms]
+#> ✔ Generated historical data [72ms]
+#> ✔ `Simulate()` completed [3.1s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 3 MPs ───────────────
-#> ✔ Prepared projections [79ms]
-#> ✔ [1/3] CurrentEffort [695ms]
-#> ✔ [2/3] CurrentCatch [944ms]
-#> ✔ [3/3] AverageCatch [969ms]
-#> ✔ `Project()` completed [2.8s]
+#> ✔ Prepared projections [146ms]
+#> ✔ [1/3] CurrentEffort [1.6s]
+#> ✔ [2/3] CurrentCatch [1.5s]
+#> ✔ [3/3] AverageCatch [1.5s]
+#> ✔ `Project()` completed [5.0s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 PMYears(MSE)                      # all years the MPs are active
 #>  [1] 2027 2028 2029 2030 2031 2032 2033 2034 2035 2036 2037 2038 2039 2040 2041

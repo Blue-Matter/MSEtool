@@ -90,5 +90,5 @@ calculation does not account for spatial structure.
 [`CurrentEffort()`](https://msetool.openmse.com/reference/ExampleMPs.md)
 
 openMSE Technical Manual: [Example Management
-Procedures](https://docs.openmse.com/example-mps.html), [Management
-Procedures](https://docs.openmse.com/management-procedures.html)
+Procedures](https://docs.openmse.com/mp-example-mps.html), [Management
+Procedures](https://docs.openmse.com/mp-management-procedures.html)

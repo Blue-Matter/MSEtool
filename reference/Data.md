@@ -149,7 +149,7 @@ YearLH(x) <- value
 
   Optional. An object of class
   [catchdata](https://msetool.openmse.com/reference/catchdata-class.md)
-  for discarded catch.
+  for dead discards (fish released alive are not included).
 
 - CPUE:
 
@@ -173,7 +173,7 @@ YearLH(x) <- value
 
   Optional. An object of class
   [compdata](https://msetool.openmse.com/reference/compdata-class.md)
-  for age composition of discards.
+  for age composition of dead discards.
 
 - LandingsAtSize:
 
@@ -185,7 +185,7 @@ YearLH(x) <- value
 
   Optional. An object of class
   [compdata](https://msetool.openmse.com/reference/compdata-class.md)
-  for size composition of discards.
+  for size composition of dead discards.
 
 - SurveyAtAge:
 
@@ -329,6 +329,6 @@ and
 [`ProjectionYear()`](https://msetool.openmse.com/reference/DataHelpers.md)
 
 openMSE Technical Manual: [The Data
-Object](https://docs.openmse.com/object-data.html), [The Operating
+Object](https://docs.openmse.com/mp-data-object.html), [The Operating
 Model:
-Data](https://docs.openmse.com/overview-objects.html#sec-primaryobjects-data)
+Data](https://docs.openmse.com/start-objects.html#sec-primaryobjects-data)

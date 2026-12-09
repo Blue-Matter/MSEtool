@@ -44,4 +44,4 @@ object spanning all simulations in `MSE_List`.
 [`CombineFleets()`](https://msetool.openmse.com/reference/CombineFleets.md)
 
 openMSE Technical Manual: [Several Operating
-Models](https://docs.openmse.com/performance.html#sec-performance-multiple-oms)
+Models](https://docs.openmse.com/results-performance-metrics.html#sec-performance-multiple-oms)
