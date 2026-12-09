@@ -16,9 +16,13 @@
 #' @return A [hist-class] object.
 #'
 #' @examples
-#' Hist <- Simulate(SingleStockOM, nSim = 2)
-#' MSE  <- Project(Hist, MPs = c('CurrentCatch', 'CurrentEffort'))
+#' OM <- SingleStockOM
+#' pYear(OM) <- 10
+#' Hist <- Simulate(OM, nSim = 2)
+#' \donttest{
+#' MSE  <- Project(Hist, MPs = 'CurrentCatch')
 #' MSE2 <- Project(Hist(MSE), MPs = 'NoFishing')
+#' }
 #'
 #' @seealso [hist-class], [mse-class], [Simulate()], [Project()]
 #' @include class-hist.R

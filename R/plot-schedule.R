@@ -25,9 +25,52 @@
 #' available for that schedule (the age-based curve, the length-based curve
 #' when populated, and an age-size key where one exists) into one figure.
 #'
-#' @param object An [om-class], [hist-class], or [mse-class] object (`om`
-#'   objects are populated via [PopulateOM()] if not already), or -- for the
-#'   `*Curve()` functions only -- a [stock-class]/[fleet-class] object.
+#' @examples
+#' OM <- SingleStockOM
+#' pYear(OM) <- 10
+#' Hist <- Simulate(OM, nSim = 2)
+#' PlotSelectivityCurve(Hist)
+#' PlotMaturityCurve(Hist)
+#'
+#' \donttest{
+#' MSE <- Project(Hist, MPs = 'CurrentEffort')
+#' PlotRetentionCurve(MSE)
+#' PlotWeightCurve(MSE, Sim = 2)
+#' }
+#'
+#' @name plot_schedule
+#' @seealso [Fleet()], [Stock()], [VBiomass()], [PlotSelectivity()],
+#'   [PlotRetention()], [PlotDiscardMortality()], [PlotLength()],
+#'   [PlotWeight()], [PlotMaturity()], [PlotNaturalMortality()],
+#'   [PlotFecundity()]
+NULL
+
+#' Plot the Selectivity Schedule
+#'
+#' `PlotSelectivity()` arranges every plot related to a fleet's
+#' [selectivity-class] object -- the age-based curve
+#' (`PlotSelectivityCurve()`), the length-based curve (when
+#' `Selectivity@MeanAtLength` is populated), and the weight-based curve
+#' (when `Selectivity@MeanAtWeight` is populated) -- into a single figure
+#' with [patchwork::wrap_plots()].
+#'
+#' @param object A [fleet-class] object, or an [om-class], [hist-class], or
+#'   [mse-class] object.
+#' @param Stock A [stock-class] object supplying the biology needed to
+#'   populate a bare [fleet-class] `object` (`Length`/`Weight` for
+#'   projecting onto those axes, etc.). Ignored otherwise. Default `NULL`
+#'   uses an example stock, with a message noting this.
+#'
+#' @return `PlotSelectivityCurve()` returns a `ggplot` object;
+#'   `PlotSelectivity()` returns a `patchwork` object (or a plain `ggplot`
+#'   when only the age-based curve is available).
+#'
+#' @param IncRetention,IncMaturity Logical. Add the fleet's retention curve
+#'   (dashed, in the fleet's color) and the stock's maturity curve (dotted,
+#'   grey) to the selectivity curve (solid)? Default `FALSE`. With either
+#'   set, each curve is shown for its last year (or the last of `Years`),
+#'   colored by fleet and faceted by stock (and by MP for [mse-class]
+#'   objects). In `PlotSelectivity()`, the curves are added to every panel.
 #' @param Sim Integer or `NULL` (default). Which simulation replicate to
 #'   plot. `NULL` takes the median across all simulations, cell by cell, and
 #'   adds a `probs` quantile ribbon behind it (unless `nSim == 1` or values 
@@ -60,66 +103,15 @@
 #' @param Stocks Character or numeric vector. Restrict the plot to specific
 #'   stocks, either by name (matching [StockNames()]) or by index. Default
 #'   `NULL` (all stocks).
-#' @param x `"Age"` (default) or `"Length"`. `"Length"` projects the curve
-#'   through the stock's `[Length()]` age-length key (`@ALK`) onto a length
-#'   axis instead -- e.g. `PlotWeightCurve(x = "Length")` gives the
-#'   weight-length relationship, `PlotMaturityCurve(x = "Length")` gives
-#'   maturity-at-length. Not meaningful for `PlotLengthCurve()` itself (see
-#'   [PlotLength()]; length-at-length is a trivial identity, and errors if
-#'   requested). The length axis is always labelled in the stock's native
-#'   `Length@Units`, independent of `units`.
-#'
-#' @return A `ggplot` object.
-#'
-#' @examples
-#' Hist <- Simulate(SingleStockOM, nSim = 2)
-#' PlotSelectivityCurve(Hist)
-#' PlotMaturityCurve(Hist)
-#'
-#' \donttest{
-#' MSE <- Project(Hist, ExampleMPs())
-#' PlotRetentionCurve(MSE)
-#' PlotWeightCurve(MSE, Sim = 2)
-#' }
-#'
-#' @name plot_schedule
-#' @seealso [Fleet()], [Stock()], [VBiomass()], [PlotSelectivity()],
-#'   [PlotRetention()], [PlotDiscardMortality()], [PlotLength()],
-#'   [PlotWeight()], [PlotMaturity()], [PlotNaturalMortality()],
-#'   [PlotFecundity()]
-NULL
-
-#' Plot the Selectivity Schedule
-#'
-#' `PlotSelectivity()` arranges every plot related to a fleet's
-#' [selectivity-class] object -- the age-based curve
-#' (`PlotSelectivityCurve()`), the length-based curve (when
-#' `Selectivity@MeanAtLength` is populated), and the weight-based curve
-#' (when `Selectivity@MeanAtWeight` is populated) -- into a single figure
-#' with [patchwork::wrap_plots()].
-#'
-#' @inheritParams plot_schedule
-#' @param object A [fleet-class] object, or an [om-class], [hist-class], or
-#'   [mse-class] object.
-#' @param Stock A [stock-class] object supplying the biology needed to
-#'   populate a bare [fleet-class] `object` (`Length`/`Weight` for
-#'   projecting onto those axes, etc.). Ignored otherwise. Default `NULL`
-#'   uses an example stock, with a message noting this.
-#'
-#' @return `PlotSelectivityCurve()` returns a `ggplot` object;
-#'   `PlotSelectivity()` returns a `patchwork` object (or a plain `ggplot`
-#'   when only the age-based curve is available).
-#'
-#' @param IncRetention,IncMaturity Logical. Add the fleet's retention curve
-#'   (dashed, in the fleet's color) and the stock's maturity curve (dotted,
-#'   grey) to the selectivity curve (solid)? Default `FALSE`. With either
-#'   set, each curve is shown for its last year (or the last of `Years`),
-#'   colored by fleet and faceted by stock (and by MP for [mse-class]
-#'   objects). In `PlotSelectivity()`, the curves are added to every panel.
-#' @param x `PlotSelectivityCurve()` only; see [plot_schedule]. Also accepts
-#'   `"Weight"`, projecting the curve through the stock's `[Weight()]`
-#'   age-weight key (`@AWK`) onto a weight axis; requires
-#'   `Weight@CVatAge` to be set.
+#' @param x `PlotSelectivityCurve()` only. `"Age"` (default), `"Length"`, or
+#'   `"Weight"`. `"Length"` projects the curve through the stock's
+#'   `[Length()]` age-length key (`@ALK`) onto a length axis instead -- e.g.
+#'   `PlotWeightCurve(x = "Length")` gives the weight-length relationship,
+#'   `PlotMaturityCurve(x = "Length")` gives maturity-at-length. The length
+#'   axis is always labelled in the stock's native `Length@Units`,
+#'   independent of `units`. `"Weight"` projects the curve through the
+#'   stock's `[Weight()]` age-weight key (`@AWK`) onto a weight axis;
+#'   requires `Weight@CVatAge` to be set.
 #'
 #' @seealso [plot_schedule]
 #' @export
@@ -154,7 +146,7 @@ PlotSelectivityCurve <- function(object, Sim = NULL, byStock = FALSE, byFleet = 
 #' the weight-based curve (when `Retention@MeanAtWeight` is populated) --
 #' into a single figure with [patchwork::wrap_plots()].
 #'
-#' @inheritParams plot_schedule
+#' @inheritParams PlotSelectivity
 #' @param object A [fleet-class] object, or an [om-class], [hist-class], or
 #'   [mse-class] object.
 #' @param Stock A [stock-class] object supplying the biology needed to
@@ -196,7 +188,7 @@ PlotRetentionCurve <- function(object, Sim = NULL, byStock = FALSE, byFleet = NU
 #' `DiscardMortality@MeanAtLength` is populated) -- into a single figure
 #' with [patchwork::wrap_plots()].
 #'
-#' @inheritParams plot_schedule
+#' @inheritParams PlotSelectivity
 #' @param object A [fleet-class] object, or an [om-class], [hist-class], or
 #'   [mse-class] object.
 #' @param Stock A [stock-class] object supplying the biology needed to
@@ -206,6 +198,9 @@ PlotRetentionCurve <- function(object, Sim = NULL, byStock = FALSE, byFleet = NU
 #' @return `PlotDiscardMortalityCurve()` returns a `ggplot` object;
 #'   `PlotDiscardMortality()` returns a `patchwork` object (or a plain
 #'   `ggplot` when only the age-based curve is available).
+#'
+#' @param x `PlotDiscardMortalityCurve()` only. `"Age"` (default) or
+#'   `"Length"`; see [PlotSelectivityCurve()].
 #'
 #' @seealso [plot_schedule]
 #' @export
@@ -236,7 +231,7 @@ PlotDiscardMortalityCurve <- function(object, Sim = NULL, byStock = FALSE, byFle
 #' [patchwork::wrap_plots()]. The `ALK` panel is omitted when the
 #' stock's `Length@CVatAge` isn't set (so `ALK` was not populated).
 #'
-#' @inheritParams plot_schedule
+#' @inheritParams PlotSelectivity
 #' @param byStock Logical. `FALSE` (default) draws each stock as its own
 #'   colored line; `TRUE` facets by `Stock`.
 #' @param object An [om-class], [hist-class], [mse-class], or
@@ -277,7 +272,7 @@ PlotLengthCurve <- function(object, Sim = NULL, byStock = FALSE, Years = NULL, u
 #' the age-weight key (`PlotAWK()`, when `Weight@CVatAge` is set) -- into a
 #' single figure with [patchwork::wrap_plots()].
 #'
-#' @inheritParams plot_schedule
+#' @inheritParams PlotSelectivity
 #' @param byStock Logical. `FALSE` (default) draws each stock as its own
 #'   colored line; `TRUE` facets by `Stock`.
 #' @param object An [om-class], [hist-class], [mse-class], or
@@ -287,7 +282,7 @@ PlotLengthCurve <- function(object, Sim = NULL, byStock = FALSE, Years = NULL, u
 #'   returns a `patchwork` object (or a plain `ggplot` when only the
 #'   age-based curve is available).
 #'
-#' @param x `PlotWeightCurve()` only; see [plot_schedule].
+#' @param x `PlotWeightCurve()` only; see [PlotSelectivityCurve()].
 #'
 #' @seealso [PlotAWK()], [plot_schedule]
 #' @export
@@ -313,7 +308,7 @@ PlotWeightCurve <- function(object, Sim = NULL, byStock = FALSE, Years = NULL, u
 #' (when `Maturity@MeanAtWeight` is populated) -- into a single figure with
 #' [patchwork::wrap_plots()].
 #'
-#' @inheritParams plot_schedule
+#' @inheritParams PlotSelectivity
 #' @param byStock Logical. `FALSE` (default) draws each stock as its own
 #'   colored line; `TRUE` facets by `Stock`.
 #' @param object An [om-class], [hist-class], [mse-class], or
@@ -351,7 +346,7 @@ PlotMaturityCurve <- function(object, Sim = NULL, byStock = FALSE, Years = NULL,
 #' curve (when `NaturalMortality@MeanAtLength` is populated) -- into a
 #' single figure with [patchwork::wrap_plots()].
 #'
-#' @inheritParams plot_schedule
+#' @inheritParams PlotSelectivity
 #' @param byStock Logical. `FALSE` (default) draws each stock as its own
 #'   colored line; `TRUE` facets by `Stock`.
 #' @param object An [om-class], [hist-class], [mse-class], or
@@ -361,7 +356,7 @@ PlotMaturityCurve <- function(object, Sim = NULL, byStock = FALSE, Years = NULL,
 #'   `PlotNaturalMortality()` returns a `patchwork` object (or a plain
 #'   `ggplot` when only the age-based curve is available).
 #'
-#' @param x `PlotNaturalMortalityCurve()` only; see [plot_schedule].
+#' @param x `PlotNaturalMortalityCurve()` only; see [PlotSelectivityCurve()].
 #'
 #' @seealso [plot_schedule]
 #' @export
@@ -386,7 +381,7 @@ PlotNaturalMortalityCurve <- function(object, Sim = NULL, byStock = FALSE, Years
 #' `Fecundity@MeanAtLength` is populated) -- into a single figure with
 #' [patchwork::wrap_plots()].
 #'
-#' @inheritParams plot_schedule
+#' @inheritParams PlotSelectivity
 #' @param byStock Logical. `FALSE` (default) draws each stock as its own
 #'   colored line; `TRUE` facets by `Stock`.
 #' @param object An [om-class], [hist-class], [mse-class], or
@@ -396,7 +391,7 @@ PlotNaturalMortalityCurve <- function(object, Sim = NULL, byStock = FALSE, Years
 #'   `PlotFecundity()` returns a `patchwork` object (or a plain `ggplot`
 #'   when only the age-based curve is available).
 #'
-#' @param x `PlotFecundityCurve()` only; see [plot_schedule].
+#' @param x `PlotFecundityCurve()` only; see [PlotSelectivityCurve()].
 #'
 #' @seealso [plot_schedule]
 #' @export

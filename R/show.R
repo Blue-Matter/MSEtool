@@ -3,8 +3,6 @@
 #'
 #' Display a formatted summary of MSEtool S4 objects in the console.
 #'
-#' @param object An S4 object of the relevant class.
-#'
 #' @name show-methods
 #' @aliases show,om-method
 #' @aliases show,stock-method

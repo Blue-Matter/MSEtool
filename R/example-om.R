@@ -82,7 +82,9 @@
 #' ComplexOM@Complexes
 #' nStock(ComplexOM)
 #'
-#' MSE <- runMSE(ComplexOM, MPs = 'CurrentEffort', nSim = 2)
+#' \donttest{
+#' Hist <- Simulate(ComplexOM, nSim = 2)
+#' }
 #'
 #' @seealso openMSE Technical Manual: [Example OM Objects](https://docs.openmse.com/om-built-in.html#sec-exampleOM)
 "ComplexOM"
@@ -413,7 +415,11 @@
 #' TwoFleetOM
 #' nFleet(TwoFleetOM)
 #'
-#' MSE <- runMSE(TwoFleetOM, MPs = 'CurrentEffort', nSim = 2)
+#' \donttest{
+#' OM <- TwoFleetOM
+#' pYear(OM) <- 10
+#' MSE <- runMSE(OM, MPs = 'CurrentEffort', nSim = 2)
+#' }
 #'
 #' @seealso openMSE Technical Manual: [Example OM Objects](https://docs.openmse.com/om-built-in.html#sec-exampleOM)
 "TwoFleetOM"

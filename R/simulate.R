@@ -70,13 +70,15 @@
 #' # Simulate using the default example OM
 #' hist <- Simulate(nSim = 2)
 #'
+#' \donttest{
 #' # Simulate with specific options
 #' hist <- Simulate(
-#'   OM      = TwoFleetOM,
+#'   OM      = SingleStockOM,
 #'   nSim    = 2,
 #'   control = SimControl(RefLandings = TRUE, GenerateData = FALSE),
 #'   silent  = TRUE
 #' )
+#' }
 #'
 #' @export
 #' @seealso openMSE Technical Manual: [Running the Simulation](https://docs.openmse.com/concept-simulate-project.html), [Historical Population Dynamics](https://docs.openmse.com/tech-historical.html)

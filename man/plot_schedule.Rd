@@ -3,61 +3,6 @@
 \name{plot_schedule}
 \alias{plot_schedule}
 \title{Plot Biological and Gear Schedules}
-\arguments{
-\item{object}{An \link[=om-class]{om}, \link[=hist-class]{hist}, or \link[=mse-class]{mse} object (\code{om}
-objects are populated via \code{\link[=PopulateOM]{PopulateOM()}} if not already), or -- for the
-\verb{*Curve()} functions only -- a \link[=stock-class]{stock}/\link[=fleet-class]{fleet} object.}
-
-\item{Sim}{Integer or \code{NULL} (default). Which simulation replicate to
-plot. \code{NULL} takes the median across all simulations, cell by cell, and
-adds a \code{probs} quantile ribbon behind it (unless \code{nSim == 1} or values
-constant across simulations.}
-
-\item{probs}{Numeric vector of length 2. Lower and upper quantiles of the
-across-simulation ribbon drawn when \code{Sim = NULL}. Default \code{c(0.05, 0.95)}.
-Ignored when \code{Sim} is a specific replicate.}
-
-\item{byStock, byFleet}{\code{TRUE}, \code{FALSE}, or \code{NULL}. Curves are never
-summed or averaged across stocks or fleets. \code{TRUE} facets by
-\code{Stock}/\code{Fleet}; \code{FALSE} draws each stock/fleet as its own colored line
-on the same panel. \code{byStock} defaults to \code{FALSE}. \code{byFleet} defaults to
-\code{NULL}, which facets when \code{object} has more than one fleet. When both
-stocks and fleets would need a color, the second variable is drawn with
-linetype, or faceted when linetype is used for year.}
-
-\item{Years}{Optional numeric vector, or \code{"all"}. Default \code{NULL} shows
-each independent curve's own last calendar year, labelled by year in
-the legend (legend dropped if the curve is constant over that year).
-\code{"all"} shows every available year. Both \code{NULL} and \code{"all"} collapse
-consecutive years with an identical curve to just the breakpoint
-years. A numeric vector shows exactly those years, uncompressed.}
-
-\item{units}{Logical or a character unit string. \code{TRUE} (default) labels
-axes with the relevant \code{Units} slot (e.g. \code{Ages@Units}; also
-\code{Length@Units}/\code{Weight@Units} for \code{PlotLengthCurve()}/
-\code{PlotWeightCurve()}). \code{FALSE} suppresses unit labelling. For
-\code{PlotLengthCurve()}/\code{PlotWeightCurve()} only, a unit string (e.g.
-\code{"cm"}, \code{"kg"}) relabels \emph{and rescales} the y-axis into that unit; an
-unconvertible unit is an error. No effect beyond the x-axis label for
-the unitless-proportion plots (\code{PlotMaturityCurve()},
-\code{PlotSelectivityCurve()}, etc.).}
-
-\item{Stocks}{Character or numeric vector. Restrict the plot to specific
-stocks, either by name (matching \code{\link[=StockNames]{StockNames()}}) or by index. Default
-\code{NULL} (all stocks).}
-
-\item{x}{\code{"Age"} (default) or \code{"Length"}. \code{"Length"} projects the curve
-through the stock's \verb{[Length()]} age-length key (\verb{@ALK}) onto a length
-axis instead -- e.g. \code{PlotWeightCurve(x = "Length")} gives the
-weight-length relationship, \code{PlotMaturityCurve(x = "Length")} gives
-maturity-at-length. Not meaningful for \code{PlotLengthCurve()} itself (see
-\code{\link[=PlotLength]{PlotLength()}}; length-at-length is a trivial identity, and errors if
-requested). The length axis is always labelled in the stock's native
-\code{Length@Units}, independent of \code{units}.}
-}
-\value{
-A \code{ggplot} object.
-}
 \description{
 Line plots of an age-based schedule (selectivity, retention, discard
 mortality, length, weight, maturity, natural mortality, fecundity) against
@@ -86,12 +31,14 @@ available for that schedule (the age-based curve, the length-based curve
 when populated, and an age-size key where one exists) into one figure.
 }
 \examples{
-Hist <- Simulate(SingleStockOM, nSim = 2)
+OM <- SingleStockOM
+pYear(OM) <- 10
+Hist <- Simulate(OM, nSim = 2)
 PlotSelectivityCurve(Hist)
 PlotMaturityCurve(Hist)
 
 \donttest{
-MSE <- Project(Hist, ExampleMPs())
+MSE <- Project(Hist, MPs = 'CurrentEffort')
 PlotRetentionCurve(MSE)
 PlotWeightCurve(MSE, Sim = 2)
 }

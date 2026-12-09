@@ -136,9 +136,13 @@
 #' @return A [Slick::Slick()] object ready for use with [Slick::App()].
 #'
 #' @examples
+#' \donttest{
 #' if (requireNamespace('Slick', quietly = TRUE)) {
-#'   MSE <- runMSE(SingleStockOM, MPs = c('CurrentEffort', 'CurrentCatch'), nSim = 2)
+#'   OM <- SingleStockOM
+#'   pYear(OM) <- 10
+#'   MSE <- runMSE(OM, MPs = c('CurrentEffort', 'CurrentCatch'), nSim = 2)
 #'   Slick <- MSE2Slick(MSE)
+#' }
 #' }
 #'
 #' \dontrun{

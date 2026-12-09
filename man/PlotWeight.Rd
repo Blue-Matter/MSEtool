@@ -63,7 +63,7 @@ stocks, either by name (matching \code{\link[=StockNames]{StockNames()}}) or by 
 across-simulation ribbon drawn when \code{Sim = NULL}. Default \code{c(0.05, 0.95)}.
 Ignored when \code{Sim} is a specific replicate.}
 
-\item{x}{\code{PlotWeightCurve()} only; see \link{plot_schedule}.}
+\item{x}{\code{PlotWeightCurve()} only; see \code{\link[=PlotSelectivityCurve]{PlotSelectivityCurve()}}.}
 }
 \value{
 \code{PlotWeightCurve()} returns a \code{ggplot} object; \code{PlotWeight()}

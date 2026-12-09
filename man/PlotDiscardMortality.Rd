@@ -76,14 +76,8 @@ populate a bare \link[=fleet-class]{fleet} \code{object}. Ignored otherwise. Def
 across-simulation ribbon drawn when \code{Sim = NULL}. Default \code{c(0.05, 0.95)}.
 Ignored when \code{Sim} is a specific replicate.}
 
-\item{x}{\code{"Age"} (default) or \code{"Length"}. \code{"Length"} projects the curve
-through the stock's \verb{[Length()]} age-length key (\verb{@ALK}) onto a length
-axis instead -- e.g. \code{PlotWeightCurve(x = "Length")} gives the
-weight-length relationship, \code{PlotMaturityCurve(x = "Length")} gives
-maturity-at-length. Not meaningful for \code{PlotLengthCurve()} itself (see
-\code{\link[=PlotLength]{PlotLength()}}; length-at-length is a trivial identity, and errors if
-requested). The length axis is always labelled in the stock's native
-\code{Length@Units}, independent of \code{units}.}
+\item{x}{\code{PlotDiscardMortalityCurve()} only. \code{"Age"} (default) or
+\code{"Length"}; see \code{\link[=PlotSelectivityCurve]{PlotSelectivityCurve()}}.}
 }
 \value{
 \code{PlotDiscardMortalityCurve()} returns a \code{ggplot} object;

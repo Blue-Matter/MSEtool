@@ -84,7 +84,11 @@ contrasting examples.
 TwoFleetOM
 nFleet(TwoFleetOM)
 
-MSE <- runMSE(TwoFleetOM, MPs = 'CurrentEffort', nSim = 2)
+\donttest{
+OM <- TwoFleetOM
+pYear(OM) <- 10
+MSE <- runMSE(OM, MPs = 'CurrentEffort', nSim = 2)
+}
 
 }
 \seealso{
