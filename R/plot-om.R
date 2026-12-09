@@ -22,8 +22,8 @@
 #'
 #' @return A `patchwork` object.
 #' @examples
-#' PlotOM(SingleStockOM)
 #' \donttest{
+#' PlotOM(SingleStockOM)
 #' plot(MultiStockOM)
 #' plot(HermOM)
 #' }

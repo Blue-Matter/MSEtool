@@ -68,6 +68,7 @@
 #'   `Period`, `MP` (MSE only), `Value`, `Variable`.
 #'
 #' @examples
+#' \donttest{
 #' Hist <- Simulate(SingleStockOM, nSim = 2)
 #' B_B0(Hist)
 #' SB_SB0(Hist, type = 'Dynamic')
@@ -78,6 +79,7 @@
 #' SB_SBMSY(MSE, df = TRUE)
 #' SP_SPMSY(MSE, df = TRUE)
 #' F_FMSY(MSE, df = TRUE)
+#' }
 #'
 #' @name relative_ref
 #' @seealso [Biomass()], [B0()], [BMSY()], [FDead()], [FMSY()], [ExtendSims()]

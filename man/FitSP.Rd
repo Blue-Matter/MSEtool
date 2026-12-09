@@ -176,9 +176,11 @@ described in \code{\link[=SpictControl]{SpictControl()}}.
 }
 }
 \examples{
+\donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 Fit  <- FitSP(Hist@Data[[1]][[1]])
 Fit$Terminal
+}
 
 }
 \references{

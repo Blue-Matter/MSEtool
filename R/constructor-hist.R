@@ -16,10 +16,10 @@
 #' @return A [hist-class] object.
 #'
 #' @examples
+#' \donttest{
 #' OM <- SingleStockOM
 #' pYear(OM) <- 10
 #' Hist <- Simulate(OM, nSim = 2)
-#' \donttest{
 #' MSE  <- Project(Hist, MPs = 'CurrentCatch')
 #' MSE2 <- Project(Hist(MSE), MPs = 'NoFishing')
 #' }

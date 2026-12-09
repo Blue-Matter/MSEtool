@@ -46,10 +46,12 @@
 #' @seealso [Number()], [Biomass()], [ExtendSims()]
 #' @export
 #' @examples
+#' \donttest{
 #' Hist <- Simulate(SingleStockOM)
 #' Recruits(Hist)
 #' Recruits(Hist, Units = 'Biomass')
 #' Recruits(Hist, df = FALSE)
+#' }
 Recruits <- function(object,
                      df      = TRUE,
                      Units   = c('Number', 'Biomass'),

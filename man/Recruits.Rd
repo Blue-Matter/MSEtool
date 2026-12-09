@@ -73,10 +73,12 @@ periods are row-bound and labelled via the \code{Period} column; historical
 rows carry \code{MP = "Historical"}.
 }
 \examples{
+\donttest{
 Hist <- Simulate(SingleStockOM)
 Recruits(Hist)
 Recruits(Hist, Units = 'Biomass')
 Recruits(Hist, df = FALSE)
+}
 }
 \seealso{
 \code{\link[=Number]{Number()}}, \code{\link[=Biomass]{Biomass()}}, \code{\link[=ExtendSims]{ExtendSims()}}

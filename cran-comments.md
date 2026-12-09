@@ -4,12 +4,27 @@ Major release (4.0.0).
 
 - Adds a new simulation engine. 
 - Legacy engine and objects remain supported 
-- Legacy code and objects will be deprecated and remove in future releases
+- Legacy code and objects will be deprecated and removed in future releases
 
 
 Fixed issues raised by pre-check
 - Fixed Rd files without \usage (plot_schedule, show-methods)
 - Reduced example run times
+- Overall checktime NOTE on r-devel-windows-x86_64 (12 min > 10 min): the
+  longest-running examples are now wrapped in \donttest{}. Total example time
+  fell from 87s to 13s locally.
+
+## Check time
+
+Most of the remaining check time is installation (C++ compilation) and
+"checking R code for possible problems". 
+
+The code base is currently large because this release keeps
+full backward compatibility: the legacy (v3) simulation engine and objects are
+retained alongside the new engine so that users and the reverse dependencies
+(DLMtool, SAMtool, openMSE) continue to work. The legacy code will be removed
+in future releases, which will substantially reduce the size of the code base,
+the compile time and the overall check time.
 
 ## Test environments
 * local - Windows, R 4.6.1

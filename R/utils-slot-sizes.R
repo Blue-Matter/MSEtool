@@ -27,6 +27,7 @@
 #' appear large.
 #'
 #' @examples
+#' \donttest{
 #' # Inspect the top 10 slots of a hist object
 #' Hist <- Simulate(SingleStockOM, nSim = 2)
 #' S4SlotSizes(Hist, n = 10)
@@ -34,6 +35,7 @@
 #' # Retrieve full results without printing
 #' sizes <- S4SlotSizes(Hist, verbose = FALSE)
 #' sizes[sizes$mb > 1, ]  # slots larger than 1 MB
+#' }
 #'
 #' @export
 S4SlotSizes <- function(obj, n = 5, verbose = TRUE) {

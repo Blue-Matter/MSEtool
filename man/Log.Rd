@@ -36,9 +36,11 @@ object should not be trusted.
 }
 }
 \examples{
+\donttest{
   Hist <- Simulate(SingleStockOM, nSim = 2)
   Log(Hist)
   Log(Hist, type = 'error')
+}
 
 }
 \seealso{

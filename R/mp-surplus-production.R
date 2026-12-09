@@ -244,6 +244,7 @@
 #'   holds them as a named list of `ggplot` objects.
 #'
 #' @examples
+#' \donttest{
 #' Hist <- Simulate(SingleStockOM, nSim = 2)
 #' Adv <- SurplusProduction(Hist@@Data[[1]][[1]], plot = TRUE)
 #' names(Adv@@Misc$Plots)
@@ -253,7 +254,6 @@
 #' # threshold at 0.4 SB0 and limit at 0.1 SB0, assuming K stands in for SB0
 #' SP_SB0 <- SetMPArgs(SurplusProduction, HCRControlPointsBiomass = c(0.1, 0.4) / 0.5,
 #'                     HCRSpec = RecordSpec('SB/SB0', Names = c('LRP', 'ThRP')))
-#' \donttest{
 #' MSE <- Project(Hist, MPs = list(SP_Fox = SP_Fox))
 #' SPEstimates(MSE)
 #' }

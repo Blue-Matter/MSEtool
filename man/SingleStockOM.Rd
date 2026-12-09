@@ -68,11 +68,13 @@ contrasting examples.
 }
 }
 \examples{
+\donttest{
 SingleStockOM
 Stock(SingleStockOM)
 Fleet(SingleStockOM)
 
 MSE <- runMSE(SingleStockOM, MPs = 'CurrentEffort', nSim = 2)
+}
 
 }
 \seealso{

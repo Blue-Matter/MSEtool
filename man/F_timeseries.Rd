@@ -105,6 +105,7 @@ periods are row-bound and labelled via the \code{Period} column; historical
 rows carry \code{MP = "Historical"}.
 }
 \examples{
+\donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 MSE <- Project(Hist, 'CurrentEffort')
 
@@ -123,6 +124,7 @@ FDead(MSE, df = TRUE, byAge = FALSE)
 # Retain fleet and area dimensions
 FDead(MSE, df = TRUE, byFleet = TRUE)
 FDead(MSE, df = TRUE, byAge = FALSE, byArea = TRUE, byFleet = TRUE)
+}
 }
 \seealso{
 \code{\link[=ExtendSims]{ExtendSims()}}

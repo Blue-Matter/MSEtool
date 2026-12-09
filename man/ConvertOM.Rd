@@ -57,7 +57,9 @@ Effort is allocated across areas by the spatial targeting model described
 in \code{\link[=Effort]{Effort()}}; \code{OM@Spat_targ} is not converted.
 }
 \examples{
+\donttest{
 om_new <- ConvertOM(testOM)
+}
 
 }
 \seealso{
