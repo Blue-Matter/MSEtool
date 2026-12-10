@@ -2,6 +2,15 @@
 
 The current version of the `MSEtool` package is available for download from [CRAN](https://CRAN.R-project.org/package=MSEtool).
 
+# MSEtool (development version)
+
+## Fixes
+
+- `Data()` and `Simulate()` check that a `data-class` object holds the data
+  of one simulation. Data arrays with a `Sim` dimension or more dimensions
+  than their documented shape, and `LifeHistory` or `Exploitation` parameters
+  with more than one value, now give an error naming the slot.
+
 # MSEtool 4.0.0
 
 ## Major update

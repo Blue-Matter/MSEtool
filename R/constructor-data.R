@@ -621,6 +621,7 @@ Data <- function(Name = 'New Data Object',
   )
 
   methods::validObject(object)
+  .CheckData(object)
   object
 }
 

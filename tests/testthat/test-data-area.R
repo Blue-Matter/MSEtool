@@ -208,7 +208,7 @@ test_that("invalid area data and obs are rejected", {
   om <- .AreaOM()
   d <- .AreaHist()@Data[[1]][[1]]
   Bad <- d
-  Bad@Landings@Value <- abind::abind(d@Landings@Value, d@Landings@Value[, , 1, drop = FALSE], along = 3)
+  Bad@Landings@Value <- abind::abind(d@Landings@Value, d@Landings@Value[, , 1, drop = FALSE], along = 3, use.dnns = TRUE)
   Bad@Landings@CV <- NULL
   om@Data <- Bad
   expect_error(Populate(om, silent = TRUE), "areas? but the operating model has 2")
