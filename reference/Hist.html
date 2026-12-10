@@ -83,28 +83,28 @@ data stored in the <code>mse</code> object.</p>
 <span class="r-in"><span><span class="fu"><a href="Years.html">pYear</a></span><span class="op">(</span><span class="va">OM</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fl">10</span></span></span>
 <span class="r-in"><span><span class="va">Hist</span> <span class="op">&lt;-</span> <span class="fu"><a href="Simulate.html">Simulate</a></span><span class="op">(</span><span class="va">OM</span>, nSim <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Simulate()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 2 sims ──────────────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Populated OM <span style="color: #B2B2B2;">[625ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Initialized hist object <span style="color: #B2B2B2;">[455ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated equilibrium unfished conditions <span style="color: #B2B2B2;">[436ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated dynamic unfished conditions <span style="color: #B2B2B2;">[38ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimized catchability (q) for final depletion <span style="color: #B2B2B2;">[51ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated MSY reference points <span style="color: #B2B2B2;">[94ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Populated OM <span style="color: #B2B2B2;">[663ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Initialized hist object <span style="color: #B2B2B2;">[483ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated equilibrium unfished conditions <span style="color: #B2B2B2;">[469ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated dynamic unfished conditions <span style="color: #B2B2B2;">[27ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Optimized catchability (q) for final depletion <span style="color: #B2B2B2;">[60ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated MSY reference points <span style="color: #B2B2B2;">[124ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated historical fishery dynamics <span style="color: #B2B2B2;">[7ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) <span style="color: #B2B2B2;">[444ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Generated historical data <span style="color: #B2B2B2;">[39ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Simulate()`</span> completed <span style="color: #B2B2B2;">[2.4s]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) <span style="color: #B2B2B2;">[522ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Generated historical data <span style="color: #B2B2B2;">[45ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Simulate()`</span> completed <span style="color: #B2B2B2;">[2.6s]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 assumption recorded. Use `Log(hist)` to view.</span>
 <span class="r-in"><span><span class="va">MSE</span>  <span class="op">&lt;-</span> <span class="fu"><a href="Project.html">Project</a></span><span class="op">(</span><span class="va">Hist</span>, MPs <span class="op">=</span> <span class="st">'CurrentCatch'</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Project()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 2 sims · 1 MP ────────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[70ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/1] <span style="color: #BB00BB;">CurrentCatch</span> <span style="color: #B2B2B2;">[451ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[599ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[80ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/1] <span style="color: #BB00BB;">CurrentCatch</span> <span style="color: #B2B2B2;">[509ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[681ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">!</span> 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.</span>
 <span class="r-in"><span><span class="va">MSE2</span> <span class="op">&lt;-</span> <span class="fu"><a href="Project.html">Project</a></span><span class="op">(</span><span class="fu">Hist</span><span class="op">(</span><span class="va">MSE</span><span class="op">)</span>, MPs <span class="op">=</span> <span class="st">'NoFishing'</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── <span style="color: #00BBBB;">`Project()`</span> · OM <span style="color: #0000BB; font-weight: bold;">Single Stock - Single Fleet</span> · 2 sims · 1 MP ────────────────</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[61ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/1] <span style="color: #BB00BB;">NoFishing</span> <span style="color: #B2B2B2;">[344ms]</span></span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[484ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> Prepared projections <span style="color: #B2B2B2;">[73ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> [1/1] <span style="color: #BB00BB;">NoFishing</span> <span style="color: #B2B2B2;">[376ms]</span></span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BB00;">✔</span> <span style="color: #00BBBB;">`Project()`</span> completed <span style="color: #B2B2B2;">[556ms]</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> 1 assumption recorded. Use `Log(mse)` to view.</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

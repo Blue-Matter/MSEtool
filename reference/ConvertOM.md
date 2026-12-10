@@ -98,6 +98,6 @@ described in
 # \donttest{
 om_new <- ConvertOM(testOM)
 #> → Converting object of class <OM> to class <om>
-#> ✔ Populated OM [772ms]
+#> ✔ Populated OM [829ms]
 # }
 ```

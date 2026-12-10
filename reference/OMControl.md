@@ -237,16 +237,16 @@ attr(myMP, 'DataOM') <- 'Biomass'
 # \donttest{
 Hist <- Simulate(OM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [709ms]
-#> ✔ Initialized hist object [480ms]
-#> ✔ Calculated equilibrium unfished conditions [462ms]
-#> ✔ Calculated dynamic unfished conditions [23ms]
-#> ✔ Optimized catchability (q) for final depletion [85ms]
-#> ✔ Calculated MSY reference points [92ms]
-#> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [486ms]
-#> ✔ Generated historical data [45ms]
-#> ✔ `Simulate()` completed [2.6s]
+#> ✔ Populated OM [692ms]
+#> ✔ Initialized hist object [538ms]
+#> ✔ Calculated equilibrium unfished conditions [530ms]
+#> ✔ Calculated dynamic unfished conditions [27ms]
+#> ✔ Optimized catchability (q) for final depletion [58ms]
+#> ✔ Calculated MSY reference points [135ms]
+#> ✔ Calculated historical fishery dynamics [8ms]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [550ms]
+#> ✔ Generated historical data [49ms]
+#> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE  <- Project(Hist, MPs = c('refFMSY', 'myMP'))
 #> Error in .ResolveMPs(MPs): MP "myMP" not found.

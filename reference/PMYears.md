@@ -67,23 +67,23 @@ Years](https://docs.openmse.com/results-performance-metrics.html#sec-performance
 # \donttest{
 MSE <- runMSE(SingleStockOM, MPs = ExampleMPs(), nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [689ms]
-#> ✔ Initialized hist object [495ms]
-#> ✔ Calculated equilibrium unfished conditions [510ms]
-#> ✔ Calculated dynamic unfished conditions [26ms]
-#> ✔ Optimized catchability (q) for final depletion [50ms]
-#> ✔ Calculated MSY reference points [102ms]
+#> ✔ Populated OM [736ms]
+#> ✔ Initialized hist object [573ms]
+#> ✔ Calculated equilibrium unfished conditions [518ms]
+#> ✔ Calculated dynamic unfished conditions [29ms]
+#> ✔ Optimized catchability (q) for final depletion [86ms]
+#> ✔ Calculated MSY reference points [111ms]
 #> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [502ms]
-#> ✔ Generated historical data [39ms]
-#> ✔ `Simulate()` completed [2.7s]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [591ms]
+#> ✔ Generated historical data [44ms]
+#> ✔ `Simulate()` completed [2.9s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 3 MPs ───────────────
-#> ✔ Prepared projections [99ms]
-#> ✔ [1/3] CurrentEffort [1.1s]
-#> ✔ [2/3] CurrentCatch [1.5s]
-#> ✔ [3/3] AverageCatch [1.5s]
-#> ✔ `Project()` completed [4.5s]
+#> ✔ Prepared projections [111ms]
+#> ✔ [1/3] CurrentEffort [1.3s]
+#> ✔ [2/3] CurrentCatch [1.7s]
+#> ✔ [3/3] AverageCatch [1.7s]
+#> ✔ `Project()` completed [5.0s]
 #> ! 2 warnings, 1 assumption recorded. Use `Log(mse)` to view.
 PMYears(MSE)                      # all years the MPs are active
 #>  [1] 2027 2028 2029 2030 2031 2032 2033 2034 2035 2036 2037 2038 2039 2040 2041

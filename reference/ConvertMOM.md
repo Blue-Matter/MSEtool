@@ -73,6 +73,6 @@ An [om](https://msetool.openmse.com/reference/om-class.md) object.
 # \donttest{
 om_new <- ConvertMOM(Albacore_TwoFleet)
 #> → Converting object of class <MOM> to class <om>
-#> ✔ Populated OM [2.6s]
+#> ✔ Populated OM [2.9s]
 # }
 ```

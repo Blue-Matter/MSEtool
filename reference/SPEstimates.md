@@ -61,39 +61,37 @@ Estimates are only available for MPs run with `Diagnostics = 'min'` or
 # \donttest{
 Hist <- Simulate(SingleStockOM, nSim = 2)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 2 sims ──────────────────────
-#> ✔ Populated OM [727ms]
-#> ✔ Initialized hist object [525ms]
-#> ✔ Calculated equilibrium unfished conditions [502ms]
-#> ✔ Calculated dynamic unfished conditions [25ms]
-#> ✔ Optimized catchability (q) for final depletion [50ms]
-#> ✔ Calculated MSY reference points [128ms]
+#> ✔ Populated OM [729ms]
+#> ✔ Initialized hist object [529ms]
+#> ✔ Calculated equilibrium unfished conditions [514ms]
+#> ✔ Calculated dynamic unfished conditions [29ms]
+#> ✔ Optimized catchability (q) for final depletion [59ms]
+#> ✔ Calculated MSY reference points [107ms]
 #> ✔ Calculated historical fishery dynamics [7ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [478ms]
-#> ✔ Generated historical data [39ms]
-#> ✔ `Simulate()` completed [2.7s]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [563ms]
+#> ✔ Generated historical data [46ms]
+#> ✔ `Simulate()` completed [2.8s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 MSE  <- Project(Hist, MPs = list(SP = SurplusProduction))
 #> ── `Project()` · OM Single Stock - Single Fleet · 2 sims · 1 MP ────────────────
-#> ✔ Prepared projections [91ms]
-#> ✔ [1/1] SP [4.0s]
-#> ✔ `Project()` completed [4.1s]
-#> ! 3 warnings, 1 assumption recorded. Use `Log(mse)` to view.
+#> ✔ Prepared projections [147ms]
+#> ✔ [1/1] SP [4.7s]
+#> ✔ `Project()` completed [5.0s]
+#> ! 1 warning, 1 assumption recorded. Use `Log(mse)` to view.
 Est  <- SPEstimates(MSE)
 
 # fraction of management cycles with advice set by `OnFail`, by MP
 aggregate(Fallback ~ MP, data = Est, FUN = mean)
-#>   MP  Fallback
-#> 1 SP 0.2166667
+#>   MP Fallback
+#> 1 SP     0.05
 
 # reasons the fit was not used
 table(Est$Message[Est$Fallback])
 #> 
-#>                            Model fit failed: Estimate at a parameter bound 
-#>                                                                          3 
-#> Model fit failed: Estimated distance to the optimum 0.0018 exceeds GradTol 
+#> Model fit failed: Estimated distance to the optimum 0.0024 exceeds GradTol 
 #>                                                                          1 
 #>                            Model fit failed: Hessian not positive definite 
-#>                                                                          9 
+#>                                                                          2 
 
 # estimated vs operating model stock status
 plot(Est$OM_B_BMSY, Est$B_BMSY, xlab = 'OM B/BMSY', ylab = 'Estimated B/BMSY')

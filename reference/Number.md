@@ -59,16 +59,16 @@ MSE](https://docs.openmse.com/start-example-mse.html)
 # \donttest{
 Hist <- Simulate(SingleStockOM)
 #> ── `Simulate()` · OM Single Stock - Single Fleet · 8 sims ──────────────────────
-#> ✔ Populated OM [686ms]
-#> ✔ Initialized hist object [88ms]
-#> ✔ Calculated equilibrium unfished conditions [36ms]
-#> ✔ Calculated dynamic unfished conditions [37ms]
-#> ✔ Optimized catchability (q) for final depletion [250ms]
-#> ✔ Calculated MSY reference points [387ms]
+#> ✔ Populated OM [713ms]
+#> ✔ Initialized hist object [63ms]
+#> ✔ Calculated equilibrium unfished conditions [38ms]
+#> ✔ Calculated dynamic unfished conditions [46ms]
+#> ✔ Optimized catchability (q) for final depletion [243ms]
+#> ✔ Calculated MSY reference points [467ms]
 #> ✔ Calculated historical fishery dynamics [9ms]
-#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [499ms]
-#> ✔ Generated historical data [167ms]
-#> ✔ `Simulate()` completed [2.4s]
+#> ✔ Calculated per-recruit reference points (F0.1, Fmax, FSPR, Fmed, Fcrash) [604ms]
+#> ✔ Generated historical data [176ms]
+#> ✔ `Simulate()` completed [2.6s]
 #> ℹ 1 assumption recorded. Use `Log(hist)` to view.
 Number(Hist)
 #> # A tibble: 160 × 7
