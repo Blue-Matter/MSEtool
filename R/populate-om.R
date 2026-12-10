@@ -190,6 +190,7 @@ PopulateOM <- function(OM,
     Data@LifeHistory  <- .NormalizeLifeHistoryData(Data@LifeHistory, Nms, paste0(Where, "LifeHistory"))
     Data@Exploitation <- .NormalizeExploitationData(Data@Exploitation, Nms, FleetNms,
                                                     paste0(Where, "Exploitation"))
+    .CheckData(Data, paste0("OM@Data[[", i, "]]"))
     OM@Data[[i]] <- Data
   }
   OM

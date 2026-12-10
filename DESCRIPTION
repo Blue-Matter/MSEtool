@@ -126,6 +126,7 @@ Collate:
     'calc-years.R'
     'check-advice.R'
     'check-data-catch.R'
+    'check-data.R'
     'check-effort-allocation.R'
     'check-fleet-allocation.R'
     'check-inputs.R'
