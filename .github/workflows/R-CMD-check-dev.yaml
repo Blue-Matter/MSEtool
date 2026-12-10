@@ -54,3 +54,24 @@ jobs:
         with:
           upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
+
+      - name: Summarise NOTEs
+        if: always()
+        shell: Rscript {0}
+        run: |
+          log <- list.files("check", "00check.log", recursive = TRUE, full.names = TRUE)
+          if (!length(log)) quit()
+          x <- readLines(log[1])
+          starts <- grep("^\\* ", x)
+          hits <- grep("\\.\\.\\. (\\[.*\\] )?NOTE$", x)
+          job <- paste(Sys.getenv("RUNNER_OS"), R.version.string)
+          out <- c(sprintf("### R CMD check NOTEs (%s)", job), "")
+          if (!length(hits)) out <- c(out, "None.")
+          for (h in hits) {
+            end <- min(c(starts[starts > h], length(x) + 1)) - 1
+            block <- x[h:end]
+            cat(sprintf("::notice title=R CMD check NOTE (%s)::%s\n", job,
+                        paste(block, collapse = "%0A")))
+            out <- c(out, "```", block, "```", "")
+          }
+          cat(out, sep = "\n", file = Sys.getenv("GITHUB_STEP_SUMMARY"), append = TRUE)
