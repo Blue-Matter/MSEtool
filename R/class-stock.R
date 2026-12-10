@@ -82,6 +82,7 @@
 #' @include class-depletion.R
 #' @include class-processerror.R
 #' @name stock-class
+#' @exportClass stock
 #' @rdname stock-class
 #' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/start-objects.html)
 setClass(

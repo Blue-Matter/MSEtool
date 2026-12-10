@@ -178,6 +178,7 @@
 #' @include class-stocktransition.R
 #' @include zz_Class_definitions.R
 #' @name om-class
+#' @exportClass om
 #' @seealso openMSE Technical Manual: [The Operating Model: Classes and Components](https://docs.openmse.com/start-objects.html)
 NULL
 
