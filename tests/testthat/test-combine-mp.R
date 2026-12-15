@@ -76,3 +76,47 @@ test_that("CombineMP() rejects MP names repeated across objects", {
   expect_error(CombineMP(list(X$A, X$A), silent = TRUE), "CurrentCatch")
   expect_error(CombineMP(list(X$Both, X$B), silent = TRUE), "unique")
 })
+
+test_that("CombineMP() combines objects whose simulations were collapsed", {
+  for (OM in list(SingleStockOM, TwoFleetOM)) {
+    nSim(OM) <- 3
+    pYear(OM) <- 3
+    Hist <- Simulate(OM, silent = TRUE)
+    A    <- Project(Hist, MPs = "CurrentCatch", silent = TRUE)
+    B    <- Project(Hist, MPs = "NoFishing", silent = TRUE)
+    Both <- Project(Hist, MPs = c("CurrentCatch", "NoFishing"), silent = TRUE)
+    expect_equal(dim(B@Landings)[1], 1)
+
+    C <- CombineMP(list(A, B), silent = TRUE)
+    for (sl in methods::slotNames("timeseries"))
+      expect_equal(methods::slot(C, sl), methods::slot(Both, sl), info = sl)
+    expect_equal(C@Misc, Both@Misc)
+    expect_identical(C@OM, Both@OM)
+
+    Reversed <- CombineMP(list(B, A), silent = TRUE)
+    expect_equal(names(MPs(Reversed)), c("NoFishing", "CurrentCatch"))
+
+    expect_equal(SBiomass(C), SBiomass(Both))
+    expect_equal(Landings(C), Landings(Both))
+    expect_equal(TACs(C), TACs(Both))
+    expect_equal(PPD(C), PPD(Both))
+    expect_equal(PM_SBSBMSY(C), PM_SBSBMSY(Both))
+    expect_s3_class(PlotSBiomass(C), "ggplot")
+  }
+})
+
+test_that("CombineMP() keeps simulations collapsed when every MP is identical across them", {
+  OM <- SingleStockOM
+  nSim(OM) <- 3
+  pYear(OM) <- 3
+  Hist <- Simulate(OM, silent = TRUE)
+  Closed <- \(Data) Advice(Effort = 0)
+  class(Closed) <- 'mp'
+  A    <- Project(Hist, MPs = "NoFishing", silent = TRUE)
+  B    <- Project(Hist, MPs = list(Closed = Closed), silent = TRUE)
+  Both <- Project(Hist, MPs = list(NoFishing = NoFishing, Closed = Closed), silent = TRUE)
+  C    <- CombineMP(list(A, B), silent = TRUE)
+  expect_equal(dim(C@Landings)[1], 1)
+  for (sl in methods::slotNames("timeseries"))
+    expect_equal(methods::slot(C, sl), methods::slot(Both, sl), info = sl)
+})

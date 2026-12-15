@@ -126,6 +126,8 @@ CombineMP <- function(MSE_List, silent = FALSE) {
   if (length(Dup))
     cli::cli_abort("MP names must be unique across `MSE_List`. Duplicated: {.val {Dup}}")
   
+  MSE_List <- purrr::map(MSE_List, \(m) ExtendSims(m, RefnSim))
+  
   out   <- ref
   slots <- methods::slotNames(ref)
   slots_ts <- methods::slotNames("timeseries")
@@ -185,21 +187,17 @@ CombineMP <- function(MSE_List, silent = FALSE) {
             FleetNames <- names(slot_complex[[1]])
             res <- purrr::map(FleetNames, \(f) {
               slot_fleet <- purrr::map(slot_complex, getElement, f) 
-              res <- abind::abind(slot_fleet)
-              names(dimnames(res)) <- names(dimnames(slot_fleet[[1]]))
-              return(res)
+              .BindMP(slot_fleet)
             }) |> structure(names = FleetNames)
           } else {
-            res <- abind::abind(slot_complex) # Default is last dimension (perfect!)
-            names(dimnames(res)) <- names(dimnames(slot_complex[[1]]))
+            res <- .BindMP(slot_complex)
           }
           return(res)
         }) |> structure(names = RefStock)
         
       } else if (is.array(slot(MSE_List[[1]], sl))) {
         
-        slot(out, sl) <- purrr::map(MSE_List, methods::slot, name = sl) |> abind::abind()
-        names(dimnames(slot(out, sl))) <- names(dimnames(slot(MSE_List[[1]], sl)))
+        slot(out, sl) <- purrr::map(MSE_List, methods::slot, name = sl) |> .BindMP()
         
       }
       
@@ -209,12 +207,21 @@ CombineMP <- function(MSE_List, silent = FALSE) {
     if (!silent) cli::cli_progress_update(id = combine_id, extra = list(slot = sl))
   }
   
+  out <- .ReduceMSE(out)
+  
   totalMPs <- length(MPs(out))
   cli::cli_progress_done()
   
   if (!silent)
     cli::cli_alert_success("Combined {length(MSE_List)} `MSE` objects into a single object with {totalMPs} total MPs")
   
+  out
+}
+
+.BindMP <- function(ArrayList) {
+  dn  <- names(dimnames(ArrayList[[1]]))
+  out <- abind::abind(ArrayList, along = match('MP', dn))
+  names(dimnames(out)) <- dn
   out
 }
 
