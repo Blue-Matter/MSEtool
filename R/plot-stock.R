@@ -6,7 +6,8 @@
 #' age-based curve with any additional plot available for that schedule --
 #' a length-based curve, an age-size key -- see their own docs),
 #' [PlotSpatial()] (when the stock has more than one area),
-#' [PlotDepletion()], and [PlotSRR()].
+#' [PlotDepletion()] (when the stock has `Initial` or `Final` depletion),
+#' and [PlotSRR()].
 #'
 #' @param Stock A [Stock()] object (populated or not), or an [om-class],
 #'   [hist-class], or [mse-class] object -- in which case the plots are
@@ -27,8 +28,8 @@
 #' @return A named list of `ggplot`/`patchwork` objects: `Length`, `Weight`,
 #'   `Maturity`, `NaturalMortality`, `Fecundity` (each a `patchwork` when
 #'   more than one plot is available for that schedule, otherwise a plain
-#'   `ggplot`), `Spatial` (omitted for a single-area stock), `Depletion`,
-#'   `SRR`.
+#'   `ggplot`), `Spatial` (omitted for a single-area stock), `Depletion`
+#'   (omitted for a stock with no `Initial` or `Final` depletion), `SRR`.
 #'
 #' @param silent Logical. If `TRUE`, the returned list doesn't announce what
 #'   it contains when printed at the console (see [print.PlotStockList()]).
@@ -78,6 +79,8 @@ PlotStock <- function(Stock,
     Stock <- OM@Stock[[stockNames]]
   }
 
+  HasDepletion <- length(Stock@Depletion@Initial) > 0 || length(Stock@Depletion@Final) > 0
+
   result <- suppressMessages(list(
     Length           = PlotLength(Stock),
     Weight           = PlotWeight(Stock),
@@ -85,7 +88,7 @@ PlotStock <- function(Stock,
     NaturalMortality = PlotNaturalMortality(Stock),
     Fecundity        = PlotFecundity(Stock),
     Spatial          = if (nArea(Stock) > 1) PlotSpatial(Stock) else NULL,
-    Depletion        = PlotDepletion(Stock),
+    Depletion        = if (HasDepletion) PlotDepletion(Stock) else NULL,
     SRR              = PlotSRR(Stock)
   )) |> purrr::compact()
 
