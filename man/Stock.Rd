@@ -157,10 +157,10 @@ The index \code{i} is passed via the \code{CommonName} argument.
 
 \subsection{Bookkeeping Slots}{
 
-The slots \code{nYear}, \code{pYear}, \code{nSim}, \code{CurrentYear}, and \code{Years} are
-initialised to working defaults (\code{20}, \code{30}, \code{48}, the current calendar
-year, and the corresponding year vector). These are set from the \code{\link[=OM]{OM()}} by
-\code{\link[=Simulate]{Simulate()}}, so they need not be set manually.
+The slots \code{nYear}, \code{pYear}, \code{nSim}, \code{CurrentYear}, and \code{Years} are empty
+until the stock is populated. They are set from the \code{\link[=OM]{OM()}} by \code{\link[=Simulate]{Simulate()}}
+and \code{\link[=Populate]{Populate()}}, or from the arguments of \code{\link[=PopulateStock]{PopulateStock()}}, and do not
+need to be set manually.
 }
 }
 \examples{
@@ -218,7 +218,7 @@ stk_seasonal <- Stock(
   Seasons = 4
 )
 
-Years(stk_seasonal, 'H')
+CalcYears(nYear = 20, pYear = 10, CurrentYear = 2025, Seasons = 4, Period = 'H')
 
 # ---- Multi-stock pass-through access ----
 

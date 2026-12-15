@@ -52,7 +52,7 @@ stk_seasonal <- Stock(
   Seasons = 4
 )
 
-Years(stk_seasonal, 'H')
+CalcYears(nYear = 20, pYear = 10, CurrentYear = 2025, Seasons = 4, Period = 'H')
 
 # ---- Multi-stock pass-through access ----
 

@@ -7,7 +7,9 @@
 #' - `Years()` extracts time step values from an [om-class], [hist-class], or
 #'   [mse-class] object, or a list of such objects, by delegating to
 #'   `CalcYears()`. For other objects with a `Years` slot (e.g. [data-class],
-#'   [pm-class], and the observation components) it returns that slot.
+#'   [pm-class], and the observation components) it returns that slot. For a
+#'   [stock-class] or [fleet-class] object that has not been populated it
+#'   returns `numeric(0)`.
 #' - `nYear()`, `pYear()`, `CurrentYear()`, and `Seasons()` access and
 #'   replace the number of historical and projection years, the final
 #'   historical year, and the number of seasons per year.
@@ -151,6 +153,8 @@ Years <- function(x, Period=NULL) {
       return(x@Years)
     if (inherits(x, 'mse') || inherits(x, 'hist'))
       x <- x@OM
+    if (is.null(x@nYear) || is.null(x@pYear) || is.null(x@CurrentYear))
+      return(numeric(0))
     return(CalcYears(x@nYear, x@pYear, x@CurrentYear, x@Seasons, Period))
   }
   if (is.list(x))

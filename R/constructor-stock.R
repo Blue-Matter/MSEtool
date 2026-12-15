@@ -108,10 +108,10 @@
 #'
 #' ## Bookkeeping Slots
 #'
-#' The slots `nYear`, `pYear`, `nSim`, `CurrentYear`, and `Years` are
-#' initialised to working defaults (`20`, `30`, `48`, the current calendar
-#' year, and the corresponding year vector). These are set from the [OM()] by
-#' [Simulate()], so they need not be set manually.
+#' The slots `nYear`, `pYear`, `nSim`, `CurrentYear`, and `Years` are empty
+#' until the stock is populated. They are set from the [OM()] by [Simulate()]
+#' and [Populate()], or from the arguments of [PopulateStock()], and do not
+#' need to be set manually.
 #'
 #' @return
 #' - `Stock()` returns a [stock-class] object. If `Name` is an S4 object with
@@ -183,12 +183,6 @@ Stock <- function(Name = "New Stock Object",
   if (is.null(Depletion))        Depletion        <- Depletion()
   if (is.null(ProcessError))     ProcessError     <- ProcessError()
   
-  # Defaults
-  nYear       <- 20
-  pYear       <- 30
-  nSim        <- 48
-  CurrentYear <- as.numeric(format(Sys.Date(), "%Y"))
- 
   object <- methods::new(
     "stock",
     Name             = Name,
@@ -204,12 +198,7 @@ Stock <- function(Name = "New Stock Object",
     Spatial          = Spatial,
     Depletion        = Depletion,
     ProcessError     = ProcessError,
-    nYear            = nYear,
-    pYear            = pYear,
-    nSim             = nSim,
-    CurrentYear      = CurrentYear,
     Seasons          = Seasons,
-    Years            = CalcYears(nYear, pYear, CurrentYear, Seasons),
     Misc             = Misc,
     Log              = list()
   )
