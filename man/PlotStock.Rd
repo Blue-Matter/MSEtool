@@ -55,8 +55,8 @@ Default \code{FALSE}.}
 A named list of \code{ggplot}/\code{patchwork} objects: \code{Length}, \code{Weight},
 \code{Maturity}, \code{NaturalMortality}, \code{Fecundity} (each a \code{patchwork} when
 more than one plot is available for that schedule, otherwise a plain
-\code{ggplot}), \code{Spatial} (omitted for a single-area stock), \code{Depletion},
-\code{SRR}.
+\code{ggplot}), \code{Spatial} (omitted for a single-area stock), \code{Depletion}
+(omitted for a stock with no \code{Initial} or \code{Final} depletion), \code{SRR}.
 }
 \description{
 Runs every stock-related \verb{Plot*()} function against a bare \link[=stock-class]{stock}
@@ -65,7 +65,8 @@ object: \code{\link[=PlotLength]{PlotLength()}}, \code{\link[=PlotWeight]{PlotWe
 age-based curve with any additional plot available for that schedule --
 a length-based curve, an age-size key -- see their own docs),
 \code{\link[=PlotSpatial]{PlotSpatial()}} (when the stock has more than one area),
-\code{\link[=PlotDepletion]{PlotDepletion()}}, and \code{\link[=PlotSRR]{PlotSRR()}}.
+\code{\link[=PlotDepletion]{PlotDepletion()}} (when the stock has \code{Initial} or \code{Final} depletion),
+and \code{\link[=PlotSRR]{PlotSRR()}}.
 }
 \seealso{
 \code{\link[=Stock]{Stock()}}, \code{\link[=PopulateStock]{PopulateStock()}}, \code{\link[=PlotSRR]{PlotSRR()}}, \code{\link[=PlotALK]{PlotALK()}}, \code{\link[=PlotAWK]{PlotAWK()}}, \code{\link[=PlotDepletion]{PlotDepletion()}}

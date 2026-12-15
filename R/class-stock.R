@@ -32,18 +32,17 @@
 #' @slot ProcessError A [processerror-class] object defining process error in
 #'   the numbers-at-age. Optional — when empty, the numbers-at-age have no
 #'   process error. See [ProcessError()].
-#' @slot nYear `numeric(1)`. Number of historical years. Initialised to `20`
-#'   by [Stock()] and set from the [OM()] by [Simulate()].
-#' @slot pYear `numeric(1)`. Number of projection years. Initialised to `30`
-#'   by [Stock()] and set from the [OM()] by [Simulate()].
-#' @slot nSim `numeric(1)`. Number of stochastic simulations. Initialised to
-#'   `48` by [Stock()] and set from the [OM()] by [Simulate()].
+#' @slot nYear `numeric(1)`. Number of historical years. Empty until
+#'   the stock is populated.
+#' @slot pYear `numeric(1)`. Number of projection years. Empty until
+#'   the stock is populated.
+#' @slot nSim `numeric(1)`. Number of stochastic simulations. Empty
+#'   until the stock is populated.
 #' @slot CurrentYear `numeric(1)`. Final calendar year of the historical
-#'   period. Initialised to the current system year by [Stock()] and
-#'   set from the [OM()] by [Simulate()].
+#'   period. Empty until the stock is populated.
 #' @slot Years `numeric`. Vector of all model years (historical + projection),
-#'   derived from `nYear`, `pYear`, `CurrentYear`, and `Seasons`. Set from
-#'   the [OM()] by [Simulate()].
+#'   derived from `nYear`, `pYear`, `CurrentYear`, and `Seasons`. Empty
+#'   until the stock is populated.
 #' @slot Seasons `numeric(1)`. Number of seasons per calendar year.
 #' @slot Misc `list`. Used internally.
 #' @slot Log `list`. Internal named list storing diagnostics, warnings, and
@@ -53,8 +52,8 @@
 #' @details
 #' This class is the central biological object in the operating model framework.
 #' The bookkeeping slots `nYear`, `pYear`, `nSim`, `CurrentYear`, and `Years`
-#' are populated with working defaults by [Stock()] and set from the [OM()] by
-#' [Simulate()]; they need not be set manually.
+#' are empty until the stock is populated, when they are set from the [OM()] or
+#' the arguments of [PopulateStock()]; they need not be set manually.
 #'
 #' Direct construction via [methods::new()] is not recommended; use [Stock()]
 #' instead, which validates inputs and initialises all sub-objects.

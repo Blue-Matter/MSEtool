@@ -10,6 +10,14 @@ The current version of the `MSEtool` package is available for download from [CRA
   of one simulation. Data arrays with a `Sim` dimension or more dimensions
   than their documented shape, and `LifeHistory` or `Exploitation` parameters
   with more than one value, now give an error naming the slot.
+- `Stock()` leaves `nYear`, `pYear`, `nSim`, `CurrentYear`, and `Years` empty
+  until the stock is populated. Replacing a stock in a populated OM no longer
+  gives an error that the years have changed when the OM's years differ from
+  the `Stock()` defaults. The example stocks and OMs are updated to match.
+- `Years()` returns `numeric(0)` for a `Stock` or `Fleet` object that has not
+  been populated.
+- `PlotStock()` omits the depletion plot for a stock with no `Initial` or
+  `Final` depletion.
 
 # MSEtool 4.0.0
 

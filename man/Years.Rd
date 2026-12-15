@@ -82,7 +82,9 @@ explicit parameters.
 \item \code{Years()} extracts time step values from an \link[=om-class]{om}, \link[=hist-class]{hist}, or
 \link[=mse-class]{mse} object, or a list of such objects, by delegating to
 \code{CalcYears()}. For other objects with a \code{Years} slot (e.g. \link[=data-class]{data},
-\link[=pm-class]{pm}, and the observation components) it returns that slot.
+\link[=pm-class]{pm}, and the observation components) it returns that slot. For a
+\link[=stock-class]{stock} or \link[=fleet-class]{fleet} object that has not been populated it
+returns \code{numeric(0)}.
 \item \code{nYear()}, \code{pYear()}, \code{CurrentYear()}, and \code{Seasons()} access and
 replace the number of historical and projection years, the final
 historical year, and the number of seasons per year.

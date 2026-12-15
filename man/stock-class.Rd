@@ -12,8 +12,8 @@ documents all parameters in detail and initialises sub-objects automatically.
 \details{
 This class is the central biological object in the operating model framework.
 The bookkeeping slots \code{nYear}, \code{pYear}, \code{nSim}, \code{CurrentYear}, and \code{Years}
-are populated with working defaults by \code{\link[=Stock]{Stock()}} and set from the \code{\link[=OM]{OM()}} by
-\code{\link[=Simulate]{Simulate()}}; they need not be set manually.
+are empty until the stock is populated, when they are set from the \code{\link[=OM]{OM()}} or
+the arguments of \code{\link[=PopulateStock]{PopulateStock()}}; they need not be set manually.
 
 Direct construction via \code{\link[methods:new]{methods::new()}} is not recommended; use \code{\link[=Stock]{Stock()}}
 instead, which validates inputs and initialises all sub-objects.
@@ -62,22 +62,21 @@ See \code{\link[=Depletion]{Depletion()}}.}
 the numbers-at-age. Optional — when empty, the numbers-at-age have no
 process error. See \code{\link[=ProcessError]{ProcessError()}}.}
 
-\item{\code{nYear}}{\code{numeric(1)}. Number of historical years. Initialised to \code{20}
-by \code{\link[=Stock]{Stock()}} and set from the \code{\link[=OM]{OM()}} by \code{\link[=Simulate]{Simulate()}}.}
+\item{\code{nYear}}{\code{numeric(1)}. Number of historical years. Empty until
+the stock is populated.}
 
-\item{\code{pYear}}{\code{numeric(1)}. Number of projection years. Initialised to \code{30}
-by \code{\link[=Stock]{Stock()}} and set from the \code{\link[=OM]{OM()}} by \code{\link[=Simulate]{Simulate()}}.}
+\item{\code{pYear}}{\code{numeric(1)}. Number of projection years. Empty until
+the stock is populated.}
 
-\item{\code{nSim}}{\code{numeric(1)}. Number of stochastic simulations. Initialised to
-\code{48} by \code{\link[=Stock]{Stock()}} and set from the \code{\link[=OM]{OM()}} by \code{\link[=Simulate]{Simulate()}}.}
+\item{\code{nSim}}{\code{numeric(1)}. Number of stochastic simulations. Empty
+until the stock is populated.}
 
 \item{\code{CurrentYear}}{\code{numeric(1)}. Final calendar year of the historical
-period. Initialised to the current system year by \code{\link[=Stock]{Stock()}} and
-set from the \code{\link[=OM]{OM()}} by \code{\link[=Simulate]{Simulate()}}.}
+period. Empty until the stock is populated.}
 
 \item{\code{Years}}{\code{numeric}. Vector of all model years (historical + projection),
-derived from \code{nYear}, \code{pYear}, \code{CurrentYear}, and \code{Seasons}. Set from
-the \code{\link[=OM]{OM()}} by \code{\link[=Simulate]{Simulate()}}.}
+derived from \code{nYear}, \code{pYear}, \code{CurrentYear}, and \code{Seasons}. Empty
+until the stock is populated.}
 
 \item{\code{Seasons}}{\code{numeric(1)}. Number of seasons per calendar year.}
 
