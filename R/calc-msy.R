@@ -108,6 +108,7 @@ CalcMSY <- function(Hist,
                                RefEffortYears = RefEffortYears)
   }
 
+  Hist@Reference@MSY@Misc$FCurrent <- .CalcFCurrent(Hist)
   Hist@Reference@MSY
 }
 

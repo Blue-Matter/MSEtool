@@ -6,6 +6,12 @@ The current version of the `MSEtool` package is available for download from [CRA
 
 ## Fixes
 
+- The `refFMSY` MPs set effort from the fishing mortality in the last
+  historical year. They kept effort at its last historical level after
+  `CalcMSY()` was run on a `hist` object or when `OM@Control$RefYears`
+  included a projection year, and did not fish at `FMSY` when `RefYears` was
+  an earlier historical year. A warning is recorded in the log when that
+  fishing mortality is zero or not available.
 - `CombineFleets()` weights the discard mortality of the combined fleet by each
   fleet's fishing mortality on discarded fish, so that dead discards are the
   same as those of the separate fleets. It was weighted by total fishing

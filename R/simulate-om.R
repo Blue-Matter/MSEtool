@@ -140,7 +140,7 @@
 
   # ---- reference points & ref yield ----
   if (!is.null(Hist@Reference@MSY))
-    Hist@Reference@MSY@Misc$FCurrent <- .FCurrentApical(Hist, MSYYears)
+    Hist@Reference@MSY@Misc$FCurrent <- .FCurrentApical(Hist)
 
   if (control$RefPoints)
     Hist <- CalcRefPoints(Hist,

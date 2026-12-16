@@ -82,3 +82,67 @@ test_that("refFMSY reaches SBMSY and MSY on an annual OM", {
     ExtendSims(hist@Reference@MSY@MSYDiscards, 3)[, 1, 1]
   expect_equal(unname(Removals[, as.character(LastYr)] / MSY), rep(1, 3), tolerance = 1e-3)
 })
+
+.RefFMSYHist <- function(RefYears = NULL) {
+  om <- SingleStockOM
+  om@nSim  <- 2
+  om@pYear <- 3
+  om@Control$RefYears <- RefYears
+  Simulate(om, silent = TRUE)
+}
+
+.ExpectFishedAtFMSY <- function(Hist) {
+  mse <- Project(Hist, MPs = "refFMSY", parallel = FALSE, silent = TRUE)
+  df  <- F_FMSY(mse)
+  expect_equal(df$Value[df$Period == 'Projection'], rep(1, 6), tolerance = 1e-3)
+}
+
+test_that("refFMSY fishes at FMSY when the reference points are recalculated after Simulate()", {
+  skip_on_cran()
+  hist <- .RefFMSYHist()
+  FCurrent <- hist@Reference@MSY@Misc$FCurrent
+  for (Fun in list(CalcMSY, CalcMSYCpp)) {
+    hist@Reference@MSY <- Fun(hist, silent = TRUE)
+    expect_equal(as.vector(hist@Reference@MSY@Misc$FCurrent), as.vector(FCurrent))
+    .ExpectFishedAtFMSY(hist)
+  }
+  hist@Reference@MSY <- CalcMSY(hist, Years = c(2010, 2028), silent = TRUE)
+  .ExpectFishedAtFMSY(hist)
+})
+
+test_that("refFMSY fishes at FMSY when RefYears is not the last historical year", {
+  skip_on_cran()
+  Last <- max(Years(SingleStockOM, 'Historical'))
+  .ExpectFishedAtFMSY(.RefFMSYHist(Last - 10))
+  .ExpectFishedAtFMSY(.RefFMSYHist(c(Last, Last + 2)))
+})
+
+test_that("CalcMSY() keeps the annual current fishing mortality of a seasonal hist", {
+  skip_on_cran()
+  om <- SeasonalSpatialOM
+  om@nSim  <- 2
+  om@pYear <- 3
+  hist <- Simulate(om, silent = TRUE)
+  FCurrent <- hist@Reference@MSY@Misc$FCurrent
+  hist@Reference@MSY <- CalcMSY(hist, silent = TRUE)
+  expect_equal(as.vector(hist@Reference@MSY@Misc$FCurrent), as.vector(FCurrent))
+})
+
+test_that("CalcMSY() has no current fishing mortality for an OM", {
+  skip_on_cran()
+  om <- SingleStockOM
+  om@nSim <- 2
+  expect_null(CalcMSY(om, silent = TRUE)@Misc$FCurrent)
+})
+
+test_that("refFMSY records a warning when the current fishing mortality is not available", {
+  skip_on_cran()
+  hist <- .RefFMSYHist()
+  hist@Reference@MSY@Misc$FCurrent <- NULL
+  mse <- Project(hist, MPs = c("refFMSY", "refMSY"), parallel = FALSE, silent = TRUE)
+  Msg <- vapply(mse@Log$warning, \(w) w$message, character(1))
+  MP  <- vapply(mse@Log$warning, \(w) w$mp %||% '', character(1))
+  Hit <- grepl("last historical year is not available", Msg)
+  expect_true(any(Hit))
+  expect_true(all(MP[Hit] == "refFMSY"))
+})
