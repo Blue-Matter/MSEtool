@@ -163,9 +163,13 @@ test_that("Backtest() recalculates FCurrent for the new final year", {
   CY   <- CurrentYear(Hist) - 4
   BT   <- Backtest(Hist, CY)
 
-  Expected <- .FCurrentApical(BT, CY) |> ReduceDims()
+  Expected <- .FCurrentApical(BT) |> ReduceDims()
   expect_equal(BT@Reference@MSY@Misc$FCurrent, Expected)
   expect_equal(dimnames(BT@Reference@MSY@Misc$FCurrent)$Year, as.character(CY))
+
+  Hist@OM@Control$RefYears <- CY - 5
+  BT <- Backtest(Hist, CY)
+  expect_equal(BT@Reference@MSY@Misc$FCurrent, Expected)
 })
 
 test_that("Backtest() with a conditioned index reproduces the observed index and drops later observations", {

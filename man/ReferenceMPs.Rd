@@ -61,7 +61,13 @@ be updated to set F directly once \code{advice-class} supports it.
 
 \code{FMSY}/\code{MSY} are computed once, during \code{Simulate()}, at the terminal
 historical year (or \code{OM@Control$RefYears}) and held fixed for the whole
-projection; i.e., they are not recalculated per projection year.
+projection; i.e., they are not recalculated per projection year. If there
+are several reference years, the values for the last one are used.
+
+\verb{refFMSY*} set effort relative to the last historical year, as the ratio
+of \code{FMSY} to the apical fishing mortality in the last historical year. If
+that fishing mortality is zero or not available, effort is kept at the
+last historical level and a warning is recorded in the log (see \code{\link[=Log]{Log()}}).
 
 In simulations where reference points are not available, each reference MP
 returns empty advice, and a single warning listing those simulations is

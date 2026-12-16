@@ -23,7 +23,13 @@
 #'
 #' `FMSY`/`MSY` are computed once, during `Simulate()`, at the terminal
 #' historical year (or `OM@Control$RefYears`) and held fixed for the whole
-#' projection; i.e., they are not recalculated per projection year.
+#' projection; i.e., they are not recalculated per projection year. If there
+#' are several reference years, the values for the last one are used.
+#'
+#' `refFMSY*` set effort relative to the last historical year, as the ratio
+#' of `FMSY` to the apical fishing mortality in the last historical year. If
+#' that fishing mortality is zero or not available, effort is kept at the
+#' last historical level and a warning is recorded in the log (see [Log()]).
 #'
 #' In simulations where reference points are not available, each reference MP
 #' returns empty advice, and a single warning listing those simulations is
@@ -149,12 +155,16 @@ ReferenceMPs <- function() {
   val[length(val)]
 }
 
-# Annual apical F_dead of the fleet total per calendar year, on the basis of FMSY [Sim, Stock, Year]
-.FCurrentApical <- function(Hist, Years) {
-  FApical <- .ApicalFByComplex(Hist, Hist@OM)
-  Years   <- as.character(unique(floor(as.numeric(Years))))
-  FApical[, , match(Years, dimnames(FApical)[['Year']]), drop = FALSE] |>
-    `dimnames<-`(c(dimnames(FApical)[1:2], list(Year = Years)))
+# Annual apical F_dead of the fleet total in the last historical year, on the basis of FMSY [Sim, Stock, Year]
+.FCurrentApical <- function(Hist) {
+  LastYear <- floor(max(as.numeric(Years(Hist, 'Historical'))))
+  .ApicalFByComplex(Hist, Hist@OM) |> .ArraySubsetYear(LastYear)
+}
+
+# NULL if the historical dynamics have not been calculated
+.CalcFCurrent <- function(Hist) {
+  if (!any(Hist@Biomass > 0, na.rm = TRUE)) return(NULL)
+  .FCurrentApical(Hist)
 }
 
 .RefFMSYAdvice <- function(Data, fraction) {
@@ -162,8 +172,14 @@ ReferenceMPs <- function() {
   FMSY     <- .RefPointValue(ref@MSY@FMSY,           Data@Misc$StockName)
   FCurrent <- .RefPointValue(ref@MSY@Misc$FCurrent,  Data@Misc$StockName)
   
-  if (is.na(FMSY) || is.na(FCurrent) || FCurrent <= 0)
+  if (is.na(FMSY))
     return(Advice())
+
+  if (is.na(FCurrent) || FCurrent <= 0) {
+    if (isTRUE(Data@Misc$FirstAdvice))
+      cli::cli_warn("Fishing mortality in the last historical year is {if (is.na(FCurrent)) 'not available' else 'zero'}, so effort cannot be set relative to {.field FMSY}. Effort is kept at the last historical level.")
+    return(Advice())
+  }
   
   Advice(Effort = fraction * FMSY / FCurrent, EffType = 'Rel')
 }

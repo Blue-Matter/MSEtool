@@ -114,7 +114,9 @@ Backtest <- function(Hist, CurrentYear, pYear = NULL) {
   }
 
   Hist <- .BacktestObservedData(Hist)
-  .BacktestFCurrent(Hist, LastStep)
+  if (!is.null(Hist@Reference@MSY))
+    Hist@Reference@MSY@Misc$FCurrent <- .FCurrentApical(Hist) |> ReduceDims()
+  Hist
 }
 
 #' @rdname Backtest
@@ -281,16 +283,6 @@ RealisedMP <- function(Hist) {
       Hist@Data[[x]][[i]] <- Data
     }
   }
-  Hist
-}
-
-.BacktestFCurrent <- function(Hist, LastStep) {
-  if (is.null(Hist@Reference@MSY) || is.null(Hist@Reference@MSY@Misc$FCurrent))
-    return(Hist)
-  RefYears <- Hist@OM@Control$RefYears
-  if (is.null(RefYears) || any(RefYears > LastStep + 1e-8))
-    RefYears <- LastStep
-  Hist@Reference@MSY@Misc$FCurrent <- .FCurrentApical(Hist, RefYears) |> ReduceDims()
   Hist
 }
 
