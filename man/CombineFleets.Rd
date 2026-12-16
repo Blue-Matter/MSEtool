@@ -56,11 +56,11 @@ still reproduces that stock's true apical F exactly.
 \strong{Retention}
 \deqn{r_{combined}(a) = \frac{\sum_f F^{apical}_f \cdot s_f(a) \cdot r_f(a)}{F_{combined}(a)}}
 
-\strong{Discard mortality} (age-specific F-weighted average on the
-instantaneous-rate scale)
-\deqn{m_{combined}(a) = 1 - \exp\!\left(
-  -\frac{\sum_f F_{combined,f}(a)\cdot(-\log(1-d_f(a)))}{F_{combined}(a)}
-\right)}
+\strong{Discard mortality} (age-specific discarded-F-weighted average)
+\deqn{d_{combined}(a) = \frac{\sum_f F^{discard}_f(a) \cdot d_f(a)}{\sum_f F^{discard}_f(a)}}
+where \eqn{F^{discard}_f(a) = F^{apical}_f \cdot s_f(a) \cdot (1 - r_f(a))}, so
+that the fishing mortality of dead discards is preserved. At ages where no
+fleet discards fish, the average is weighted by \eqn{F^{apical}_f \cdot s_f(a)}.
 
 \strong{WeightFleetSelected} (age-specific interaction-F-weighted average)
 \deqn{W^{sel}_{combined}(a) = \frac{\sum_f F_{combined,f}(a)\cdot W^{sel}_f(a)}{F_{combined}(a)}}

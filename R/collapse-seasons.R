@@ -32,9 +32,11 @@
 #'   discard mortality, weight-at-age-in-the-catch) follow the same
 #'   F-weighted-average reconstruction used by [CombineFleets()], but
 #'   weighting across a cohort's season-steps within a year instead of
-#'   across fleets. In a year where every season has zero F, the at-age
-#'   curves weight the season-steps by catchability, or equally if
-#'   catchability is also zero.
+#'   across fleets. Discard mortality is weighted by the F on discarded fish,
+#'   so that the annual F of dead discards is the sum over a cohort's
+#'   season-steps, and by total F at ages where no season discards fish. In a
+#'   year where every season has zero F, the at-age curves weight the
+#'   season-steps by catchability, or equally if catchability is also zero.
 #' - **Observation and implementation models** (`OM@Obs`, `OM@Imp`) keep the
 #'   first season of each year from their `Year`-indexed arrays (e.g. errors,
 #'   sample sizes, compliance) and the integer ages from their `Age`-indexed
@@ -468,23 +470,29 @@ CollapseSeasons <- function(OM, silent = FALSE) {
     FAtAge_s()
   FRetain_s   <- ArrayMultiply(FInteract_s, Ret_s)
 
-  discZ_s <- -log(1 - Disc_s)
-  discZ_s[!is.finite(discZ_s)] <- Inf
-  discZF_s <- ArrayMultiply(FInteract_s, discZ_s)
+  FDiscard_s  <- ArrayMultiply(FInteract_s, 1 - Ret_s)
 
   WFSel_s_x <- ArrayMultiply(FInteract_s, AddDimension(WFSel_s, "Area"))
   WFRet_s_x <- ArrayMultiply(FRetain_s,   AddDimension(WFRet_s, "Area"))
 
   FInteract_a <- .CollapseCohortPathSum4D(FInteract_s, AgeMap, IndexMap)
   FRetain_a   <- .CollapseCohortPathSum4D(FRetain_s,   AgeMap, IndexMap)
-  discZF_a    <- .CollapseCohortPathSum4D(discZF_s,    AgeMap, IndexMap)
+  FDiscard_a  <- .CollapseCohortPathSum4D(FDiscard_s,  AgeMap, IndexMap)
   WFSel_a_x   <- .CollapseCohortPathSum4D(WFSel_s_x,   AgeMap, IndexMap)
   WFRet_a_x   <- .CollapseCohortPathSum4D(WFRet_s_x,   AgeMap, IndexMap)
 
   Selectivity_a <- .StandardizeF(FInteract_a)
 
   Retention_a       <- ArrayDivide(FRetain_a, FInteract_a)
-  DiscardMortality_a <- 1 - exp(-ArrayDivide(discZF_a, FInteract_a))
+
+  # weighted by F on discarded fish, or by total F where no season discards
+  FWeightedDisc_a <- \(F_s, F_a) ArrayMultiply(F_s, Disc_s) |>
+    .CollapseCohortPathSum4D(AgeMap, IndexMap) |>
+    ArrayDivide(F_a)
+  DiscardMortality_a <- ArraySum(
+    FWeightedDisc_a(FDiscard_s, FDiscard_a),
+    ArrayMultiply(FWeightedDisc_a(FInteract_s, FInteract_a), FDiscard_a == 0)
+  )
 
   WeightFleetSelected_a <- ArrayDivide(WFSel_a_x, FInteract_a) |> DropDimension("Area", warn = FALSE)
   WeightFleetRetained_a <- ArrayDivide(WFRet_a_x, FRetain_a)   |> DropDimension("Area", warn = FALSE)

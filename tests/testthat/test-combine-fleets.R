@@ -38,6 +38,68 @@ test_that("CombineFleets() keeps at-age curves defined in years where every flee
   )
 })
 
+test_that("CombineFleets() preserves the dead discards of the fleets", {
+  skip_on_cran()
+  om <- TwoFleetOM
+  om@nSim <- 2
+  om@pYear <- 2
+  om <- Populate(om, silent = TRUE)
+  offYear <- dimnames(om@Fleet[[1]][[2]]@Effort@Effort)$Year[10]
+  onYear  <- dimnames(om@Fleet[[1]][[2]]@Effort@Effort)$Year[15]
+  om@Fleet[[1]][[2]]@Effort@Effort[, offYear] <- 0
+
+  # at-age curve in effect in a year (time-invariant dimensions have length 1)
+  AtAge <- \(x, sim, year) {
+    yr <- findInterval(as.numeric(year), as.numeric(dimnames(x)$Year))
+    x[min(sim, dim(x)[1]), , yr, 1]
+  }
+  # total dead F-at-age of a stock's fleets: retained plus dead discards
+  DeadF <- \(fleets, sim, year) purrr::map(fleets, \(f) {
+    ret <- AtAge(f@Retention@MeanAtAge, sim, year)
+    f@Effort@Effort[sim, year] * f@Catchability@Efficiency[sim, year] *
+      AtAge(f@Selectivity@MeanAtAge, sim, year) *
+      (ret + (1 - ret) * AtAge(f@DiscardMortality@MeanAtAge, sim, year))
+  }) |> Reduce(f = `+`)
+
+  # every fleet with a discard mortality of 1
+  om1 <- om
+  for (fl in 1:2) {
+    om1@Fleet[[1]][[fl]]@Retention@MeanAtAge[] <- 0.5
+    om1@Fleet[[1]][[fl]]@DiscardMortality@MeanAtAge[] <- 1
+  }
+  omc <- CombineFleets(om1, silent = TRUE)
+  expect_equal(range(omc@Fleet[[1]][[1]]@DiscardMortality@MeanAtAge), c(1, 1))
+  expect_equal(DeadF(omc@Fleet[[1]], 1, onYear), DeadF(om1@Fleet[[1]], 1, onYear))
+
+  # fleets that differ in retention and discard mortality, including a value of 1
+  omMix <- om1
+  omMix@Fleet[[1]][[1]]@Retention@MeanAtAge[] <- 0.8
+  omMix@Fleet[[1]][[1]]@DiscardMortality@MeanAtAge[] <- 0.2
+  omMix@Fleet[[1]][[2]]@Retention@MeanAtAge[] <- 0
+  omc <- CombineFleets(omMix, silent = TRUE)
+  for (sim in 1:2)
+    expect_equal(DeadF(omc@Fleet[[1]], sim, onYear), DeadF(omMix@Fleet[[1]], sim, onYear))
+
+  # no discards: weighted by total F, so between the values of the fleets
+  omRet <- om1
+  for (fl in 1:2) {
+    omRet@Fleet[[1]][[fl]]@Retention@MeanAtAge[] <- 1
+    omRet@Fleet[[1]][[fl]]@DiscardMortality@MeanAtAge[] <- c(0.2, 0.4)[fl]
+  }
+  disc <- CombineFleets(omRet, silent = TRUE)@Fleet[[1]][[1]]@DiscardMortality@MeanAtAge
+  disc <- AtAge(disc, 1, onYear)
+  expect_true(all(disc[disc > 0] >= 0.2 & disc[disc > 0] <= 0.4))
+  expect_true(any(disc > 0.2 & disc < 0.4))
+
+  # a fleet with no F in a year does not affect the combined value
+  om2 <- om
+  om2@Fleet[[1]][[1]]@DiscardMortality@MeanAtAge[] <- 0.2
+  om2@Fleet[[1]][[2]]@DiscardMortality@MeanAtAge[] <- 1
+  disc <- CombineFleets(om2, silent = TRUE)@Fleet[[1]][[1]]@DiscardMortality@MeanAtAge
+  sel  <- AtAge(om2@Fleet[[1]][[1]]@Selectivity@MeanAtAge, 1, offYear) > 0
+  expect_equal(range(AtAge(disc, 1, offYear)[sel]), c(0.2, 0.2))
+})
+
 test_that(".FillZeroWeights() fills only the (sim, year) cells where weights sum to zero", {
   dn <- list(Sim = 1:2, Year = 2001:2002)
   w1 <- array(c(0, 1, 0, 2), c(2, 2), dn)

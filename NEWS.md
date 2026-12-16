@@ -6,6 +6,21 @@ The current version of the `MSEtool` package is available for download from [CRA
 
 ## Fixes
 
+- `CombineFleets()` weights the discard mortality of the combined fleet by each
+  fleet's fishing mortality on discarded fish, so that dead discards are the
+  same as those of the separate fleets. It was weighted by total fishing
+  mortality on the instantaneous-rate scale, and set to 0 where a fleet has a
+  discard mortality of 1 (e.g., the red tide fleets of an SS3 model), which
+  removed the dead discards of those fleets from the OM. Results change for
+  combined fleets that differ in discard mortality.
+- `CollapseSeasons()` weights the annual discard mortality by the fishing
+  mortality on discarded fish in each season, so that the annual fishing
+  mortality of dead discards is the sum of the seasonal values. It was
+  weighted by total fishing mortality on the instantaneous-rate scale, and set
+  to 0 where a season has a discard mortality of 1, which removed those dead
+  discards from the annual OM. Results change for fleets with a discard
+  mortality of 1, or with discard mortality that differs among the seasons or
+  ages of a cohort within a year.
 - `Data()` and `Simulate()` check that a `data-class` object holds the data
   of one simulation. Data arrays with a `Sim` dimension or more dimensions
   than their documented shape, and `LifeHistory` or `Exploitation` parameters

@@ -51,11 +51,11 @@
 #' **Retention**
 #' \deqn{r_{combined}(a) = \frac{\sum_f F^{apical}_f \cdot s_f(a) \cdot r_f(a)}{F_{combined}(a)}}
 #'
-#' **Discard mortality** (age-specific F-weighted average on the
-#' instantaneous-rate scale)
-#' \deqn{m_{combined}(a) = 1 - \exp\!\left(
-#'   -\frac{\sum_f F_{combined,f}(a)\cdot(-\log(1-d_f(a)))}{F_{combined}(a)}
-#' \right)}
+#' **Discard mortality** (age-specific discarded-F-weighted average)
+#' \deqn{d_{combined}(a) = \frac{\sum_f F^{discard}_f(a) \cdot d_f(a)}{\sum_f F^{discard}_f(a)}}
+#' where \eqn{F^{discard}_f(a) = F^{apical}_f \cdot s_f(a) \cdot (1 - r_f(a))}, so
+#' that the fishing mortality of dead discards is preserved. At ages where no
+#' fleet discards fish, the average is weighted by \eqn{F^{apical}_f \cdot s_f(a)}.
 #'
 #' **WeightFleetSelected** (age-specific interaction-F-weighted average)
 #' \deqn{W^{sel}_{combined}(a) = \frac{\sum_f F_{combined,f}(a)\cdot W^{sel}_f(a)}{F_{combined}(a)}}
@@ -757,14 +757,17 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
   FRetain <- Reduce(ArraySum, FRetain_list)
   Retention(NewFleet) <- Retention(MeanAtAge = ArrayDivide(FRetain, FInteract))
   
-  discZ_list <- purrr::map2(FInteract_list, FleetList, \(Fint, fleet) {
-    discZ <- -log(1 - fleet@DiscardMortality@MeanAtAge)
-    discZ[!is.finite(discZ)] <- Inf
-    ArrayMultiply(Fint, discZ)
-  })
-  discZ_combined <- ArrayDivide(Reduce(ArraySum, discZ_list), FInteract)
+  # weighted by F on discarded fish, or by total F where no fleet discards
+  FDiscard_list <- purrr::map2(FInteract_list, FleetList, \(Fint, fleet)
+                               ArrayMultiply(Fint, 1 - fleet@Retention@MeanAtAge)
+  ) |>
+    .FillZeroWeights(FInteract_list)
+  FDeadDiscard_list <- purrr::map2(FDiscard_list, FleetList, \(Fdisc, fleet)
+                                   ArrayMultiply(Fdisc, fleet@DiscardMortality@MeanAtAge)
+  )
   DiscardMortality(NewFleet) <- DiscardMortality(
-    MeanAtAge = 1 - exp(-discZ_combined)
+    MeanAtAge = ArrayDivide(Reduce(ArraySum, FDeadDiscard_list),
+                            Reduce(ArraySum, FDiscard_list))
   )
   
   WFSel_list <- purrr::map2(FInteract_list, FleetList, \(Fint, fleet)
