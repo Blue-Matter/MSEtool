@@ -95,10 +95,18 @@ These targeting weights are stored in \code{OM@StockTargeting@Targeting} and
 are subsequently used by \code{\link[=FitStockTargeting]{FitStockTargeting()}} to estimate the historical
 covariance of log-targeting deviations.
 
+If \code{OM} already has targeting weights, \eqn{E_{s,f,t}} is each stock's
+effort multiplied by its weight. Changing the effort of one stock in a
+populated \code{OM} therefore changes the fishing mortality of that stock only.
+A stock with a weight of 0 that is given effort has a weight of 1. The
+weights are matched to the stocks and fleets of \code{OM} by name, and are 1 for
+a new stock or fleet. To specify the effort of every stock without the
+existing weights, first use
+\code{StockTargeting(OM) <- StockTargeting()}.
+
 If populated, the effort \code{Distribution} array must be identical across stocks
-for each fleet. The function returns \code{OM} unchanged if \code{nStock == 1}
-(any pre-existing \code{StockTargeting} data is also cleared in this case, as
-it is not meaningful for single-stock models).
+for each fleet. If \code{nStock == 1}, effort is multiplied by any existing
+targeting weights and \code{StockTargeting} is cleared.
 }
 \examples{
 \donttest{

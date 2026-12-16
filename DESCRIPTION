@@ -454,6 +454,7 @@ Collate:
     'utils-set-age-dimnames.R'
     'utils-slot-sizes.R'
     'utils-startup.R'
+    'utils-stock-targeting.R'
     'utils-structure.R'
     'utils-supersede-legacy.R'
     'utils-transformation.R'

@@ -1,6 +1,6 @@
 # carry the source fleets' effort, closure, and projected catchability settings onto the combined fleet
-.CombineFleetsSettings <- function(NewFleet, Fleets, HistYears, ProjYears) {
-  w <- .CombineFleetsWeights(Fleets, HistYears)
+.CombineFleetsSettings <- function(NewFleet, Fleets, HistYears, ProjYears, Targeting = NULL) {
+  w <- .CombineFleetsWeights(Fleets, HistYears, Targeting)
   NewFleet@Effort   <- .CombineFleetsEffortSettings(NewFleet@Effort, Fleets, w, HistYears, NewFleet@Name)
   NewFleet@Closure  <- .CombineFleetsClosure(Fleets)
   NewFleet@Catchability@Efficiency <- .CombineFleetsProjEfficiency(
@@ -9,9 +9,11 @@
 }
 
 # each fleet's share of the summed apical F (Sim x Year); equal shares where total F is zero
-.CombineFleetsWeights <- function(Fleets, HistYears) {
+.CombineFleetsWeights <- function(Fleets, HistYears, Targeting = NULL) {
   apicalF <- purrr::map(Fleets, \(fleet)
     ArrayMultiply(fleet@Effort@Effort, fleet@Catchability@Efficiency) |> .ArraySubsetYear(HistYears))
+  if (!is.null(Targeting))
+    apicalF <- purrr::map2(apicalF, Targeting, ArrayMultiply)
   total <- Reduce(ArraySum, apicalF)
   zero  <- as.vector(total == 0)
   purrr::map(apicalF, \(apF) {

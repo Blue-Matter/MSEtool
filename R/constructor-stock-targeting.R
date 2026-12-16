@@ -79,15 +79,17 @@ Covariance <- function(x) .AccessSlot(x, 'Covariance')
 
 # stocktargeting object with NA arrays dimensioned to `OM`
 .InitStockTargeting <- function(OM) {
-  nSim      <- nSim(OM)
-  nStock    <- nStock(OM)
-  nFleet    <- nFleet(OM)
-  HistYears <- Years(OM, 'H')
-  nYear     <- length(HistYears)
-  
-  if (nFleet < 1 || nStock < 2) 
+  if (nFleet(OM) < 1 || nStock(OM) < 2)
     return(new("stocktargeting"))
-  
+  .StockTargetingTemplate(OM, Years(OM, 'H'))
+}
+
+.StockTargetingTemplate <- function(OM, Years) {
+  nSim   <- nSim(OM)
+  nStock <- nStock(OM)
+  nFleet <- nFleet(OM)
+  nYear  <- length(Years)
+
   sim_names   <- seq_len(nSim)
   stock_names <- StockNames(OM)
   fleet_names <- FleetNames(OM)
@@ -98,7 +100,7 @@ Covariance <- function(x) .AccessSlot(x, 'Covariance')
                        Sim   = sim_names,
                        Stock = stock_names,
                        Fleet = fleet_names,
-                       Year  = HistYears
+                       Year  = Years
                      ))
   
   mean_arr <- array(NA_real_,
