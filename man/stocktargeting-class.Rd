@@ -34,8 +34,9 @@ stock's share of effective fishing effort relative to the fleet mean.
 Values greater than 1 indicate
 preferential targeting; values less than 1 indicate avoidance.}
 
-\item{\code{Misc}}{\code{list}. Reserved for additional information or user-defined
-extensions. Not used internally.}
+\item{\code{Misc}}{\code{list}. Additional information. \code{Standardized} is used
+internally: the effort, mean, and covariance last calculated by
+\code{\link[=StandardizeEffort]{StandardizeEffort()}} and \code{\link[=FitStockTargeting]{FitStockTargeting()}}.}
 }}
 
 \seealso{

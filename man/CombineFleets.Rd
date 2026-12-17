@@ -50,6 +50,21 @@ difference is instead absorbed into that stock's own \eqn{q}, so
 \eqn{q_{combined,stock} = F^{apical}_{combined,stock} / \text{Effort}_{ref}}
 still reproduces that stock's true apical F exactly.
 
+\strong{Stock targeting}
+
+With stock targeting (multi-stock models), \eqn{F^{apical}_f} is effort
+\eqn{\times} catchability \eqn{\times} the fleet's targeting weight
+\eqn{\tau_f} for the stock. The targeting weight of the combined fleet is
+the mean of \eqn{\tau_f} weighted by effort \eqn{\times} catchability, and
+its catchability is
+\eqn{F^{apical}_{combined} / (\text{Effort} \cdot \tau_{combined})}. The
+mean and covariance of the targeting weights used in projections are fitted
+to the combined weights (see \code{\link[=FitStockTargeting]{FitStockTargeting()}}). Values that have been
+set by the user are averaged over the fleets instead, weighted by mean
+historical effort \eqn{\times} catchability. In years with zero effort or targeting, catchability
+is the first fleet's, scaled to the combined catchability of the other
+years.
+
 \strong{Selectivity}
 \deqn{s_{combined}(a) = F_{combined}(a) \,/\, \max_a F_{combined}(a)}
 

@@ -89,3 +89,69 @@ test_that("GenerateStockTargeting projection broadcasts single-sim historical ta
   for (s in seq_len(nSim(OM)))
     expect_equal(unname(Targ[s, , , HistYrs]), unname(Hist[min(s, dim(Hist)[1]), , , ]))
 })
+
+# the stocks' effort differs for fleet 1 and is the same for fleet 2
+.MixedTargetingOM <- function() {
+  OM <- MultiStockOM
+  OM@nSim  <- 2
+  OM@pYear <- 2
+  for (st in 1:2) OM@Stock[[st]]@Depletion <- Depletion()
+  OM <- Populate(OM, silent = TRUE)
+  OM@StockTargeting <- new('stocktargeting')
+  Effort <- OM@Fleet[[2]][[1]]@Effort@Effort
+  OM@Fleet[[2]][[1]]@Effort@Effort <- sweep(Effort, 2, seq(0.4, 1.6, length.out = ncol(Effort)), '*')
+  OM
+}
+
+test_that("targeting weights are kept when only some fleets differ in effort among stocks", {
+  Raw <- .MixedTargetingOM()
+  OM  <- Populate(Raw, silent = TRUE)
+  Targ <- ExtendSims(OM@StockTargeting@Targeting, 2)
+  expect_false(anyNA(OM@StockTargeting@Mean))
+  expect_false(anyNA(OM@StockTargeting@Covariance))
+  expect_gt(max(abs(Targ[, , 1, -1] - 1)), 0.2)
+  expect_true(all(Targ[, , 2, ] == 1))
+
+  Again <- Populate(OM, silent = TRUE, force = TRUE)
+  expect_equal(ExtendSims(Again@StockTargeting@Targeting, 2), Targ)
+  expect_equal(Again@StockTargeting@Mean, OM@StockTargeting@Mean)
+
+  # OMs populated without fitted values for the first fleet
+  OM@StockTargeting@Mean[, , 1] <- NA
+  OM@StockTargeting@Covariance[, , , 1] <- NA
+  Again2 <- Populate(OM, silent = TRUE, force = TRUE)
+  expect_equal(ExtendSims(Again2@StockTargeting@Targeting, 2), Targ)
+  expect_equal(Again2@StockTargeting@Mean, Again@StockTargeting@Mean)
+})
+
+test_that("Simulate() gives the same F for a populated and an unpopulated OM with mixed targeting", {
+  Raw  <- .MixedTargetingOM()
+  Hist <- Simulate(Populate(Raw, silent = TRUE), silent = TRUE)
+  F    <- ApicalF(Simulate(Raw, silent = TRUE))
+  expect_equal(ApicalF(Hist)$Value, F$Value, tolerance = 1e-8)
+  expect_s4_class(suppressWarnings(Project(Hist, MPs = c('CurrentEffort', 'CurrentCatch'), silent = TRUE)), 'mse')
+})
+
+test_that("FitStockTargeting() fits each fleet without values and keeps the others", {
+  OM  <- Populate(.MixedTargetingOM(), silent = TRUE)
+  All <- OM
+  All@StockTargeting@Mean[]       <- NA
+  All@StockTargeting@Covariance[] <- NA
+  All <- FitStockTargeting(All)
+  expect_equal(All@StockTargeting@Mean, OM@StockTargeting@Mean)
+  expect_equal(All@StockTargeting@Covariance, OM@StockTargeting@Covariance)
+
+  User <- OM
+  User@StockTargeting@Mean[, , 1] <- NA
+  User@StockTargeting@Mean[, , 2] <- 0.7
+  User <- FitStockTargeting(User)
+  expect_equal(User@StockTargeting@Mean[, , 1], OM@StockTargeting@Mean[, , 1])
+  expect_true(all(User@StockTargeting@Mean[, , 2] == 0.7))
+})
+
+test_that("FitStockTargeting() has a mean of 1 for a fleet with no targeted stocks", {
+  OM <- Populate(.MixedTargetingOM(), silent = TRUE)
+  OM@StockTargeting@Targeting[, , 2, ] <- 0
+  OM@StockTargeting@Mean[, , 2] <- NA
+  expect_true(all(FitStockTargeting(OM)@StockTargeting@Mean[, , 2] == 1))
+})

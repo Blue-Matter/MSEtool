@@ -49,10 +49,18 @@
 #' are subsequently used by [FitStockTargeting()] to estimate the historical
 #' covariance of log-targeting deviations.
 #'
+#' If `OM` already has targeting weights, \eqn{E_{s,f,t}} is each stock's
+#' effort multiplied by its weight. Changing the effort of one stock in a
+#' populated `OM` therefore changes the fishing mortality of that stock only.
+#' A stock with a weight of 0 that is given effort has a weight of 1. The
+#' weights are matched to the stocks and fleets of `OM` by name, and are 1 for
+#' a new stock or fleet. To specify the effort of every stock without the
+#' existing weights, first use
+#' `StockTargeting(OM) <- StockTargeting()`.
+#'
 #' If populated, the effort `Distribution` array must be identical across stocks
-#' for each fleet. The function returns `OM` unchanged if `nStock == 1`
-#' (any pre-existing `StockTargeting` data is also cleared in this case, as
-#' it is not meaningful for single-stock models).
+#' for each fleet. If `nStock == 1`, effort is multiplied by any existing
+#' targeting weights and `StockTargeting` is cleared.
 #'
 #' @param OM An operating model object ([om-class]).
 #' @param populate `logical(1)`. Populate `OM` at beginning of call?
@@ -110,34 +118,30 @@ StandardizeEffort <- function(OM,
   fleet_names <- FleetNames(OM)
   
   if (n_stock == 1) {
-    OM@StockTargeting <- .InitStockTargeting(OM)
-    return(OM)
+    return(.FoldStockTargeting(OM))
   }
   
   FleetList <- OM@Fleet
   stock_seq <- seq_len(n_stock)
   fleet_seq <- seq_len(n_fleet)
-  tol       <- 1e-6
   
   HistYears <- Years(OM, 'H')
   n_years   <- length(HistYears)
   
-  STarget <- OM@StockTargeting
-  
-  if (EmptyObject(STarget))
-    STarget <- .InitStockTargeting(OM)
-  
+  STarget    <- .AlignStockTargeting(OM)
+  OldTargets <- STarget@Targeting
+  Record     <- STarget@Misc$Standardized
+  EffortOut  <- .EffortRecordTemplate(OM)
+  hist_idx   <- seq_len(n_years)
+
   for (fl in fleet_seq) {
     Fleet_fl_all_stocks <- purrr::map(FleetList, `[[`, fl)
     
     EffortObjectList <- purrr::map(Fleet_fl_all_stocks, slot, "Effort")
     DistArrayList    <- purrr::map(EffortObjectList, slot, "Distribution")
-    EffortArrayList  <- purrr::map(EffortObjectList, slot, "Effort")
-    
-    # Extend all effort arrays to common dimensions
-    EffortArrayList <- purrr::map(EffortArrayList, Extend,
-                                  nSim = OM@nSim, NULL, Years = HistYears)
-    
+    EffortByStock    <- .EffortByStock(OM, fl)
+    tol              <- .EffortTolerance(EffortByStock)
+
     # Validate Distribution arrays are identical across stocks
     ref_dist <- DistArrayList[[1]]
     for (st in stock_seq[-1]) {
@@ -156,27 +160,21 @@ StandardizeEffort <- function(OM,
       }
     }
     
-    # Check if any stock differs meaningfully from the first
-    ref_effort <- EffortArrayList[[1]]
-    effort_differs <- purrr::map_lgl(
-      EffortArrayList, \(E) any(abs(E - ref_effort) > tol, na.rm = TRUE)
-    )
-    
-    if (!any(effort_differs)) {
-      if (!all(is.na(STarget@Mean[,,fl])))
-        next
-      
-      STarget@Mean[,,fl] <- 1
-      dd <- dim(STarget@Covariance)
-      for (i in seq_len(dd[1])) {
-        STarget@Covariance[i,,,fl] <- matrix(0, n_stock, n_stock)
-      }
-      STarget@Targeting[,,fl,] <- 1
-      
+    OldWeights <- array(STarget@Targeting[, , fl, hist_idx], dim(EffortByStock))
+    Weights    <- .ApplicableWeights(OldWeights, EffortByStock, Record$Effort[, , fl])
+    STarget@Targeting[, , fl, ][is.na(STarget@Targeting[, , fl, ])] <- 1
+    EffortOut[, , fl] <- EffortByStock[, 1, ]
+
+    differs <- any(abs(EffortByStock - EffortByStock[, rep(1L, n_stock), , drop = FALSE]) > tol, na.rm = TRUE)
+    if (!differs && !any(OldWeights == 0 & Weights == 1, na.rm = TRUE))
       next
-    }
-    
-    if (record_assumption) {
+
+    # effort that sets each stock's fishing mortality
+    EffortByStock   <- EffortByStock * Weights
+    EffortArrayList <- purrr::map(stock_seq, \(st)
+      DropDimension(EffortByStock[, st, , drop = FALSE], 'Stock'))
+
+    if (record_assumption && differs) {
       OM <- .CaptureLog(OM,
                        string = cli::format_inline(
                          "Effort values for Fleet {.val {fleet_names[fl]}} differ across stocks."),
@@ -220,16 +218,24 @@ StandardizeEffort <- function(OM,
       is_active <- E_st > tol & has_active
       targeting_st[is_active] <- E_st[is_active] / StandardEffort[is_active]
       
-      sims <- dimnames(STarget@Targeting)$Sim |> as.numeric()
-      STarget@Targeting[, st, fl, seq_len(n_years)] <- .SubsetSim(targeting_st,Sims = sims)
+      STarget@Targeting[, st, fl, hist_idx] <- targeting_st
     }
     
     # Update effort for all stocks for this fleet to the geometric mean
     for (st in stock_seq) {
       FleetList[[st]][[fl]]@Effort@Effort <- ReduceDims(StandardEffort)
     }
+    EffortOut[, , fl] <- StandardEffort
   }
-  
+
+  # with no record, values that the old weights give are taken as fitted
+  if (is.null(Record)) {
+    HasValues <- which(apply(!is.na(OldTargets), 3, any) & apply(!is.na(STarget@Mean), 3, any))
+    if (length(HasValues))
+      STarget@Misc$Standardized <- .FitTargetingWeights(OldTargets[, , , hist_idx, drop = FALSE], HasValues)
+  }
+  STarget@Misc$Standardized$Effort <- EffortOut
+
   OM@Fleet          <- FleetList
   OM@StockTargeting <- ReduceDims(STarget)
   

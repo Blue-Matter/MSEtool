@@ -146,3 +146,117 @@ test_that(".CheckEffortAcrossStocks() ignores rounding differences between stock
     Male   = list(Combined = FleetWithTargeting(2)))),
     "differs between stocks")
 })
+
+# Two stocks and two or three fleets in one area. The stocks' effort trends differ, so
+# the targeting weights vary by year, fleet and stock.
+.TargetingOM <- function(nFleet = 3, nSim = 2) {
+  om <- MultiStockOM
+  om@nSim  <- nSim
+  om@pYear <- 3
+  for (st in 1:2) {
+    om@Stock[[st]]@Spatial <- new('spatial')
+    om@Stock[[st]]@Depletion@Final <- NULL
+  }
+  om <- Populate(om, silent = TRUE)
+  if (nFleet == 3) {
+    om <- AddFleet(om, 'Third', om@Fleet[[1]][[1]])
+    om@Fleet[[2]][['Third']] <- om@Fleet[[2]][[1]]
+    for (st in 1:2) om@Fleet[[st]][['Third']]@Name <- 'Third'
+  }
+  om@StockTargeting <- new('stocktargeting')
+  nHist <- length(Years(om, 'Historical'))
+  Trend <- list(seq(0.4, 1.6, length.out = nHist),
+                seq(1.5, 0.5, length.out = nHist),
+                seq(0.8, 1.3, length.out = nHist))
+  for (fl in seq_len(nFleet)) {
+    for (st in 1:2)
+      om@Fleet[[st]][[fl]]@Catchability@Efficiency[] <- 0.05 * fl * st
+    Effort <- om@Fleet[[2]][[fl]]@Effort@Effort
+    om@Fleet[[2]][[fl]]@Effort@Effort <- sweep(Effort, 2, Trend[[fl]], '*')
+  }
+  Populate(om, silent = TRUE)
+}
+
+# F-at-age of a stock summed over fleets, at the stock's targeting weights
+.TargetedF <- function(om, st, fleets, sim, year) {
+  AtYear <- \(x) x[min(sim, dim(x)[1]), , findInterval(as.numeric(year), as.numeric(dimnames(x)$Year)), 1]
+  Targ   <- om@StockTargeting@Targeting
+  purrr::map(fleets, \(fl) {
+    f <- om@Fleet[[st]][[fl]]
+    f@Effort@Effort[min(sim, nrow(f@Effort@Effort)), year] *
+      ExtendYears(f@Catchability@Efficiency, Years(om))[min(sim, nrow(f@Catchability@Efficiency)), year] *
+      Targ[min(sim, dim(Targ)[1]), st, fl, year] * AtYear(f@Selectivity@MeanAtAge)
+  }) |> Reduce(f = `+`)
+}
+
+test_that("CombineFleets() preserves F-at-age of every stock with stock targeting", {
+  skip_on_cran()
+  om  <- .TargetingOM()
+  Targ <- om@StockTargeting@Targeting
+  expect_gt(max(abs(Targ[, , 1, ] - Targ[, , 2, ])), 0.5)
+
+  Groups <- list(Combined = FleetNames(om)[2:3])
+  omc <- CombineFleets(om, Groups, silent = TRUE)
+  expect_equal(dimnames(omc@StockTargeting@Targeting)$Fleet, FleetNames(omc))
+  expect_equal(dimnames(omc@StockTargeting@Mean)$Fleet, FleetNames(omc))
+  expect_equal(FleetNames(omc), c(FleetNames(om)[1], 'Combined'))
+
+  for (st in 1:2) for (sim in 1:2) for (year in as.character(Years(om, 'Historical'))) {
+    expect_equal(.TargetedF(omc, st, 2, sim, year), .TargetedF(om, st, 2:3, sim, year))
+    expect_equal(.TargetedF(omc, st, 1, sim, year), .TargetedF(om, st, 1, sim, year))
+  }
+
+  hist  <- Simulate(om, silent = TRUE)
+  histc <- Simulate(omc, silent = TRUE)
+  expect_equal(histc@Biomass, hist@Biomass, tolerance = 1e-6)
+})
+
+test_that("a combined OM with stock targeting projects the same biomass as the separate fleets", {
+  skip_on_cran()
+  om    <- .TargetingOM(nFleet = 2)
+  hist  <- Simulate(om, silent = TRUE)
+  histc <- Simulate(CombineFleets(om, silent = TRUE), silent = TRUE)
+  expect_equal(histc@Biomass, hist@Biomass, tolerance = 1e-6)
+  mse  <- Project(hist, MPs = 'CurrentEffort', parallel = FALSE, silent = TRUE)
+  msec <- Project(histc, MPs = 'CurrentEffort', parallel = FALSE, silent = TRUE)
+  expect_equal(unname(msec@Biomass[, , 1, 1]), unname(mse@Biomass[, , 1, 1]), tolerance = 0.01)
+})
+
+test_that("CombineFleets() weights the targeting of the source fleets by their own F", {
+  skip_on_cran()
+  om  <- .TargetingOM()
+  omc <- CombineFleets(om, list(Combined = FleetNames(om)[1:2]), silent = TRUE)
+  yr  <- as.character(max(Years(om, 'Historical')))
+  for (st in 1:2) {
+    w <- purrr::map_dbl(1:2, \(fl) {
+      f <- om@Fleet[[st]][[fl]]
+      f@Effort@Effort[1, yr] * ExtendYears(f@Catchability@Efficiency, Years(om))[1, yr]
+    })
+    tau <- ExtendSims(om@StockTargeting@Targeting, 2)[1, st, 1:2, yr]
+    expect_equal(omc@StockTargeting@Targeting[1, st, 1, yr], stats::weighted.mean(tau, w))
+  }
+})
+
+test_that("CombineFleets() preserves F where the first fleet does not catch the first stock", {
+  skip_on_cran()
+  om <- .TargetingOM()
+  om@Fleet[[1]][[1]]@Catchability@Efficiency[] <- 0
+  omc <- CombineFleets(om, silent = TRUE)
+  for (st in 1:2) for (year in as.character(Years(om, 'Historical')))
+    expect_equal(.TargetedF(omc, st, 1, 1, year), .TargetedF(om, st, 1:3, 1, year))
+})
+
+test_that("a combined multi-stock OM with depletion targets and zero-effort years simulates and projects", {
+  skip_on_cran()
+  for (om in list(MultiStockOM, HermOM)) {
+    om@nSim  <- 2
+    om@pYear <- 2
+    om  <- Populate(om, silent = TRUE)
+    expect_true(all(om@Fleet[[1]][[1]]@Effort@Effort[, 1] == 0))
+    omc <- CombineFleets(om, silent = TRUE)
+    for (st in 1:2)
+      expect_true(all(omc@Fleet[[st]][[1]]@Catchability@Efficiency > 0))
+    hist <- Simulate(omc, silent = TRUE)
+    expect_s4_class(Project(hist, MPs = 'CurrentEffort', parallel = FALSE, silent = TRUE), 'mse')
+  }
+})
