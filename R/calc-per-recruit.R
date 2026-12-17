@@ -1553,10 +1553,8 @@ CalcPerRecruit <- function(OM, apicalF=0.1, Years=NULL, Complex=NULL) {
 
 .HermSubsetSim <- function(Herm, sim) {
   if (is.null(Herm)) return(NULL)
-  Herm$Hazard <- purrr::map(Herm$Hazard, \(h) {
-    h <- .Aperm(h, c('Sim', 'Age', 'Year'))
-    h[min(sim, dim(h)[1]), , , drop = FALSE]
-  })
+  Herm$Hazard <- purrr::map(Herm$Hazard, \(h)
+    .Aperm(h, c('Sim', 'Age', 'Year')) |> .ArraySubsetSim(sim))
   Herm
 }
 

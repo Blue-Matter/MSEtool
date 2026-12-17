@@ -6,6 +6,10 @@ The current version of the `MSEtool` package is available for download from [CRA
 
 ## Fixes
 
+- MSY reference points are calculated for `Herm` OMs in which only some
+  schedules vary by simulation.
+- MSY reference points are kept for every simulation in OMs with several
+  complexes.
 - The `refFMSY` MPs set effort from the fishing mortality in the last
   historical year. They kept effort at its last historical level after
   `CalcMSY()` was run on a `hist` object or when `OM@Control$RefYears`
