@@ -77,7 +77,7 @@ PlotDepletion <- function(object, byStock = NULL, Stocks = NULL, bins = 15, tol 
   xlab <- if (length(unitRefs) == 1) paste0('Depletion (', unitRefs, ')') else 'Depletion'
 
   facetVars <- character(0)
-  if (!isFALSE(byStock) && length(unique(df$Stock)) > 1)
+  if (!isFALSE(byStock) && length(stockNames) > 1)
     facetVars <- c(facetVars, 'Stock')
 
   p <- ggplot2::ggplot(df, ggplot2::aes(x = .data$Value, fill = .data$Type)) +
@@ -138,7 +138,8 @@ PlotDepletion <- function(object, byStock = NULL, Stocks = NULL, bins = 15, tol 
   seriesRefs <- unique(purrr::map_chr(series, 'Ref'))
   ylab <- if (length(seriesRefs) == 1) paste0('Depletion (', seriesRefs, ')') else 'Depletion'
 
-  p <- ggplot2::ggplot(trendDF, ggplot2::aes(x = .data$Year, y = .data$Value, group = .data$Sim)) +
+  p <- ggplot2::ggplot(trendDF, ggplot2::aes(x = .data$Year, y = .data$Value,
+                                             group = interaction(.data$Sim, .data$Stock))) +
     ggplot2::geom_line(alpha = 0.3, color = 'grey30') +
     ggplot2::expand_limits(y = 0) +
     ggplot2::theme_bw() +
