@@ -25,6 +25,10 @@ The current version of the `MSEtool` package is available for download from [CRA
 - `OM@Data` can be given for only some stock complexes.
 - The length key is recalculated when `Length` parameters of a populated OM are
   changed.
+- `ImportBAM()` imports models with fleet names that do not match: unmatched
+  discards are kept as a separate fleet, with a warning and a suggested fix.
+- `ImportBAM()` warns if the fishing mortality of the fleets does not sum to the
+  BAM total mortality.
 - OMs with a fleet closed in every area in some historical years can be
   projected.
 

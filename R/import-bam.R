@@ -16,9 +16,22 @@
 #'
 #' Each retained fleet in the BAM output becomes an OM fleet, with its discard
 #' fishing mortality (`F.<fleet>.D`, or the series named in `DiscFleets`)
-#' included as discards. A discard fleet that is not linked to a retained fleet
-#' becomes a separate OM fleet with no retention and a discard mortality of 1,
-#' since BAM discard fishing mortality applies to dead discards.
+#' included as discards. A discard fleet that does not match a retained fleet by
+#' name becomes a separate OM fleet with no retention, with a warning that
+#' includes the most likely retained fleet (if any). Changes to the retained
+#' fleets in the projections do not affect these discards. Use `DiscFleets` to
+#' link them, or give the fleet a rate in `DiscMortDF` to keep it separate
+#' without the warning.
+#'
+#' BAM discard fishing mortality applies to dead discards. Fleets with discards
+#' but no matching discard mortality rate in the BAM output have a rate of 1
+#' (all discards die), with a warning that includes the most likely rates.
+#'
+#' The selectivity of a fleet is the BAM series of the same name. For fleets
+#' with no such series, it is the series (or combination of series) that
+#' reproduces the total mortality-at-age in the BAM output. A warning is given
+#' if the fishing mortality of the fleets does not sum to the total mortality.
+#'
 #' `OM@maxF` is increased above its default if the total apical fishing
 #' mortality across fleets in the BAM output exceeds it.
 #'
@@ -36,15 +49,16 @@
 #' @param Source Optional. Character string specifying the source (usually 
 #' a link) for the OM.
 #' @param DiscMortDF Optional data.frame with columns `Fleet`, `Value`, and
-#'   `Year` specifying discard mortality rates by fleet and time block. If
-#'   `NULL`, values are extracted directly from BAM parameters. 
+#'   `Year` specifying discard mortality rates by fleet and time block. Fleets
+#'   that are not included have the values in the BAM parameters.
 #'   
 #' @param DiscFleets Optional named character vector mapping retain fleet names
 #'   to their corresponding discard fleet names in the BAM output, for cases
-#'   where naming conventions differ.
+#'   where naming conventions differ (e.g., `c(rHBs = "F.rHDs.D")`).
 #'   
 #' @param DiscSelFleets Optional named character vector mapping retain fleet
-#'   names to the selectivity series to use for discards.
+#'   names to the selectivity series to use for discards (e.g.,
+#'   `c(rGN = "sel.m.rHB.D")`).
 #'   
 #' @param RetSelFleets Optional named character vector mapping retain fleet
 #'   names to alternative retention selectivity series.
@@ -93,10 +107,11 @@
 #'
 #' The `DiscMortDF` argument accepts a data.frame with columns:
 #' \describe{
-#'   \item{Fleet}{Fleet name matching the retain fleet names in the OM.}
-#'   \item{Value}{Discard mortality rate (0--1).}
+#'   \item{Fleet}{Fleet name in the OM, including discard-only fleets.}
+#'   \item{Value}{Discard mortality rate (greater than 0, up to 1).}
 #'   \item{Year}{The year which the value takes effect (i.e., the
-#'     value applies to all years after this year).}
+#'     value applies to all years after this year). Years before the first
+#'     value for a fleet have that value.}
 #' }
 #'
 #' When `DiscFleets`, `DiscSelFleets`, or `RetSelFleets` are provided, they
@@ -143,7 +158,7 @@ ImportBAM <- function(Stock='Red Snapper',
     cli::cli_end()
   }
 
-  Assess <- .BAM2AssessOutput(Stock, BAMdata, DiscMortDF, DiscFleets, DiscSelFleets, RetSelFleets)
+  Assess <- .BAM2AssessOutput(Stock, BAMdata, DiscMortDF, DiscFleets, DiscSelFleets, RetSelFleets, silent)
 
   OM <- ImportAssess(Assess,
                      nSim = nSim,
@@ -234,7 +249,7 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
 
 # Assessment output from BAM output
 .BAM2AssessOutput <- function(Stock, BAMdata, DiscMortDF = NULL, DiscFleets = NULL,
-                              DiscSelFleets = NULL, RetSelFleets = NULL) {
+                              DiscSelFleets = NULL, RetSelFleets = NULL, silent = TRUE) {
   HistYears <- BAMdata$parms$styr:BAMdata$parms$endyr
   nYear <- length(HistYears)
   StockName <- BAMdata$info$species
@@ -289,6 +304,11 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
   R0 <- BAMdata$parms[['R.virgin.bc']]
   SD <- BAMdata$parms[['R.sigma.logdevs']]
   AC <- stats::acf(BAMdata$t.series$logR.dev, lag.max = 1, plot = FALSE, na.action = stats::na.pass)$acf[2]
+  # no estimated recruitment deviations
+  if (!is.finite(AC)) {
+    AC <- 0
+    SD <- BAMdata$parms[['R.sigma.par']] %||% SD
+  }
 
   N.age <- BAMdata$N.age
   InitRecDevs <- .GetBAMInitRecDevs(BAMdata, AgeClasses)
@@ -320,7 +340,7 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
 
   ## ---- Fleets ----
   Fleet <- .BAM2AssessFleet(Stock, BAMdata, HistYears, AgeClasses, DiscMortDF, DiscFleets,
-                            DiscSelFleets, RetSelFleets)
+                            DiscSelFleets, RetSelFleets, silent)
 
   YearArray <- function(v) array(v, c(1, nYear), dimnames = list(Sim = 1, Year = HistYears))
   Reported <- list(Recruits = YearArray(recruits[rowInd]),
@@ -409,88 +429,246 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
   dev
 }
 
-.GetBAMDiscardMortality <- function(Stock, Years, RetainFleets, DiscardFleets, AgesClasses, DiscMortDF=NULL) {
-  
-  BAMdata <- GetBAMOutput(Stock)
-  nFleet <- length(RetainFleets)
-  
-  ind <- grep('D.mort.', names(BAMdata$parms))
-  
-  if (!length(ind)) { # No discard mortality parameters
-    nAgeClasses <- length(AgesClasses)
-    
-    DiscardMortArray <- array(0, dim=c(nAgeClasses, 1, nFleet))
-    dimnames(DiscardMortArray) <- list(Age=AgesClasses, 
-                                       Year=Years[1],
-                                       Fleet=RetainFleets)
-    
+# `F.<fleet>.D` series of each fleet in `DiscFleets`
+.BAMDiscardSeries <- function(DiscFleets) {
+  if (is.null(DiscFleets)) return(NULL)
+  Series <- FixFleetNames(sub('^F[.]', '', as.character(unlist(DiscFleets))))
+  stats::setNames(paste0('F.', sub('[.]D$', '', Series), '.D'), names(DiscFleets))
+}
 
-    
-    return(DiscardMortArray)
+# Discard mortality rates in the BAM output. `Year` is NA for a time block with no known years
+.GetBAMDiscardRates <- function(Stock, BAMdata, Years) {
+  Values <- BAMdata$parms[grep('D.mort.', names(BAMdata$parms), fixed = TRUE)]
+  Labels <- gsub('[0-9]+', '', sub('D.mort.', '', names(Values), fixed = TRUE))
+  Rates  <- data.frame(Fleet = Labels, Value = as.numeric(unlist(Values)),
+                       Year = rep(Years[1] - 1, length(Values)))
+  Later  <- duplicated(Labels)
+  if (!any(Later)) return(Rates)
+
+  Rates$Year[Later] <- NA
+  RawData <- unlist(GetBAMOutput(Stock, 'dat'))
+  if (!is.character(RawData)) return(Rates)
+  Start <- grep('discard mortality', RawData)
+  End   <- grep('#Discard mortality', RawData)
+  if (length(Start) == 1 && length(End) == 1 && End - Start - 1 == sum(Later))
+    Rates$Year[Later] <- suppressWarnings(as.numeric(substr(RawData[(Start + 1):(End - 1)], 1, 4)))
+  Rates
+}
+
+# Discard mortality [Age, Year, Fleet]. `DiscSeries`: discard F series of each fleet (NA if none)
+.GetBAMDiscardMortality <- function(Stock, BAMdata, Years, AgeClasses, DiscSeries, DiscOnly, DiscMortDF = NULL) {
+  Fleets <- names(DiscSeries)
+
+  if (!is.null(DiscMortDF)) {
+    if (!all(c('Fleet', 'Value', 'Year') %in% colnames(DiscMortDF)))
+      cli::cli_abort(c('x' = 'Incorrect or missing columns in `DiscMortDF`',
+                       'i' = 'Columns must be {.val {c("Fleet", "Value", "Year")}}'),
+                     call = NULL)
+    if (!all(DiscMortDF$Fleet %in% Fleets))
+      cli::cli_abort(c('x' = '{.arg DiscMortDF} has fleets that are not in the OM: {.val {setdiff(DiscMortDF$Fleet, Fleets)}}',
+                       'i' = 'Fleets: {.val {Fleets}}'),
+                     call = NULL)
+    if (!all(DiscMortDF$Value > 0 & DiscMortDF$Value <= 1))
+      cli::cli_abort(c('x' = '{.var Value} in {.arg DiscMortDF} must be greater than 0 and no more than 1.'),
+                     call = NULL)
   }
-  
-  RawData <- GetBAMOutput(Stock, 'dat')
-  
-  if (is.null(DiscMortDF)) {
-    DMValues <- BAMdata$parms[ind]
-    DMFleets <- gsub('D.mort.', '', names(DMValues))
-    DMFleets <- gsub("[0-9]+", '', DMFleets)
-    DiscMortDF <- data.frame(Fleet=DMFleets, Value=as.numeric(DMValues))
-    DiscMortDF$Year <- Years[1]-1
-    
-    if (!all(DMFleets %in% RetainFleets))
-      cli::cli_abort(c('x'="Could not match fleet names for discard mortality: {.val {DMFleets}} with Fleet Names: {.val {RetainFleets}}",
-                       "i"= 'Use argument {.arg DiscMortDF} to provide a data.frame with columns: {.val {c("Fleet", "Value", "Year")}} with {.val {"Fleet"}} matching Fleet Names: {.val {RetainFleets}}',
-                       ">"= 'The current {.arg DiscMortDF} looks like this: ',
-                       "*"= '{.var Fleet:}  {.val {DiscMortDF$Fleet}}',
-                       "*"= '{.var Value:}  {.val {DiscMortDF$Value}}',
-                       "*"= '{.var Year:}  {.val {DiscMortDF$Year}}'),
-                     call=NULL
-      )
-    
-    ind1 <- grep('discard mortality', RawData)
-    ind2 <- grep('#Discard mortality', RawData) 
-    
-    if (length(ind1) & length(ind2)) {
-      text <- RawData[(ind1+1): (ind2-1)]  
-      DiscMortDF$Year[(nFleet+1):nrow(DiscMortDF)] <- substr(text, start = 1, stop = 4) |> 
-        as.numeric()
+
+  Rates <- .GetBAMDiscardRates(Stock, BAMdata, Years)
+  Rates <- Rates[is.finite(Rates$Value) & Rates$Value > 0, , drop = FALSE]
+  # rates can be named by the discard fleet
+  ind <- match(paste0('F.', Rates$Fleet, '.D'), DiscSeries)
+  Rates$Fleet[!is.na(ind)] <- Fleets[ind[!is.na(ind)]]
+  Known <- rbind(DiscMortDF[c('Fleet', 'Value', 'Year')],
+                 Rates[Rates$Fleet %in% setdiff(Fleets, DiscMortDF$Fleet), , drop = FALSE])
+
+  HasDiscards <- Fleets[!is.na(DiscSeries)]
+  NoYear <- intersect(Known$Fleet[is.na(Known$Year)], HasDiscards)
+  if (length(NoYear))
+    cli::cli_warn(c('!' = 'The years of the discard mortality time blocks were not found for {.val {NoYear}}, so the first value is used in all years.',
+                    'i' = 'Values: {Known$Value[Known$Fleet %in% NoYear]}. Use {.arg DiscMortDF} to set the {.var Year} of each.'))
+
+  Out <- array(0, dim = c(length(AgeClasses), length(Years), length(Fleets)),
+               dimnames = list(Age = AgeClasses, Year = Years, Fleet = Fleets))
+  for (fl in Fleets) {
+    df <- Known[Known$Fleet == fl & !is.na(Known$Year), , drop = FALSE]
+    if (!nrow(df)) {
+      if (fl %in% HasDiscards) Out[, , fl] <- 1
+      next
     }
-  } 
-  
-  if (!all(c("Fleet", "Value", "Year") %in% colnames(DiscMortDF)))
-    cli::cli_abort(c('x'='Incorrect or missing columns in `DiscMortDF`',
-                     'i'='Columns must be {.val {c("Fleet", "Value", "Year")}}'),
-                   call=NULL)
-  
-  if (!all(DiscMortDF$Fleet %in% RetainFleets))
-    cli::cli_abort(c('x'="Could not match fleet names for discard mortality: {.val {DiscMortDF$Fleet}} with Fleet Names: {.val {RetainFleets}}",
-                     "i"= 'Use argument {.arg DiscMortDF} to provide a data.frame with columns: {.val {c("Fleet", "Value", "Year")}} with {.val {"Fleet"}} matching Fleet Names: {.val {RetainFleets}}',
-                     ">"= 'The current {.arg DiscMortDF} looks like this: ',
-                     "*"= '{.var Fleet:}  {.val {DiscMortDF$Fleet}}',
-                     "*"= '{.var Value:}  {.val {DiscMortDF$Value}}',
-                     "*"= '{.var Year:}  {.val {DiscMortDF$Year}}'),
-                   call=NULL
-    )
-  
-  
-  nAgeClasses <- length(AgesClasses)
-  nYears <- length(Years)
-  DiscardMortArray <- array(0, dim=c(nAgeClasses, nYears, nFleet))
-  dimnames(DiscardMortArray) <- list(Age=AgesClasses, 
-                                     Year=Years[1:nYears],
-                                     Fleet=RetainFleets)
-  
-  
-  for (i in 1:nrow(DiscMortDF)) {
-    TSind <- which(dimnames(DiscardMortArray)$Year > DiscMortDF$Year[i])
-    fillvalue <- abind::asub(DiscardMortArray,
-                             list(TSind, DiscMortDF$Fleet[i]),
-                             2:3, drop=FALSE) 
-    fillvalue[] <- DiscMortDF$Value[i]
-    abind::afill(DiscardMortArray) <- fillvalue
+    df <- df[order(df$Year), , drop = FALSE]
+    # years before the first block have its value
+    Out[, , fl] <- rep(df$Value[pmax(findInterval(Years - 1, df$Year), 1)], each = length(AgeClasses))
   }
-  DiscardMortArray
+
+  # fleets with a rate of their own in the BAM output are not in the guess
+  Unmatched <- Rates[!Rates$Fleet %in% Fleets, , drop = FALSE]
+  Guess     <- .GuessBAMDiscardRates(setdiff(HasDiscards, Rates$Fleet), unique(Unmatched$Fleet))
+  .WarnBAMDiscardRates(Fleets   = setdiff(HasDiscards, Known$Fleet),
+                       DiscOnly = DiscOnly,
+                       Rates    = Unmatched,
+                       Guess    = Guess,
+                       Year     = Years[1] - 1)
+  if (!length(HasDiscards) && !nrow(Known)) return(Out[, 1, , drop = FALSE])
+  Out
+}
+
+.WarnBAMDiscardRates <- function(Fleets, DiscOnly, Rates, Guess, Year) {
+  # .WarnBAMDiscardOnly() reports discard-only fleets when there is no rate to suggest
+  if (!nrow(Rates)) Fleets <- setdiff(Fleets, DiscOnly)
+  if (!length(Fleets)) return(invisible())
+
+  Msg <- c('!' = 'No discard mortality rate was found for {.val {Fleets}}, so it is set to 1 (all discards die).')
+  if (nrow(Rates)) {
+    Labels <- paste0(Rates$Fleet, ' = ', Rates$Value)
+    Msg <- c(Msg, 'i' = 'Rates in the BAM output that do not match a fleet: {Labels}')
+  }
+  Guess <- Guess[names(Guess) %in% Fleets]
+  if (length(Guess)) {
+    df <- do.call(rbind, lapply(names(Guess), \(fl) {
+      x <- Rates[Rates$Fleet == Guess[[fl]], , drop = FALSE]
+      data.frame(Fleet = fl, Value = x$Value[1])
+    }))
+    Code <- paste0('DiscMortDF = data.frame(Fleet = c(', paste0('"', df$Fleet, '"', collapse = ', '),
+                   '), Value = c(', paste(df$Value, collapse = ', '), '), Year = ', Year, ')')
+    Msg <- c(Msg, '>' = 'Best guess, from the names: {.code {Code}}')
+  }
+  NoGuess <- setdiff(Fleets, names(Guess))
+  if (length(NoGuess))
+    Msg <- c(Msg, '>' = 'Use {.arg DiscMortDF} to set the rate of {.val {NoGuess}}.')
+  cli::cli_warn(Msg)
+}
+
+# Sector (c or r), gear and area in a BAM fleet name, e.g. rGNs
+.SplitBAMFleet <- function(x) {
+  Part <- \(i) ifelse(grepl('^[cr][A-Z]{2}[a-z]?$', x), substr(x, i[1], i[2]), NA_character_)
+  data.frame(Fleet = x, Sector = Part(c(1, 1)), Gear = Part(c(2, 3)), Area = Part(c(4, 4)))
+}
+
+# Label of the discard mortality rate most likely to belong to each fleet
+.GuessBAMDiscardRates <- function(Fleets, Labels) {
+  Gear  <- .SplitBAMFleet(Fleets)$Gear
+  Guess <- character()
+  Rules <- list(\(lab, g) grepl(g, lab, fixed = TRUE),
+                \(lab, g) startsWith(lab, substr(g, 1, 1)))
+  for (Rule in Rules) {
+    for (i in which(!is.na(Gear) & !Fleets %in% names(Guess))) {
+      Left  <- setdiff(Labels, Guess)
+      Match <- Left[vapply(Left, Rule, logical(1), g = Gear[i])]
+      if (length(Match) == 1) Guess[[Fleets[i]]] <- Match
+    }
+  }
+  Guess
+}
+
+# Landings fleets a discard fleet may belong to
+.GuessBAMLandingsFleet <- function(fleet, Landings) {
+  x <- .SplitBAMFleet(fleet)
+  if (is.na(x$Sector)) return(character())
+  y <- .SplitBAMFleet(Landings)
+  y <- y[!is.na(y$Sector) & y$Sector == x$Sector & y$Area == x$Area, , drop = FALSE]
+  # e.g. rHDs: discards of rHBs
+  Gear <- y$Fleet[substr(y$Gear, 1, 1) == substr(x$Gear, 1, 1)]
+  if (endsWith(x$Gear, 'D') && length(Gear)) Gear else y$Fleet
+}
+
+.WarnBAMDiscardOnly <- function(DiscOnly, Landings, ApicalF) {
+  if (!length(DiscOnly)) return(invisible())
+  Candidates <- stats::setNames(lapply(DiscOnly, .GuessBAMLandingsFleet, Landings = Landings), DiscOnly)
+  First  <- vapply(Candidates, \(x) x[1], character(1))
+  Likely <- lengths(Candidates) == 1 & !First %in% First[duplicated(First)]
+
+  Msg <- c('!' = 'The discards of {.val {DiscOnly}} do not match a landings fleet by name. {cli::qty(DiscOnly)}{?It is/Each is} kept as a separate fleet with no landings.',
+           'i' = 'Changes to a landings fleet in the projections do not affect these discards. If this is intended, set the rate of {cli::qty(DiscOnly)}{?this fleet/these fleets} in {.arg DiscMortDF}.')
+  if (any(Likely)) {
+    Code <- paste0('DiscFleets = c(', paste0(First[Likely], ' = "F.', DiscOnly[Likely], '.D"', collapse = ', '), ')')
+    Msg  <- c(Msg, '>' = 'Best guess, from the names: {.code {Code}}')
+  }
+  for (fl in DiscOnly[!Likely]) {
+    x <- Candidates[[fl]]
+    if (!length(x)) {
+      Text <- paste0('No landings fleet was found for "', fl, '".')
+    } else {
+      MeanF <- vapply(x, \(y) mean(ApicalF[[paste0('F.', y)]], na.rm = TRUE), numeric(1))
+      Top   <- x[which.max(MeanF)]
+      Text  <- paste0('"', fl, '" may be the discards of ', paste(x, collapse = ', '), if (length(x) > 1) ' (or several of them)', '. ',
+                      if (length(x) > 1) paste0(Top, ' has the highest fishing mortality. '),
+                      'To link them to one fleet, use e.g. `DiscFleets = c(', Top, ' = "F.', fl, '.D")`.')
+    }
+    Msg <- c(Msg, '>' = gsub('}', '}}', gsub('{', '{{', Text, fixed = TRUE), fixed = TRUE))
+  }
+  cli::cli_warn(Msg)
+}
+
+# Selectivity [Year, Age] series of the BAM output
+.GetBAMSelectivity <- function(BAMdata, HistYears) {
+  Sel <- BAMdata$sel.age[startsWith(names(BAMdata$sel.age), 'sel.m.')]
+  lapply(Sel, \(x) {
+    if (!is.matrix(x))
+      x <- matrix(x, length(HistYears), length(x), byrow = TRUE, dimnames = list(HistYears, names(x)))
+    if (all(HistYears %in% rownames(x))) x <- x[as.character(HistYears), , drop = FALSE]
+    x
+  })
+}
+
+# Total fishing mortality [Year, Age] in the BAM output, or NULL
+.GetBAMTotalF <- function(BAMdata, HistYears) {
+  Z <- BAMdata$Z.age
+  if (is.null(Z) || !all(HistYears %in% rownames(Z)) || ncol(Z) != length(BAMdata$a.series$M)) return(NULL)
+  sweep(Z[as.character(HistYears), , drop = FALSE], 2, BAMdata$a.series$M)
+}
+
+.BAMTotalFError <- function(FSum, TotalF) max(abs(FSum - TotalF)) / max(TotalF)
+
+# The selectivity series of each F series in `Missing` (names of `ApicalF`) that together
+# reproduce the rest of the total F; NULL if there are none
+.InferBAMSelectivity <- function(Missing, ApicalF, Sel, Rest, TotalF, Tol = 1e-3) {
+  Sel <- Sel[vapply(Sel, \(x) identical(dim(x), dim(TotalF)), logical(1))]
+  if (!length(Sel) || length(Sel)^length(Missing) > 1e5) return(NULL)
+
+  Grid  <- as.matrix(expand.grid(rep(list(seq_along(Sel)), length(Missing))))
+  Terms <- lapply(Missing, \(f) vapply(Sel, \(x) as.numeric(ApicalF[[f]] * x), numeric(length(TotalF))))
+  Terms <- do.call(cbind, Terms)
+  Index <- sweep(Grid, 2, (seq_along(Missing) - 1) * length(Sel), '+')
+
+  # sum of squares of every combination, then the maximum error of the best
+  Cross <- crossprod(Terms)
+  Fit   <- drop(crossprod(Terms, as.numeric(TotalF - Rest)))
+  SS    <- rowSums(array(-2 * Fit[Index], dim(Index)))
+  for (i in seq_along(Missing))
+    for (j in seq_along(Missing)) SS <- SS + Cross[Index[, c(i, j), drop = FALSE]]
+  Best  <- utils::head(order(SS), 500)
+  Error <- vapply(Best, \(k) .BAMTotalFError(Rest + rowSums(Terms[, Index[k, ], drop = FALSE]), TotalF), numeric(1))
+  if (min(Error) > Tol) return(NULL)
+
+  # identical fits: the closest names
+  Best     <- Best[Error <= max(10 * min(Error), 1e-5)]
+  Stub     <- sub('^sel[.]m[.]', '', names(Sel))
+  Distance <- utils::adist(sub('^F[.]', '', Missing), Stub)
+  Score    <- vapply(Best, \(k) sum(Distance[cbind(seq_along(Missing), Grid[k, ])]), numeric(1))
+  stats::setNames(names(Sel)[Grid[Best[which.min(Score)], ]], Missing)
+}
+
+# Warns if the F of the fleets does not sum to the total F. `Parts`: F [Year, Age] of each series
+.CheckBAMTotalF <- function(Parts, TotalF, Tol = 1e-3) {
+  if (is.null(TotalF)) return(invisible())
+  FSum  <- Reduce(`+`, Parts)
+  Error <- .BAMTotalFError(FSum, TotalF)
+  if (Error <= Tol) return(invisible())
+  Msg <- c('!' = 'The fishing mortality of the fleets does not sum to the total mortality in the BAM output (maximum difference {signif(100 * Error, 2)}% of the highest total), so the OM will not reproduce the BAM numbers-at-age.')
+  Without <- vapply(Parts, \(x) .BAMTotalFError(FSum - x, TotalF), numeric(1))
+  if (min(Without) <= Tol)
+    Msg <- c(Msg, '>' = 'The BAM total is reproduced without {.val {names(Parts)[which.min(Without)]}}: it may be missing from the total mortality in the BAM code.')
+  else
+    Msg <- c(Msg, '>' = 'Check {.arg DiscFleets}, {.arg DiscSelFleets} and {.arg RetSelFleets}.')
+  cli::cli_warn(Msg)
+}
+
+.CheckBAMFleetArg <- function(x, arg, Fleets) {
+  Bad <- setdiff(names(x), Fleets)
+  if (length(x) && (is.null(names(x)) || length(Bad)))
+    cli::cli_abort(c('x' = 'The names of {.arg {arg}} must be fleets in the OM.',
+                     'i' = 'Names: {.val {names(x)}}; fleets: {.val {Fleets}}'),
+                   call = NULL)
 }
 
 .LookupBAMFleetWeight <- function(BAMdata, candidates) {
@@ -550,10 +728,65 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
   t(arr) |> AddDimension('Sim', pos = 1) |> .Aperm(c('Sim', 'Age', 'Year'))
 }
 
+# F [Year, Age] of each landings and discard series. A series with no selectivity of its own name
+# uses the one that reproduces the total mortality
+.GetBAMFleetF <- function(BAMdata, HistYears, ApicalF, LandingsFleets, DiscSeries, DiscSelFleets,
+                          RetSelFleets, silent = TRUE) {
+  Sel    <- .GetBAMSelectivity(BAMdata, HistYears)
+  TotalF <- .GetBAMTotalF(BAMdata, HistYears)
+  Discards <- DiscSeries[!is.na(DiscSeries)]
+  Series   <- c(paste0('F.', LandingsFleets), Discards)
+  ApicalF  <- lapply(ApicalF[Series], \(x) replace(x, is.na(x), 0))
+
+  SelName <- \(x) paste0('sel.m.', sub('^sel[.]m[.]', '', as.character(x)), recycle0 = TRUE)
+  Use  <- stats::setNames(SelName(sub('^F[.]', '', Series)), Series)
+  User <- c(stats::setNames(SelName(RetSelFleets), paste0('F.', names(RetSelFleets), recycle0 = TRUE)),
+            stats::setNames(SelName(DiscSelFleets), DiscSeries[names(DiscSelFleets)]))
+  if (length(User) && !all(User %in% names(Sel)))
+    cli::cli_abort(c('x' = 'Selectivity series not in the BAM output: {.val {setdiff(User, names(Sel))}}',
+                     'i' = 'Selectivity series: {.val {names(Sel)}}'),
+                   call = NULL)
+  User <- User[names(User) %in% Series]
+  Use[names(User)] <- User
+
+  Part    <- \(f) ApicalF[[f]] * Sel[[Use[[f]]]]
+  Fished  <- Series[vapply(ApicalF, \(x) any(x > 0), logical(1))]
+  Missing <- Fished[!Use[Fished] %in% names(Sel)]
+
+  if (length(Missing)) {
+    Rest  <- Reduce(`+`, lapply(setdiff(Fished, Missing), Part), 0 * Sel[[1]])
+    Found <- if (!is.null(TotalF)) .InferBAMSelectivity(Missing, ApicalF, Sel, Rest, TotalF)
+    Use[names(Found)] <- Found
+    Inferred <- Found[Found != 'sel.m.D']
+    if (length(Inferred) && !silent)
+      cli::cli_alert_info('Selectivity found from the total mortality: {paste(names(Inferred), Inferred, sep = " = ")}')
+
+    if (is.null(Found) && 'sel.m.D' %in% names(Sel))
+      Use[intersect(Missing, Discards)] <- 'sel.m.D'
+    Missing <- Missing[!Use[Missing] %in% names(Sel)]
+    Closest <- vapply(Missing, \(f) names(Sel)[which.min(utils::adist(sub('^F[.]', '', f), sub('^sel[.]m[.]', '', names(Sel))))],
+                      character(1))
+    Landed  <- setdiff(Missing, Discards)
+    if (length(Landed))
+      cli::cli_abort(c('x' = 'No selectivity was found for {.val {Landed}}.',
+                       'i' = 'Use {.arg RetSelFleets} to name the selectivity series. Closest by name: {.val {unname(Closest[Landed])}}'),
+                     call = NULL)
+    if (length(Missing))
+      cli::cli_warn(c('!' = 'No discard selectivity was found for {.val {Missing}}, so {cli::qty(Missing)}{?its/their} fishing mortality is not included.',
+                      'i' = 'Use {.arg DiscSelFleets} to name the selectivity series. Closest by name: {.val {unname(Closest)}}'))
+  }
+
+  Fished <- setdiff(Fished, Missing)
+  Parts  <- stats::setNames(lapply(Fished, Part), Fished)
+  .CheckBAMTotalF(Parts, TotalF)
+  Parts
+}
+
 # Fleet arrays for the assessment output: selected F split into apical F and
 # selectivity, retention, discard mortality, and fleet weights
 .BAM2AssessFleet <- function(Stock, BAMdata, HistYears, AgeClasses, DiscMortDF = NULL,
-                             DiscFleets = NULL, DiscSelFleets = NULL, RetSelFleets = NULL) {
+                             DiscFleets = NULL, DiscSelFleets = NULL, RetSelFleets = NULL,
+                             silent = TRUE) {
 
   FleetNamesList <- GetBAMFleetNames(BAMdata)
   FleetNames     <- FleetNamesList$FleetNames
@@ -562,20 +795,26 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
   DiscardFleets  <- FleetNamesList$DiscardFleets
   nHist <- length(HistYears)
 
-  DiscardMortArray <- .GetBAMDiscardMortality(Stock, HistYears, RetainFleets, DiscardFleets,
-                                              AgeClasses, DiscMortDF)
+  .CheckBAMFleetArg(DiscFleets, 'DiscFleets', RetainFleets)
+  DiscSeries <- stats::setNames(paste0('F.', RetainFleets, '.D'), RetainFleets)
+  DiscSeries[!sub('^F[.]', '', DiscSeries) %in% DiscardFleets] <- NA
+  Linked <- .BAMDiscardSeries(DiscFleets)
+  if (!all(Linked %in% paste0('F.', DiscardFleets)))
+    cli::cli_abort(c('x' = '{.arg DiscFleets} has series that are not in the BAM output: {.val {setdiff(Linked, paste0("F.", DiscardFleets))}}',
+                     'i' = 'Discard series: {.val {paste0("F.", DiscardFleets)}}'),
+                   call = NULL)
+  DiscSeries[names(Linked)] <- Linked
 
   # discard fleets not linked to a retained fleet become discard-only fleets
-  Claimed <- c(paste0(RetainFleets, '.D'), sub('^F[.]', '', as.character(DiscFleets)))
-  DiscOnlyFleets <- sub('[.]D$', '', setdiff(DiscardFleets, Claimed))
-  if (length(DiscOnlyFleets)) {
-    # BAM discard F is dead-discard F
-    DiscOnlyMort <- array(1, dim = c(dim(DiscardMortArray)[1:2], length(DiscOnlyFleets)),
-                          dimnames = c(dimnames(DiscardMortArray)[1:2], list(Fleet = DiscOnlyFleets)))
-    DiscardMortArray <- abind::abind(DiscardMortArray, DiscOnlyMort, along = 3)
-    names(dimnames(DiscardMortArray)) <- c('Age', 'Year', 'Fleet')
-    RetainFleets <- c(RetainFleets, DiscOnlyFleets)
-  }
+  LandingsFleets <- RetainFleets
+  DiscOnlyFleets <- sub('[.]D$', '', setdiff(DiscardFleets, sub('^F[.]', '', DiscSeries)))
+  DiscSeries   <- c(DiscSeries, stats::setNames(paste0('F.', DiscOnlyFleets, '.D', recycle0 = TRUE), DiscOnlyFleets))
+  RetainFleets <- c(RetainFleets, DiscOnlyFleets)
+  .CheckBAMFleetArg(DiscSelFleets, 'DiscSelFleets', RetainFleets)
+  .CheckBAMFleetArg(RetSelFleets, 'RetSelFleets', LandingsFleets)
+
+  DiscardMortArray <- .GetBAMDiscardMortality(Stock, BAMdata, HistYears, AgeClasses, DiscSeries,
+                                              DiscOnlyFleets, DiscMortDF)
 
   year <- NULL # CRAN check hack
   TimeSeries <- BAMdata$t.series |> dplyr::filter(year %in% HistYears)
@@ -584,58 +823,23 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
     FCols <- paste0('F.', FleetNamesOrig)
   ApicalF <- TimeSeries[FCols]
   names(ApicalF) <- paste0('F.', FleetNames)
+  # fleets with a rate in `DiscMortDF` are known to be discard-only
+  .WarnBAMDiscardOnly(setdiff(DiscOnlyFleets, DiscMortDF$Fleet),
+                      LandingsFleets[is.na(DiscSeries[LandingsFleets])], ApicalF)
 
   nAgeClasses <- length(AgeClasses)
   FDeadatAge <- FRetainatAge <- array(0, dim = c(nAgeClasses, nHist, length(RetainFleets)),
                                       dimnames = list(Age = AgeClasses, Year = HistYears,
                                                       Fleet = RetainFleets))
 
-  for (fl in seq_along(RetainFleets)) {
-    fleet <- RetainFleets[fl]
-    retain <- paste0('F.', fleet)
-    discard <- paste0('F.', fleet, '.D')
-    if (!is.null(DiscFleets)) {
-      ind <- match(fleet, names(DiscFleets))
-      if (!is.na(ind)) discard <- as.character(DiscFleets[ind])
-    }
-
-    selretain <- paste0('sel.m.', fleet)
-    if (!is.null(RetSelFleets)) {
-      ind <- match(fleet, names(RetSelFleets))
-      if (!is.na(ind)) selretain <- paste0('sel.m.', as.character(RetSelFleets[ind]))
-    }
-    RetainSelect <- BAMdata$sel.age[[selretain]]
-
-    seldiscard <- paste0('sel.m.', fleet, '.D')
-    if (!is.null(DiscSelFleets)) {
-      ind <- match(fleet, names(DiscSelFleets))
-      if (!is.na(ind)) seldiscard <- as.character(DiscSelFleets[ind])
-    }
-    DiscardSelect <- BAMdata$sel.age[[seldiscard]]
-    if (is.null(DiscardSelect))
-      DiscardSelect <- BAMdata$sel.age[['sel.m.D']]
-    if (is.null(DiscardSelect)) {
-      if (!is.null(ApicalF[[discard]]) && any(ApicalF[[discard]] > 0, na.rm = TRUE))
-        cli::cli_warn(c('!' = 'No discard selectivity {.val {seldiscard}} found for fleet {.val {fleet}}, so its discard fishing mortality ({.val {discard}}) is not included.',
-                        'i' = 'Use {.arg DiscSelFleets} to name the selectivity series BAM applies to these discards.'))
-      DiscardSelect <- RetainSelect
-      DiscardSelect[] <- 0
-    }
-
-    ApicalFSelect <- ApicalF[[retain]]
-    ApicalFDiscard <- ApicalF[[discard]]
-    if (is.null(ApicalFDiscard)) {
-      ApicalFDiscard <- ApicalFSelect
-      ApicalFDiscard[] <- 0
-    }
-    # discard-only fleet
-    if (is.null(ApicalFSelect)) {
-      ApicalFSelect <- ApicalFDiscard * 0
-      RetainSelect  <- DiscardSelect * 0
-    }
-
-    FRetainatAge[, , fl] <- t(ApicalFSelect * RetainSelect)
-    FDeadatAge[, , fl] <- FRetainatAge[, , fl] + t(ApicalFDiscard * DiscardSelect)
+  FMatrix <- .GetBAMFleetF(BAMdata, HistYears, ApicalF, LandingsFleets, DiscSeries, DiscSelFleets,
+                           RetSelFleets, silent)
+  for (fleet in RetainFleets) {
+    Retained  <- FMatrix[[paste0('F.', fleet)]]
+    Discarded <- if (!is.na(DiscSeries[[fleet]])) FMatrix[[DiscSeries[[fleet]]]]
+    if (!is.null(Retained)) FRetainatAge[, , fleet] <- t(Retained)
+    FDeadatAge[, , fleet] <- FRetainatAge[, , fleet]
+    if (!is.null(Discarded)) FDeadatAge[, , fleet] <- FDeadatAge[, , fleet] + t(Discarded)
   }
 
   FDeadDiscard <- ArraySubtract(FDeadatAge, FRetainatAge)
@@ -657,11 +861,7 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
   WeightRetained <- WeightSelected <- MakeNamedList(RetainFleets)
   for (fl in seq_along(RetainFleets)) {
     fleetName <- RetainFleets[fl]
-    discardStub <- fleetName
-    if (!is.null(DiscFleets)) {
-      ind <- match(fleetName, names(DiscFleets))
-      if (!is.na(ind)) discardStub <- .StripBetweenPeriods(as.character(DiscFleets[ind]))
-    }
+    discardStub <- if (is.na(DiscSeries[[fleetName]])) fleetName else .StripBetweenPeriods(DiscSeries[[fleetName]])
     retWeight  <- .GetBAMFleetWeight(BAMdata, fleetName)
     discWeight <- .GetBAMFleetDiscardWeight(BAMdata, fleetName, discardStub)
     if (!is.null(retWeight)) {
@@ -691,7 +891,7 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
 #' assessment, separating retained (landings) fleets from discard fleets.
 #' Fleets are taken from the end-year F proportions (`F.prop.*` in
 #' `BAMdata$parms`), plus any fleet with a fishing mortality series
-#' (`F.*`) and observed landings (`L.*.ob`) in `BAMdata$t.series`.
+#' (`F.*`) and observed landings or discards (`L.*.ob`, `D.*.ob`) in `BAMdata$t.series`.
 #' [FixFleetNames()] is a helper that standardises raw BAM fleet name strings
 #' by stripping leading `"L."` prefixes and converting leading `"D."` prefixes
 #' to trailing `".D"` suffixes.
@@ -740,6 +940,10 @@ GetBAMFleetNames <- function(Stock) {
   Landed <- FCols[paste0('L.', FixFleetNames(FCols), '.ob') %in% names(BAMdata$t.series)]
   FleetNamesOrig <- c(FleetNamesOrig,
                       Landed[!FixFleetNames(Landed) %in% FixFleetNames(FleetNamesOrig)])
+  Discarded <- FCols[endsWith(FixFleetNames(FCols), '.D')]
+  Discarded <- Discarded[paste0('D.', sub('[.]D$', '', FixFleetNames(Discarded)), '.ob') %in% names(BAMdata$t.series)]
+  FleetNamesOrig <- c(FleetNamesOrig,
+                      Discarded[!FixFleetNames(Discarded) %in% FixFleetNames(FleetNamesOrig)])
 
   FleetNames <- FixFleetNames(FleetNamesOrig)
   

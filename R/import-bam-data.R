@@ -230,7 +230,7 @@ ImportBAMData <- function(OM,
     # `Units` and the resulting data are keyed by final fleet names
     # throughout - consistently with `Landings`.
     if (!is.null(DiscFleets)) {
-      raw_to_final <- setNames(names(DiscFleets), .StripBetweenPeriods(DiscFleets))
+      raw_to_final <- setNames(names(DiscFleets), .StripBetweenPeriods(.BAMDiscardSeries(DiscFleets)))
       ind <- catch.data.names %in% names(raw_to_final)
       catch.data.names[ind] <- raw_to_final[catch.data.names[ind]]
     }
