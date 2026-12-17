@@ -108,6 +108,8 @@ CalcMSY <- function(Hist,
                                RefEffortYears = RefEffortYears)
   }
 
+  # reduced only after every complex is filled: filling a reduced array leaves NA
+  Hist@Reference@MSY <- ReduceDims(Hist@Reference@MSY)
   Hist@Reference@MSY@Misc$FCurrent <- .CalcFCurrent(Hist)
   Hist@Reference@MSY
 }
@@ -185,14 +187,14 @@ CalcMSY <- function(Hist,
     }
     MSYRefPoints <- .AddFMSYAtMaxF(MSYRefPoints, list(results_sim1), complex_name, Years, nSim)
 
-    Hist@Reference@MSY <- ReduceDims(MSYRefPoints)
+    Hist@Reference@MSY <- MSYRefPoints
     return(Hist)
   }
   
   CalcRefMSY_Sim <- function(sim) {
-    StockList_sim  <- .SubsetSim(StockList,      Sims = sim, keep_sim_name = TRUE)
-    FleetList_sim  <- .SubsetSim(FleetList,      Sims = sim, keep_sim_name = TRUE)
-    SPR0_List_sim  <- .SubsetSim(SPR0_Full_List, Sims = sim, keep_sim_name = TRUE)
+    StockList_sim  <- .SubsetSim(StockList,      Sims = sim)
+    FleetList_sim  <- .SubsetSim(FleetList,      Sims = sim)
+    SPR0_List_sim  <- .SubsetSim(SPR0_Full_List, Sims = sim)
 
     purrr::map(seq_along(Years), \(ts) {
 
@@ -203,7 +205,7 @@ CalcMSY <- function(Hist,
                                       EffortYears = RefEffortYears,
                                       RefSeason   = RefSeason,
                                       Herm        = .HermSubsetSim(HermComplex, sim),
-                                      Phi0Ref     = .SubsetSim(Phi0Ref, Sims = sim, keep_sim_name = TRUE))
+                                      Phi0Ref     = .SubsetSim(Phi0Ref, Sims = sim))
 
       opt <- .MuffleConvergence(optimize(
         .OptCalcRefMSYSims,
@@ -263,7 +265,7 @@ CalcMSY <- function(Hist,
     for (sim in seq_len(nSim)) {
       for (ts in seq_along(Years)) {
         val <- slot(results_by_sim[[sim]][[ts]], sl)
-        # sim-invariant stock arrays label each sim's result Sim 1
+        # each sim's result is labelled Sim 1
         if (!is.null(val))
           ArrayFill(arr) <- .ArraySubsetSim(val, sim, keep_sim_name = TRUE)
       }
@@ -273,7 +275,7 @@ CalcMSY <- function(Hist,
   }
   MSYRefPoints <- .AddFMSYAtMaxF(MSYRefPoints, results_by_sim, complex_name, Years, nSim)
 
-  Hist@Reference@MSY <- ReduceDims(MSYRefPoints)
+  Hist@Reference@MSY <- MSYRefPoints
   Hist
 }
 
