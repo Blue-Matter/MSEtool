@@ -255,3 +255,64 @@ test_that('.MSE2Spider keeps a statistic that is 0 for every MP at 0', {
   expect_equal(Value[1, , 1], c(0, 0, 0))
   expect_equal(Value[1, , 2], c(0.5, 1, NA))
 })
+
+test_that("PM_Biomass is the mean annual biomass for each Season", {
+  skip_on_cran()
+  mse <- .PMSeasonalMSE()
+  B   <- mse@Biomass[, 1, , ]
+  Yr  <- .CalendarYear(as.numeric(dimnames(B)$Year))
+  Expected <- \(FUN) apply(B, c(1, 3), \(x) mean(tapply(x, Yr, FUN)[as.character(PMYears(mse))]))
+
+  pm <- PM_Biomass(mse)
+  expect_equal(pm@Years, PMYears(mse))
+  expect_true(all(is.na(pm@Prob)))
+  expect_equal(pm@Stat[, 1, colnames(B[, 1, ])], Expected(mean), ignore_attr = TRUE)
+  expect_equal(PM_Biomass(mse, Season = 'Min')@Stat[, 1, colnames(B[, 1, ])], Expected(min),
+               ignore_attr = TRUE)
+
+  mse@OM@RefSeason <- 2
+  expect_equal(PM_Biomass(mse, Season = 'RefSeason')@Stat[, 1, colnames(B[, 1, ])],
+               Expected(\(x) x[2]), ignore_attr = TRUE)
+
+  Ref <- stats::median(B)
+  P   <- PM_Biomass(mse, Ref = Ref, Season = 'Min')
+  expect_equal(P@Prob[, 1, colnames(B[, 1, ])],
+               Expected(\(x) min(x) > Ref), ignore_attr = TRUE)
+  expect_equal(P@Ref, Ref)
+
+  yrs <- PMYears(mse, 'last', 2)
+  expect_equal(PM_Biomass(mse, Years = yrs)@Years, yrs)
+  expect_error(PM_Biomass(mse, Ref = 1:2), 'single number')
+  expect_error(PM_Biomass(mse, Stocks = 'typo'), 'not found')
+  expect_error(PM_Landings(mse, Stocks = 'typo'), 'not found')
+})
+
+test_that("PM_Biomass sums over the stocks of a complex", {
+  skip_on_cran()
+  .Run <- function(om) {
+    om@nSim  <- 2
+    om@pYear <- 3
+    Project(Simulate(om, silent = TRUE), MPs = 'CurrentEffort', parallel = FALSE, silent = TRUE)
+  }
+  mse <- .Run(ComplexOM)
+  B   <- mse@Biomass[, , , 1]
+  expect_equal(PM_Biomass(mse)@Stat[, 1, 1], rowMeans(apply(B, c(1, 3), sum)), ignore_attr = TRUE)
+  Nm  <- StockNames(mse@OM)[2]
+  One <- PM_Biomass(mse, Stocks = Nm)
+  expect_equal(One@Stat[, Nm, 1], rowMeans(B[, 2, ]), ignore_attr = TRUE)
+
+  mse@OM@Stock[[2]]@Weight@Units <- 'g'
+  expect_error(PM_Biomass(mse), 'different units')
+  for (PM in list(PM_Landings, PM_Removals, PM_LogYield, PM_RelYield))
+    expect_error(PM(mse), 'different units')
+  for (Type in c('Removals', 'Landings'))
+    expect_error(PM_AAVY(mse, Type = Type), 'different units')
+  expect_no_error(PM_Landings(mse, Stocks = Nm))
+  expect_equal(PM_Biomass(mse, Stocks = Nm)@Stat, One@Stat)
+
+  herm  <- .Run(HermOM)
+  Spawn <- .SpawningStockNames(herm@OM)
+  SB    <- herm@SBiomass[, Spawn, , 1, drop = FALSE]
+  expect_equal(PM_Biomass(herm, Type = 'SBiomass')@Stat[, 1, 1],
+               rowMeans(apply(SB, c(1, 3), sum)), ignore_attr = TRUE)
+})

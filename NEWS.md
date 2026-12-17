@@ -2,8 +2,15 @@
 
 The current version of the `MSEtool` package is available for download from [CRAN](https://CRAN.R-project.org/package=MSEtool).
 
+## New additions
+
+- `PM_Biomass()` calculates the mean projected biomass or spawning biomass, or
+  the probability that it is above a given value (#253).
+
 ## Fixes
 
+- `PM_*` functions stop with an error if `Stocks` includes an unknown stock, or
+  if the catches of stocks with different units would be summed.
 - Observation and implementation error settings changed after an OM is imported
   or populated (e.g., the `CV` of an index) are used.
 - Catch and effort `Bias` is not redrawn when a populated OM is simulated.
