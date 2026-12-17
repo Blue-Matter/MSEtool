@@ -36,6 +36,9 @@ are left unchanged.
 A named lookup uses the convention \code{NewName = OldName}, e.g.:
 \code{Fleets = c(NewFleet = 'OldFleet')}.
 
+A survey that has the name of a renamed fleet gets a \code{" Survey"} or \code{" CPUE"}
+suffix, with a message.
+
 An error is raised if any new or old name is empty or \code{NA}, if new or old
 names are duplicated, if an old name is not found in the OM, or if the
 renaming would leave two stocks (or fleets) with the same name.

@@ -122,7 +122,8 @@
 #'   observation settings and, unless the index has its own selectivity, the
 #'   fleet's selectivity-at-age from before combining. An index keeps its
 #'   fleet's name, with a `" CPUE"` or `" Survey"` suffix where that name is
-#'   taken by a fleet or another index.
+#'   taken by a fleet or another index. A survey that has the name of the
+#'   combined fleet gets the same suffix.
 #' - `LandingsAtAge`/`DiscardsAtAge` counts are summed across the combined
 #'   fleets. `LandingsAtSize`/`DiscardsAtSize` counts are summed when every
 #'   fleet shares the same size-class bins (within floating-point
@@ -173,6 +174,7 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
   if (is.null(FleetList))
     FleetList <- list(Combined = FleetNames(OM))
   .ValidateFleetList(OM, FleetList)
+  OM <- .RenameSurveysLikeFleets(OM, names(FleetList), caller = "CombineFleets", silent = silent)
   OM <- .CombineFleetsInterimAdvice(OM, FleetList)
 
   OM <- Populate(OM, silent = TRUE)
@@ -292,6 +294,60 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
     OM@Data[[i]] <- data
   }
   list(OM = OM, Obs = NewObs, Moved = Moved)
+}
+
+# surveys named as one of the new fleets `Names` get a name of their own in
+# OM@Data and OM@Obs: entries of OM@Obs are found by name
+.RenameSurveysLikeFleets <- function(OM, Names, caller, silent = FALSE) {
+  Fleets   <- FleetNames(OM)
+  Types    <- c("CPUE", "Survey", "SurveyAtAge", "SurveyAtSize")
+  ByFleet  <- is.list(OM@Obs) && length(OM@Obs) && all(vapply(OM@Obs, is.list, logical(1)))
+
+  for (i in seq_len(max(length(OM@Data), if (ByFleet) length(OM@Obs)))) {
+    data      <- if (length(OM@Data) >= i && isS4(OM@Data[[i]])) OM@Data[[i]]
+    ObsNames  <- if (ByFleet && length(OM@Obs) >= i) names(OM@Obs[[i]])
+    DataNames <- if (!is.null(data)) lapply(stats::setNames(Types, Types), \(type) .SurveyColumns(slot(data, type)))
+    Old <- setdiff(intersect(Names, c(ObsNames, unlist(DataNames))), Fleets)
+
+    for (nm in Old) {
+      type <- if (nm %in% DataNames$CPUE && !nm %in% unlist(DataNames[-1])) "CPUE" else "Survey"
+      New  <- .UniqueIndexName(nm, type, c(Fleets, Names, ObsNames, unlist(DataNames)))
+      lookup <- stats::setNames(nm, New)
+      ObsNames <- .RenameMatched(ObsNames, lookup)
+      msg <- cli::format_inline("{type} {.val {nm}} is now named {.val {New}}, because {.val {nm}} is the name of a fleet.")
+      if (!silent) cli::cli_alert_info(msg)
+      if (is.null(data)) next
+      for (sl in Types)
+        slot(data, sl) <- .RenameSurveyColumns(slot(data, sl), lookup)
+      data <- .CaptureLog(data, string = msg, name = caller, type = "assumption")
+    }
+    if (!length(Old)) next
+    if (!is.null(data)) OM@Data[[i]] <- data
+    if (is.null(ObsNames)) next
+    for (j in which(names(OM@Obs[[i]]) != ObsNames))
+      OM@Obs[[i]][[j]]@Name <- ObsNames[j]
+    names(OM@Obs[[i]]) <- ObsNames
+  }
+  OM
+}
+
+.SurveyColumns <- function(x) if (is.list(x)) unlist(lapply(x, .SurveyColumns)) else x@Name
+
+# names of a [Year x Index] data slot, or of a list of them by stock
+.RenameSurveyColumns <- function(x, lookup) {
+  if (is.list(x)) {
+    x[] <- lapply(x, .RenameSurveyColumns, lookup)
+    return(x)
+  }
+  if (is.null(x@Name)) return(x)
+  x@Name <- .RenameMatched(x@Name, lookup)
+  for (sl in setdiff(methods::slotNames(x), c("Name", "Misc"))) {
+    val <- slot(x, sl)
+    if (length(dim(val)) < 2 || is.null(colnames(val))) next
+    colnames(val) <- .RenameMatched(colnames(val), lookup)
+    slot(x, sl) <- val
+  }
+  x
 }
 
 .UniqueIndexName <- function(name, suffix, taken) {
