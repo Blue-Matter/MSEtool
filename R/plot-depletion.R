@@ -21,6 +21,9 @@
 #' [Simulate()] performs the same check itself, recording any misses to
 #' `Hist@Log` (see [Log()]) rather than printing them.
 #'
+#' If none of the stocks has a depletion target, only the trajectory is shown.
+#' The trajectory of a stock with no `Depletion@Reference` is relative to B0.
+#'
 #' For stocks linked by `SRR@SPFrom`, the `Final` target of the source stock
 #' applies to the linked group, and is shown in its own panel labelled by the
 #' group's stocks: with `Reference = "B0"` the trajectory is the total biomass
@@ -42,7 +45,8 @@
 #'   simulated to check against).
 #'
 #' @return A `ggplot` object, or (for [hist-class]/[mse-class] `object`) a
-#'   `patchwork` object combining the histogram and trajectory panels.
+#'   `patchwork` object combining the histogram and trajectory panels
+#'   (the trajectory `ggplot` if there are no depletion targets).
 #'
 #' @seealso [Depletion()], [B_B0()], [SB_SB0()], [PlotSRR()], [Stock()]
 #' @export
@@ -54,7 +58,14 @@ PlotDepletion <- function(object, byStock = NULL, Stocks = NULL, bins = 15, tol 
   stockNames <- if (is.null(stockNames)) StockNames(OM) else stockNames
   allStocks  <- StockNames(OM)
 
+  refs <- purrr::map_chr(allStocks, \(nm) OM@Stock[[nm]]@Depletion@Reference %||% 'B0')
+  names(refs) <- allStocks
+
   units <- .DepletionUnits(OM, stockNames)
+  trendP <- if (inherits(object, c('hist', 'mse')))
+    .PlotDepletionTrend(object, stockNames, refs, units, byStock, tol)
+  if (!length(units) && !is.null(trendP)) return(trendP)
+
   df <- purrr::map(units, \(u) data.frame(Stock = u$Label, Type = u$Type, Value = u$Target)) |>
     dplyr::bind_rows()
 
@@ -62,8 +73,6 @@ PlotDepletion <- function(object, byStock = NULL, Stocks = NULL, bins = 15, tol 
     cli::cli_abort("No populated {.field Initial}/{.field Final} depletion values found.")
   df$Stock <- factor(df$Stock, levels = unique(df$Stock))
 
-  refs <- purrr::map_chr(seq_along(allStocks), \(st) OM@Stock[[st]]@Depletion@Reference)
-  names(refs) <- allStocks
   unitRefs <- unique(purrr::map_chr(units, 'Ref'))
   xlab <- if (length(unitRefs) == 1) paste0('Depletion (', unitRefs, ')') else 'Depletion'
 
@@ -83,9 +92,6 @@ PlotDepletion <- function(object, byStock = NULL, Stocks = NULL, bins = 15, tol 
   if (length(facetVars))
     p <- p + ggplot2::facet_wrap(facetVars, scales = 'free', labeller = ggplot2::label_wrap_gen(35))
 
-  if (!inherits(object, c('hist', 'mse'))) return(p)
-
-  trendP <- .PlotDepletionTrend(object, stockNames, refs, units, byStock, tol)
   if (is.null(trendP)) return(p)
 
   patchwork::wrap_plots(list(Target = p, Trend = trendP), ncol = 1)
