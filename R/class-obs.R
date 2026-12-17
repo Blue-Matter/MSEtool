@@ -111,7 +111,7 @@ setClass(
 #'   the generated data. See [EffortObs()].
 #' @slot ByArea `logical`. `TRUE` to simulate data by area. See [EffortObs()].
 #' @slot Misc `list`. Miscellaneous additional objects. `Misc$UserSupplied`
-#'   names the slots set by the user before population.
+#'   names the slots set by the user.
 #'
 #' @seealso [EffortObs()] for the constructor and full parameter documentation.
 #'   [obs-class] for the enclosing observation model object.
@@ -178,7 +178,7 @@ setValidity("effortobs", function(object) {
 #'   the generated data. See [CatchObs()].
 #' @slot ByArea `logical`. `TRUE` to simulate data by area. See [CatchObs()].
 #' @slot Misc `list`. Miscellaneous additional objects. `Misc$UserSupplied`
-#'   names the slots set by the user before population.
+#'   names the slots set by the user.
 #'
 #' @seealso
 #' - [CatchObs()] for the constructor and full parameter documentation.
@@ -284,7 +284,7 @@ setValidity("catchobs", function(object) {
 #'   conditioned on real data, `Misc$BetaFit` holds the per-simulation fit
 #'   diagnostics from [EstimateBeta()]: `SE_Beta`, `CI_Lower`, `CI_Upper`,
 #'   `R2`, `PValue`, `nPoints`, and `Status`. See [IndexFitTable()].
-#'   `Misc$UserSupplied` names the slots set by the user before population.
+#'   `Misc$UserSupplied` names the slots set by the user.
 #'
 #' @seealso
 #'  - [IndicesObs()] for the constructor and full parameter
@@ -405,7 +405,7 @@ setValidity("indicesobs", function(object) {
 #'   [CompObs()]. Default `FALSE`.
 #'
 #' @slot Misc `list`. Reserved for internal use. `Misc$UserSupplied` names
-#'   the slots set by the user before population.
+#'   the slots set by the user.
 #'
 #' @details
 #' ## Composition generation model

@@ -20,12 +20,27 @@ PopulateImp <- function(Imp, nSim, HistYears, ProjYears) {
     .CheckSimsNotIncreased(methods::slot(Imp, sl), nSim, sl)
   Years <- .WithNHist(c(HistYears, ProjYears), length(HistYears))
 
-  Imp@TAC    <- PopulateImpSlot(Imp@TAC,    nSim, Years)
-  Imp@Effort <- PopulateImpSlot(Imp@Effort, nSim, Years)
-  Imp@Size   <- PopulateImpSlot(Imp@Size,   nSim, Years)
-  for (sl in c('TAC', 'Effort', 'Size'))
-    .CheckOutput(methods::slot(Imp, sl), nSim, Years = Years, label = sl)
+  for (sl in c('TAC', 'Effort', 'Size')) {
+    ImpSlot   <- methods::slot(Imp, sl)
+    Record    <- Imp@Misc$Filled[[sl]]
+    UserError <- length(ImpSlot@Error) > 0 &&
+      (is.null(Record) || Record$UserError || .ValuesEdited(ImpSlot@Error, Record$Error))
+    if (!UserError && .ImpErrorStale(ImpSlot, Record)) ImpSlot@Error <- NULL
+
+    ImpSlot <- PopulateImpSlot(ImpSlot, nSim, Years)
+    .CheckOutput(ImpSlot, nSim, Years = Years, label = sl)
+    methods::slot(Imp, sl) <- ImpSlot
+    if (!EmptyObject(ImpSlot))
+      Imp@Misc$Filled[[sl]] <- list(Mean = ImpSlot@Mean, SD = ImpSlot@SD, Error = ImpSlot@Error,
+                                    UserError = UserError)
+  }
   Imp
+}
+
+# TRUE if `Mean` or `SD` have changed since `Error` was generated from them
+.ImpErrorStale <- function(ImpSlot, Record) {
+  !is.null(Record) &&
+    (.ValuesEdited(ImpSlot@Mean, Record$Mean) || .ValuesEdited(ImpSlot@SD, Record$SD))
 }
 
 #' Populate an ImpSlot Object
