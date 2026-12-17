@@ -7,7 +7,8 @@
 CheckCatch(Data, incUnits = TRUE, slot_names = c("Landings", "Discards"))
 }
 \arguments{
-\item{Data}{A \link[=data-class]{data} object.}
+\item{Data}{A \link[=data-class]{data} object, an \link[=om-class]{om} or \link[=hist-class]{hist} object, or
+a list of \link[=data-class]{data} objects by complex.}
 
 \item{incUnits}{Logical. If \code{TRUE} (default), an additional warning is
 issued when \code{Landings} and \code{Discards} units do not match each other
@@ -37,6 +38,10 @@ TAC is not meaningful. The unit-mismatch check is only performed when both
 
 Within a projection, warnings are issued only for the first simulation on
 the MP's first call (\code{Data@Misc$FirstAdvice}), so they appear once per MP.
+
+For an \link[=om-class]{om} or \link[=hist-class]{hist} object, the data of every complex are
+checked: the real data in \code{OM@Data}, or the historical data of the first
+simulation in \code{Hist@Data}.
 }
 \seealso{
 openMSE Technical Manual: \href{https://docs.openmse.com/concept-diagnostics.html}{Checking Simulations and MSE Results}

@@ -15,6 +15,8 @@ The current version of the `MSEtool` package is available for download from [CRA
 - `Data()` and `Simulate()` check that a `data` object holds one simulation.
 - A stock can be replaced in a populated OM with different years.
 - `PlotStock()` and `PlotDepletion()` work for stocks with no depletion.
+- `CheckCatch()` accepts `om` and `hist` objects.
+
 
 # MSEtool 4.0.0
 
