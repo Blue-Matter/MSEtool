@@ -97,6 +97,15 @@ with the probability metric \eqn{P(\mathrm{RelYield} > Ref)}{P(RelYield > Ref)}
 when \code{Ref} is supplied.
 }
 
+\section{Biomass}{
+
+\code{PM_Biomass}: mean biomass over the evaluation window,
+\deqn{\frac{1}{|Y|}\sum_{y \in Y} B_{s,y}}{(1/|Y|) * sum over y in Y of B[s,y]}
+where \code{B} is annual total or spawning biomass, per \code{Type} and \code{Season},
+with the probability metric \eqn{P(B > Ref)}{P(B > Ref)} when \code{Ref} is
+supplied.
+}
+
 \section{Stability}{
 
 \code{PM_AAVY} / \code{PM_AAVE}: average annual variability in TAC, removals,

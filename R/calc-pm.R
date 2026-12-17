@@ -11,7 +11,14 @@
 #' `PM_Stability` sum their
 #' series (TAC, removals, or landings) over the stocks in each
 #' `OM@Complexes` group by default; pass `Stocks` to override with an
-#' explicit set of stock names.
+#' explicit set of stock names. Stocks must have the same units for their
+#' removals or landings to be summed.
+#'
+#' `PM_Biomass` is the mean projected biomass, summed over stocks in the same
+#' way. It does not use reference points. With `Ref`, it is the probability
+#' that biomass is above `Ref`, in the units returned by [Biomass()]. With
+#' `Type = "SBiomass"`, only the spawning stocks of sex-structured complexes
+#' are included by default. Stocks must have the same units to be summed.
 #'
 #' `PM_FFMSY` and `PM_Status` are evaluated at the *complex* level
 #' (`OM@Complexes`), not per stock, because `FMSY` is a single value
@@ -81,13 +88,15 @@
 #' metrics (`PM_Yield`, `PM_Removals`, `PM_Landings`, `PM_LogYield`,
 #' `PM_RelYield`, and `PM_AAVY`/`PM_Stability` with `Type = "Removals"` or
 #' `"Landings"`) use annual catch, summed over the seasons of each complete
-#' calendar year. In all metrics, `Years` refers to calendar years; see
+#' calendar year. `PM_Biomass` uses the annual value selected by `Season`. In
+#' all metrics, `Years` refers to calendar years; see
 #' [PMYears()] for the years in which the MPs are active, or a window of them.
 #'
 #' @param object An [mse-class] object, or a `list` of [mse-class] objects.
 #' @param Ref Numeric, or `NULL`. Reference/threshold value for the
 #'   probability metric of `PM_FFMSY`, `PM_SBSBMSY`, and `PM_SPSPMSY`
-#'   (default `1`), and `PM_SBSB0` and `PM_SPSP0` (default `0.2`). Pass
+#'   (default `1`), `PM_SBSB0` and `PM_SPSP0` (default `0.2`), and
+#'   `PM_Biomass` (a biomass; default `NULL`). Pass
 #'   `Ref = NULL` instead to get the mean projected ratio itself (`Stat`
 #'   averaged across simulations, on its natural scale) rather than a
 #'   probability against a threshold -- `Prob` is left `NA` in that case,
@@ -127,7 +136,12 @@
 #'   `"Removals"` (landings + discards, default) or `"Landings"`. For
 #'   `PM_AAVY`/`PM_Stability`, which series to assess interval-to-interval
 #'   variability in: `"TAC"` (the MP's recommendation, default),
-#'   `"Removals"`, or `"Landings"`.
+#'   `"Removals"`, or `"Landings"`. For `PM_Biomass`, `"Biomass"` (total
+#'   biomass, default) or `"SBiomass"` (spawning biomass).
+#' @param Season Character. The annual biomass of `PM_Biomass` in seasonal
+#'   models: `"Mean"` (mean over the seasons, default), `"Min"` (the lowest
+#'   season of each year, after summing over stocks), or `"RefSeason"` (the
+#'   reference season, see [RefSeason()]). Ignored in annual models.
 #' @param Year Numeric. The single projection year in which to evaluate
 #'   rebuilding, used by `PM_Rebuild`.
 #' @param Target Numeric. Rebuilding target of `PM_Rebuild`, expressed as a
@@ -241,6 +255,13 @@ NULL
 #' \deqn{\frac{1}{|Y|}\sum_{y \in Y} C_{s,y} \Big/ MSY_s}{[(1/|Y|) * sum over y in Y of C[s,y]] / MSY[s]}
 #' with the probability metric \eqn{P(\mathrm{RelYield} > Ref)}{P(RelYield > Ref)}
 #' when `Ref` is supplied.
+#'
+#' @section Biomass:
+#' `PM_Biomass`: mean biomass over the evaluation window,
+#' \deqn{\frac{1}{|Y|}\sum_{y \in Y} B_{s,y}}{(1/|Y|) * sum over y in Y of B[s,y]}
+#' where `B` is annual total or spawning biomass, per `Type` and `Season`,
+#' with the probability metric \eqn{P(B > Ref)}{P(B > Ref)} when `Ref` is
+#' supplied.
 #'
 #' @section Stability:
 #' `PM_AAVY` / `PM_AAVE`: average annual variability in TAC, removals,
@@ -417,6 +438,9 @@ NULL
 
 .ResolveComplexGroups <- function(OM, Stocks) {
   stockNms <- StockNames(OM)
+  Unknown  <- setdiff(Stocks, stockNms)
+  if (length(Unknown))
+    cli::cli_abort("{.arg Stocks} {.val {Unknown}} not found. Stock names are {.val {stockNms}}.")
   if (!is.null(Stocks))
     return(stats::setNames(list(Stocks), paste(Stocks, collapse = ' + ')))
 
@@ -475,6 +499,16 @@ NULL
     dplyr::summarise(Value = .SumNA(.data$Value), .groups = 'drop')
 }
 
+.CheckGroupUnits <- function(df, OM, Stocks) {
+  purrr::iwalk(.ResolveComplexGroups(OM, Stocks), \(stk, grpName) {
+    Units <- unique(stats::na.omit(df$Units[df$Stock %in% stk]))
+    if (length(Units) > 1)
+      cli::cli_abort(c("The stocks in {.val {grpName}} cannot be summed because they have different units: {.val {Units}}.",
+                       i = "Use {.arg Stocks} to select stocks with the same units."),
+                     call = NULL)
+  })
+}
+
 .GroupCatchByStocks <- function(df, OM, Stocks) {
   groups <- .ResolveComplexGroups(OM, Stocks)
   purrr::imap(groups, \(stk, grpName) {
@@ -490,6 +524,7 @@ NULL
   df <- FUN(object, df = TRUE, byFleet = FALSE, byAge = FALSE,
             bySize = FALSE, byArea = FALSE, Reduce = FALSE)
   df <- df[df$Period == 'Projection', ]
+  .CheckGroupUnits(df, object@OM, Stocks)
   df <- .FilterMPActiveYears(df, object@OM)
   df <- .SumCalendarYearDF(df, object@OM)
 
@@ -1042,6 +1077,46 @@ PM_LogYield <- function(object, Years = NULL, Stocks = NULL,
            Caption = paste0('Mean log projected ', tolower(Type)))
 }
 class(PM_LogYield) <- 'pm'
+
+# ---- Biomass ----------------------------------------------------------------
+
+.GroupedBiomass <- function(object, Type, Season, Stocks) {
+  OM  <- object@OM
+  FUN <- if (Type == 'SBiomass') SBiomass else Biomass
+  df  <- FUN(object, df = TRUE, Reduce = FALSE)
+  df  <- df[df$Period == 'Projection', ] |> .FilterMPActiveYears(OM)
+  if (Type == 'SBiomass' && is.null(Stocks))
+    df <- df[df$Stock %in% .SpawningStockNames(OM), ]
+
+  .CheckGroupUnits(df, OM, Stocks)
+
+  # the RefSeason is defined per stock; the minimum is of the summed biomass
+  if (Season == 'Min')
+    return(.GroupCatchByStocks(df, OM, Stocks) |> .AnnualDF(OM, Season))
+  .AnnualDF(df, OM, Season) |> .GroupCatchByStocks(OM, Stocks)
+}
+
+#' @rdname PM
+#' @export
+PM_Biomass <- function(object, Ref = NULL, Type = c('Biomass', 'SBiomass'),
+                       Season = c('Mean', 'Min', 'RefSeason'),
+                       Years = NULL, Stocks = NULL, silent = TRUE) {
+  Type   <- match.arg(Type)
+  Season <- match.arg(Season)
+  if (!is.null(Ref) && (!is.numeric(Ref) || length(Ref) != 1))
+    cli::cli_abort("{.arg Ref} must be {.val NULL} or a single number.")
+  object <- .CoercePMInput(object, silent)
+  df     <- .GroupedBiomass(object, Type, Season, Stocks)
+
+  Label <- if (Type == 'SBiomass') 'spawning biomass' else 'biomass'
+  if (.IsSeasonal(object@OM))
+    Label <- paste0(Label, switch(Season, Mean = '', Min = ' in the lowest season',
+                                  RefSeason = ' in the reference season'))
+  Caption <- if (is.null(Ref)) paste('Mean projected', Label) else paste0('P(', Label, ' > ', Ref, ')')
+  .BuildPM(df, Ref = Ref, Years = Years, op = if (!is.null(Ref)) `>`,
+           Name = Type, Caption = Caption)
+}
+class(PM_Biomass) <- 'pm'
 
 #' Create a Custom Performance Metric
 #'

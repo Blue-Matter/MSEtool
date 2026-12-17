@@ -560,9 +560,9 @@ F_FMSY <- function(object,
 }
 
 # Annual values of a time-step data frame (`Sim`, `Stock`, `Year`, `Value`):
-# the value in the RefSeason, the mean over the seasons, or the sum within
+# the value in the RefSeason, or the mean, sum, or minimum over the seasons of
 # each complete calendar year. `Stock` may hold stock or complex names.
-.AnnualDF <- function(df, OM, Basis = c('RefSeason', 'Mean', 'Sum')) {
+.AnnualDF <- function(df, OM, Basis = c('RefSeason', 'Mean', 'Sum', 'Min')) {
   Basis <- match.arg(Basis)
   if (!.IsSeasonal(OM) || !nrow(df))
     return(df)
@@ -583,7 +583,7 @@ F_FMSY <- function(object,
                            by = c('Sim', 'Stock', '.Key'))
     df$Value <- df$Value * df$.W
   }
-  FUN <- if (Basis == 'Mean') mean else sum
+  FUN <- switch(Basis, Mean = mean, Min = min, sum)
   df |>
     dplyr::mutate(Year = .CalendarYear(.data$Year)) |>
     dplyr::group_by(dplyr::across(dplyr::all_of(grp)), .data$Year) |>

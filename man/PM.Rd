@@ -19,6 +19,7 @@
 \alias{PM_Landings}
 \alias{PM_Yield}
 \alias{PM_LogYield}
+\alias{PM_Biomass}
 \alias{PM_RelYield}
 \alias{PM_AAVY}
 \alias{PM_AAVE}
@@ -138,6 +139,16 @@ PM_LogYield(
   silent = TRUE
 )
 
+PM_Biomass(
+  object,
+  Ref = NULL,
+  Type = c("Biomass", "SBiomass"),
+  Season = c("Mean", "Min", "RefSeason"),
+  Years = NULL,
+  Stocks = NULL,
+  silent = TRUE
+)
+
 PM_RelYield(object, Ref = NULL, Years = NULL, Stocks = NULL, silent = TRUE)
 
 PM_AAVY(
@@ -179,7 +190,8 @@ PM_TACAttained(object, Years = NULL, Stocks = NULL, silent = TRUE)
 
 \item{Ref}{Numeric, or \code{NULL}. Reference/threshold value for the
 probability metric of \code{PM_FFMSY}, \code{PM_SBSBMSY}, and \code{PM_SPSPMSY}
-(default \code{1}), and \code{PM_SBSB0} and \code{PM_SPSP0} (default \code{0.2}). Pass
+(default \code{1}), \code{PM_SBSB0} and \code{PM_SPSP0} (default \code{0.2}), and
+\code{PM_Biomass} (a biomass; default \code{NULL}). Pass
 \code{Ref = NULL} instead to get the mean projected ratio itself (\code{Stat}
 averaged across simulations, on its natural scale) rather than a
 probability against a threshold -- \code{Prob} is left \code{NA} in that case,
@@ -230,11 +242,17 @@ uses the automatic complex/spawning-stock grouping described above.}
 \code{"Removals"} (landings + discards, default) or \code{"Landings"}. For
 \code{PM_AAVY}/\code{PM_Stability}, which series to assess interval-to-interval
 variability in: \code{"TAC"} (the MP's recommendation, default),
-\code{"Removals"}, or \code{"Landings"}.}
+\code{"Removals"}, or \code{"Landings"}. For \code{PM_Biomass}, \code{"Biomass"} (total
+biomass, default) or \code{"SBiomass"} (spawning biomass).}
 
 \item{Floor}{Positive number. In \code{PM_LogYield}, catches are floored at
 \code{Floor} times the simulation's mean historical catch before taking logs,
 so a zero catch has a finite log. Default \code{1e-3}.}
+
+\item{Season}{Character. The annual biomass of \code{PM_Biomass} in seasonal
+models: \code{"Mean"} (mean over the seasons, default), \code{"Min"} (the lowest
+season of each year, after summing over stocks), or \code{"RefSeason"} (the
+reference season, see \code{\link[=RefSeason]{RefSeason()}}). Ignored in annual models.}
 
 \item{IncludeFirst}{Logical. In \code{PM_AAVY}, \code{PM_Stability}, and
 \code{PM_TACLimited}, include the change from the value in effect before the
@@ -274,7 +292,14 @@ around the two), \code{PM_LogYield}, \code{PM_RelYield}, \code{PM_AAVY}, and
 \code{PM_Stability} sum their
 series (TAC, removals, or landings) over the stocks in each
 \code{OM@Complexes} group by default; pass \code{Stocks} to override with an
-explicit set of stock names.
+explicit set of stock names. Stocks must have the same units for their
+removals or landings to be summed.
+
+\code{PM_Biomass} is the mean projected biomass, summed over stocks in the same
+way. It does not use reference points. With \code{Ref}, it is the probability
+that biomass is above \code{Ref}, in the units returned by \code{\link[=Biomass]{Biomass()}}. With
+\code{Type = "SBiomass"}, only the spawning stocks of sex-structured complexes
+are included by default. Stocks must have the same units to be summed.
 
 \code{PM_FFMSY} and \code{PM_Status} are evaluated at the \emph{complex} level
 (\code{OM@Complexes}), not per stock, because \code{FMSY} is a single value
@@ -344,7 +369,8 @@ reference season of each year (see \code{\link[=RefSeason]{RefSeason()}}), the s
 metrics (\code{PM_Yield}, \code{PM_Removals}, \code{PM_Landings}, \code{PM_LogYield},
 \code{PM_RelYield}, and \code{PM_AAVY}/\code{PM_Stability} with \code{Type = "Removals"} or
 \code{"Landings"}) use annual catch, summed over the seasons of each complete
-calendar year. In all metrics, \code{Years} refers to calendar years; see
+calendar year. \code{PM_Biomass} uses the annual value selected by \code{Season}. In
+all metrics, \code{Years} refers to calendar years; see
 \code{\link[=PMYears]{PMYears()}} for the years in which the MPs are active, or a window of them.
 }
 \seealso{
