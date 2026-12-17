@@ -39,7 +39,7 @@ appear in \code{BAMdata$parms} or \code{BAMdata$t.series}, before cleaning.
 assessment, separating retained (landings) fleets from discard fleets.
 Fleets are taken from the end-year F proportions (\verb{F.prop.*} in
 \code{BAMdata$parms}), plus any fleet with a fishing mortality series
-(\verb{F.*}) and observed landings (\code{L.*.ob}) in \code{BAMdata$t.series}.
+(\verb{F.*}) and observed landings or discards (\code{L.*.ob}, \code{D.*.ob}) in \code{BAMdata$t.series}.
 \code{\link[=FixFleetNames]{FixFleetNames()}} is a helper that standardises raw BAM fleet name strings
 by stripping leading \code{"L."} prefixes and converting leading \code{"D."} prefixes
 to trailing \code{".D"} suffixes.

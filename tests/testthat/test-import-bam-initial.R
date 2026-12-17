@@ -92,8 +92,9 @@ test_that("ImportBAM matches BAM with closed and discard-only fleets (Black Sea 
   DiscMortDF <- data.frame(Fleet = c("cHL", "rHB", "rGN", "cPT", "cPT"),
                            Value = c(0.19, 0.152, 0.137, 0.14, 0.068),
                            Year  = c(1977, 1977, 1977, 1977, 2006))
-  OM <- suppressMessages(ImportBAM("BlackSeaBass", nSim = 1, pYear = 1, silent = TRUE,
-                                   DiscMortDF = DiscMortDF))
+  # warns that the commercial discards do not match a landings fleet
+  OM <- suppressWarnings(suppressMessages(ImportBAM("BlackSeaBass", nSim = 1, pYear = 1, silent = TRUE,
+                                                    DiscMortDF = DiscMortDF)))
   expect_true(all(c("cTW", "cGN") %in% FleetNames(OM)))
   expect_gt(OM@maxF, 3)
   expect_true(all(.BAMMaxMARE(OM) < 0.01))

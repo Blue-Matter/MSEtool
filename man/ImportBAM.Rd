@@ -47,15 +47,16 @@ from the BAM output.}
 a link) for the OM.}
 
 \item{DiscMortDF}{Optional data.frame with columns \code{Fleet}, \code{Value}, and
-\code{Year} specifying discard mortality rates by fleet and time block. If
-\code{NULL}, values are extracted directly from BAM parameters.}
+\code{Year} specifying discard mortality rates by fleet and time block. Fleets
+that are not included have the values in the BAM parameters.}
 
 \item{DiscFleets}{Optional named character vector mapping retain fleet names
 to their corresponding discard fleet names in the BAM output, for cases
-where naming conventions differ.}
+where naming conventions differ (e.g., \code{c(rHBs = "F.rHDs.D")}).}
 
 \item{DiscSelFleets}{Optional named character vector mapping retain fleet
-names to the selectivity series to use for discards.}
+names to the selectivity series to use for discards (e.g.,
+\code{c(rGN = "sel.m.rHB.D")}).}
 
 \item{RetSelFleets}{Optional named character vector mapping retain fleet
 names to alternative retention selectivity series.}
@@ -116,10 +117,11 @@ a BAM output list of class \code{BAMdata} (for \code{type = 'rdat'}).
 
 The \code{DiscMortDF} argument accepts a data.frame with columns:
 \describe{
-\item{Fleet}{Fleet name matching the retain fleet names in the OM.}
-\item{Value}{Discard mortality rate (0--1).}
+\item{Fleet}{Fleet name in the OM, including discard-only fleets.}
+\item{Value}{Discard mortality rate (greater than 0, up to 1).}
 \item{Year}{The year which the value takes effect (i.e., the
-value applies to all years after this year).}
+value applies to all years after this year). Years before the first
+value for a fleet have that value.}
 }
 
 When \code{DiscFleets}, \code{DiscSelFleets}, or \code{RetSelFleets} are provided, they
@@ -145,9 +147,22 @@ multiplied by \code{SRR@RecDevInit} only.
 
 Each retained fleet in the BAM output becomes an OM fleet, with its discard
 fishing mortality (\verb{F.<fleet>.D}, or the series named in \code{DiscFleets})
-included as discards. A discard fleet that is not linked to a retained fleet
-becomes a separate OM fleet with no retention and a discard mortality of 1,
-since BAM discard fishing mortality applies to dead discards.
+included as discards. A discard fleet that does not match a retained fleet by
+name becomes a separate OM fleet with no retention, with a warning that
+includes the most likely retained fleet (if any). Changes to the retained
+fleets in the projections do not affect these discards. Use \code{DiscFleets} to
+link them, or give the fleet a rate in \code{DiscMortDF} to keep it separate
+without the warning.
+
+BAM discard fishing mortality applies to dead discards. Fleets with discards
+but no matching discard mortality rate in the BAM output have a rate of 1
+(all discards die), with a warning that includes the most likely rates.
+
+The selectivity of a fleet is the BAM series of the same name. For fleets
+with no such series, it is the series (or combination of series) that
+reproduces the total mortality-at-age in the BAM output. A warning is given
+if the fishing mortality of the fleets does not sum to the total mortality.
+
 \code{OM@maxF} is increased above its default if the total apical fishing
 mortality across fleets in the BAM output exceeds it.
 
