@@ -15,7 +15,8 @@
 #' @slot Size An [impslot-class] object. Implementation of size-based
 #'   regulations (minimum legal size etc.). Currently not applied; see
 #'   [Imp()].
-#' @slot Misc List. Miscellaneous additional objects.
+#' @slot Misc List. Miscellaneous additional objects. `Misc$Filled` holds the
+#'   values set when the object is populated.
 #'
 #' @details
 #' `TAC` and `Effort` each use `Mean`/`SD`/`Error`: a multiplicative bias and

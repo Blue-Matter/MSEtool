@@ -81,7 +81,7 @@ internally; not set by the user.}
 conditioned on real data, \code{Misc$BetaFit} holds the per-simulation fit
 diagnostics from \code{\link[=EstimateBeta]{EstimateBeta()}}: \code{SE_Beta}, \code{CI_Lower}, \code{CI_Upper},
 \code{R2}, \code{PValue}, \code{nPoints}, and \code{Status}. See \code{\link[=IndexFitTable]{IndexFitTable()}}.
-\code{Misc$UserSupplied} names the slots set by the user before population.}
+\code{Misc$UserSupplied} names the slots set by the user.}
 }}
 
 \seealso{

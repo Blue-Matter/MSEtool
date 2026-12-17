@@ -85,7 +85,7 @@ the \link[=obs-class]{obs} object is a list named by stock. Default \code{FALSE}
 \code{\link[=CompObs]{CompObs()}}. Default \code{FALSE}.}
 
 \item{\code{Misc}}{\code{list}. Reserved for internal use. \code{Misc$UserSupplied} names
-the slots set by the user before population.}
+the slots set by the user.}
 }}
 
 \seealso{

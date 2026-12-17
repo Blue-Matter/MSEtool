@@ -66,7 +66,7 @@ PopulateIndexObs <- function(Index, nSim, HistYears, ProjYears) {
   .CheckInputs(Index)
   .CheckSimsNotIncreased(Index, nSim)
 
-  Index <- .RecordUserSupplied(Index, c("CV", "Error", "AC"))
+  Index <- .RecordUserSupplied(Index)
   Years <- c(HistYears, ProjYears)
 
   Index@CV      <- .PopulateObsCV(Index@CV, nSim)
@@ -81,5 +81,6 @@ PopulateIndexObs <- function(Index, nSim, HistYears, ProjYears) {
     Index@Years <- HistYears
   
   # TODO: Selectivity, Type, Efficiency — used internally, not populated here
-  .CheckOutput(Index, nSim, Years = Years)
+  .CheckOutput(Index, nSim, Years = Years) |>
+    .RecordFilled()
 }

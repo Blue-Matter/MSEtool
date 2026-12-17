@@ -36,9 +36,10 @@ PopulateEffortObs <- function(Effort, nSim, HistYears, ProjYears) {
   .CheckInputs(Effort)
   .CheckSimsNotIncreased(Effort, nSim)
 
-  Effort       <- .RecordUserSupplied(Effort, c("CV", "Error", "Bias"))
+  Effort       <- .RecordUserSupplied(Effort)
   Effort@CV    <- .PopulateObsCV(Effort@CV, nSim)
   Effort@Error <- .PopulateObsError(Effort, nSim, c(HistYears, ProjYears))
   Effort@Bias  <- .PopulateObsBias(Effort, nSim)
-  .CheckOutput(Effort, nSim, Years = c(HistYears, ProjYears))
+  .CheckOutput(Effort, nSim, Years = c(HistYears, ProjYears)) |>
+    .RecordFilled()
 }

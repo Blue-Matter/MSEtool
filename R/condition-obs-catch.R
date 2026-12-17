@@ -172,7 +172,7 @@
 
   ErrorProj <- .ProjObsError(object, SD, nSim, ProjYears)
   object@Error <- abind::abind(ErrorHist, ErrorProj, along = 2, use.dnns = TRUE)
-  object
+  .RecordFilled(object)
 }
 
 .BiasTolerance <- 0.1

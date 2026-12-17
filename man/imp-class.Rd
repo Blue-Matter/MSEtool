@@ -35,7 +35,8 @@ effort-based controls, via \code{Mean}/\code{SD}/\code{Error}. See \code{\link[=
 regulations (minimum legal size etc.). Currently not applied; see
 \code{\link[=Imp]{Imp()}}.}
 
-\item{\code{Misc}}{List. Miscellaneous additional objects.}
+\item{\code{Misc}}{List. Miscellaneous additional objects. \code{Misc$Filled} holds the
+values set when the object is populated.}
 }}
 
 \seealso{
