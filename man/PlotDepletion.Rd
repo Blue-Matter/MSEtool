@@ -26,7 +26,8 @@ simulated to check against).}
 }
 \value{
 A \code{ggplot} object, or (for \link[=hist-class]{hist}/\link[=mse-class]{mse} \code{object}) a
-\code{patchwork} object combining the histogram and trajectory panels.
+\code{patchwork} object combining the histogram and trajectory panels
+(the trajectory \code{ggplot} if there are no depletion targets).
 }
 \description{
 Histogram of each stock's sampled depletion values (relative to
@@ -50,6 +51,9 @@ unfished trajectory (\code{Unfished@Dynamic}) after a run of poor recruitment,
 which no catchability can reach; the warning lists these separately.
 \code{\link[=Simulate]{Simulate()}} performs the same check itself, recording any misses to
 \code{Hist@Log} (see \code{\link[=Log]{Log()}}) rather than printing them.
+
+If none of the stocks has a depletion target, only the trajectory is shown.
+The trajectory of a stock with no \code{Depletion@Reference} is relative to B0.
 
 For stocks linked by \code{SRR@SPFrom}, the \code{Final} target of the source stock
 applies to the linked group, and is shown in its own panel labelled by the
