@@ -31,6 +31,9 @@ Reordering is applied recursively: list element names, S4 slot names, and
 the \code{Stock} and \code{Fleet} dimensions of arrays are all reordered wherever a
 match is found. The full set of names must be provided — partial reordering
 is not supported.
+
+The values generated for each stock and fleet when the OM is populated do
+not depend on their order.
 }
 \examples{
 OM <- AddFleet(SingleStockOM, 'DummyFleet')

@@ -53,6 +53,7 @@ PopulateCatchability <- function(Catchability,
   .CheckInputs(Catchability)
   .CheckSimsNotIncreased(Catchability, nSim)
   .SetSeed(seed)
+  Input <- Catchability
   Catchability@Efficiency <- .NameSimYear(Catchability@Efficiency, Years, 'Efficiency', 'catchability',
                                           nHist = length(HistYears))
   
@@ -103,7 +104,8 @@ PopulateCatchability <- function(Catchability,
     Catchability <- .ApplyqAdjust(Catchability, nm, nSim, HistYears, ProjYears)
   }
 
-  .CheckOutput(Catchability, nSim, Years = Years)
+  .CheckOutput(Catchability, nSim, Years = Years) |>
+    .RecordRanges(Input)
 }
 
 # Misc$qAdjust records the multiplier already in projection Efficiency so re-populating never compounds it

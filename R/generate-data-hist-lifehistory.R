@@ -219,7 +219,6 @@
   StockNms  <- StockNames(OM)
   FleetNms  <- FleetNames(OM)
   nSim      <- OM@nSim
-  Seed      <- OM@Seed %||% 101
   Year      <- max(HistYears)
 
   LH <- Ex <- stats::setNames(vector("list", length(Complexes)), names(Complexes))
@@ -231,6 +230,7 @@
     ExFleets <- FleetNms[vapply(FleetNms, \(fl) fl %in% names(ObsList) &&
                                   !EmptyObject(ObsList[[fl]]@Exploitation), logical(1))]
     if (is.null(LHSpec) && !length(ExFleets)) next
+    Seed <- .SeedOf(OM, 'Complex', i)$Seed
 
     Real <- if (length(OM@Data) >= i) OM@Data[[i]]
 

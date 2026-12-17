@@ -59,7 +59,12 @@ of historical and projection years across all inputs.
 \subsection{Processing steps}{
 \enumerate{
 \item Validate that all OMs share \code{nSim}, \code{Seasons}, and fleet names.
-\item Standardize each OM via \code{\link[=PopulateOM]{PopulateOM()}}.
+\item Standardize each OM via \code{\link[=PopulateOM]{PopulateOM()}}. The values generated for a stock
+(e.g., recruitment deviations, parameters drawn from a range, and
+observation error) are the same as those of its own OM, unless an earlier
+OM in \code{OM_List} has the same \code{Seed}. They are then drawn with another
+seed, so the stocks are independent. Set a different \code{Seed} in each OM to
+keep the generated values of every OM.
 \item Construct unified historical and projection year ranges: historical years
 are the union across all OMs; projection years are those strictly greater
 than the maximum historical year.
@@ -67,6 +72,13 @@ than the maximum historical year.
 Missing early years are back-filled; missing later historical years are
 forward-filled using \code{FillEffort} and \code{FillEfficiency}.
 \item Concatenate stocks and fleets.
+\item Combine the stock complexes, \code{Data}, \code{Obs}, \code{Imp}, \code{Herm}, \code{CatchFrac},
+\code{FleetAllocation}, \code{EffortAllocation}, \code{SeasonalAllocation} and
+\code{HistoricalWeight} of all OMs. Observation and implementation errors that
+were not supplied by the user are generated again for an OM that ends
+before the last projection year of the combined OM.
+\code{MPStartYear} and \code{InterimAdvice} are combined when \code{MPStartYear} is the
+same in all OMs.
 \item Optionally standardize effort across stocks,
 which populates \verb{@StockTargeting}
 }
@@ -81,7 +93,8 @@ they are generated automatically (and lazily) the next time the combined
 
 Both \code{FillEffort} and \code{FillEfficiency} accept:
 \itemize{
-\item \code{nYears} \emph{(integer)}: Number of trailing historical years used to compute a reference mean
+\item \code{nYears} \emph{(integer)}: Number of trailing historical years used to compute a reference mean,
+calculated separately for each season in a seasonal OM
 \item \code{SD} \emph{(numeric)}: Lognormal standard deviation applied during stochastic filling
 \item \code{Mean} \emph{(numeric)}: Optional override (length 1 or \code{nSim})
 \item \code{Values} \emph{(array)}: Optional \verb{nSim x n_fill_years} matrix used directly
@@ -95,7 +108,7 @@ If \code{Values} is supplied, all other parameters are ignored.
 The following slots are copied verbatim from \code{OM_List[[1]]}:
 \code{Agency}, \code{Author}, \code{Email}, \code{Region}, \code{Latitude}, \code{Longitude},
 \code{Sponsor}, \code{nSim}, \code{Seasons}, \code{DataLag}, \code{Interval}, \code{nReps},
-\code{pStar}, \code{maxF}, \code{Seed}, \code{Control}. Ensure the first OM contains
+\code{pStar}, \code{maxF}, \code{Seed}, \code{Control}, \code{RefSeason}, \code{RefEffortYears}. Ensure the first OM contains
 the desired global configuration.
 }
 }

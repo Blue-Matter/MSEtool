@@ -26,7 +26,6 @@
 
   Saved <- .SaveRNG()
   on.exit(.RestoreRNG(Saved), add = TRUE)
-  .SetSeed(paste(Hist@OM@Seed %||% 101, 'ConditionObs'))
 
   FisheryDataList <- Hist@OM@Data
   nData <- length(FisheryDataList)
@@ -51,6 +50,7 @@
     nms         <- names(FisheryDataList)[i]
     stocks      <- Complexes[[i]]
     FisheryData <- FisheryDataList[[i]]
+    .SetSeed(.ComplexDataSeed(Hist@OM, i, 'ConditionObs'))
 
     Hist <- .ConditionObsLifeHistory(Hist, FisheryData, HistYears, stocks, i)
     Hist <- .ConditionObsExploitation(Hist, FisheryData, HistYears, stocks, i)

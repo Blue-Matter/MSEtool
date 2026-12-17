@@ -81,6 +81,7 @@ PopulateCompObs <- function(Comp,
   
   # first population sees raw user input; later ones see ReduceDims() output
   Raw   <- is.null(Comp@Misc$UserSupplied)
+  Input <- Comp
   Comp  <- .RecordUserSupplied(Comp)
   Years <- c(HistYears, ProjYears)
   nBin  <- length(Bins)
@@ -148,7 +149,8 @@ PopulateCompObs <- function(Comp,
     )
   }
   .CheckOutput(Comp, nSim, Years = Years) |>
-    .RecordFilled()
+    .RecordFilled() |>
+    .RecordRanges(Input)
 }
 
 

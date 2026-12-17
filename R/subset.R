@@ -333,12 +333,15 @@ Subset <- function(object,
   if (isS4(object)) {
     if (debug) cli::cli_alert("S4 Object")
     slots <- slotNames(object)
+    Before <- object
     for (s in slots) {
       if (debug) cli::cli_alert("Slot {.val {s}}")
       val <- slot(object, s)
       if (!is.null(val))
         slot(object, s) <- .SubsetSimNode(val, Sims, keep_sim_name, debug, broadcast, nSim, SimKeys)
     }
+    if ("Misc" %in% slots && !is.null(Before@Misc[["Derived"]]))
+      object <- .SubsetDerived(object, Before)
 
     if ("nSim" %in% slots)
       object@nSim <- length(Sims)

@@ -121,12 +121,6 @@ AddIndex <- function(OM,
   .CheckIndexSelectivity(Selectivity, OM, stocks, Name)
 
   # Data
-  if (length(OM@Data) < Complex) {
-    if (Complex > length(OM@Data) + 1)
-      cli::cli_abort("{.code OM@Data} has {length(OM@Data)} element{?s}; add {.code OM@Data} for complex {Complex - 1} first.")
-    OM@Data <- c(OM@Data, list(Data()))
-    names(OM@Data)[Complex] <- names(Complexes)[Complex]
-  }
   data    <- OM@Data[[Complex]]
   Indices <- slot(data, Type)
   if (Name %in% Indices@Name)
@@ -295,8 +289,9 @@ AddAgeIndices <- function(OM,
 
 # OM@Data as a list by complex
 .AddIndexDataList <- function(Data, Complexes) {
-  if (isS4(Data)) return(MakeNamedList(names(Complexes)[1], Data))
-  Data
+  Data <- if (isS4(Data)) list(Data) else as.list(Data)
+  names(Data) <- names(Data) %||% names(Complexes)[seq_along(Data)]
+  .CompleteData(Data, names(Complexes))
 }
 
 .AddIndexComplexes <- function(OM) {

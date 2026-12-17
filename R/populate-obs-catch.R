@@ -28,11 +28,13 @@ PopulateCatchObs <- function(Catch, nSim, HistYears, ProjYears) {
   .CheckInputs(Catch)
   .CheckSimsNotIncreased(Catch, nSim)
 
+  Input <- Catch
   Catch       <- .RecordUserSupplied(Catch)
   Catch@CV    <- .PopulateObsCV(Catch@CV, nSim)
   Catch@Error <- .PopulateObsError(Catch, nSim, Years = c(HistYears, ProjYears))
   Catch@Bias  <- .PopulateObsBias(Catch, nSim)
   Catch@Ref   <- .PopulateObsRef(Catch@Ref, nSim)
   .CheckOutput(Catch, nSim, Years = c(HistYears, ProjYears)) |>
-    .RecordFilled()
+    .RecordFilled() |>
+    .RecordRanges(Input)
 }

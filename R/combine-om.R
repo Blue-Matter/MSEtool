@@ -35,7 +35,12 @@
 #' ## Processing steps
 #'
 #' 1. Validate that all OMs share `nSim`, `Seasons`, and fleet names.
-#' 2. Standardize each OM via [PopulateOM()].
+#' 2. Standardize each OM via [PopulateOM()]. The values generated for a stock
+#'    (e.g., recruitment deviations, parameters drawn from a range, and
+#'    observation error) are the same as those of its own OM, unless an earlier
+#'    OM in `OM_List` has the same `Seed`. They are then drawn with another
+#'    seed, so the stocks are independent. Set a different `Seed` in each OM to
+#'    keep the generated values of every OM.
 #' 3. Construct unified historical and projection year ranges: historical years
 #'    are the union across all OMs; projection years are those strictly greater
 #'    than the maximum historical year.
@@ -43,7 +48,14 @@
 #'    Missing early years are back-filled; missing later historical years are
 #'    forward-filled using `FillEffort` and `FillEfficiency`.
 #' 5. Concatenate stocks and fleets.
-#' 6. Optionally standardize effort across stocks,
+#' 6. Combine the stock complexes, `Data`, `Obs`, `Imp`, `Herm`, `CatchFrac`,
+#'    `FleetAllocation`, `EffortAllocation`, `SeasonalAllocation` and
+#'    `HistoricalWeight` of all OMs. Observation and implementation errors that
+#'    were not supplied by the user are generated again for an OM that ends
+#'    before the last projection year of the combined OM.
+#'    `MPStartYear` and `InterimAdvice` are combined when `MPStartYear` is the
+#'    same in all OMs.
+#' 7. Optionally standardize effort across stocks,
 #'    which populates `@StockTargeting`
 #'
 #' Correlated projection recruitment deviations are not generated here --
@@ -55,7 +67,8 @@
 #'
 #' Both `FillEffort` and `FillEfficiency` accept:
 #'
-#' - `nYears` *(integer)*: Number of trailing historical years used to compute a reference mean  
+#' - `nYears` *(integer)*: Number of trailing historical years used to compute a reference mean,
+#'   calculated separately for each season in a seasonal OM
 #' - `SD` *(numeric)*: Lognormal standard deviation applied during stochastic filling  
 #' - `Mean` *(numeric)*: Optional override (length 1 or `nSim`)  
 #' - `Values` *(array)*: Optional `nSim x n_fill_years` matrix used directly  
@@ -67,7 +80,7 @@
 #' The following slots are copied verbatim from `OM_List[[1]]`:
 #' `Agency`, `Author`, `Email`, `Region`, `Latitude`, `Longitude`,
 #' `Sponsor`, `nSim`, `Seasons`, `DataLag`, `Interval`, `nReps`,
-#' `pStar`, `maxF`, `Seed`, `Control`. Ensure the first OM contains
+#' `pStar`, `maxF`, `Seed`, `Control`, `RefSeason`, `RefEffortYears`. Ensure the first OM contains
 #' the desired global configuration.
 #' 
 #' 
@@ -98,10 +111,10 @@ CombineOMs <- function(
   
   .ValidateOMList(OM_List)
   
-  OM_List <- purrr::map(OM_List, \(OM) UpdateObject(OM) |> 
-                          PopulateOM(silent = TRUE, standardize_effort = FALSE) |>
-                          .FoldStockTargeting()
-                        )
+  OM_List <- purrr::map(OM_List, UpdateObject) |>
+    .UniqueSeeds() |>
+    purrr::map(\(OM) PopulateOM(OM, silent = TRUE, standardize_effort = FALSE) |>
+                 .FoldStockTargeting())
   
   yrs <- .GetUnifiedYears(OM_List)
   HistYears <- yrs$HistYears
@@ -120,9 +133,16 @@ CombineOMs <- function(
   
   OM_Out <- .CombineStocksFleets(OM_Out, extended)
   
-  OM_Out <- .CombineStocksData(OM_Out, OM_List)
-
-  OM_Out <- .CombineStocksObs(OM_Out, OM_List)
+  OM_List <- .UniqueComplexNames(OM_List)
+  OM_Out <- OM_Out |>
+    .CombineComplexes(OM_List) |>
+    .CombineStocksData(OM_List) |>
+    .CombineObsImp(OM_List) |>
+    .CombineAllocations(OM_List) |>
+    .CombineHerm(OM_List) |>
+    .CombineInterimAdvice(OM_List) |>
+    .CombineSeeds(OM_List) |>
+    .DropDefaultComplexes()
 
   if (StandardizeEffort)
     OM_Out <- StandardizeEffort(OM_Out, populate = FALSE, record_assumption = record_assumption)
@@ -132,41 +152,265 @@ CombineOMs <- function(
 }
 
 
-.CombineStocksData <- function(OM, OM_List) {
-  HistYears <- Years(OM, 'H')
-  
+# stocks and complexes with the seed of one in an earlier OM would have the same
+# random draws, so they are given another seed
+.UniqueSeeds <- function(OM_List) {
+  Records <- c('Stock', 'Complex')
+  Used    <- NULL
+  Keys    <- \(OM) unlist(lapply(Records, \(nm)
+    vapply(OM@Misc$Seeds[[nm]], \(x) paste(nm, x[['Seed']], x[['Index']]), character(1))), use.names = FALSE)
+
   for (i in seq_along(OM_List)) {
-    StockDataList <- OM_List[[i]]@Data
-    for (j in seq_along(StockDataList)) {
-      Data <- StockDataList[[j]]
-      Data <- Extend(Data, 
-                     Years     = HistYears,       
-                     default   = NA, 
-                     backfill  = TRUE, 
-                     skip_data = FALSE)
-      
-      Data@Years <- HistYears
-      Data@YearLH <- max(HistYears)
-      
-      StockDataList[[j]] <- Data
-      
+    OM <- .PopulateComplexes(OM_List[[i]])
+    OM <- .RecordSeeds(OM, OM@Misc$PopulatedSeed %||% OM@Seed %||% 101)
+    if (any(Keys(OM) %in% Used)) {
+      New <- OM
+      n   <- i
+      while (any(Keys(New) %in% Used)) {
+        for (nm in Records)
+          New@Misc$Seeds[[nm]] <- lapply(OM@Misc$Seeds[[nm]], \(x) {
+            x[['Seed']] <- .SeedInt(x[['Seed']], 'CombineOMs', n)
+            x
+          })
+        n <- n + 1
+      }
+      OM <- if (is.null(OM@Misc$PopulatedSeed)) New else .DrawAgain(New)
     }
-    OM_List[[i]]@Data <- StockDataList
+    Used <- c(Used, Keys(OM))
+    OM_List[[i]] <- OM
   }
-  
-  OM@Data <- purrr::list_flatten(
-    purrr::map(OM_List, slot, 'Data'),
-    name_spec = '{inner}'
-  )
+  OM_List
+}
+
+# a populated OM with the generated values and ranges as they were before population
+.DrawAgain <- function(OM) {
+  OM@Fleet <- .DropCalcFleetWeights(OM)
+  OM <- .DropObsImpDraws(OM)
+  for (sl in c('Stock', 'Fleet'))
+    slot(OM, sl) <- .RestoreRanges(slot(OM, sl))
+  attributes(OM)$digest <- NULL
   OM
 }
 
-.CombineStocksObs <- function(OM, OM_List) {
-  OM@Obs <- purrr::list_flatten(
-    purrr::map(OM_List, slot, 'Obs'),
-    name_spec = '{inner}'
-  )
+# fleet weights-at-age equal to those calculated by Populate()
+.DropCalcFleetWeights <- function(OM) {
+  FleetList <- OM@Fleet
+  Slots     <- c('WeightFleetSelected', 'WeightFleetRetained')
+  for (st in seq_along(FleetList)) {
+    Stock <- OM@Stock[[st]]
+    for (fl in seq_along(FleetList[[st]])) {
+      Fleet <- FleetList[[st]][[fl]]
+      for (sl in Slots) slot(Fleet, sl) <- NULL
+      Calc <- .FillFleetWeights(Fleet, Stock@Length, Stock@Weight)
+      for (sl in Slots)
+        if (isTRUE(all.equal(ReduceDims(slot(Calc, sl), IncYear = TRUE),
+                             ReduceDims(slot(FleetList[[st]][[fl]], sl), IncYear = TRUE))))
+          slot(FleetList[[st]][[fl]], sl) <- NULL
+    }
+  }
+  FleetList
+}
+
+.CombineSeeds <- function(OM, OM_List) {
+  for (nm in c('Stock', 'Complex'))
+    OM@Misc$Seeds[[nm]] <- purrr::map(OM_List, \(x) x@Misc$Seeds[[nm]]) |> unname() |> purrr::list_flatten()
+  OM@Misc$Seeds$Fleet    <- OM_List[[1]]@Misc$Seeds$Fleet
+  OM@Misc$PopulatedSeed <- OM_List[[1]]@Misc$PopulatedSeed
   OM
+}
+
+# complex names used by more than one OM are prefixed with the name of the OM
+.UniqueComplexNames <- function(OM_List) {
+  Names   <- unlist(purrr::map(OM_List, \(x) names(x@Complexes)), use.names = FALSE)
+  Repeats <- unique(Names[duplicated(Names)])
+  if (!length(Repeats)) return(OM_List)
+  Labels  <- names(OM_List) %||% paste('OM', seq_along(OM_List))
+
+  purrr::map2(OM_List, Labels, \(x, Label) {
+    Lookup <- stats::setNames(Repeats, paste(Label, Repeats))
+    for (sl in c('Complexes', 'Data', 'Obs', 'Imp'))
+      slot(x, sl) <- .RenameRecursive(slot(x, sl), Lookup, 'Complex')
+    x@Misc$Seeds$Complex <- .RenameRecursive(x@Misc$Seeds$Complex, Lookup, 'Complex')
+    if (!is.null(x@InterimAdvice$Complex))
+      x@InterimAdvice$Complex <- .RenameMatched(as.character(x@InterimAdvice$Complex), Lookup)
+    x
+  })
+}
+
+# stock indices continue across OMs
+.CombineComplexes <- function(OM, OM_List) {
+  Offset <- cumsum(c(0, purrr::map_int(OM_List, nStock)))
+  OM@Complexes <- purrr::map(seq_along(OM_List), \(i)
+    purrr::map(OM_List[[i]]@Complexes, \(Stocks) as.integer(Stocks + Offset[i]))) |>
+    purrr::list_flatten()
+  OM
+}
+
+# not set when every stock is its own complex, as these are made by Populate()
+.DropDefaultComplexes <- function(OM) {
+  if (identical(OM@Complexes, as.list(stats::setNames(seq_len(nStock(OM)), StockNames(OM)))))
+    OM@Complexes <- NULL
+  OM
+}
+
+.CombineStocksData <- function(OM, OM_List) {
+  HistYears <- Years(OM, 'H')
+  HasData   <- purrr::map_lgl(OM_List, \(x) length(purrr::compact(x@Data)) > 0)
+  if (!any(HasData)) return(OM)
+  
+  # an empty object for complexes with no real data
+  Data <- .CombineByComplex(OM_List, 'Data')
+  OM@Data <- purrr::map(Data, \(Data) {
+    Data <- Extend(Data %||% new('data'), 
+                   Years     = HistYears,       
+                   default   = NA, 
+                   backfill  = TRUE, 
+                   skip_data = FALSE)
+    Data@Years  <- HistYears
+    Data@YearLH <- floor(max(HistYears))
+    Data
+  })
+  names(OM@Data) <- names(OM@Complexes)
+  OM
+}
+
+# elements of a list slot in the order of the combined OM; NULL where not set
+.CombineByComplex <- function(OM_List, sl) {
+  purrr::map(OM_List, \(x) {
+    n <- if (sl == 'CatchFrac') nStock(x) else length(x@Complexes)
+    Values <- slot(x, sl)
+    purrr::map(seq_len(n), \(i) if (length(Values) >= i) Values[[i]])
+  }) |>
+    unname() |>
+    purrr::list_flatten()
+}
+
+.CombineAllocations <- function(OM, OM_List) {
+  OM_List <- purrr::map(OM_List, .RenameAllocationSlots)
+  for (sl in c('CatchFrac', 'FleetAllocation', 'EffortAllocation', 'SeasonalAllocation', 'HistoricalWeight')) {
+    Values <- .CombineByComplex(OM_List, sl)
+    if (all(purrr::map_lgl(Values, is.null))) next
+    names(Values) <- if (sl == 'CatchFrac') StockNames(OM) else names(OM@Complexes)
+    slot(OM, sl) <- Values
+  }
+  OM
+}
+
+# values of the deprecated slots moved to the current ones
+.RenameAllocationSlots <- function(OM) {
+  if (!length(OM@FleetAllocation)) OM@FleetAllocation <- OM@Allocation
+  if (!length(OM@EffortAllocation)) OM@EffortAllocation <- OM@EFactor
+  OM@Allocation <- OM@EFactor <- NULL
+  OM
+}
+
+.CombineHerm <- function(OM, OM_List) {
+  HistYears <- Years(OM, 'H')
+  OM@Herm <- purrr::map(OM_List, \(x)
+    purrr::map(.NameHermStocks(x@Herm, StockNames(x)), \(h)
+      Extend(h, Years = HistYears, backfill = TRUE))) |>
+    unname() |>
+    purrr::list_flatten()
+  OM
+}
+
+.CombineInterimAdvice <- function(OM, OM_List) {
+  Start <- unique(purrr::map(OM_List, \(x) as.numeric(x@MPStartYear)))
+  if (length(Start) > 1) {
+    cli::cli_warn(c(
+      "!" = "The OMs have different {.field MPStartYear}; {.field MPStartYear} and {.field InterimAdvice} are not set in the combined OM.",
+      "i" = "Set them with {.code MPStartYear(OM) <- } and {.code InterimAdvice(OM) <- }."
+    ))
+    return(OM)
+  }
+  OM@MPStartYear <- OM_List[[1]]@MPStartYear
+
+  LastYear <- OM@CurrentYear
+  Advice <- purrr::map(OM_List, \(x) {
+    IA <- x@InterimAdvice
+    if (is.null(IA)) return(NULL)
+    if (is.null(IA$Complex)) IA$Complex <- names(x@Complexes)[1]
+    IA[floor(IA$Year) > LastYear, , drop = FALSE]
+  }) |>
+    purrr::compact()
+  if (length(Advice)) OM@InterimAdvice <- as.data.frame(dplyr::bind_rows(Advice))
+  OM
+}
+
+# Obs and Imp by complex. Generated errors are drawn again if the combined OM has
+# later years; otherwise they are kept, and user values are extended
+.CombineObsImp <- function(OM, OM_List) {
+  AllYears <- Years(OM)
+  OM_List  <- purrr::map(OM_List, \(x) if (max(Years(x)) < max(AllYears)) .DropObsImpDraws(x) else x)
+  for (sl in c('Obs', 'Imp')) {
+    Values <- purrr::map(OM_List, \(x) {
+      HistYears <- Years(x, 'H')
+      purrr::map(slot(x, sl), \(Fleets) purrr::map(Fleets, \(el)
+        Extend(.DropDefaultYears(el, HistYears), Years = AllYears, backfill = TRUE)))
+    }) |>
+      unname() |>
+      purrr::list_flatten()
+    names(Values) <- names(OM@Complexes)
+    slot(OM, sl) <- Values
+  }
+  OM
+}
+
+.DropObsImpDraws <- function(OM) {
+  OM@Obs <- .MapObs(OM@Obs, \(x) .RestoreRanges(.DropGeneratedObs(x)))
+  OM@Imp <- purrr::map(OM@Imp, \(Fleets) purrr::map(Fleets, \(x) .RestoreRanges(.DropGeneratedImp(x))))
+  OM
+}
+
+# `fun` applied to each obs component with populated values. Values by area are kept
+# unless `fun` gives the same for every area
+.MapObs <- function(object, fun) {
+  if (is.list(object)) {
+    object[] <- lapply(object, .MapObs, fun)
+    return(object)
+  }
+  if (inherits(object, 'obs')) {
+    for (sl in setdiff(slotNames(object), c('Name', 'Misc')))
+      slot(object, sl) <- .MapObs(slot(object, sl), fun)
+    return(object)
+  }
+  if (!inherits(object, names(.ObsUserSlots))) return(object)
+  if (length(object@Misc$Area)) {
+    ByArea <- lapply(seq_along(object@Misc$Area), \(a) fun(.ObsAreaSlice(object, a)))
+    Values <- lapply(ByArea, \(x) {
+      x@Misc <- list()
+      x
+    })
+    if (!all(vapply(Values, identical, logical(1), Values[[1]]))) return(object)
+    Out <- ByArea[[1]]
+    Out@ByArea <- TRUE
+    return(Out)
+  }
+  if (is.null(object@Misc$Filled)) return(object)
+  fun(object)
+}
+
+.DropGeneratedObs <- function(object) {
+  object <- .RecordUserSupplied(object)
+  if (methods::.hasSlot(object, 'Error') && !.UserSupplied(object, 'Error')) object@Error <- NULL
+  object
+}
+
+# `Years` set by Populate() to all historical years of the OM
+.DropDefaultYears <- function(object, HistYears) {
+  .MapObs(object, \(x) {
+    if (methods::.hasSlot(x, 'Years') && identical(as.numeric(x@Years), as.numeric(HistYears))) x@Years <- NULL
+    x
+  })
+}
+
+.DropGeneratedImp <- function(object) {
+  for (sl in names(object@Misc$Filled)) {
+    Record <- object@Misc$Filled[[sl]]
+    if (!Record$UserError && !.ValuesEdited(slot(object, sl)@Error, Record$Error))
+      slot(object, sl)@Error <- NULL
+  }
+  object
 }
 
 .ValidateOMList <- function(OM_List) {
@@ -184,6 +428,13 @@ CombineOMs <- function(
   if (!all(SeasonsList == SeasonsList[1])) {
     cli::cli_abort("All OMs must have identical `Seasons`")
   }
+  
+  Names <- unlist(purrr::map(OM_List, StockNames), use.names = FALSE)
+  if (anyDuplicated(Names))
+    cli::cli_abort(c(
+      "x" = "Stock names must be different in all OMs.",
+      "i" = "Repeated: {.val {unique(Names[duplicated(Names)])}}. See {.fn Rename}."
+    ))
   
   .ValidateFleetNames(purrr::map(OM_List, FleetNames))
 }
@@ -224,23 +475,26 @@ CombineOMs <- function(
   copy_slots <- c(
     "Agency", "Author", "Email", "Region", "Latitude", "Longitude",
     "Sponsor", "nSim", "Seasons", "DataLag", "Interval", "nReps",
-    "pStar", "maxF", "Seed", "Control"
+    "pStar", "maxF", "Seed", "Control", "RefSeason", "RefEffortYears"
   )
   
   OM_Out <- .CopySlots(RefOM, OM_Out, copy_slots)
   
-  OM_Out@CurrentYear <- max(HistYears)
-  OM_Out@nYear <- length(HistYears)
-  OM_Out@pYear <- length(ProjYears)
-  
-  OM_Out
+  .SetYearCounts(OM_Out, HistYears, ProjYears)
+}
+
+# calendar-year counts of an `om` or `stock` from its time steps
+.SetYearCounts <- function(object, HistYears, ProjYears) {
+  Seasons <- max(1, object@Seasons)
+  object@CurrentYear <- floor(max(HistYears))
+  object@nYear <- length(HistYears) / Seasons
+  object@pYear <- length(ProjYears) / Seasons
+  object
 }
 
 .OMExtend <- function(OM, HistYears, ProjYears, FillEffort, FillEfficiency) {
   .SetSeed(paste(OM@Seed %||% 101, 'Extend', paste(StockNames(OM), collapse = '/')))
-  OM@CurrentYear <- max(HistYears)
-  OM@nYear <- length(HistYears)
-  OM@pYear <- length(ProjYears)
+  OM <- .SetYearCounts(OM, HistYears, ProjYears)
   
   OM@Stock <- purrr::map(OM@Stock, .ExtendStockYears,
                          HistYears = HistYears,
@@ -277,14 +531,15 @@ CombineOMs <- function(
 
 .ExtendFleetYears <- function(Fleet, HistYears, ProjYears, nSim, FillEffort, FillEfficiency) {
   
-  Fleet@Effort@Effort <- .ForwardFillArray(Fleet@Effort@Effort, HistYears, FillEffort, nSim)
+  Seasons <- max(1, Fleet@Seasons)
+  Fleet@Effort@Effort <- .ForwardFillArray(Fleet@Effort@Effort, HistYears, FillEffort, nSim, Seasons)
   Fleet@Effort@Effort <- Extend(Fleet@Effort@Effort, Years = HistYears, backfill = TRUE, default = 0)
   
   Fleet@Effort@Distribution <- Extend(Fleet@Effort@Distribution, Years = HistYears, backfill = TRUE) |>
     ReduceDims(IncYear = TRUE)
   
-  Fleet@Catchability@Efficiency <- .ForwardFillArray(Fleet@Catchability@Efficiency, HistYears, FillEfficiency, nSim)
-  Fleet@Catchability@Efficiency <- Extend(Fleet@Catchability@Efficiency, Years = HistYears, backfill = TRUE, default = 0)
+  Fleet@Catchability@Efficiency <- .ForwardFillArray(Fleet@Catchability@Efficiency, HistYears, FillEfficiency, nSim, Seasons)
+  Fleet@Catchability@Efficiency <- Extend(Fleet@Catchability@Efficiency, Years = HistYears, backfill = TRUE)
   
   Fleet@Effort@Targeting <- Extend(Fleet@Effort@Targeting,
                                    Years = HistYears, backfill = TRUE) |>
@@ -328,17 +583,11 @@ CombineOMs <- function(
     Stock@ProcessError@NDevProj <- NULL
   }
   
-  Stock@nYear <- length(HistYears)
   Stock@Years <- c(HistYears, ProjYears)
-  Stock@CurrentYear <- max(HistYears)
-  Stock@pYear <- length(ProjYears)
-  
-  Stock
+  .SetYearCounts(Stock, HistYears, ProjYears)
 }
 
 .ExtendSRRYears <- function(Stock, HistYears, ProjYears) {
-  
-  dummy <- NA
   
   Stock@SRR@Pars <- purrr::map(Stock@SRR@Pars, ~ Extend(.x, 
                                                         Years = HistYears, 
@@ -378,7 +627,7 @@ CombineOMs <- function(
   }
   
   Stock@SRR@RecDevHist <- RecDevHist
-  Stock@SRR@RecDevProj[] <- dummy
+  Stock@SRR@RecDevProj <- NULL
   Stock@Misc$InitYear <- min(Stock@Years)
   
   Stock
@@ -421,21 +670,30 @@ CombineOMs <- function(
     nrow = nSim, ncol = nBlk
   )
 
+  # seasons with no recruitment have deviations of 0
+  Seasons  <- max(1, Stock@Seasons)
+  Season   <- (seq_along(HistYears) - 1) %% Seasons + 1
+  known    <- seq_len(years_ind[1] - 1)
+  LastYear <- .CollapseRecDevBlocks(RecDevHist[, known, drop = FALSE], .RecDevYearBlocks(HistYears[known]))
+
   # Apply AR1 structure
   for (i in seq_len(nSim)) {
-    prev <- log(RecDevHist[i, years_ind[1] - 1])
+    Recruits <- vapply(seq_len(Seasons), \(p) any(RecDevHist[i, known[Season[known] == p]] > 0), logical(1))
+    prev <- log(LastYear[i, ncol(LastYear)])
+    if (is.na(prev)) prev <- lower[i]
     for (b in seq_len(nBlk)) {
       prev <- ac[i] * max(prev, lower[i]) + logrecdev[i, b] * sqrt(1 - ac[i]^2)
-      RecDevHist[i, years_ind[blk == b]] <- exp(prev)
+      ind  <- years_ind[blk == b]
+      RecDevHist[i, ind] <- exp(prev) * Recruits[Season[ind]]
     }
   }
 
   RecDevHist
 }
 
-.ForwardFillArray <- function(array, HistYears, FillList, nSim) {
+.ForwardFillArray <- function(array, HistYears, FillList, nSim, Seasons = 1) {
   
-  array_years <- dimnames(array)[["Year"]]
+  array_years <- as.numeric(dimnames(array)[["Year"]])
   fill_years <- HistYears[HistYears > max(array_years)]
   n_fill <- length(fill_years)
   
@@ -451,18 +709,21 @@ CombineOMs <- function(
     SD <- FillList$SD
     
     if (is.null(Mean)) {
-      ref <- utils::tail(array_years, FillList$nYears)
-      ref_vals <- Subset(array, Years = ref)
-      
-      Mean <- apply(ref_vals, "Sim", mean)
+      # mean of each season over the last `nYears` calendar years
+      ref    <- utils::tail(array_years, FillList$nYears * Seasons)
+      Season <- \(Years) (match(Years, c(array_years, fill_years)) - 1) %% Seasons + 1
+      Mean   <- vapply(seq_len(Seasons), \(s)
+        apply(Subset(array, Years = ref[Season(ref) == s]), "Sim", mean), numeric(nSim)) |>
+        matrix(nrow = nSim)
+      Mean   <- Mean[, Season(fill_years), drop = FALSE]
+    } else {
+      Mean <- matrix(rep_len(as.numeric(Mean), nSim), nSim, n_fill)
     }
     
-    mu <- log(Mean) - 0.5 * SD^2
-    
-    mu <- rep_len(as.numeric(mu), nSim)
     SD <- rep_len(as.numeric(SD), nSim)
+    mu <- log(Mean) - 0.5 * SD^2
     Values <- array(
-      exp(.SimDraws(\(i, n) stats::rnorm(n, mu[i], SD[i]), nSim, n_fill)),
+      exp(.SimDraws(\(i, n) stats::rnorm(n, mu[i, ], SD[i]), nSim, n_fill)),
       dim = c(nSim, n_fill)
     )
   }

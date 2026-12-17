@@ -46,9 +46,10 @@ PopulateDepletion <- function(Depletion,
   .CheckSimsNotIncreased(Depletion, nSim)
   .SetSeed(seed)
   
+  Input <- Depletion
   Depletion@Initial <- .PopulateInitial(Depletion@Initial, nSim)
   Depletion@Final <- .PopulateInitial(Depletion@Final, nSim, "Final")
-  .SetDigest(.CheckOutput(Depletion, nSim), argList)
+  .SetDigest(.CheckOutput(Depletion, nSim) |> .RecordRanges(Input), argList)
 }
 
 

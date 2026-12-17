@@ -607,6 +607,9 @@
       full <- n_unset == 0L
       if (any(full)) {
         area_sums <- apply(Dist, c(1, 2, 3), sum)[full]
+        # simulated shares are all zero for a fleet with nothing to catch, e.g. closed in every area
+        if (any(Hist@Biomass > 0, na.rm = TRUE))
+          area_sums <- area_sums[area_sums > 0]
         n_bad     <- sum(abs(area_sums - 1.0) > 1e-6)
         if (n_bad > 0L)
           add_err("Hist@Distribution: area shares must sum to 1 for each ",
