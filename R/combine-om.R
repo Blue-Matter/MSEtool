@@ -99,7 +99,8 @@ CombineOMs <- function(
   .ValidateOMList(OM_List)
   
   OM_List <- purrr::map(OM_List, \(OM) UpdateObject(OM) |> 
-                          PopulateOM(silent = TRUE, standardize_effort = FALSE)
+                          PopulateOM(silent = TRUE, standardize_effort = FALSE) |>
+                          .FoldStockTargeting()
                         )
   
   yrs <- .GetUnifiedYears(OM_List)

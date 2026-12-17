@@ -26,8 +26,9 @@
 #'   Values greater than 1 indicate
 #'   preferential targeting; values less than 1 indicate avoidance.
 #'
-#' @slot Misc `list`. Reserved for additional information or user-defined
-#'   extensions. Not used internally.
+#' @slot Misc `list`. Additional information. `Standardized` is used
+#'   internally: the effort, mean, and covariance last calculated by
+#'   [StandardizeEffort()] and [FitStockTargeting()].
 #'
 #' @export
 #' @seealso openMSE Technical Manual: [Stock Targeting](https://docs.openmse.com/tech-stock-targeting.html)

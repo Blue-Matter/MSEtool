@@ -12,8 +12,7 @@ FitStockTargeting(OM, tol = 1e-06, active_thresh = 0.1)
 \verb{[nSim, nStock, nFleet, nYearHist]}, as produced by
 \code{\link[=StandardizeEffort]{StandardizeEffort()}}.}
 
-\item{tol}{\code{numeric(1)}. Tolerance below which targeting values are treated
-as zero for the purpose of covariance estimation. Default \code{1e-6}.}
+\item{tol}{\code{numeric(1)}. Not currently used.}
 
 \item{active_thresh}{\code{numeric(1)}. Minimum proportion of historical years
 with positive targeting weight for a stock-fleet combination to be
@@ -62,8 +61,10 @@ consistently active (positive targeting in strictly more than
 captures the co-variation in log-targeting deviations between stocks
 \eqn{s} and \eqn{s'} for fleet \eqn{f}.
 
-The function returns \code{OM} unchanged if \verb{@Mean} and \verb{@Covariance} are
-already fully populated, or if \code{nStock == 1}.
+Missing (\code{NULL} or \code{NA}) values of \verb{@Mean} and \verb{@Covariance} are fitted, and
+values from an earlier fit are fitted again when the targeting weights have
+changed. Values set by the user are kept; set them to \code{NA} to fit them. \code{OM}
+is returned unchanged if \code{nStock == 1}.
 }
 \seealso{
 \code{\link[=StandardizeEffort]{StandardizeEffort()}}, \code{\link[=GenerateStockTargeting]{GenerateStockTargeting()}}

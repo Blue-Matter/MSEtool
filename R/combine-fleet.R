@@ -45,6 +45,21 @@
 #' \eqn{q_{combined,stock} = F^{apical}_{combined,stock} / \text{Effort}_{ref}}
 #' still reproduces that stock's true apical F exactly.
 #'
+#' **Stock targeting**
+#'
+#' With stock targeting (multi-stock models), \eqn{F^{apical}_f} is effort
+#' \eqn{\times} catchability \eqn{\times} the fleet's targeting weight
+#' \eqn{\tau_f} for the stock. The targeting weight of the combined fleet is
+#' the mean of \eqn{\tau_f} weighted by effort \eqn{\times} catchability, and
+#' its catchability is
+#' \eqn{F^{apical}_{combined} / (\text{Effort} \cdot \tau_{combined})}. The
+#' mean and covariance of the targeting weights used in projections are fitted
+#' to the combined weights (see [FitStockTargeting()]). Values that have been
+#' set by the user are averaged over the fleets instead, weighted by mean
+#' historical effort \eqn{\times} catchability. In years with zero effort or targeting, catchability
+#' is the first fleet's, scaled to the combined catchability of the other
+#' years.
+#'
 #' **Selectivity**
 #' \deqn{s_{combined}(a) = F_{combined}(a) \,/\, \max_a F_{combined}(a)}
 #'
@@ -172,6 +187,7 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
   OM <- Indices$OM
   HistYears <- Years(OM, "Historical")
   ProjYears <- Years(OM, "Projection")
+  StockTargeting <- .CombineFleetsTargeting(OM, FleetList, FleetIndList)
 
   if (!silent)
     cli::cli_alert_info("Combining fleets into aggregated fleet(s):")
@@ -188,15 +204,15 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
     for (st in seq_len(nStock(OM))) {
       Combined <- .CombineFleetsStock(OM, st, Name, FleetInds, RefEffort = RefEffort)
       OM@Fleet[[st]][[replaceInd]] <- .CombineFleetsSettings(
-        Combined$Fleet, OM@Fleet[[st]][FleetInds], HistYears, ProjYears)
+        Combined$Fleet, OM@Fleet[[st]][FleetInds], HistYears, ProjYears,
+        Targeting = .FleetTargeting(OM, st, FleetInds, HistYears))
       names(OM@Fleet[[st]])[replaceInd] <- Name
       if (is.null(RefEffort)) RefEffort <- Combined$Effort
     }
   }
 
-  # Combine stock targeting
-  OM <- .CombineFleetsTargeting(OM, FleetList, FleetIndList, silent)
-  
+  OM@StockTargeting <- StockTargeting
+
   # Combine Data
   OM <- .CombineFleetsData(OM, FleetList, silent)
   
@@ -221,7 +237,9 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
   for (st in seq_len(nStock(OM))) {
     OM@Fleet[[st]][drop_names] <- NULL
   }
-  
+
+  if (nStock(OM) > 1)
+    OM <- StandardizeEffort(OM, populate = FALSE, record_assumption = FALSE)
   OM
 }
 
@@ -704,6 +722,36 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
 }
 
 
+# targeting weights of each fleet for stock `st` [Sim, Year]; NULL without stock targeting
+.FleetTargeting <- function(OM, st, FleetInds, Years) {
+  Targeting <- OM@StockTargeting@Targeting
+  if (all(is.na(Targeting))) return(NULL)
+  purrr::map(FleetInds, \(fl)
+    Targeting[, st, fl, , drop = FALSE] |>
+      DropDimension('Stock') |>
+      DropDimension('Fleet') |>
+      ExtendSims(nSim(OM)) |>
+      .ArraySubsetYear(Years))
+}
+
+# F-weighted mean over fleets; unweighted where total F is zero
+.FWeightedMean <- function(value_list, F_list) {
+  F_list <- .FillZeroWeights(F_list)
+  ArrayDivide(Reduce(ArraySum, purrr::map2(value_list, F_list, ArrayMultiply)),
+              Reduce(ArraySum, F_list))
+}
+
+# catchability in cells with no information on it (zero effort or targeting):
+# the first fleet's, scaled by its mean ratio to the combined catchability in the other years
+.FillCatchability <- function(Efficiency, Efficiency1, Empty) {
+  Ratio <- Efficiency / Efficiency1
+  Ratio[Empty | !is.finite(Ratio)] <- NA
+  Scale <- rowMeans(Ratio, na.rm = TRUE)
+  Scale[is.nan(Scale)] <- 1
+  Efficiency[Empty] <- (Efficiency1 * Scale)[Empty]
+  Efficiency
+}
+
 .CombineFleetsStock <- function(OM, st, Name, FleetInds, RefEffort = NULL) {
 
   FleetList <- OM@Fleet[[st]][FleetInds]
@@ -713,7 +761,6 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
                              ArrayMultiply(fleet@Effort@Effort, fleet@Catchability@Efficiency)
   )
 
-  Efficiency <- FleetList[[1]]@Catchability@Efficiency
   HistYears  <- as.numeric(dimnames(FleetList[[1]]@Effort@Effort)$Year)
 
   FAtAge <- \(weight_list) purrr::map2(weight_list, FleetList, \(w, fleet)
@@ -723,17 +770,34 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
       ArrayMultiply(fleet@Selectivity@MeanAtAge)
   )
 
-  trueApicalF <- Reduce(ArraySum, FAtAge(apicalF_list)) |>
+  ApicalF <- \(weight_list) Reduce(ArraySum, FAtAge(weight_list)) |>
     apply(c('Sim', 'Year'), max) |>
-    .ArraySubsetYear(HistYears)
-  Efficiency  <- .ArraySubsetYear(Efficiency, HistYears)
+    .ArraySubsetYear(HistYears) |>
+    ExtendSims(nSim(OM))
+  Efficiency1 <- FleetList[[1]]@Catchability@Efficiency |>
+    .ArraySubsetYear(HistYears) |>
+    ExtendSims(nSim(OM))
 
-  if (is.null(RefEffort)) {
-    EffortOut <- ArrayDivide(trueApicalF, Efficiency)
-  } else {
-    EffortOut  <- RefEffort
-    Efficiency <- ArrayDivide(trueApicalF, RefEffort)
+  EffortOut <- RefEffort
+  if (is.null(EffortOut)) {
+    EffortOut   <- ArrayDivide(ApicalF(apicalF_list), Efficiency1)
+    # effort common to all stocks where the first stock has no F, or is not caught by the first fleet
+    TotalEffort <- Reduce(ArraySum, purrr::map(FleetList, \(fleet) fleet@Effort@Effort)) |>
+      ExtendSims(nSim(OM))
+    NoF <- EffortOut == 0
+    EffortOut[NoF] <- TotalEffort[NoF]
   }
+
+  TargetedEffort <- EffortOut
+  Targeting <- .FleetTargeting(OM, st, FleetInds, HistYears)
+  if (!is.null(Targeting)) {
+    apicalF_list   <- purrr::map(apicalF_list, .ArraySubsetYear, Years = HistYears)
+    TargetedEffort <- ArrayMultiply(EffortOut, .FWeightedMean(Targeting, apicalF_list))
+    apicalF_list   <- purrr::map2(apicalF_list, Targeting, ArrayMultiply)
+  }
+  Efficiency <- ApicalF(apicalF_list) |>
+    ArrayDivide(TargetedEffort) |>
+    .FillCatchability(Efficiency1, Empty = TargetedEffort == 0)
 
   Effort(NewFleet)       <- Effort(Effort = EffortOut)
   Catchability(NewFleet) <- Catchability(Efficiency = Efficiency)
@@ -786,92 +850,82 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
 }
 
 
-.CombineFleetsTargeting <- function(OM, FleetList, FleetIndList, silent = FALSE) {
-  
-  ST <- OM@StockTargeting
-  if (all(is.na(ST@Targeting))) return(OM)
-  
-  nStock <- nStock(OM)
+.CombineFleetsTargeting <- function(OM, FleetList, FleetIndList) {
 
-  # Neutral targeting (e.g. a common effort across stocks) can be stored with a
-  # single Sim row; extend to nSim so the per-Sim assignments below work
-  nSim <- nSim(OM)
-  if (dim(ST@Targeting)[1] < nSim) ST@Targeting <- ExtendSims(ST@Targeting, nSim)
-  if (!is.null(ST@Mean) && dim(ST@Mean)[1] < nSim) ST@Mean <- ExtendSims(ST@Mean, nSim)
-  if (!is.null(ST@Covariance) && dim(ST@Covariance)[1] < nSim) ST@Covariance <- ExtendSims(ST@Covariance, nSim)
+  if (nStock(OM) == 1 || all(is.na(OM@StockTargeting@Targeting)))
+    return(OM@StockTargeting)
+  ST <- .AlignStockTargeting(OM)
+
+  stockSeq  <- seq_len(nStock(OM))
+  nSim      <- nSim(OM)
+  HistYears <- Years(OM, 'Historical')
+  TargYears <- dimnames(ST@Targeting)$Year
+
+  FitMean <- .FittedTargeting(ST, 'Mean')
+  FitCov  <- .FittedTargeting(ST, 'Covariance')
 
   for (i in seq_along(FleetList)) {
-    replaceInd <- FleetIndList[[i]][1]
     FleetInds  <- FleetIndList[[i]]
-    
-    # Apical F per fleet, per stock: [nSim, nStock, nYear]
+    replaceInd <- FleetInds[1]
+
+    # apical F per fleet [Sim, Stock, Year]
     apicalF_list <- purrr::map(FleetInds, \(fl) {
-      slices <- purrr::map(seq_len(nStock), \(st) {
+      purrr::map(stockSeq, \(st) {
         fleet <- OM@Fleet[[st]][[fl]]
-        ArrayMultiply(fleet@Effort@Effort, fleet@Catchability@Efficiency)
-      })
-      List2Array(slices, name = "Stock", pos = 2)
+        ArrayMultiply(fleet@Effort@Effort, fleet@Catchability@Efficiency) |>
+          .ArraySubsetYear(TargYears) |>
+          ExtendSims(nSim)
+      }) |>
+        List2Array(name = "Stock", pos = 2) |>
+        `dimnames<-`(dimnames(ST@Targeting)[c('Sim', 'Stock', 'Year')])
     })
+    meanF_list <- purrr::map(apicalF_list, \(apF)
+      apply(.ArraySubsetYear(apF, HistYears), c('Sim', 'Stock'), mean))
 
-    totalApicalF <- Reduce(ArraySum, apicalF_list)
+    Targeting_list <- purrr::map(FleetInds, \(fl)
+      DropDimension(ST@Targeting[, , fl, , drop = FALSE], 'Fleet'))
+    ST@Targeting[, , replaceInd, ] <- .FWeightedMean(Targeting_list, apicalF_list)
 
-    targeting_combined <- Reduce(ArraySum,
-                                 purrr::map2(apicalF_list, FleetInds, \(apF, fl) {
-                                   tau <- ST@Targeting[, , fl, , drop=FALSE] |> DropDimension('Fleet')
-                                   ArrayMultiply(tau, apF)
-                                 })
-    )
-    ST@Targeting[, , replaceInd, ] <- ArrayDivide(targeting_combined, totalApicalF)
+    Mean_list <- purrr::map(FleetInds, \(fl)
+      DropDimension(ST@Mean[, , fl, drop = FALSE], 'Fleet'))
+    # NA is fitted to the combined weights
+    ST@Mean[, , replaceInd] <- if (all(FitMean[FleetInds])) NA else .FWeightedMean(Mean_list, meanF_list)
 
-
-    meanF_list <- purrr::map(apicalF_list, \(apF) {
-      apply(apF, c(1, 2), mean)   
-    })
-    totalMeanF <- Reduce(ArraySum, meanF_list)      
-
-    mean_combined <- Reduce(ArraySum,
-                            purrr::map2(meanF_list, FleetInds, \(mF, fl) {
-                              mu <- ST@Mean[, , fl, drop = FALSE]          
-                              mu <- DropDimension(mu, 'Fleet')             
-                              ArrayMultiply(mu, mF)                        
-                            })
-    )
-    ST@Mean[, , replaceInd] <- ArrayDivide(mean_combined, totalMeanF)
-    
-    make_outer_weight <- function(mF) {
-      nSim_  <- nrow(mF)
-      w <- array(0,
-                 dim      = c(nSim_, nStock, nStock),
-                 dimnames = list(Sim     = rownames(mF),
-                                 Stock_i = dimnames(ST@Covariance)[[2]],
-                                 Stock_j = dimnames(ST@Covariance)[[3]]))
-      for (sim in seq_len(nSim_))
-        w[sim, , ] <- outer(mF[sim, ], mF[sim, ], \(a, b) sqrt(a * b))
+    CovWeight_list <- purrr::map(meanF_list, \(mF) {
+      w <- array(0, dim = c(nSim, length(stockSeq), length(stockSeq)))
+      for (sim in seq_len(nSim))
+        w[sim, , ] <- sqrt(outer(mF[sim, ], mF[sim, ]))
       w
-    }
-    
-    meanF_list_cov  <- purrr::map(meanF_list, make_outer_weight)
-    totalCovWeight  <- Reduce(ArraySum, meanF_list_cov)      # [nSim, nStock_i, nStock_j]
+    })
+    CovTotal <- Reduce(`+`, CovWeight_list)
+    CovSum   <- purrr::map2(CovWeight_list, FleetInds, \(w, fl)
+      w * array(ST@Covariance[, , , fl], dim(w))) |>
+      Reduce(f = `+`)
+    ST@Covariance[, , , replaceInd] <- if (all(FitCov[FleetInds])) NA else ifelse(CovTotal > 0, CovSum / CovTotal, 0)
+  }
 
-    cov_combined <- Reduce(ArraySum,
-                           purrr::map2(meanF_list_cov, FleetInds, \(w, fl) {
-                             cov_fl <- ST@Covariance[, , , fl, drop = FALSE] |> DropDimension('Fleet')
-                             names(dimnames(cov_fl)) <- c('Sim', 'Stock_i', 'Stock_j')
-                             ArrayMultiply(cov_fl, w)
-                           })
-    )
-    ST@Covariance[, , , replaceInd] <- ArrayDivide(cov_combined, totalCovWeight)
+  FleetMap <- .CombineFleetsMap(FleetNames(OM), FleetList)
+  Keep     <- vapply(FleetMap, `[`, integer(1), 1)
+  ST@Targeting  <- ST@Targeting[, , Keep, , drop = FALSE]
+  ST@Mean       <- ST@Mean[, , Keep, drop = FALSE]
+  ST@Covariance <- ST@Covariance[, , , Keep, drop = FALSE]
+  ST@AC         <- ST@AC[, , Keep, drop = FALSE]
+  dimnames(ST@AC)$Fleet         <- names(FleetMap)
+  dimnames(ST@Targeting)$Fleet  <- names(FleetMap)
+  dimnames(ST@Mean)$Fleet       <- names(FleetMap)
+  dimnames(ST@Covariance)$Fleet <- names(FleetMap)
+
+  Record <- ST@Misc$Standardized
+  if (!is.null(Record)) {
+    Combined <- which(lengths(FleetMap) > 1)
+    Record$Mean       <- Record$Mean[, , Keep, drop = FALSE]
+    Record$Covariance <- Record$Covariance[, , , Keep, drop = FALSE]
+    dimnames(Record$Mean)$Fleet       <- names(FleetMap)
+    dimnames(Record$Covariance)$Fleet <- names(FleetMap)
+    Record$Mean[, , Combined]         <- NA
+    Record$Covariance[, , , Combined] <- NA
+    Record$Effort <- Record$Key <- NULL
+    ST@Misc$Standardized <- Record
   }
-  
-  drop_inds <- purrr::map(FleetIndList, \(inds) inds[-1]) |>
-    unlist() |> sort(decreasing = TRUE)
-  
-  for (ind in drop_inds) {
-    ST@Targeting  <- ST@Targeting[,  , -ind,  , drop = FALSE]
-    ST@Mean       <- ST@Mean[,       , -ind,    drop = FALSE]
-    ST@Covariance <- ST@Covariance[, , , -ind,  drop = FALSE]
-  }
-  
-  OM@StockTargeting <- ST
-  OM
+  ST
 }

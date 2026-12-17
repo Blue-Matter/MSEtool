@@ -28,15 +28,16 @@
 #' captures the co-variation in log-targeting deviations between stocks
 #' \eqn{s} and \eqn{s'} for fleet \eqn{f}.
 #'
-#' The function returns `OM` unchanged if `@Mean` and `@Covariance` are
-#' already fully populated, or if `nStock == 1`.
+#' Missing (`NULL` or `NA`) values of `@Mean` and `@Covariance` are fitted, and
+#' values from an earlier fit are fitted again when the targeting weights have
+#' changed. Values set by the user are kept; set them to `NA` to fit them. `OM`
+#' is returned unchanged if `nStock == 1`.
 #'
 #' @param OM An operating model object ([om-class]) with a populated
 #'   `@StockTargeting@Targeting` array of dimension
 #'   `[nSim, nStock, nFleet, nYearHist]`, as produced by
 #'   [StandardizeEffort()].
-#' @param tol `numeric(1)`. Tolerance below which targeting values are treated
-#'   as zero for the purpose of covariance estimation. Default `1e-6`.
+#' @param tol `numeric(1)`. Not currently used.
 #' @param active_thresh `numeric(1)`. Minimum proportion of historical years
 #'   with positive targeting weight for a stock-fleet combination to be
 #'   included in covariance estimation (strictly greater than this value).
@@ -55,42 +56,58 @@
 #' @export
 #' @seealso openMSE Technical Manual: [Stock Targeting](https://docs.openmse.com/tech-stock-targeting.html)
 FitStockTargeting <- function(OM, tol = 1e-6, active_thresh = 0.1) {
-  
+
   if (nStock(OM) == 1)
     return(OM)
-  
-  HistYears   <- Years(OM, 'H')
-  STarget     <- OM@StockTargeting
-  Targ        <- STarget@Targeting |> Subset(Years = HistYears)
-  
-  if (!all(is.na(STarget@Mean)) && !all(is.na(STarget@Covariance)))
+
+  ST     <- .AlignStockTargeting(OM)
+  Record <- ST@Misc$Standardized
+  Hist   <- ST@Targeting[, , , seq_along(Years(OM, 'H')), drop = FALSE]
+  Key    <- .TargetingKey(Hist)
+  if (identical(Key, Record$Key) && !anyNA(ST@Mean) && !anyNA(ST@Covariance))
     return(OM)
-  
-  nSim        <- nSim(OM)
-  n_stock     <- nStock(OM)
-  n_fleet     <- nFleet(OM)
-  nYear       <- length(HistYears)
-  stock_names <- StockNames(OM)
-  fleet_names <- FleetNames(OM)
-  
-  mu_arr <- array(NA_real_,
-                  dim      = c(nSim, n_stock, n_fleet),
-                  dimnames = list(Sim   = seq_len(nSim),
-                                  Stock = stock_names,
-                                  Fleet = fleet_names))
-  
-  cov_arr <- array(NA_real_,
-                   dim      = c(nSim, n_stock, n_stock, n_fleet),
-                   dimnames = list(Sim   = seq_len(nSim),
-                                   Stock = stock_names,
-                                   Stock = stock_names,
-                                   Fleet = fleet_names))
-  
+
+  # values fitted to earlier weights are fitted again; values set by the user are kept
+  ST@Mean[, , .FittedTargeting(ST, 'Mean')]               <- NA
+  ST@Covariance[, , , .FittedTargeting(ST, 'Covariance')] <- NA
+
+  ToFit <- which(apply(is.na(ST@Mean), 3, any) | apply(is.na(ST@Covariance), 4, any))
+  Fit   <- .FitTargetingWeights(Hist, ToFit, active_thresh)
+
+  for (sl in c('Mean', 'Covariance')) {
+    Values <- slot(ST, sl)
+    nd     <- length(dim(Values))
+    User   <- apply(!is.na(Values), nd, any)
+    Values[is.na(Values)] <- Fit[[sl]][is.na(Values)]
+    slot(ST, sl) <- Values
+    Values[slice.index(Values, nd) %in% which(User)] <- NA
+    Record[[sl]] <- Values
+  }
+  Record$Key <- Key
+
+  ST@Misc$Standardized <- Record
+  OM@StockTargeting    <- ReduceDims(ST)
+  OM
+}
+
+# mean and covariance of the log targeting weights `Targ` [Sim, Stock, Fleet, Year]
+# for `fleets`; NA for the other fleets
+.FitTargetingWeights <- function(Targ, fleets, active_thresh = 0.1) {
+  DN          <- dimnames(Targ)
+  nSim        <- dim(Targ)[1]
+  n_stock     <- dim(Targ)[2]
+  nYear       <- dim(Targ)[4]
+  stock_names <- DN$Stock
+  fleet_names <- DN$Fleet
+  HistYears   <- DN$Year
+
+  mu_arr  <- array(NA_real_, dim(Targ)[1:3], DN[1:3])
+  cov_arr <- array(NA_real_, c(nSim, n_stock, n_stock, length(fleet_names)),
+                   list(Sim = DN$Sim, Stock_i = stock_names, Stock_j = stock_names, Fleet = fleet_names))
+
   for (sim in seq_len(nSim)) {
-    for (fl in seq_len(n_fleet)) {
-      dd <- dim(Targ)
-      
-      targ_mat <- t(Targ[min(c(dd[1], sim)), , fl, ])  # [nYear x nStock]
+    for (fl in fleets) {
+      targ_mat <- t(Targ[sim, , fl, ])  # [nYear x nStock]
       
       # Active stocks for covariance estimation:
       # positive targeting in strictly more than active_thresh proportion of years.
@@ -144,13 +161,10 @@ FitStockTargeting <- function(OM, tol = 1e-6, active_thresh = 0.1) {
       Sigma_full <- matrix(0, n_stock, n_stock)
       Sigma_full[active_idx, active_idx] <- Sigma_active
       
-      mu_arr[sim, , fl]    <- mu_full
+      mu_arr[sim, , fl]    <- exp(mu_full)
       cov_arr[sim, , , fl] <- Sigma_full
     }
   }
   
-  OM@StockTargeting@Mean       <- exp(ReduceDims(mu_arr))
-  OM@StockTargeting@Covariance <- ReduceDims(cov_arr)
-  
-  OM
+  list(Mean = mu_arr, Covariance = cov_arr)
 }
