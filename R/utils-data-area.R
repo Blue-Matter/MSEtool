@@ -283,7 +283,7 @@
               dim(o@Error), dimnames(o@Error))
       })
       o@Error <- List2Array(stats::setNames(ByArea, seq_len(nA)), "Area")
-      Els[[el]] <- o
+      Els[[el]] <- .RecordFilled(o)
     }
     slot(Obs, sl) <- if (is.list(x)) Els else Els[[1]]
   }

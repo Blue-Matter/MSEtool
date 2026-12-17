@@ -215,7 +215,7 @@
     dimnames(Index_Obs@Error) <- list(Sim = seq_len(nSim),
                                      Year=c(HistYears, ProjYears))
     
-    slot(Hist@OM@Obs[[i]][[Indices_Name[fl]]],type) <- Index_Obs
+    slot(Hist@OM@Obs[[i]][[Indices_Name[fl]]],type) <- .RecordFilled(Index_Obs)
     
   
  } # end fleet loop

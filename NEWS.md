@@ -4,6 +4,9 @@ The current version of the `MSEtool` package is available for download from [CRA
 
 ## Fixes
 
+- Observation and implementation error settings changed after an OM is imported
+  or populated (e.g., the `CV` of an index) are used.
+- Catch and effort `Bias` is not redrawn when a populated OM is simulated.
 - Stock targeting weights are preserved when a multi-stock OM is modified,
   subset, or combined.
 - `CombineFleets()` works for multi-stock OMs.

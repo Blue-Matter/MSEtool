@@ -1,8 +1,61 @@
 
-# slots set before Populate fills defaults; conditioning keeps these for projection years
-.RecordUserSupplied <- function(object, slots) {
-  if (!is.null(object@Misc$UserSupplied)) return(object)
-  object@Misc$UserSupplied <- slots[vapply(slots, \(sl) length(slot(object, sl)) > 0, logical(1))]
+# slots whose user-supplied values are kept for projection years by conditioning
+.ObsUserSlots <- list(catchobs   = c("CV", "Error", "Bias"),
+                      effortobs  = c("CV", "Error", "Bias"),
+                      indicesobs = c("CV", "Error", "AC"),
+                      compobs    = c("SampleSize", "ESS", "Shift"))
+
+.FilledObsSlots <- function(object) {
+  slots <- .ObsUserSlots[[class(object)]]
+  slots[vapply(slots, \(sl) length(slot(object, sl)) > 0, logical(1))]
+}
+
+# record of slots set by the user: before the first Populate, or since values were last filled
+.RecordUserSupplied <- function(object) {
+  Filled <- .FilledObsSlots(object)
+  User   <- object@Misc$UserSupplied
+  if (is.null(User)) {
+    object@Misc$UserSupplied <- Filled
+    return(object)
+  }
+  Record  <- object@Misc$Filled
+  Slots   <- union(Filled, names(Record))
+  Changed <- Slots[vapply(Slots, \(sl) .ValuesEdited(slot(object, sl), Record[[sl]], is.null(Record)), logical(1))]
+  object@Misc$UserSupplied <- intersect(Filled, c(User, Changed))
+  .ClearDerivedObs(object, Changed)
+}
+
+# values written by populating or conditioning, to recognise later edits by the user
+.RecordFilled <- function(object) {
+  object@Misc$UserSupplied <- object@Misc$UserSupplied %||% character(0)
+  Slots <- c(.FilledObsSlots(object), if (inherits(object, "indicesobs")) "TruncSD")
+  object@Misc$Filled <- lapply(stats::setNames(Slots, Slots), \(sl) slot(object, sl))
+  object
+}
+
+# TRUE if `x` is not the recorded value. Arrays of another size are compared by value
+# only, so subsetting or extending simulations and years is not an edit
+.ValuesEdited <- function(x, Recorded, NoRecord = FALSE) {
+  if (!length(x)) return(length(Recorded) > 0)
+  Unnamed <- \(v) is.null(dimnames(v)) && is.null(names(v))
+  if (NoRecord) return(Unnamed(x))
+  if (Unnamed(x) && !Unnamed(Recorded)) return(TRUE)
+  if (length(x) == length(Recorded))
+    return(!identical(as.numeric(x), as.numeric(Recorded)))
+  !all(x %in% Recorded)
+}
+
+# empty slots filled from slots in `Changed`, so they are filled again
+.ClearDerivedObs <- function(object, Changed) {
+  Filled <- object@Misc$Filled
+  Derived <- if (inherits(object, "compobs")) {
+    Sizes <- c("SampleSize", "ESS")
+    if (any(Sizes %in% Changed) && identical(Filled$SampleSize, Filled$ESS)) setdiff(Sizes, Changed)
+  } else if (any(c("CV", "AC", "TruncSD") %in% Changed)) {
+    "Error"
+  }
+  for (sl in setdiff(Derived, object@Misc$UserSupplied))
+    slot(object, sl) <- NULL
   object
 }
 
@@ -124,6 +177,9 @@
         "i" = "`Bias` is a multiplicative scalar on the natural scale.")
     )
   
+  if (!is.null(dimnames(object@Bias)))
+    return(object@Bias)
+
   if (length(object@Bias) == 2 && nSim != 2)
     return(array(
       .SimRunif(nSim, min(object@Bias), max(object@Bias)),
@@ -155,7 +211,7 @@
     return(Ref)
   
   if (!is.null(dimnames(Ref)))
-    return(Ref[seq_len(nSim)])
+    return(Ref[seq_len(min(nSim, length(Ref)))])
   
   if (nSim != 2 && length(Ref) == nSim)
     return(Ref)

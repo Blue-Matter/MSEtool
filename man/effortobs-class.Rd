@@ -37,7 +37,7 @@ the generated data. See \code{\link[=EffortObs]{EffortObs()}}.}
 \item{\code{ByArea}}{\code{logical}. \code{TRUE} to simulate data by area. See \code{\link[=EffortObs]{EffortObs()}}.}
 
 \item{\code{Misc}}{\code{list}. Miscellaneous additional objects. \code{Misc$UserSupplied}
-names the slots set by the user before population.}
+names the slots set by the user.}
 }}
 
 \seealso{

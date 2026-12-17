@@ -183,7 +183,7 @@
         ObsEl@Shift      <- UnitObs@Shift[, , Split == el, drop = FALSE]
         ObsEl@Misc$ShiftAR <- .SplitShiftAR(UnitObs@Misc$ShiftAR, Split == el)
         if (length(Unit) > 1) ObsEl@Joint <- TRUE
-        Conditioned[[el]] <- ObsEl
+        Conditioned[[el]] <- .RecordFilled(ObsEl)
       }
     }
     if (!length(Conditioned)) next
