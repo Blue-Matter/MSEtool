@@ -14,13 +14,14 @@ The current version of the `MSEtool` package is available for download from [CRA
 - `refFMSY` MPs fish at `FMSY` after `CalcMSY()` and for any `RefYears`.
 - `Data()` and `Simulate()` check that a `data` object holds one simulation.
 - A stock can be replaced in a populated OM with different years.
-- `PlotStock()` works for stocks with no depletion.
+- `PlotStock()` and `PlotDepletion()` work for stocks with no depletion.
 - `CheckCatch()` accepts `om` and `hist` objects.
 - `AddFleet()` works for OMs with several stocks or surveys, and data are
   generated for the new OM.
 - `CombineOMs()` works for OMs with no data.
 - OMs with a fleet closed in every area in some historical years can be
   projected.
+
 
 # MSEtool 4.0.0
 
