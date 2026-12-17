@@ -21,6 +21,9 @@
 #' match is found. The full set of names must be provided — partial reordering
 #' is not supported.
 #'
+#' The values generated for each stock and fleet when the OM is populated do
+#' not depend on their order.
+#'
 #' @examples
 #' OM <- AddFleet(SingleStockOM, 'DummyFleet')
 #' FleetNames(OM)
@@ -105,11 +108,18 @@ Reorder <- function(object, Stocks=NULL, Fleets=NULL) {
 }
 
 .ReorderStock <- function(object, Stocks) {
-  .ReorderCheck(Stocks, StockNames(object), 'Stock')
-  .ReorderRecursive(object, Stocks, "Stock")
+  Current <- StockNames(object)
+  .ReorderCheck(Stocks, Current, 'Stock')
+  object <- .RecordSeeds(object)
+  object@Herm <- .NameHermStocks(object@Herm, Current)
+  object <- .UpdateSPFrom(object)
+  object <- .ReorderRecursive(object, Stocks, "Stock")
+  object@Complexes <- purrr::map(object@Complexes, \(x) sort(match(Current[x], Stocks)))
+  object
 }
 
 .ReorderFleet <- function(object, Fleets) {
   .ReorderCheck(Fleets, FleetNames(object), 'Fleet')
+  object <- .RecordSeeds(object)
   .ReorderRecursive(object, Fleets, "Fleet")
 }

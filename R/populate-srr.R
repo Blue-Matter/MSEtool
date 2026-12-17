@@ -294,6 +294,9 @@ PopulateSRR <- function(SRR,
   SRR@Pars <- c(stats::setNames(list(hPar), names(Conv)[1]),
                 SRR@Pars[!names(SRR@Pars) %in% c("alpha", "beta")])
   SRR@R0 <- R0 |> ReduceDims()
+  if (.IsRange(Stock@SRR@Pars, 'Pars'))
+    SRR@Misc$Ranges <- list(Pars = list(Input = Stock@SRR@Pars, Value = SRR@Pars[names(Conv)[1]]),
+                            R0   = list(Input = NULL, Value = SRR@R0))
   Stock@SRR <- SRR
   Stock
 }

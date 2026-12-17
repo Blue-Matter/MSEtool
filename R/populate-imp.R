@@ -27,7 +27,8 @@ PopulateImp <- function(Imp, nSim, HistYears, ProjYears) {
       (is.null(Record) || Record$UserError || .ValuesEdited(ImpSlot@Error, Record$Error))
     if (!UserError && .ImpErrorStale(ImpSlot, Record)) ImpSlot@Error <- NULL
 
-    ImpSlot <- PopulateImpSlot(ImpSlot, nSim, Years)
+    Input   <- ImpSlot
+    ImpSlot <- PopulateImpSlot(ImpSlot, nSim, Years) |> .RecordRanges(Input)
     .CheckOutput(ImpSlot, nSim, Years = Years, label = sl)
     methods::slot(Imp, sl) <- ImpSlot
     if (!EmptyObject(ImpSlot))

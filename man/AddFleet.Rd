@@ -12,8 +12,11 @@ AddFleet(OM, FleetName, Fleet = NULL, Obs = NULL, Imp = NULL)
 \item{FleetName}{A length-1 character string giving the name of the new
 fleet. Must not already exist in \code{OM}.}
 
-\item{Fleet}{Optional. An object of class \code{fleet}. If \code{NULL} (default), an
-empty \code{fleet} object is created with \code{Name = FleetName}.}
+\item{Fleet}{Optional. A \link[=fleet-class]{fleet} object used for every stock, or a
+list of them with one for each stock, in order or named by stock. A list
+is needed when the fleet has schedules at age and the stocks have
+different age classes. The \code{Name} is set to \code{FleetName}. If \code{NULL}
+(default), the new fleet has no effort and zero selectivity.}
 
 \item{Obs}{Optional. An \link[=obs-class]{obs} object. If \code{NULL} (default), an
 empty \code{obs} object is created with \code{Name = FleetName}.}
@@ -25,6 +28,10 @@ empty \code{imp} object is created with \code{Name = FleetName}}
 The \code{om} object with the new fleet appended to \code{OM@Fleet},
 \code{OM@Obs}, and \code{OM@Imp} for every stock, and an \code{NA} column for the new
 fleet in the \code{Effort}, \code{Landings}, and \code{Discards} series of \code{OM@Data}.
+The new fleet has a share of 0 in \code{CatchFrac}, \code{FleetAllocation} and
+\code{EffortAllocation} where they are set, and equal shares by season in
+\code{SeasonalAllocation}. Where \code{InterimAdvice} lists every fleet, rows with a
+\code{Mean} of 0 are added for the new fleet.
 }
 \description{
 Adds a new fleet to an \link[=om-class]{om} object, appending a

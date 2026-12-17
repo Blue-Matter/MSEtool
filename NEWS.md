@@ -18,7 +18,13 @@ The current version of the `MSEtool` package is available for download from [CRA
 - `CheckCatch()` accepts `om` and `hist` objects.
 - `AddFleet()` works for OMs with several stocks or surveys, and data are
   generated for the new OM.
-- `CombineOMs()` works for OMs with no data.
+- `CombineOMs()` works for OMs with no data, stock complexes, seasons, or
+  different historical years, and keeps `Imp` and the allocation settings.
+- Stocks keep their generated values in `CombineOMs()` and `Reorder()`, and
+  `Reorder()` keeps stock complexes matched to their stocks.
+- `OM@Data` can be given for only some stock complexes.
+- The length key is recalculated when `Length` parameters of a populated OM are
+  changed.
 - OMs with a fleet closed in every area in some historical years can be
   projected.
 

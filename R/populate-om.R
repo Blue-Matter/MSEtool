@@ -71,6 +71,7 @@ PopulateOM <- function(OM,
   .WarnSeedChanged(OM)
 
   OM <- .DropStaleSims(OM)
+  PopulatedSeed <- OM@Misc$PopulatedSeed %||% OM@Seed %||% 101
 
   if (is.null(OM@Stock))
     cli::cli_abort(c(
@@ -89,11 +90,14 @@ PopulateOM <- function(OM,
   StockListRaw <- if (inherits(OM@Stock, 'stock')) list(OM@Stock) else OM@Stock
   auto_proj <- purrr::map_lgl(StockListRaw, \(st) EmptyObject(st@SRR@RecDevProj))
 
+  OM <- .RecordSeeds(OM, PopulatedSeed)
+
   Caught <- .CollectWarnings(OM |>
     .PopulateStockList(silent = silent, force = force) |>
     .GenerateMultiStockRecDevs(overwrite = auto_proj, silent = silent) |>
     .PopulateFleetList(silent = silent, force = force) |>
     .PopulateComplexes() |>
+    .RecordSeeds(PopulatedSeed) |>
     .PopulateImpList(silent = silent) |>
     .ProcessData() |>
     .ProcessDataAreas() |>
@@ -134,11 +138,6 @@ PopulateOM <- function(OM,
   ), call = NULL)
 }
 
-.FleetSeed <- function(OM, st, fl) paste(OM@Seed %||% 101, 'Fleet', st, fl, sep = '_')
-
-# shared across stocks, so one effort specification gives the same effort for every stock
-.FleetEffortSeed <- function(OM, fl) .SubSeed(paste(OM@Seed %||% 101, 'Fleet', fl, sep = '_'), 'Effort')
-
 .RefreshFleetDigests <- function(OM) {
   if (is.null(OM@Fleet) || !inherits(OM@Fleet, "StockFleetList")) return(OM)
   for (st in seq_along(OM@Fleet)) {
@@ -152,7 +151,8 @@ PopulateOM <- function(OM,
 }
 
 .ProcessData <- function(OM) {
-  if (is.null(OM@Data)) {
+  if (!isS4(OM@Data) && !length(purrr::compact(OM@Data))) {
+    OM@Data <- NULL
     return(OM)
   }
   stocknames <- StockNames(OM)
@@ -172,8 +172,22 @@ PopulateOM <- function(OM,
       ))
     names(OM@Data) <- cxnames[seq_along(OM@Data)]
   }
+  OM@Data <- .CompleteData(OM@Data, cxnames)
 
   .ProcessDataBiology(OM)
+}
+
+# one `data` object for each complex, empty where no data are supplied
+.CompleteData <- function(Data, ComplexNames) {
+  Known <- names(Data) %in% ComplexNames
+  if (length(Data) == length(ComplexNames) && !any(Known))
+    return(lapply(Data, \(x) x %||% methods::new('data')))
+  if (!all(Known) || anyDuplicated(names(Data)))
+    cli::cli_abort(c(
+      "x" = "The names of {.code OM@Data} must be names of the stock complexes.",
+      "i" = "Names: {.val {names(Data)}}; complexes: {.val {ComplexNames}}."
+    ), call = NULL)
+  lapply(stats::setNames(nm = ComplexNames), \(nm) Data[[nm]] %||% methods::new('data'))
 }
 
 # Data@LifeHistory by stock and Data@Exploitation by stock and fleet
@@ -453,7 +467,7 @@ PopulateOM <- function(OM,
       CurrentYear = OM@CurrentYear,
       nSim = OM@nSim,
       Seasons = OM@Seasons,
-      seed = paste(OM@Seed %||% 101, 'Stock', st, sep = '_'),
+      seed = .StockSeed(OM, st),
       silent = silent,
       force = force
     )
@@ -676,7 +690,7 @@ PopulateOM <- function(OM,
   }
 
   if (length(OM@Data) > 0) {
-    if (length(OM@Data) == 1) {
+    if (length(OM@Data) == 1 && !isTRUE(names(OM@Data) %in% StockNames(OM))) {
       OM@Complexes <- MakeNamedList(names(OM@Data), 1:nStock(OM))
       return(OM)
     }
@@ -755,7 +769,7 @@ PopulateOM <- function(OM,
     ImpList[[cx]]    <- vector("list", nFleet)
     names(ImpList[[cx]]) <- FleetNames
     for (fl in seq_len(nFleet)) {
-      .SetSeed(paste(OM@Seed %||% 101, 'Imp', cx, fl, sep = '_'))
+      .SetSeed(.ComplexFleetSeed(OM, 'Imp', cx, fl))
       nm <- cli::format_inline("Complex {.val {ComplexNames[cx]}}, fleet {.val {FleetNames[fl]}}")
       ImpList[[cx]][[fl]] <- .SafePopulate(\() PopulateImp(
         Imp       = OM@Imp[[cx]][[fl]],
@@ -850,7 +864,7 @@ PopulateOM <- function(OM,
     AgeClasses           <- purrr::map(ElStocks, \(s) OM@Stock[[s]]@Ages@Classes)
 
     for (fl in seq_len(nObs)) {
-      .SetSeed(paste(OM@Seed %||% 101, 'Obs', st, fl, sep = '_'))
+      .SetSeed(.ComplexFleetSeed(OM, 'Obs', st, fl))
 
       # Fleet obs use fleet-specific size classes; survey obs use the stock's length classes
       SizeClasses <- purrr::map(ElStocks, \(s) {

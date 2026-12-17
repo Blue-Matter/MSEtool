@@ -162,11 +162,10 @@
 
   Saved <- .SaveRNG()
   on.exit(.RestoreRNG(Saved), add = TRUE)
-  .SetRNG(.SeedInt(Hist@OM@Seed %||% 101, 'HistData', .GlobalSim(Hist@OM, sim)))
 
   Complexes <- Hist@OM@Complexes
 
-  if (!is.null(Hist@OM@Data)) {
+  if (length(Hist@OM@Data)) {
     # real data exists
    DataList <- Hist@OM@Data
   } else {
@@ -180,11 +179,14 @@
 
     if (!silent) cli::cli_progress_update(id=id)
 
+    .SetRNG(.SeedInt(.ComplexDataSeed(Hist@OM, i, 'HistData', .GlobalSim(Hist@OM, sim))))
+
     stocks <- Complexes[[i]]
     Data <- DataList[[i]]
     Data@nArea <- nArea
 
     nSim <- Hist@OM@nSim
+    Cx   <- .SeedOf(Hist@OM, 'Complex', i)
     Data@LifeHistory  <- .GenHistDataLifeHistory(sim, Data, Observed$LH[[i]], StockNames[stocks], nSim)
     Data@Exploitation <- .GenHistDataExploitation(sim, Data, Observed$Ex[[i]], StockNames[stocks],
                                                   FleetNames, nSim)
@@ -205,7 +207,7 @@
                    'SurveyAtAge', 'SurveyAtSize'))
       slot(Data, type) <- .GenHistByArea(Hist, AreaViews, i, type, slot(Data, type), \(H)
         .GenHistDataComp(sim, Data, H, HistYears, i, stocks, type),
-        Key = paste(Hist@OM@Seed %||% 101, 'HistData', .GlobalSim(Hist@OM, sim), i, type, sep = '_'))
+        Key = paste(Cx$Seed, 'HistData', .GlobalSim(Hist@OM, sim), Cx$Index, type, sep = '_'))
 
     # Metadata
     if (is.null(Data@Name))

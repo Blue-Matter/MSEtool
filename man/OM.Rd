@@ -116,7 +116,8 @@ stock complex, then by fleet. Default \code{NULL}. See \code{\link[=Imp]{Imp()}}
 pass-through access.}
 
 \item{Data}{A \link[=data-class]{data} object, or a list of \link[=data-class]{data} objects with
-one per stock complex, named by complex. Default \code{NULL}. See \code{\link[=Data]{Data()}} for
+one per stock complex, named by complex. Complexes with no data can be left
+out. Default \code{NULL}. See \code{\link[=Data]{Data()}} for
 construction and pass-through access.}
 
 \item{DataLag}{Integer. Number of years that data are lagged relative

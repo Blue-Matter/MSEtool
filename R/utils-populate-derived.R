@@ -107,7 +107,11 @@
     if (s %in% Keep || Edited(s)) next
     methods::slot(object, s) <- Derived[[s]]$Input
   }
-  object@Misc$Derived <- NULL
+  # size classes and keys that are kept are still derived
+  SizeSlots <- Filter(\(s) OwnsKey && isTRUE(Derived[[s]]$Reset), .PopulateSizeSlots)
+  if (!all(SizeSlots %in% Keep) || AnyEdited(SizeSlots)) SizeSlots <- NULL
+  Kept <- c(SizeSlots, Filter(\(s) .IsSubsetDraw(object, s), names(Derived)))
+  object@Misc$Derived <- if (length(Kept)) Derived[Kept]
   # restore the unpopulated form, so that e.g. an object that was empty before
   # population is recognised as empty (EmptyObject()) again
   if (!length(object@Misc)) object@Misc <- list()
@@ -137,6 +141,7 @@
 #' @keywords internal
 #' @noRd
 .RecordDerived <- function(object, Input) {
+  Kept    <- object@Misc$Derived
   Derived <- list()
   Record <- \(s, Reset, In = NULL) list(Hash = .SlotHash(methods::slot(object, s)), Reset = Reset, Input = In)
   Slots <- methods::slotNames(object)
@@ -150,6 +155,10 @@
   for (s in intersect(.PopulateDerivableSlots, Slots)) {
     In  <- methods::slot(Input, s)
     Out <- methods::slot(object, s)
+    if (!is.null(Kept[[s]]$SubsetHash))
+      Derived[[s]] <- Kept[[s]]
+    else if (s %in% names(Kept))
+      Derived[[s]] <- Record(s, Reset = TRUE, In = Kept[[s]]$Input)
     if (identical(In, Out) || .IsEmptySlot(Out)) next
     Expanded <- s == 'Semelparous' && is.logical(In) && !is.array(In)
     Scaled   <- s == 'isRel' && isTRUE(as.logical(In)) && !is.null(Restore$Pars)
@@ -197,9 +206,31 @@
   object
 }
 
+# generated with random numbers by simulation
+.PopulateDrawSlots <- c('RecDevInit', 'RecDevHist', 'RecDevProj', 'NDevHist', 'NDevProj')
+
+# TRUE if `slot` holds generated deviations of a subset of the simulations
+.IsSubsetDraw <- function(object, slot) {
+  Hash <- object@Misc[['Derived']][[slot]]$SubsetHash
+  !is.null(Hash) && identical(.SlotHash(methods::slot(object, slot)), Hash)
+}
+
+# the derived slots of `Before` that are not edited are still derived in `object`,
+# which has a subset of the simulations. Generated deviations are not reset, as
+# they would be drawn for other simulations
+.SubsetDerived <- function(object, Before) {
+  Derived <- Before@Misc$Derived
+  Same    <- Filter(\(s) identical(.SlotHash(methods::slot(Before, s)), Derived[[s]]$Hash), names(Derived))
+  Draws   <- Filter(\(s) s %in% Same || .IsSubsetDraw(Before, s), intersect(.PopulateDrawSlots, names(Derived)))
+  object  <- .RefreshDerived(object, setdiff(Same, Draws))
+  for (s in Draws)
+    object@Misc$Derived[[s]]$SubsetHash <- .SlotHash(methods::slot(object, s))
+  object
+}
+
 # record derived slots and set the digest at the end of a Populate*() call
 .FinishPopulate <- function(object, Input, argList) {
-  .SetDigest(.RecordDerived(object, Input), argList)
+  .SetDigest(.RecordRanges(object, Input) |> .RecordDerived(Input), argList)
 }
 
 # relative (`isRel`) selectivity or retention Pars, including Pars already

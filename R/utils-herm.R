@@ -123,6 +123,17 @@
   as.integer(x)
 }
 
+# `From` and `To` as stock names, so they don't depend on the order of the stocks
+.NameHermStocks <- function(HermList, StockNames) {
+  if (is.null(HermList)) return(NULL)
+  if (inherits(HermList, 'stocktransition')) HermList <- list(HermList)
+  purrr::map(HermList, \(h) {
+    h@From <- StockNames[.HermStockIndex(h@From, StockNames)]
+    h@To   <- StockNames[.HermStockIndex(h@To, StockNames)]
+    h
+  })
+}
+
 #' Resolve `om@Herm` Pairs to Stock Indices and Broadcast Hazard Arrays
 #'
 #' @param OM An [om-class] object.

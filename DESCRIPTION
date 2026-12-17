@@ -451,6 +451,7 @@ Collate:
     'utils-recycle-fleets.R'
     'utils-reverse-list.R'
     'utils-save.R'
+    'utils-seeds.R'
     'utils-set-age-dimnames.R'
     'utils-slot-sizes.R'
     'utils-startup.R'

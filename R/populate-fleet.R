@@ -172,25 +172,7 @@ PopulateFleet <- function(Fleet,
   if (is.null(Fallback) && !is.null(WeightAtAgeLength@ALK) && !is.null(WeightAtAgeWeight@MeanAtLength))
     Fallback <- .AtSize2AtAge(WeightAtAgeWeight, WeightAtAgeLength, allow_shortcut = FALSE)
   
-  if (all(is.na(Fleet@WeightFleetSelected))) {
-    Fleet@WeightFleetSelected <- .CalcFleetWeightAtAge(
-      Selectivity = Fleet@Selectivity,
-      Weight = WeightAtAgeWeight,
-      Length = WeightAtAgeLength,
-      Fallback = Fallback
-    )
-  }
-  
-  if (all(is.na(Fleet@WeightFleetRetained))) {
-    Fleet@WeightFleetRetained <- .CalcFleetWeightAtAge(
-      Selectivity = Fleet@Selectivity,
-      Weight = WeightAtAgeWeight,
-      Length = WeightAtAgeLength,
-      Retention = Fleet@Retention,
-      Fallback = Fallback
-    )
-  }
-  
+  Fleet <- .FillFleetWeights(Fleet, WeightAtAgeLength, WeightAtAgeWeight, Fallback)
   Fleet@WeightFleetSelected <- .NameAtAge(Fleet@WeightFleetSelected, Ages, Years, name = 'WeightFleetSelected', cl = 'fleet')
   Fleet@WeightFleetRetained <- .NameAtAge(Fleet@WeightFleetRetained, Ages, Years, name = 'WeightFleetRetained', cl = 'fleet')
   Fleet@WeightFleetSelected <- .SetAgeDimnames(Fleet@WeightFleetSelected, Ages)
@@ -201,6 +183,27 @@ PopulateFleet <- function(Fleet,
   .SetDigest(Fleet, argList)
 }
 
+
+# weight-at-age of the selected and retained catch, where not supplied
+.FillFleetWeights <- function(Fleet, Length, Weight, Fallback = NULL) {
+  if (all(is.na(Fleet@WeightFleetSelected)))
+    Fleet@WeightFleetSelected <- .CalcFleetWeightAtAge(
+      Selectivity = Fleet@Selectivity,
+      Weight = Weight,
+      Length = Length,
+      Fallback = Fallback
+    )
+
+  if (all(is.na(Fleet@WeightFleetRetained)))
+    Fleet@WeightFleetRetained <- .CalcFleetWeightAtAge(
+      Selectivity = Fleet@Selectivity,
+      Weight = Weight,
+      Length = Length,
+      Retention = Fleet@Retention,
+      Fallback = Fallback
+    )
+  Fleet
+}
 
 .FleetArgList <- function(Stock, seed) {
   Years <- CalcYears(

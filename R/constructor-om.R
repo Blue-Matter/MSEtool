@@ -50,7 +50,8 @@
 #'   stock complex, then by fleet. Default `NULL`. See [Imp()] for construction and
 #'   pass-through access.
 #' @param Data A [data-class] object, or a list of [data-class] objects with
-#'   one per stock complex, named by complex. Default `NULL`. See [Data()] for
+#'   one per stock complex, named by complex. Complexes with no data can be left
+#'   out. Default `NULL`. See [Data()] for
 #'   construction and pass-through access.
 #' @param DataLag Integer. Number of years that data are lagged relative
 #'   to management implementation. Default `0`. See [DataLag()].
