@@ -31,7 +31,8 @@ fleet in the \code{Effort}, \code{Landings}, and \code{Discards} series of \code
 The new fleet has a share of 0 in \code{CatchFrac}, \code{FleetAllocation} and
 \code{EffortAllocation} where they are set, and equal shares by season in
 \code{SeasonalAllocation}. Where \code{InterimAdvice} lists every fleet, rows with a
-\code{Mean} of 0 are added for the new fleet.
+\code{Mean} of 0 are added for the new fleet. A survey that has the name of the
+new fleet is renamed with a \code{" Survey"} or \code{" CPUE"} suffix, with a message.
 }
 \description{
 Adds a new fleet to an \link[=om-class]{om} object, appending a

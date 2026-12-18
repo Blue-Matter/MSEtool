@@ -50,6 +50,58 @@ test_that("the new fleet's name, Obs and data match its catch when the OM has a 
   expect_true(.Projects(Hist))
 })
 
+test_that("a survey with the name of the new fleet is kept as its own index", {
+  Index <- function(OM, Name, Type) {
+    Yrs <- Years(OM, "H")
+    AddIndex(OM, setNames(seq(1.5, 0.5, length.out = length(Yrs)), Yrs), Name = Name,
+             CV = 0.2, Selectivity = "Biomass", Type = Type)
+  }
+  OM <- .SmallOM(TwoFleetOM) |> Index("Surv", "Survey") |> Index("Ind", "CPUE")
+  Ages <- OM@Stock[[1]]@Ages@Classes
+  Comp <- array(10, c(length(Years(OM, "H")), 1, length(Ages)),
+                list(Year = Years(OM, "H"), Fleet = "Surv", Age = Ages))
+  OM@Data[[1]]@Years <- Years(OM, "H")
+  OM@Data[[1]]@SurveyAtAge <- CompData(Name = "Surv", Value = Comp, Classes = Ages, Units = "years")
+  Base <- Simulate(OM, silent = TRUE)
+  Fl   <- FleetNames(OM)
+
+  New <- list(
+    Add     = AddFleet(OM, "Surv") |> AddFleet("Ind"),
+    Rename  = Rename(OM, Fleets = c("Surv", "Ind")),
+    RenameP = Rename(Populate(OM, silent = TRUE), Fleets = c("Surv", "Ind")),
+    Combine = CombineFleets(OM, list(Surv = Fl), silent = TRUE) |> AddFleet("Ind")
+  )
+  for (om in New) {
+    expect_equal(names(om@Obs[[1]]), c(FleetNames(om), "Surv Survey", "Ind CPUE"))
+    expect_equal(om@Data[[1]]@Survey@Name, "Surv Survey")
+    expect_equal(om@Data[[1]]@CPUE@Name, "Ind CPUE")
+    expect_equal(dimnames(om@Data[[1]]@SurveyAtAge@Value)[[2]], "Surv Survey")
+    expect_equal(IndexSelectivity(om, "Surv Survey"), "Biomass")
+    expect_match(unlist(om@Data[[1]]@Log$assumption), "is now named", all = FALSE)
+
+    Hist <- Simulate(om, silent = TRUE)
+    expect_equal(as.numeric(Hist@OM@Obs[[1]][["Surv Survey"]]@Survey@Efficiency),
+                 as.numeric(Base@OM@Obs[[1]][["Surv"]]@Survey@Efficiency), tolerance = 1e-3)
+    expect_equal(as.numeric(Hist@OM@Obs[[1]][["Ind CPUE"]]@CPUE@Efficiency),
+                 as.numeric(Base@OM@Obs[[1]][["Ind"]]@CPUE@Efficiency), tolerance = 1e-3)
+    expect_equal(Hist@Data[[1]][[1]]@SurveyAtAge@Name, "Surv Survey")
+    expect_true(.Projects(Hist))
+  }
+})
+
+test_that("surveys keep their names when no fleet takes them", {
+  OM  <- .SmallOM(TwoFleetOM)
+  Yrs <- Years(OM, "H")
+  OM  <- AddIndex(OM, setNames(seq(1.5, 0.5, length.out = length(Yrs)), Yrs), Name = "Surv",
+                  Selectivity = "Biomass")
+  Fl  <- FleetNames(OM)
+  expect_equal(AddFleet(OM, "New")@Data[[1]]@Survey@Name, "Surv")
+  expect_equal(Rename(OM, Fleets = c("A", "B"))@Data[[1]]@Survey@Name, "Surv")
+  Swap <- Rename(OM, Fleets = setNames(Fl, rev(Fl)))
+  expect_equal(FleetNames(Swap), rev(Fl))
+  expect_equal(Swap@Data[[1]]@Survey@Name, "Surv")
+})
+
 test_that("Fleet can be a list with one fleet for each stock", {
   OM  <- .SmallOM(MultiStockOM)
   Pop <- Populate(OM, silent = TRUE)
