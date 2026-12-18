@@ -294,119 +294,120 @@ ImportAssess <- function(x = NULL,
                          Seed = 101,
                          populate = TRUE,
                          silent = FALSE) {
+  .WithImportError('ImportAssess', {
+    ProcError <- match.arg(ProcError)
 
-  ProcError <- match.arg(ProcError)
-
-  if (is.list(x) && !inherits(x, 'AssessOutput') && !is.data.frame(x) && !is.null(names(x)))
-    x <- do.call(.AssessOutput, x)
-  if (!inherits(x, 'AssessOutput')) {
-    if (is.null(NAA)) NAA <- x
-    if (is.null(NAA) || is.null(FAA) || is.null(MAA) || is.null(WAA) || is.null(MatAA))
-      cli::cli_abort('Provide {.arg NAA}, {.arg FAA}, {.arg MAA}, {.arg WAA}, and {.arg MatAA}.', call = NULL)
-    x <- .AssessFromMatrices(NAA = NAA, FAA = FAA, MAA = MAA, WAA = WAA, MatAA = MatAA,
-                             FecAA = FecAA, WAAFleet = WAAFleet, CAA = CAA, SRR = SRR,
-                             SpawnTimeFrac = SpawnTimeFrac, PlusGroup = PlusGroup,
-                             WeightUnits = WeightUnits, NumberUnits = NumberUnits,
-                             RecDevYears = RecDevYears, SBiomass = SBiomass, Recruits = Recruits,
-                             Data = Data, StockName = StockName, FleetNames = FleetNames,
-                             Framework = Framework, Source = Source, Name = Name)
-  }
-  .CheckAssessOutput(x)
-  .AssessSupported(x, ProcError)
-  x$Number <- lapply(x$Number, \(N) if ('Area' %in% names(dimnames(N))) SumOverArea(N) else N)
-  x$ProcError <- ProcError
-  if (is.null(Name)) Name <- if (is.null(x$Name)) 'Imported Assessment' else x$Name
-  if (is.null(Source)) Source <- x$Source
-  Framework <- x$Framework
-  Stocks <- x$Stocks
-  Years <- as.numeric(x$Years)
-  CalYears <- unique(floor(Years + 1e-8))
-  nSimA <- .AssessNSim(x)
-  if (nSimA > 1) nSim <- nSimA
-
-  if (!silent) {
-    Ages <- .AssessAgeClasses(x, Stocks[1])
-    Plus <- if (is.null(x$Ages[[1]]) || isTRUE(x$Ages[[1]]@PlusGroup)) '+' else ''
-    cli::cli_h3('Importing OM from {Framework} Output')
-    cli::cli_ul()
-    cli::cli_li('Name: {.val {Name}}')
-    cli::cli_li('Years: {.val {min(CalYears)} - {max(CalYears)}}')
-    if (x$Seasons > 1) cli::cli_li('Time steps per year: {.val {x$Seasons}}')
-    cli::cli_li('Ages: {.val {min(Ages)} - {max(Ages)}}{Plus}')
-    if (length(Stocks) > 1) cli::cli_li('Stocks: {.val {Stocks}}')
-    cli::cli_li('Fleets: {.val {x$Fleets}}')
-    cli::cli_end()
-  }
-
-  ## ---- Assessment arrays by simulation (process error, spawning output) ----
-  Calc <- MakeNamedList(Stocks)
-  for (st in Stocks) {
-    Required <- ProcError != 'none' || .AssessNeedsBackCalc(x, st)
-    if (Required || KeepAssessment)
-      Calc[st] <- list(.AssessStockCalc(x, st, ProcError, nSimA, Required))
-  }
-
-  ## ---- OM ----
-  OM <- OM(Name = Name,
-           nSim = nSim,
-           Seed = Seed,
-           nYear = length(CalYears),
-           pYear = pYear,
-           CurrentYear = max(CalYears),
-           Interval = Interval,
-           Source = Source,
-           MPStartYear = MPStartYear,
-           InterimAdvice = InterimAdvice,
-           Seasons = x$Seasons)
-  OM@Years <- CalcYears(nYear = OM@nYear, pYear = OM@pYear, CurrentYear = OM@CurrentYear,
-                        Seasons = x$Seasons)
-
-  ## ---- Stocks ----
-  OM@Stock <- MakeNamedList(Stocks)
-  for (i in seq_along(Stocks)) {
-    OM@Stock[[i]] <- .Assess2Stock(x, Stocks[i], Calc[[i]], CommonName[i], Species[i],
-                                   nSim = nSim(OM), Years = OM@Years, Seed = OM@Seed)
-  }
-  class(OM@Stock) <- 'StockList'
-
-  ## ---- Fleets ----
-  OM@Fleet <- MakeNamedList(Stocks)
-  class(OM@Fleet) <- 'StockFleetList'
-  for (st in Stocks)
-    OM@Fleet[[st]] <- .Assess2Fleet(x, st, Calc[[st]], OM@Stock[[st]], Years = OM@Years)
-  if (length(Stocks) > 1)
-    OM@Fleet <- .AssessCommonEffort(OM@Fleet, Years, nSim(OM))
-
-  if (!is.null(x$Herm))
-    OM@Herm <- .AssessHerm(x$Herm)
-
-  HistMaxF <- max(vapply(Stocks, \(st) .AssessMaxF(x, st, Calc[[st]]), numeric(1)))
-  if (HistMaxF > OM@maxF)
-    OM@maxF <- ceiling(HistMaxF * 1.1)
-
-  ## ---- Data ----
-  if (!is.null(x$Data)) {
-    if (!silent) cli::cli_alert('Importing Data')
-    OM <- .AssessData(OM, x$Data)
-  }
-
-  ## ---- Assessment reference ----
-  if (KeepAssessment) {
-    x <- .AssessUpdateOutput(x, Calc, OM@Stock)
-    .CheckAssessOutput(x, OM)
-    x$Data <- NULL
-    x$Misc <- NULL
-    OM@Misc$Assessment <- x
-  }
-
-  if (populate) {
-    OM <- if (length(Stocks) > 1) {
-      StandardizeEffort(OM, populate = TRUE, record_assumption = FALSE)
-    } else {
-      PopulateOM(OM, silent = TRUE)
+    if (is.list(x) && !inherits(x, 'AssessOutput') && !is.data.frame(x) && !is.null(names(x)))
+      x <- do.call(.AssessOutput, x)
+    if (!inherits(x, 'AssessOutput')) {
+      if (is.null(NAA)) NAA <- x
+      if (is.null(NAA) || is.null(FAA) || is.null(MAA) || is.null(WAA) || is.null(MatAA))
+        cli::cli_abort('Provide {.arg NAA}, {.arg FAA}, {.arg MAA}, {.arg WAA}, and {.arg MatAA}.', call = NULL)
+      x <- .AssessFromMatrices(NAA = NAA, FAA = FAA, MAA = MAA, WAA = WAA, MatAA = MatAA,
+                               FecAA = FecAA, WAAFleet = WAAFleet, CAA = CAA, SRR = SRR,
+                               SpawnTimeFrac = SpawnTimeFrac, PlusGroup = PlusGroup,
+                               WeightUnits = WeightUnits, NumberUnits = NumberUnits,
+                               RecDevYears = RecDevYears, SBiomass = SBiomass, Recruits = Recruits,
+                               Data = Data, StockName = StockName, FleetNames = FleetNames,
+                               Framework = Framework, Source = Source, Name = Name)
     }
-  }
-  OM
+    .CheckAssessOutput(x)
+    .AssessSupported(x, ProcError)
+    x$Number <- lapply(x$Number, \(N) if ('Area' %in% names(dimnames(N))) SumOverArea(N) else N)
+    x$ProcError <- ProcError
+    if (is.null(Name)) Name <- if (is.null(x$Name)) 'Imported Assessment' else x$Name
+    if (is.null(Source)) Source <- x$Source
+    Framework <- x$Framework
+    Stocks <- x$Stocks
+    Years <- as.numeric(x$Years)
+    CalYears <- unique(floor(Years + 1e-8))
+    nSimA <- .AssessNSim(x)
+    if (nSimA > 1) nSim <- nSimA
+
+    if (!silent) {
+      Ages <- .AssessAgeClasses(x, Stocks[1])
+      Plus <- if (is.null(x$Ages[[1]]) || isTRUE(x$Ages[[1]]@PlusGroup)) '+' else ''
+      cli::cli_h3('Importing OM from {Framework} Output')
+      cli::cli_ul()
+      cli::cli_li('Name: {.val {Name}}')
+      cli::cli_li('Years: {.val {min(CalYears)} - {max(CalYears)}}')
+      if (x$Seasons > 1) cli::cli_li('Time steps per year: {.val {x$Seasons}}')
+      cli::cli_li('Ages: {.val {min(Ages)} - {max(Ages)}}{Plus}')
+      if (length(Stocks) > 1) cli::cli_li('Stocks: {.val {Stocks}}')
+      cli::cli_li('Fleets: {.val {x$Fleets}}')
+      cli::cli_end()
+    }
+
+    ## ---- Assessment arrays by simulation (process error, spawning output) ----
+    Calc <- MakeNamedList(Stocks)
+    for (st in Stocks) {
+      Required <- ProcError != 'none' || .AssessNeedsBackCalc(x, st)
+      if (Required || KeepAssessment)
+        Calc[st] <- list(.AssessStockCalc(x, st, ProcError, nSimA, Required))
+    }
+
+    ## ---- OM ----
+    OM <- OM(Name = Name,
+             nSim = nSim,
+             Seed = Seed,
+             nYear = length(CalYears),
+             pYear = pYear,
+             CurrentYear = max(CalYears),
+             Interval = Interval,
+             Source = Source,
+             MPStartYear = MPStartYear,
+             InterimAdvice = InterimAdvice,
+             Seasons = x$Seasons)
+    OM@Years <- CalcYears(nYear = OM@nYear, pYear = OM@pYear, CurrentYear = OM@CurrentYear,
+                          Seasons = x$Seasons)
+
+    ## ---- Stocks ----
+    OM@Stock <- MakeNamedList(Stocks)
+    for (i in seq_along(Stocks)) {
+      OM@Stock[[i]] <- .Assess2Stock(x, Stocks[i], Calc[[i]], CommonName[i], Species[i],
+                                     nSim = nSim(OM), Years = OM@Years, Seed = OM@Seed)
+    }
+    class(OM@Stock) <- 'StockList'
+
+    ## ---- Fleets ----
+    OM@Fleet <- MakeNamedList(Stocks)
+    class(OM@Fleet) <- 'StockFleetList'
+    for (st in Stocks)
+      OM@Fleet[[st]] <- .Assess2Fleet(x, st, Calc[[st]], OM@Stock[[st]], Years = OM@Years)
+    if (length(Stocks) > 1)
+      OM@Fleet <- .AssessCommonEffort(OM@Fleet, Years, nSim(OM))
+
+    if (!is.null(x$Herm))
+      OM@Herm <- .AssessHerm(x$Herm)
+
+    HistMaxF <- max(vapply(Stocks, \(st) .AssessMaxF(x, st, Calc[[st]]), numeric(1)))
+    if (HistMaxF > OM@maxF)
+      OM@maxF <- ceiling(HistMaxF * 1.1)
+
+    ## ---- Data ----
+    if (!is.null(x$Data)) {
+      if (!silent) cli::cli_alert('Importing Data')
+      OM <- .AssessData(OM, x$Data)
+    }
+
+    ## ---- Assessment reference ----
+    if (KeepAssessment) {
+      x <- .AssessUpdateOutput(x, Calc, OM@Stock)
+      .CheckAssessOutput(x, OM)
+      x$Data <- NULL
+      x$Misc <- NULL
+      OM@Misc$Assessment <- x
+    }
+
+    if (populate) {
+      OM <- if (length(Stocks) > 1) {
+        StandardizeEffort(OM, populate = TRUE, record_assumption = FALSE)
+      } else {
+        PopulateOM(OM, silent = TRUE)
+      }
+    }
+    OM
+  })
 }
 
 # ---- Assessment output structure ----

@@ -47,46 +47,48 @@ ImportSSData <- function(SSDir,
                          StockName  = NULL,
                          silent     = FALSE,
                          ...) {
-  .OnExit()
-  CatchUnits <- match.arg(CatchUnits)
-  RepList   <- ImportSSReport(SSDir, silent = silent, ...)
-  replist   <- RepList[[1]]
-  nStock    <- replist$nsexes
-  YearsList <- .GetSSYears(RepList[[1]], 1)
-  
-  # Create Data object
-  Data            <- Data(Name = Name)
-  Data@Name       <- Name
-  Data@CommonName <- CommonName
-  Data@Species    <- Species
-  
-  # TODO: Data@Agency, @Author, @Email, @Region, @Latitude, @Longitude
-  #       Data@LifeHistory, Data@Exploitation
-  
-  Data@Years   <- .GetSSDataYears(replist, YearsList)
-  Data@YearLH  <- YearsList$CurrentYear
-  Data@Seasons <- YearsList$Seasons
-  Data@nArea   <- 1
-  
-  FleetNames <- .ProcessSSFleetNames(FleetNames, .SSFishFleets(replist)$SSName)
-  Landings_Discards <- .ImportSSDataCatch(replist, silent, CatchUnits = CatchUnits, FleetNames = FleetNames)
-  Data@Landings     <- Landings_Discards$Landings
-  Data@Discards     <- Landings_Discards$Discards
-  
-  Data@CPUE   <- .ImportSSDataIndex(replist, "CPUE", FleetNames = FleetNames)
-  Data@Survey <- .ImportSSDataIndex(replist, "Survey")
-  
-  StockName <- .ProcessSSStockName(StockName, nStock)
-  AtAge  <- .ImportSSDataComp(replist, "Age", FleetNames, StockName = StockName)
-  AtSize <- .ImportSSDataComp(replist, "Size", FleetNames, LengthUnits, StockName = StockName)
-  Data@LandingsAtAge  <- AtAge$Landings
-  Data@DiscardsAtAge  <- AtAge$Discards
-  Data@SurveyAtAge    <- AtAge$Survey
-  Data@LandingsAtSize <- AtSize$Landings
-  Data@DiscardsAtSize <- AtSize$Discards
-  Data@SurveyAtSize   <- AtSize$Survey
-  
-  Data
+  .WithImportError('ImportSSData', Source = if (is.character(SSDir)) SSDir, {
+    .OnExit()
+    CatchUnits <- match.arg(CatchUnits)
+    RepList   <- ImportSSReport(SSDir, silent = silent, ...)
+    replist   <- RepList[[1]]
+    nStock    <- replist$nsexes
+    YearsList <- .GetSSYears(RepList[[1]], 1)
+
+    # Create Data object
+    Data            <- Data(Name = Name)
+    Data@Name       <- Name
+    Data@CommonName <- CommonName
+    Data@Species    <- Species
+
+    # TODO: Data@Agency, @Author, @Email, @Region, @Latitude, @Longitude
+    #       Data@LifeHistory, Data@Exploitation
+
+    Data@Years   <- .GetSSDataYears(replist, YearsList)
+    Data@YearLH  <- YearsList$CurrentYear
+    Data@Seasons <- YearsList$Seasons
+    Data@nArea   <- 1
+
+    FleetNames <- .ProcessSSFleetNames(FleetNames, .SSFishFleets(replist)$SSName)
+    Landings_Discards <- .ImportSSDataCatch(replist, silent, CatchUnits = CatchUnits, FleetNames = FleetNames)
+    Data@Landings     <- Landings_Discards$Landings
+    Data@Discards     <- Landings_Discards$Discards
+
+    Data@CPUE   <- .ImportSSDataIndex(replist, "CPUE", FleetNames = FleetNames)
+    Data@Survey <- .ImportSSDataIndex(replist, "Survey")
+
+    StockName <- .ProcessSSStockName(StockName, nStock)
+    AtAge  <- .ImportSSDataComp(replist, "Age", FleetNames, StockName = StockName)
+    AtSize <- .ImportSSDataComp(replist, "Size", FleetNames, LengthUnits, StockName = StockName)
+    Data@LandingsAtAge  <- AtAge$Landings
+    Data@DiscardsAtAge  <- AtAge$Discards
+    Data@SurveyAtAge    <- AtAge$Survey
+    Data@LandingsAtSize <- AtSize$Landings
+    Data@DiscardsAtSize <- AtSize$Discards
+    Data@SurveyAtSize   <- AtSize$Survey
+
+    Data
+  })
 }
 
 .ImportSSDataCatch <- function(replist, silent = FALSE, CatchUnits = 'SS3', FleetNames = NULL) {

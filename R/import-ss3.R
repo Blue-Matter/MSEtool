@@ -213,135 +213,136 @@ ImportSS <- function(SSDir,
                      Seed = 101,
                      KeepAssessment = TRUE,
                      ...) {
+  .WithImportError('ImportSS', Source = if (is.character(SSDir)) SSDir, {
+    .OnExit()
+    CatchUnits <- match.arg(CatchUnits)
+    Populate <- populate %||% Populate
+    RepList   <- ImportSSReport(SSDir, silent = silent, ...)
+    nStock    <- RepList[[1]]$nsexes
+    YearsList <- .GetSSYears(RepList[[1]], pYear)
+    nFleet    <- RepList[[1]]$nfishfleets
 
-  .OnExit()
-  CatchUnits <- match.arg(CatchUnits)
-  Populate <- populate %||% Populate
-  RepList   <- ImportSSReport(SSDir, silent = silent, ...)
-  nStock    <- RepList[[1]]$nsexes
-  YearsList <- .GetSSYears(RepList[[1]], pYear)
-  nFleet    <- RepList[[1]]$nfishfleets
+    assumedLength <- is.null(LengthUnits)
+    assumedWeight <- is.null(WeightUnits)
+    assumedR0 <- is.null(R0Units)
+    LengthUnits <- LengthUnits %||% 'cm'
+    WeightUnits <- WeightUnits %||% 'kg'
+    R0Units <- R0Units %||% 1000
 
-  assumedLength <- is.null(LengthUnits)
-  assumedWeight <- is.null(WeightUnits)
-  assumedR0 <- is.null(R0Units)
-  LengthUnits <- LengthUnits %||% 'cm'
-  WeightUnits <- WeightUnits %||% 'kg'
-  R0Units <- R0Units %||% 1000
+    DotsList <- list(...)
+    if (!is.null(DotsList$nsim)) nSim <- DotsList$nsim
 
-  DotsList <- list(...)
-  if (!is.null(DotsList$nsim)) nSim <- DotsList$nsim
-
-  if (!silent) {
-    cli::cli_h3("Importing OM from {.href [SS3](https://nmfs-ost.github.io/ss3-website/)} Output")
-    cli::cli_ul()
-    cli::cli_li("{.val {nStock}-sex} and {.val {nFleet}-fleet} model detected.")
-    cli::cli_li("Time Steps Per Year: {.val {YearsList$Seasons}}")
-    cli::cli_li("Years: {.val {min(YearsList$YearsHist)} - {max(YearsList$YearsHist)}}")
-    if (assumedLength)
-      cli::cli_li("Assuming {.val {LengthUnits}} length units (set `LengthUnits` to override)")
-    if (assumedWeight)
-      cli::cli_li("Assuming {.val {WeightUnits}} weight units (set `WeightUnits` to override)")
-    if (assumedR0)
-      cli::cli_li("Assuming numbers in thousands (R0 scale {.val {R0Units}}; set `R0Units` to override)")
-    if (CatchUnits == 'Biomass')
-      cli::cli_li("Importing catch in {.val Biomass} for all fleets (SS3 {.code ret_bio}/{.code kill_bio})")
-    cli::cli_end()
-  }
-
-  .CheckSSStructure(RepList[[1]])
-
-  if (length(RepList) > 1)
-    nSim <- length(RepList)
-
-  StockName <- .ProcessSSStockName(StockName, nStock)
-  FleetNames <- .ProcessSSFleetNames(FleetNames, SSFleetNames = .SSFishFleets(RepList[[1]])$SSName)
-
-  if (!is.null(RepList[[1]]$movement) && nrow(RepList[[1]]$movement) > 0)
-    cli::cli_alert_warning("Movement detected in SS model but not imported right now.")
-
-  x <- .SS2AssessInputs(RepList, YearsList, StockName, FleetNames, nSim,
-                        LengthUnits = LengthUnits, WeightUnits = WeightUnits, R0Units = R0Units,
-                        Source = if (is.character(SSDir)) SSDir)
-  Herm <- .SS2Herm(x, RepList, silent = silent)
-  x <- Herm$x
-
-  OM <- ImportAssess(x, 
-                     Name = Name,
-                     CommonName = CommonName, 
-                     Species = Species,
-                     nSim = nSim, 
-                     pYear = YearsList$pYear,
-                     Interval = Interval,
-                     MPStartYear = MPStartYear, 
-                     InterimAdvice = InterimAdvice,
-                     KeepAssessment = FALSE, 
-                     Seed = Seed, 
-                     populate = FALSE, 
-                     silent = TRUE)
-  
-  OM@Agency    <- Agency
-  OM@Author    <- Author
-  OM@Email     <- Email
-  OM@Region    <- Region
-  OM@Latitude  <- Latitude
-  OM@Longitude <- Longitude
-  OM@Sponsor   <- Sponsor
-  OM@DataLag   <- DataLag
-  for (msg in Herm$Log)
-    OM <- .CaptureLog(OM, string = msg, name = 'Herm', type = 'assumption')
-  if (isTRUE(RepList[[1]]$Maturity_option %in% c(4, 5)))
-    OM <- .CaptureLog(OM, string = paste("SS3 maturity option", RepList[[1]]$Maturity_option,
-                                         "reads fecundity-at-age; maturity set knife-edge at the first age with positive spawning output"),
-                      name = 'Maturity', type = 'assumption')
-
-  # SS3 discard_option 3: all discarded fish die
-  AllDead <- x$Misc$DiscardAllDead
-  for (st in seq_along(StockName)) {
-    for (fl in which(AllDead[[st]]))
-      OM@Fleet[[st]][[fl]]@DiscardMortality@MeanAtAge[] <- 1
-  }
-
-  # Data
-  OM@Data <- list(ImportSSData(SSDir       = RepList,
-                               Name        = OM@Name,
-                               CommonName  = CommonName,
-                               Species     = Species,
-                               LengthUnits = LengthUnits,
-                               CatchUnits  = CatchUnits,
-                               FleetNames  = FleetNames,
-                               StockName   = StockName,
-                               silent      = silent
-  ))
-  names(OM@Data) <- paste(StockName, collapse = " ")
-
-  # Obs
-  SurveyNames <- .SSSurveyNames(OM@Data[[1]])
-  AllFleetNames <- c(FleetNames, SurveyNames) |> unique()
-  OM@Obs <- MakeNamedList(names(OM@Data), MakeNamedList(AllFleetNames, new("obs")))
-  OM <- .ProcessSurveyObsSelectivity(OM, RepList)
-
-  OM <- .ProcessSSAllocation(OM, RepList, StockName, FleetNames, AllocationYears)
-
-  if (KeepAssessment)
-    OM@Misc$Assessment <- x$Misc$Reference
-
-  if (Populate) {
-    out <- tryCatch(
-      if (nStock > 1) {
-        StandardizeEffort(OM, populate = TRUE, record_assumption = FALSE)
-      } else {
-        PopulateOM(OM)
-      },
-      error = \(e) e)
-    if (inherits(out, "om")) {
-      return(out)
+    if (!silent) {
+      cli::cli_h3("Importing OM from {.href [SS3](https://nmfs-ost.github.io/ss3-website/)} Output")
+      cli::cli_ul()
+      cli::cli_li("{.val {nStock}-sex} and {.val {nFleet}-fleet} model detected.")
+      cli::cli_li("Time Steps Per Year: {.val {YearsList$Seasons}}")
+      cli::cli_li("Years: {.val {min(YearsList$YearsHist)} - {max(YearsList$YearsHist)}}")
+      if (assumedLength)
+        cli::cli_li("Assuming {.val {LengthUnits}} length units (set `LengthUnits` to override)")
+      if (assumedWeight)
+        cli::cli_li("Assuming {.val {WeightUnits}} weight units (set `WeightUnits` to override)")
+      if (assumedR0)
+        cli::cli_li("Assuming numbers in thousands (R0 scale {.val {R0Units}}; set `R0Units` to override)")
+      if (CatchUnits == 'Biomass')
+        cli::cli_li("Importing catch in {.val Biomass} for all fleets (SS3 {.code ret_bio}/{.code kill_bio})")
+      cli::cli_end()
     }
-    cli::cli_warn(c("Populating the imported OM failed.", "i" = "Returning the unpopulated OM."),
-                  parent = out)
-    return(OM)
-  }
-  OM
+
+    .CheckSSStructure(RepList[[1]])
+
+    if (length(RepList) > 1)
+      nSim <- length(RepList)
+
+    StockName <- .ProcessSSStockName(StockName, nStock)
+    FleetNames <- .ProcessSSFleetNames(FleetNames, SSFleetNames = .SSFishFleets(RepList[[1]])$SSName)
+
+    if (!is.null(RepList[[1]]$movement) && nrow(RepList[[1]]$movement) > 0)
+      cli::cli_alert_warning("Movement detected in SS model but not imported right now.")
+
+    x <- .SS2AssessInputs(RepList, YearsList, StockName, FleetNames, nSim,
+                          LengthUnits = LengthUnits, WeightUnits = WeightUnits, R0Units = R0Units,
+                          Source = if (is.character(SSDir)) SSDir)
+    Herm <- .SS2Herm(x, RepList, silent = silent)
+    x <- Herm$x
+
+    OM <- ImportAssess(x, 
+                       Name = Name,
+                       CommonName = CommonName, 
+                       Species = Species,
+                       nSim = nSim, 
+                       pYear = YearsList$pYear,
+                       Interval = Interval,
+                       MPStartYear = MPStartYear, 
+                       InterimAdvice = InterimAdvice,
+                       KeepAssessment = FALSE, 
+                       Seed = Seed, 
+                       populate = FALSE, 
+                       silent = TRUE)
+
+    OM@Agency    <- Agency
+    OM@Author    <- Author
+    OM@Email     <- Email
+    OM@Region    <- Region
+    OM@Latitude  <- Latitude
+    OM@Longitude <- Longitude
+    OM@Sponsor   <- Sponsor
+    OM@DataLag   <- DataLag
+    for (msg in Herm$Log)
+      OM <- .CaptureLog(OM, string = msg, name = 'Herm', type = 'assumption')
+    if (isTRUE(RepList[[1]]$Maturity_option %in% c(4, 5)))
+      OM <- .CaptureLog(OM, string = paste("SS3 maturity option", RepList[[1]]$Maturity_option,
+                                           "reads fecundity-at-age; maturity set knife-edge at the first age with positive spawning output"),
+                        name = 'Maturity', type = 'assumption')
+
+    # SS3 discard_option 3: all discarded fish die
+    AllDead <- x$Misc$DiscardAllDead
+    for (st in seq_along(StockName)) {
+      for (fl in which(AllDead[[st]]))
+        OM@Fleet[[st]][[fl]]@DiscardMortality@MeanAtAge[] <- 1
+    }
+
+    # Data
+    OM@Data <- list(ImportSSData(SSDir       = RepList,
+                                 Name        = OM@Name,
+                                 CommonName  = CommonName,
+                                 Species     = Species,
+                                 LengthUnits = LengthUnits,
+                                 CatchUnits  = CatchUnits,
+                                 FleetNames  = FleetNames,
+                                 StockName   = StockName,
+                                 silent      = silent
+    ))
+    names(OM@Data) <- paste(StockName, collapse = " ")
+
+    # Obs
+    SurveyNames <- .SSSurveyNames(OM@Data[[1]])
+    AllFleetNames <- c(FleetNames, SurveyNames) |> unique()
+    OM@Obs <- MakeNamedList(names(OM@Data), MakeNamedList(AllFleetNames, new("obs")))
+    OM <- .ProcessSurveyObsSelectivity(OM, RepList)
+
+    OM <- .ProcessSSAllocation(OM, RepList, StockName, FleetNames, AllocationYears)
+
+    if (KeepAssessment)
+      OM@Misc$Assessment <- x$Misc$Reference
+
+    if (Populate) {
+      out <- tryCatch(
+        if (nStock > 1) {
+          StandardizeEffort(OM, populate = TRUE, record_assumption = FALSE)
+        } else {
+          PopulateOM(OM)
+        },
+        error = \(e) e)
+      if (inherits(out, "om")) {
+        return(out)
+      }
+      cli::cli_warn(c("Populating the imported OM failed.", "i" = "Returning the unpopulated OM."),
+                    parent = out)
+      return(OM)
+    }
+    OM
+  })
 }
 
 # SS3 output as the assessment structure passed to ImportAssess(); the

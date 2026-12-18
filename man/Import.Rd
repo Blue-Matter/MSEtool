@@ -28,6 +28,10 @@ matching importer to build an operating model (\code{\link[=OM]{OM()}}). Use
    Name of a stock in the \code{bamExtras} package, the object returned by \code{\link[=GetBAMOutput]{GetBAMOutput()}}, or a list with elements \code{rdat} and \code{dat} \tab Beaufort Assessment Model (BAM) \tab \code{\link[=ImportBAM]{ImportBAM()}} \cr
    Fitted WHAM model (the list returned by \code{wham::fit_wham()}), or an \code{.rds}/\code{.rda}/\code{.RData} file containing one \tab Woods Hole Assessment Model (WHAM) \tab \code{\link[=ImportWHAM]{ImportWHAM()}} \cr
 }
+
+
+If an importer cannot build the OM, it stops with an error that names the
+importer and the assessment, and gives the cause.
 }
 \seealso{
 \code{\link[=CompareImport]{CompareImport()}}, \code{\link[=ImportAssess]{ImportAssess()}}

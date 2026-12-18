@@ -102,17 +102,18 @@ ImportFRASAM <- function(x,
                          incData = TRUE,
                          silent = FALSE,
                          ...) {
+  .WithImportError('ImportFRASAM', Source = if (is.character(x)) x, {
+    fit <- .GetFRASAMFit(x, Scenario)
+    if (is.null(Name))
+      Name <- if (!is.null(attr(fit, 'Scenario'))) attr(fit, 'Scenario') else 'Imported frasam Model'
 
-  fit <- .GetFRASAMFit(x, Scenario)
-  if (is.null(Name))
-    Name <- if (!is.null(attr(fit, 'Scenario'))) attr(fit, 'Scenario') else 'Imported frasam Model'
+    Assess <- .FRASAM2AssessOutput(fit, Name = Name, StockName = StockName, FleetName = FleetName,
+                                   SurveyNames = SurveyNames, WeightScale = WeightScale,
+                                   NumberUnits = NumberUnits, RecSD = RecSD, RecAC = RecAC,
+                                   incData = incData, Source = if (is.character(x)) x else NULL)
 
-  Assess <- .FRASAM2AssessOutput(fit, Name = Name, StockName = StockName, FleetName = FleetName,
-                                 SurveyNames = SurveyNames, WeightScale = WeightScale,
-                                 NumberUnits = NumberUnits, RecSD = RecSD, RecAC = RecAC,
-                                 incData = incData, Source = if (is.character(x)) x else NULL)
-
-  ImportAssess(Assess, ProcError = ProcError, silent = silent, ...)
+    ImportAssess(Assess, ProcError = ProcError, silent = silent, ...)
+  })
 }
 
 

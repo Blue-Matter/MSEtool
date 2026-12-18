@@ -73,18 +73,19 @@ ImportJJM <- function(x,
                       incData = TRUE,
                       silent = FALSE,
                       ...) {
+  .WithImportError('ImportJJM', Source = if (is.character(x)) x, {
+    rep <- if (inherits(x, 'JJMrep')) x else ReadJJM(x)
+    if (is.null(Name)) Name <- attr(rep, 'Model')
+    if (is.null(Name)) Name <- 'Imported JJM Model'
 
-  rep <- if (inherits(x, 'JJMrep')) x else ReadJJM(x)
-  if (is.null(Name)) Name <- attr(rep, 'Model')
-  if (is.null(Name)) Name <- 'Imported JJM Model'
+    Assess <- .JJM2AssessOutput(rep, Name = Name, StockName = StockName, FleetNames = FleetNames,
+                                SurveyNames = SurveyNames, RecAge = RecAge,
+                                SpawnTimeFrac = SpawnTimeFrac, RecSD = RecSD, RecAC = RecAC,
+                                NumberUnits = NumberUnits, incData = incData,
+                                Source = if (is.character(x)) x else NULL)
 
-  Assess <- .JJM2AssessOutput(rep, Name = Name, StockName = StockName, FleetNames = FleetNames,
-                              SurveyNames = SurveyNames, RecAge = RecAge,
-                              SpawnTimeFrac = SpawnTimeFrac, RecSD = RecSD, RecAC = RecAC,
-                              NumberUnits = NumberUnits, incData = incData,
-                              Source = if (is.character(x)) x else NULL)
-
-  ImportAssess(Assess, ProcError = ProcError, silent = silent, ...)
+    ImportAssess(Assess, ProcError = ProcError, silent = silent, ...)
+  })
 }
 
 # Assessment output from a JJM report

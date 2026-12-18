@@ -9,6 +9,9 @@ The current version of the `MSEtool` package is available for download from [CRA
 
 ## Fixes
 
+- The `Import*()` functions stop with an error that names the importer and the
+  assessment when they cannot build the OM. `ImportBAM()` lists every feature of
+  the BAM output it does not support (e.g., Atlantic Menhaden).
 - `PM_*` functions stop with an error if `Stocks` includes an unknown stock, or
   if the catches of stocks with different units would be summed.
 - Observation and implementation error settings changed after an OM is imported
