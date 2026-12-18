@@ -132,7 +132,8 @@ fleet's selectivity-at-age (and retention) from before combining. For
 indices in weight, the selectivity includes the weight-at-age of the fleet
 relative to the stock. An index keeps its
 fleet's name, with a \code{" CPUE"} or \code{" Survey"} suffix where that name is
-taken by a fleet or another index.
+taken by a fleet or another index. A survey that has the name of the
+combined fleet gets the same suffix.
 \item \code{LandingsAtAge}/\code{DiscardsAtAge} counts are summed across the combined
 fleets. \code{LandingsAtSize}/\code{DiscardsAtSize} counts are summed when every
 fleet shares the same size-class bins (within floating-point

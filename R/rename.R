@@ -25,6 +25,9 @@
 #' A named lookup uses the convention `NewName = OldName`, e.g.:
 #' `Fleets = c(NewFleet = 'OldFleet')`.
 #'
+#' A survey that has the name of a renamed fleet gets a `" Survey"` or `" CPUE"`
+#' suffix, with a message.
+#'
 #' An error is raised if any new or old name is empty or `NA`, if new or old
 #' names are duplicated, if an old name is not found in the OM, or if the
 #' renaming would leave two stocks (or fleets) with the same name.
@@ -57,8 +60,12 @@ Rename <- function(object, Stocks=NULL, Fleets=NULL) {
   if (!is.null(Stocks))
     object <- .RenameStock(object, .CheckRenameLookup(Stocks, StockNames(object), 'Stocks'))
 
-  if (!is.null(Fleets))
-    object <- .RenameFleet(object, .CheckRenameLookup(Fleets, FleetNames(object), 'Fleets'))
+  if (!is.null(Fleets)) {
+    Fleets <- .CheckRenameLookup(Fleets, FleetNames(object), 'Fleets')
+    object <- object |>
+      .RenameSurveysLikeFleets(names(Fleets), caller = 'Rename') |>
+      .RenameFleet(Fleets)
+  }
 
   object
 }

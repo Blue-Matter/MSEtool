@@ -22,7 +22,8 @@
 #'   The new fleet has a share of 0 in `CatchFrac`, `FleetAllocation` and
 #'   `EffortAllocation` where they are set, and equal shares by season in
 #'   `SeasonalAllocation`. Where `InterimAdvice` lists every fleet, rows with a
-#'   `Mean` of 0 are added for the new fleet.
+#'   `Mean` of 0 are added for the new fleet. A survey that has the name of the
+#'   new fleet is renamed with a `" Survey"` or `" CPUE"` suffix, with a message.
 #' @examples
 #' \donttest{
 #' OM <- SingleStockOM
@@ -46,6 +47,8 @@ AddFleet <- function(OM, FleetName, Fleet=NULL, Obs=NULL, Imp=NULL) {
   if (any(exists))
     cli::cli_abort(c('x'='FleetName {.val {FleetName}} already exists in this OM object'))
   
+  OM <- .RenameSurveysLikeFleets(OM, FleetName, caller = 'AddFleet')
+
   # Add Fleet
   nFleetOM <- nFleet(OM)
   NewFleets <- .NewFleetByStock(Fleet, OM, FleetName)
