@@ -111,21 +111,23 @@ ImportWHAM <- function(x,
                        incData = TRUE,
                        silent = FALSE,
                        ...) {
-  fit <- .GetWHAMFit(x)
-  if (is.null(Name)) Name <- if (is.null(fit$model_name)) 'Imported WHAM Model' else fit$model_name
-  if (is.null(ProcError))
-    ProcError <- if (fit$input$data$NAA_re_model[1] == 2) 'N' else 'none'
+  .WithImportError('ImportWHAM', Source = if (is.character(x)) x, {
+    fit <- .GetWHAMFit(x)
+    if (is.null(Name)) Name <- if (is.null(fit$model_name)) 'Imported WHAM Model' else fit$model_name
+    if (is.null(ProcError))
+      ProcError <- if (fit$input$data$NAA_re_model[1] == 2) 'N' else 'none'
 
-  Assess <- .WHAM2AssessOutput(fit, Name = Name, StockName = StockName, FleetNames = FleetNames,
-                               IndexNames = IndexNames, WeightUnits = WeightUnits,
-                               NumberUnits = NumberUnits, RecSD = RecSD, RecAC = RecAC,
-                               incData = incData, Source = if (is.character(x)) x else NULL)
+    Assess <- .WHAM2AssessOutput(fit, Name = Name, StockName = StockName, FleetNames = FleetNames,
+                                 IndexNames = IndexNames, WeightUnits = WeightUnits,
+                                 NumberUnits = NumberUnits, RecSD = RecSD, RecAC = RecAC,
+                                 incData = incData, Source = if (is.character(x)) x else NULL)
 
-  PE <- .WHAMProcErrorSDAC(fit)
-  if (ProcError == 'N' && !is.null(PE))
-    Assess$ProcessError <- stats::setNames(list(PE), Assess$Stocks)
+    PE <- .WHAMProcErrorSDAC(fit)
+    if (ProcError == 'N' && !is.null(PE))
+      Assess$ProcessError <- stats::setNames(list(PE), Assess$Stocks)
 
-  ImportAssess(Assess, ProcError = ProcError, silent = silent, ...)
+    ImportAssess(Assess, ProcError = ProcError, silent = silent, ...)
+  })
 }
 
 

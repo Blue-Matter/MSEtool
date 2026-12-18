@@ -12,6 +12,9 @@
 #' | Name of a stock in the `bamExtras` package, the object returned by [GetBAMOutput()], or a list with elements `rdat` and `dat` | Beaufort Assessment Model (BAM) | [ImportBAM()] |
 #' | Fitted WHAM model (the list returned by `wham::fit_wham()`), or an `.rds`/`.rda`/`.RData` file containing one | Woods Hole Assessment Model (WHAM) | [ImportWHAM()] |
 #'
+#' If an importer cannot build the OM, it stops with an error that names the
+#' importer and the assessment, and gives the cause.
+#'
 #' @param x The assessment output; see the table.
 #' @param ... Arguments passed to the importer, e.g., `nSim`, `pYear`, `Name`.
 #'
@@ -29,6 +32,18 @@ Import <- function(x, ...) {
          frasam = ImportFRASAM(x, ...),
          BAM = ImportBAM(x, ...),
          WHAM = ImportWHAM(x, ...))
+}
+
+# an error in an importer names the importer and the assessment, with the original error as its cause
+.WithImportError <- function(Importer, expr, Source = NULL) {
+  withCallingHandlers(expr, error = function(e) {
+    if (inherits(e, 'MSEtool_import_error')) return()
+    What <- if (length(Source) == 1) cli::format_inline('{.val {Source}}') else 'the assessment'
+    Msg <- c('x' = '{.fn {Importer}} could not import {What}.')
+    if (!inherits(e, 'rlang_error'))
+      Msg <- c(Msg, 'i' = 'The assessment output may have a structure that {.fn {Importer}} does not support. Please report it at {.url https://github.com/Blue-Matter/MSEtool/issues}.')
+    cli::cli_abort(Msg, parent = e, call = NULL, class = 'MSEtool_import_error')
+  })
 }
 
 .DetectFramework <- function(x) {

@@ -35,6 +35,11 @@
 #' `OM@maxF` is increased above its default if the total apical fishing
 #' mortality across fleets in the BAM output exceeds it.
 #'
+#' `ImportBAM()` stops with an error that lists every feature of the BAM output
+#' it does not support: units of length, weight or recruitment other than those
+#' listed in the error, missing outputs, and weight-at-age or reproductive
+#' output that varies by year.
+#'
 #' The BAM estimates and reported time series used to build the OM are stored
 #' in `OM@Misc$Assessment`; use [CompareImport()] to check that the OM
 #' reproduces the assessment.
@@ -141,50 +146,53 @@ ImportBAM <- function(Stock='Red Snapper',
                       populate=TRUE,
                       silent=FALSE,
                       Seed=101) {
-  
-  CheckPackage('bamExtras', pkg.path="pak::pkg_install('nikolaifish/bamExtras')")
+  StockLabel <- if (is.character(Stock)) Stock else if (is.list(Stock)) Stock$info$species %||% Stock$rdat$info$species
+  .WithImportError('ImportBAM', Source = StockLabel, {
+    CheckPackage('bamExtras', pkg.path="pak::pkg_install('nikolaifish/bamExtras')")
 
-  BAMdata <- GetBAMOutput(Stock)
-  
-  if (!is.null(StockName))
-    BAMdata$info$species <- StockName
-  
-  if (!silent) {
-    cli::cli_h3('Importing OM from {.href [BAM](https://repository.library.noaa.gov/view/noaa/4847)} Output')
-    cli::cli_ul()
-    cli::cli_li('Name: {.val {BAMdata$info$title}}')
-    cli::cli_li('Species: {.val {BAMdata$info$species}}')
-    cli::cli_li('Years: {.val {BAMdata$parms$styr} - {BAMdata$parms$endyr}}')
-    cli::cli_end()
-  }
+    BAMdata <- GetBAMOutput(Stock)
+    .CheckBAMOutput(BAMdata)
 
-  Assess <- .BAM2AssessOutput(Stock, BAMdata, DiscMortDF, DiscFleets, DiscSelFleets, RetSelFleets, silent)
+    if (!is.null(StockName))
+      BAMdata$info$species <- StockName
 
-  OM <- ImportAssess(Assess,
-                     nSim = nSim,
-                     pYear = pYear,
-                     Source = Source,
-                     MPStartYear = MPStartYear,
-                     InterimAdvice = InterimAdvice,
-                     Seed = Seed,
-                     populate = FALSE,
-                     silent = TRUE)
+    if (!silent) {
+      cli::cli_h3('Importing OM from {.href [BAM](https://repository.library.noaa.gov/view/noaa/4847)} Output')
+      cli::cli_ul()
+      cli::cli_li('Name: {.val {BAMdata$info$title}}')
+      cli::cli_li('Species: {.val {BAMdata$info$species}}')
+      cli::cli_li('Years: {.val {BAMdata$parms$styr} - {BAMdata$parms$endyr}}')
+      cli::cli_end()
+    }
 
-  if (incData) {
-    if (!silent) cli::cli_alert("Importing Data")
-    OM <- ImportBAMData(OM,
-                        BAMdata,
-                        SurveyNames   = SurveyNames,
-                        UnitsLandings = UnitsLandings,
-                        UnitsDiscards = UnitsDiscards,
-                        DiscFleets    = DiscFleets)
-    OM <- .BAMReportedCatch(OM, BAMdata)
-  }
+    Assess <- .BAM2AssessOutput(Stock, BAMdata, DiscMortDF, DiscFleets, DiscSelFleets, RetSelFleets, silent)
 
-  if (populate)
-    OM <- PopulateOM(OM, silent = TRUE)
+    OM <- ImportAssess(Assess,
+                       nSim = nSim,
+                       pYear = pYear,
+                       Source = Source,
+                       MPStartYear = MPStartYear,
+                       InterimAdvice = InterimAdvice,
+                       Seed = Seed,
+                       populate = FALSE,
+                       silent = TRUE)
 
-  OM
+    if (incData) {
+      if (!silent) cli::cli_alert("Importing Data")
+      OM <- ImportBAMData(OM,
+                          BAMdata,
+                          SurveyNames   = SurveyNames,
+                          UnitsLandings = UnitsLandings,
+                          UnitsDiscards = UnitsDiscards,
+                          DiscFleets    = DiscFleets)
+      OM <- .BAMReportedCatch(OM, BAMdata)
+    }
+
+    if (populate)
+      OM <- PopulateOM(OM, silent = TRUE)
+
+    OM
+  })
 }
 
 
@@ -247,6 +255,49 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
 
 
 
+# BAM output that ImportBAM cannot represent; all problems are reported at once
+.CheckBAMOutput <- function(BAMdata) {
+  Problems <- character(0)
+  Units <- list(units.length = c('mm', 'inch'), units.weight = c('kg', 'lb', 'lb (gutted)'),
+                units.rec = 'number fish')
+  for (nm in names(Units)) {
+    Value <- BAMdata$info[[nm]]
+    if (is.null(Value) || !Value %in% Units[[nm]])
+      Problems <- c(Problems, cli::format_inline(
+        '{.code info${nm}} is {.val {Value %||% "missing"}}; supported: {.val {Units[[nm]]}}.'))
+  }
+  Missing <- setdiff(c('age', 'weight', 'length.cv', 'M'), names(BAMdata$a.series))
+  if (!any(c('mat.female', 'mat.fem.endyr') %in% names(BAMdata$a.series)))
+    Missing <- c(Missing, 'mat.female')
+  if (length(Missing))
+    Problems <- c(Problems, cli::format_inline('{.code a.series} has no {.field {Missing}} column{?s}.'))
+  Missing <- setdiff(c('styr', 'endyr', 'Linf', 'K', 't0', 'spawn.time', 'R.virgin.bc'), names(BAMdata$parms))
+  if (length(Missing))
+    Problems <- c(Problems, cli::format_inline('{.code parms} has no {.field {Missing}}.'))
+  Missing <- c('N.age', 't.series', 'eq.series')[vapply(c('N.age', 't.series', 'eq.series'),
+                                                        \(nm) is.null(BAMdata[[nm]]), logical(1))]
+  if (length(Missing))
+    Problems <- c(Problems, cli::format_inline('The output has no {.field {Missing}}.'))
+
+  VariesByYear <- function(Num, Den) {
+    if (is.null(Num) || is.null(Den)) return(FALSE)
+    Years <- intersect(rownames(Num), rownames(Den))
+    PerFish <- Num[Years, , drop = FALSE] / Den[Years, , drop = FALSE]
+    Range <- apply(PerFish, 2, \(x) diff(range(x[is.finite(x)])) / max(abs(x[is.finite(x)]), 1e-300))
+    any(Range > 1e-4, na.rm = TRUE)
+  }
+  if (VariesByYear(BAMdata$B.age, BAMdata$N.age))
+    Problems <- c(Problems, cli::format_inline('Weight-at-age ({.code B.age / N.age}) varies by year.'))
+  if (VariesByYear(BAMdata$SSB.age.pred, BAMdata$N.age.spawn))
+    Problems <- c(Problems, cli::format_inline('Reproductive output at age ({.code SSB.age.pred}) varies by year.'))
+
+  if (length(Problems))
+    cli::cli_abort(c('x' = 'The BAM output has features that {.fn ImportBAM} does not support:',
+                     stats::setNames(.EscapeBraces(Problems), rep('*', length(Problems)))),
+                   call = NULL)
+  invisible(BAMdata)
+}
+
 # Assessment output from BAM output
 .BAM2AssessOutput <- function(Stock, BAMdata, DiscMortDF = NULL, DiscFleets = NULL,
                               DiscSelFleets = NULL, RetSelFleets = NULL, silent = TRUE) {
@@ -261,29 +312,17 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
   AtAge <- function(v) array(v, dim = c(1, nAgeClasses, 1),
                              dimnames = list(Sim = 1, Age = AgeClasses, Year = HistYears[1]))
 
-  if (BAMdata$info$units.length == 'mm') {
-    Linf <- BAMdata$parms$Linf[1]
-  } else if (BAMdata$info$units.length == 'inch') {
-    Linf <- inch2mm(BAMdata$parms$Linf[1])
-  } else {
-    cli::cli_abort(c('x' = '`BAMdata$info$units.length` {.val {BAMdata$info$units.length}} is not supported.',
-                     'i' = 'Supported values: {.val {c("mm", "inch")}}.'),
-                   call = NULL)
-  }
+  Linf <- BAMdata$parms$Linf[1]
+  if (BAMdata$info$units.length == 'inch')
+    Linf <- inch2mm(Linf)
   LengthObj <- Length(Pars = list(Linf = Linf, K = BAMdata$parms$K[1], t0 = BAMdata$parms$t0[1]),
                       Units = 'mm',
                       CVatAge = AgeSeries$length.cv,
                       Timing = 0.5)
 
-  if (BAMdata$info$units.weight == 'kg') {
-    WeightAtAge <- AgeSeries$weight
-  } else if (BAMdata$info$units.weight %in% c('lb', 'lb (gutted)')) {
-    WeightAtAge <- lb2kg(AgeSeries$weight)
-  } else {
-    cli::cli_abort(c('x' = '`BAMdata$info$units.weight` {.val {BAMdata$info$units.weight}} is not supported.',
-                     'i' = 'Supported values: {.val {c("kg", "lb", "lb (gutted)")}}.'),
-                   call = NULL)
-  }
+  WeightAtAge <- AgeSeries$weight
+  if (BAMdata$info$units.weight != 'kg')
+    WeightAtAge <- lb2kg(WeightAtAge)
 
   if (is.null(AgeSeries$mat.male)) {
     MaturityAtAge <- AgeSeries$mat.female
@@ -293,11 +332,6 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
     MaturityAtAge <- c(AgeSeries$mat.female * AgeSeries$prop.female +
                          AgeSeries$mat.male * (1 - AgeSeries$prop.female))
   }
-
-  if (BAMdata$info$units.rec != 'number fish')
-    cli::cli_abort(c('x' = '`BAMdata$info$units.rec` {.val {BAMdata$info$units.rec}} is not supported.',
-                     'i' = 'Supported values: {.val {c("number fish")}}.'),
-                   call = NULL)
 
   ## ---- SRR ----
   h <- if (is.null(BAMdata$parms[['BH.steep']])) 0.99 else BAMdata$parms[['BH.steep']]

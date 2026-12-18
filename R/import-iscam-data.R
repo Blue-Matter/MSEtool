@@ -19,53 +19,54 @@ ImportiSCAMData <- function(iSCAMdir,
                             Name      = "Imported by ImportiSCAMData",
                             FleetName = "iSCAM Fleet",
                             silent    = FALSE) {
+  .WithImportError('ImportiSCAMData', Source = iSCAMdir, {
+    .iSCAMNotAvailable()
+    replist <- if (is.character(iSCAMdir)) load.iscam.files(iSCAMdir) else iSCAMdir
+    dat <- replist$dat
+    mpd <- replist$mpd
 
-  .iSCAMNotAvailable()
-  replist <- if (is.character(iSCAMdir)) load.iscam.files(iSCAMdir) else iSCAMdir
-  dat <- replist$dat
-  mpd <- replist$mpd
+    Years <- dat$start.yr:dat$end.yr
+    nYear <- length(Years)
 
-  Years <- dat$start.yr:dat$end.yr
-  nYear <- length(Years)
+    Data            <- Data(Name = Name)
+    Data@Name       <- Name
+    Data@Years      <- Years
+    Data@YearLH     <- max(Years)
+    Data@nArea      <- 1
 
-  Data            <- Data(Name = Name)
-  Data@Name       <- Name
-  Data@Years      <- Years
-  Data@YearLH     <- max(Years)
-  Data@nArea      <- 1
+    CatchDF <- as.data.frame(dat$catch)
+    CatchByYear <- stats::aggregate(value ~ year, data = CatchDF, FUN = sum)
+    CatchArr <- rep(NA_real_, nYear)
+    CatchArr[match(CatchByYear$year, Years)] <- CatchByYear$value
 
-  CatchDF <- as.data.frame(dat$catch)
-  CatchByYear <- stats::aggregate(value ~ year, data = CatchDF, FUN = sum)
-  CatchArr <- rep(NA_real_, nYear)
-  CatchArr[match(CatchByYear$year, Years)] <- CatchByYear$value
+    Landings <- CatchData(Name = FleetName)
+    Landings@Value <- matrix(CatchArr, nrow = nYear, ncol = 1,
+                             dimnames = list(Year = Years, Fleet = FleetName))
+    Landings@Units <- 'Biomass'
+    Data@Landings <- Landings
 
-  Landings <- CatchData(Name = FleetName)
-  Landings@Value <- matrix(CatchArr, nrow = nYear, ncol = 1,
-                           dimnames = list(Year = Years, Fleet = FleetName))
-  Landings@Units <- 'Biomass'
-  Data@Landings <- Landings
+    if (!is.null(dat$indices) && length(dat$indices)) {
+      nIndex <- length(dat$indices)
+      idxNames <- names(dat$indices)
+      if (is.null(idxNames)) idxNames <- paste0('Index', seq_len(nIndex))
 
-  if (!is.null(dat$indices) && length(dat$indices)) {
-    nIndex <- length(dat$indices)
-    idxNames <- names(dat$indices)
-    if (is.null(idxNames)) idxNames <- paste0('Index', seq_len(nIndex))
+      Value <- matrix(NA_real_, nYear, nIndex, dimnames = list(Year = Years, Fleet = idxNames))
+      CV    <- matrix(NA_real_, nYear, nIndex, dimnames = list(Year = Years, Fleet = idxNames))
 
-    Value <- matrix(NA_real_, nYear, nIndex, dimnames = list(Year = Years, Fleet = idxNames))
-    CV    <- matrix(NA_real_, nYear, nIndex, dimnames = list(Year = Years, Fleet = idxNames))
+      for (i in seq_len(nIndex)) {
+        idx <- as.data.frame(dat$indices[[i]])
+        ind <- match(idx$iyr, Years)
+        Value[ind, i] <- idx$it
+        CV[ind, i]    <- 1 / idx$wt
+      }
 
-    for (i in seq_len(nIndex)) {
-      idx <- as.data.frame(dat$indices[[i]])
-      ind <- match(idx$iyr, Years)
-      Value[ind, i] <- idx$it
-      CV[ind, i]    <- 1 / idx$wt
+      Survey             <- IndicesData(Name = idxNames)
+      Survey@Value       <- Value
+      Survey@CV          <- CV
+      Survey@Timing      <- rep(0, nIndex)
+      Data@Survey        <- Survey
     }
 
-    Survey             <- IndicesData(Name = idxNames)
-    Survey@Value       <- Value
-    Survey@CV          <- CV
-    Survey@Timing      <- rep(0, nIndex)
-    Data@Survey        <- Survey
-  }
-
-  Data
+    Data
+  })
 }

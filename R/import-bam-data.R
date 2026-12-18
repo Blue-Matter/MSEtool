@@ -114,27 +114,28 @@ ImportBAMData <- function(OM,
                           UnitsLandings = NULL,
                           UnitsDiscards = NULL,
                           DiscFleets    = NULL) {
-  
-  # create new data object 
-  OM@Data <- MakeNamedList(StockNames(OM), Data(Name = OM@Stock[[1]]@Name))
-  OM@Data[[1]]@Years <- Years(OM,'H')
-  OM@Data[[1]]@YearLH <- max(OM@Data[[1]]@Years)
-  
-  # Landings & Discards
-  OM <- .ImportBAMCatch(OM, BAMdata, Units = UnitsLandings, type = 'Landings')
-  OM <- .ImportBAMCatch(OM, BAMdata, Units = UnitsDiscards, type = 'Discards', DiscFleets = DiscFleets)
+  .WithImportError('ImportBAMData', {
+    # create new data object 
+    OM@Data <- MakeNamedList(StockNames(OM), Data(Name = OM@Stock[[1]]@Name))
+    OM@Data[[1]]@Years <- Years(OM,'H')
+    OM@Data[[1]]@YearLH <- max(OM@Data[[1]]@Years)
 
-  # CPUE & Surveys
-  OM <- .ImportBAMIndices(OM, BAMdata, SurveyNames)
-  
-  # Composition
-  # TODO: Age composition   — BAMdata$comp.mats$*age*
-  # TODO: Length composition — BAMdata$comp.mats$lcomp.*.ob
-  #   `Classes` must be a named list, one vector per fleet (see
-  #   compdata-class and .ImportSSDataAtSize() for a worked example) --
-  #   fleets are not required to share a length-bin grid.
+    # Landings & Discards
+    OM <- .ImportBAMCatch(OM, BAMdata, Units = UnitsLandings, type = 'Landings')
+    OM <- .ImportBAMCatch(OM, BAMdata, Units = UnitsDiscards, type = 'Discards', DiscFleets = DiscFleets)
 
-  OM
+    # CPUE & Surveys
+    OM <- .ImportBAMIndices(OM, BAMdata, SurveyNames)
+
+    # Composition
+    # TODO: Age composition   — BAMdata$comp.mats$*age*
+    # TODO: Length composition — BAMdata$comp.mats$lcomp.*.ob
+    #   `Classes` must be a named list, one vector per fleet (see
+    #   compdata-class and .ImportSSDataAtSize() for a worked example) --
+    #   fleets are not required to share a length-bin grid.
+
+    OM
+  })
 }
 
 .StripBetweenPeriods <- function(x) sub("^[^.]*\\.([^.]*)\\..*$", "\\1", x)

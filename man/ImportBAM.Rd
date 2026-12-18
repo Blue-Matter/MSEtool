@@ -166,6 +166,11 @@ if the fishing mortality of the fleets does not sum to the total mortality.
 \code{OM@maxF} is increased above its default if the total apical fishing
 mortality across fleets in the BAM output exceeds it.
 
+\code{ImportBAM()} stops with an error that lists every feature of the BAM output
+it does not support: units of length, weight or recruitment other than those
+listed in the error, missing outputs, and weight-at-age or reproductive
+output that varies by year.
+
 The BAM estimates and reported time series used to build the OM are stored
 in \code{OM@Misc$Assessment}; use \code{\link[=CompareImport]{CompareImport()}} to check that the OM
 reproduces the assessment.
