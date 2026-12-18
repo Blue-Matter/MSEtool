@@ -333,6 +333,7 @@ AOrAn <- function(x) {
   if (classonly)
     return(invisible(NULL))
   
+  object <- UpdateObject(object)
   slots <- slotNames(object)
   slots <- slots[!slots%in%ignore]
   

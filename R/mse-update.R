@@ -127,7 +127,48 @@
     if (!all_null)
       MSE@Misc[[slotname]][[MPName]] <- result
   }
+  .RecordFleetWeight(MSE, Proj, MPName, YearsProj)
+}
+
+# fleet weight-at-age changed by an MP, stored as for selectivity and retention
+.RecordFleetWeight <- function(MSE, Proj, MPName, YearsProj) {
+  result <- purrr::map2(Proj@OM@Fleet, MSE@OM@Fleet, \(fleetlist, origfleetlist) {
+    purrr::map2(fleetlist, origfleetlist, \(fleet, origfleet) {
+      out <- list()
+      for (sl in c('WeightFleetSelected', 'WeightFleetRetained')) {
+        Weight   <- slot(fleet, sl) |> .SubsetYear(YearsProj) |> ExtendSims(nSim = MSE@OM@nSim)
+        Original <- slot(origfleet, sl) |> .SubsetYear(YearsProj) |> ExtendSims(nSim = MSE@OM@nSim)
+        if (!isTRUE(all.equal(Weight, Original, check.attributes = FALSE))) out[[sl]] <- Weight
+      }
+      if (length(out)) out
+    })
+  })
+  if (!all(purrr::map_lgl(purrr::list_flatten(result), is.null)))
+    MSE@Misc$FleetWeight[[MPName]] <- result
   MSE
+}
+
+# OM with the selectivity, retention and fleet weight-at-age of the projections of one MP
+.MPFleetOM <- function(MSE, MPName) {
+  OM   <- MSE@OM
+  Fill <- function(x, value) {
+    if (is.null(value)) return(x)
+    x <- Extend(x, nSim = OM@nSim, Years = as.numeric(dimnames(value)$Year))
+    ArrayFill(x) <- value
+    x
+  }
+  for (st in seq_along(OM@Fleet)) {
+    for (fl in seq_along(OM@Fleet[[st]])) {
+      fleet <- OM@Fleet[[st]][[fl]]
+      for (sl in c('Selectivity', 'Retention'))
+        slot(fleet, sl)@MeanAtAge <- Fill(slot(fleet, sl)@MeanAtAge,
+                                          MSE@Misc[[sl]][[MPName]][[st]][[fl]]$MeanAtAge)
+      for (sl in c('WeightFleetSelected', 'WeightFleetRetained'))
+        slot(fleet, sl) <- Fill(slot(fleet, sl), MSE@Misc$FleetWeight[[MPName]][[st]][[fl]][[sl]])
+      OM@Fleet[[st]][[fl]] <- fleet
+    }
+  }
+  OM
 }
 
 .AddPPD <- function(MSE, Proj, MPName, YearsHist, YearsProj, mp) {

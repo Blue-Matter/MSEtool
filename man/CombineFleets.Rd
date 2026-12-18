@@ -128,7 +128,9 @@ effort recorded in different units is dropped for the combined fleet.
 \item \code{CPUE} and \code{Survey} indices named after combined fleets stay in their
 slot, and each gets its own \code{\link[=Obs]{Obs()}} entry that carries the fleet's index
 observation settings and, unless the index has its own selectivity, the
-fleet's selectivity-at-age from before combining. An index keeps its
+fleet's selectivity-at-age (and retention) from before combining. For
+indices in weight, the selectivity includes the weight-at-age of the fleet
+relative to the stock. An index keeps its
 fleet's name, with a \code{" CPUE"} or \code{" Survey"} suffix where that name is
 taken by a fleet or another index. A survey that has the name of the
 combined fleet gets the same suffix.

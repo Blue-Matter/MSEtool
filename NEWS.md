@@ -31,6 +31,7 @@ The current version of the `MSEtool` package is available for download from [CRA
   different historical years, and keeps `Imp` and the allocation settings.
 - Stocks keep their generated values in `CombineOMs()` and `Reorder()`, and
   `Reorder()` keeps stock complexes matched to their stocks.
+- `Reorder()` keeps the units and timing of data matched to their fleets.
 - `OM@Data` can be given for only some stock complexes.
 - The length key is recalculated when `Length` parameters of a populated OM are
   changed.
@@ -38,6 +39,13 @@ The current version of the `MSEtool` package is available for download from [CRA
   discards are kept as a separate fleet, with a warning and a suggested fix.
 - `ImportBAM()` warns if the fishing mortality of the fleets does not sum to the
   BAM total mortality.
+- `ImportBAM()` imports indices with their BAM units, timing and selectivity, and
+  fishery indices with no matching fleet as CPUE.
+- The CPUE of a fleet is calculated from the retained fish and their
+  weight-at-age, and a survey with the selectivity of a fleet from the
+  weight-at-age of the selected fish.
+- `ImportSS()` surveys in biomass sampled at mid-season use the body
+  weight-at-age of the fish they select.
 - OMs with a fleet closed in every area in some historical years can be
   projected.
 

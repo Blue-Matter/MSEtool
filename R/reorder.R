@@ -36,6 +36,7 @@
 Reorder <- function(object, Stocks=NULL, Fleets=NULL) {
   
   .CheckClass(object, 'om', 'OM')
+  object <- UpdateObject(object)
   
   if (!is.null(Stocks))
     object <- .ReorderStock(object, Stocks)
@@ -59,6 +60,8 @@ Reorder <- function(object, Stocks=NULL, Fleets=NULL) {
 .ReorderRecursive <- function(object, order, dim_name) {
   
   if (isS4(object)) {
+    if (dim_name == 'Fleet' && class(object) %in% c('catchdata', 'effortdata', 'indicesdata', 'compdata'))
+      return(.ReorderDataColumns(object, order))
     for (s in slotNames(object)) {
       val <- slot(object, s)
       if (!is.null(val))
@@ -104,6 +107,23 @@ Reorder <- function(object, Stocks=NULL, Fleets=NULL) {
     }
   }
   
+  object
+}
+
+# the columns of a data object, and its slots with one value per column (e.g. Units)
+.ReorderDataColumns <- function(object, Fleets) {
+  Names <- object@Name %||% colnames(object@Value)
+  if (is.null(Names)) return(object)
+  ind <- match(.ReorderRecursive(as.character(Names), Fleets, 'Fleet'), Names)
+  n   <- length(Names)
+  for (s in setdiff(slotNames(object), c('Misc', 'Log'))) {
+    val <- slot(object, s)
+    if (length(dim(val)) > 1) {
+      if (ncol(val) == n) slot(object, s) <- abind::asub(val, ind, 2, drop = FALSE)
+    } else if (length(val) == n && (s != 'Classes' || is.list(val))) {
+      slot(object, s) <- val[ind]
+    }
+  }
   object
 }
 

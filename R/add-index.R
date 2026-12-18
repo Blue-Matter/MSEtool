@@ -19,8 +19,9 @@
 #'   `NA`.
 #' @param Name `character(1)`. Name of the index. For `AddIndex()`, defaults
 #'   to the column name of a one-column matrix `Value`. A CPUE index named
-#'   after a fleet in `OM@Fleet` uses that fleet's selectivity unless
-#'   `Selectivity` is given.
+#'   after a fleet in `OM@Fleet` uses that fleet's selectivity and retention
+#'   unless `Selectivity` is given (see "Selectivity and Weight Notes" in
+#'   [IndicesObs()]).
 #' @param CV `NULL`, a scalar, or values matching `Value`. Coefficient of
 #'   variation of each observation. Default `NULL`.
 #' @param Units `character(1)`. How the population is converted to the index:
@@ -187,7 +188,7 @@ AddIndex <- function(OM,
 #' @param Complex Integer. Index of the stock complex. Default `1`.
 #' @param value Selectivity of the index: `"Biomass"`, `"SBiomass"`, a
 #'   numeric vector named by age, an array, a list of these by stock, or
-#'   `NULL` for the selectivity of the fleet with the same name. See
+#'   `NULL` for the selectivity and retention of the fleet with the same name. See
 #'   [IndicesObs()].
 #'
 #' @return `IndexSelectivity()` returns the index's selectivity

@@ -64,9 +64,9 @@
 #'   names to alternative retention selectivity series.
 #'   
 #' @param incData Logical. Include `Data` in the input? Default = `TRUE`
-#' @param SurveyNames A character vector of user-facing names for survey
-#'   indices detected in `BAMdata`. Must have the same length as the number of
-#'   survey indices found (i.e. indices not matched to any fleet name). Use
+#' @param SurveyNames A character vector of user-facing names for the indices
+#'   in `BAMdata` that do not match a fleet name. Must have the same length as
+#'   the number of these indices. Use
 #'   this to override the default names derived from column names. 
 #'   Used by [ImportBAMData()].
 #' @param UnitsLandings Optional named character vector (or list) of landings
@@ -600,8 +600,8 @@ ListBAMStocks <- function(type=c('rdat', 'dat')) {
 }
 
 # Selectivity [Year, Age] series of the BAM output
-.GetBAMSelectivity <- function(BAMdata, HistYears) {
-  Sel <- BAMdata$sel.age[startsWith(names(BAMdata$sel.age), 'sel.m.')]
+.GetBAMSelectivity <- function(BAMdata, HistYears, Pattern = '^sel[.]m[.]') {
+  Sel <- BAMdata$sel.age[grepl(Pattern, names(BAMdata$sel.age), perl = TRUE)]
   lapply(Sel, \(x) {
     if (!is.matrix(x))
       x <- matrix(x, length(HistYears), length(x), byrow = TRUE, dimnames = list(HistYears, names(x)))

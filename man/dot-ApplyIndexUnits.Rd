@@ -8,6 +8,9 @@
   SimNumberSelectedList,
   object,
   stocks,
+  fleet,
+  IndexObs,
+  type,
   Units,
   Years,
   sim = NULL,
@@ -22,6 +25,12 @@
 \item{object}{A \code{hist}-like object with an \verb{@OM} slot.}
 
 \item{stocks}{Integer vector of stock indices.}
+
+\item{fleet}{Character fleet / index name.}
+
+\item{IndexObs}{An \link[=indicesobs-class]{indicesobs} object.}
+
+\item{type}{\code{"CPUE"} or \code{"Survey"}.}
 
 \item{Units}{One of \code{"Biomass"}, \code{"Number"}, or \code{"Recruitment"}.}
 

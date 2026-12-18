@@ -61,6 +61,7 @@
 PopulateIndexObs <- function(Index, nSim, HistYears, ProjYears) {
   .CheckClass(Index, "indicesobs", "Index")
 
+  Index <- UpdateObject(Index)
   if (EmptyObject(Index))
     return(Index)
   .CheckInputs(Index)

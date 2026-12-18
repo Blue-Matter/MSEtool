@@ -129,6 +129,7 @@
       stocks              = stocks,
       fleet               = Indices_Name[fl],
       IndexObs            = Index_Obs,
+      type                = type,
       Years               = HistYears,
       timing              = timing,
       Units               = Units,

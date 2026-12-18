@@ -123,6 +123,7 @@
       stocks           = stocks,
       fleet            = FleetNames[fl],
       IndexObs         = IndexObs,
+      type             = type,
       Years            = HistYears,
       sim              = sim,
       timing           = timing,

@@ -283,7 +283,8 @@ IndexFitTable <- function(object,
     IndexObs         = IndexObs,
     Years            = HistYears,
     timing           = timing,
-    Units            = Units
+    Units            = Units,
+    type             = type
   ) |> ExtendSims(nSim = nSim_)
 
   histDF <- .NomIndexArrayToDF(histMat, MP = 'Historical', Period = 'Historical')
@@ -299,15 +300,18 @@ IndexFitTable <- function(object,
         .ArraySubsetYear(ProjYears)
     })
 
+    ProjObject    <- DecayObject(mp)
+    ProjObject@OM <- .MPFleetOM(object, mp)
     projMat <- .CalcNomIndex(
       Number_List      = ProjNumber,
-      object           = DecayObject(mp),
+      object           = ProjObject,
       stocks           = stocks,
       fleet            = fl,
       IndexObs         = IndexObs,
       Years            = ProjYears,
       timing           = timing,
-      Units            = Units
+      Units            = Units,
+      type             = type
     )
     .NomIndexArrayToDF(projMat, MP = mp, Period = 'Projection')
   })

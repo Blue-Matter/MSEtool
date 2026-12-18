@@ -20,7 +20,7 @@ IndexSelectivity(x, Name, Type = c("Survey", "CPUE"), Complex = 1) <- value
 
 \item{value}{Selectivity of the index: \code{"Biomass"}, \code{"SBiomass"}, a
 numeric vector named by age, an array, a list of these by stock, or
-\code{NULL} for the selectivity of the fleet with the same name. See
+\code{NULL} for the selectivity and retention of the fleet with the same name. See
 \code{\link[=IndicesObs]{IndicesObs()}}.}
 }
 \value{

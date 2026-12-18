@@ -120,7 +120,9 @@
 #' - `CPUE` and `Survey` indices named after combined fleets stay in their
 #'   slot, and each gets its own [Obs()] entry that carries the fleet's index
 #'   observation settings and, unless the index has its own selectivity, the
-#'   fleet's selectivity-at-age from before combining. An index keeps its
+#'   fleet's selectivity-at-age (and retention) from before combining. For
+#'   indices in weight, the selectivity includes the weight-at-age of the fleet
+#'   relative to the stock. An index keeps its
 #'   fleet's name, with a `" CPUE"` or `" Survey"` suffix where that name is
 #'   taken by a fleet or another index. A survey that has the name of the
 #'   combined fleet gets the same suffix.
@@ -269,7 +271,8 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
         NewName <- .UniqueIndexName(f, type, taken)
         taken <- c(taken, NewName)
         IndexObs <- slot(ObsList[[f]], type)
-        IndexObs@Selectivity <- .IndexFleetSelectivity(IndexObs@Selectivity, OM, stocks, f)
+        Units <- if (length(Indices@Units) >= j) Indices@Units[j] else NA
+        IndexObs <- .FixIndexSelectivity(IndexObs, OM, stocks, f, type, Units %||NA% 'Biomass')
         obs <- Obs(Name = NewName)
         slot(obs, type) <- IndexObs
         NewObs[[i]][[NewName]] <- obs
@@ -357,11 +360,40 @@ CombineFleets <- function(OM, FleetList = NULL, silent = FALSE) {
   utils::tail(make.unique(c(taken, candidate)), 1)
 }
 
-# an index's own selectivity if set, otherwise its fleet's selectivity-at-age for each stock
-.IndexFleetSelectivity <- function(ObsSel, OM, stocks, fleet) {
-  if (!is.null(ObsSel)) return(ObsSel)
-  sel <- purrr::map(stocks, \(st) OM@Fleet[[st]][[fleet]]@Selectivity@MeanAtAge)
-  stats::setNames(sel, StockNames(OM)[stocks])
+# an index of `fleet` with its selectivity-at-age for each stock stored, so it no longer depends on the
+# fleet. The fleet weight-at-age relative to the stock is included for an index in weight
+.FixIndexSelectivity <- function(IndexObs, OM, stocks, fleet, type, Units) {
+  if (is.character(IndexObs@Selectivity)) return(IndexObs)
+  Basis     <- .IndexBasis(IndexObs, type, fleet, OM, stocks)
+  Fleets    <- purrr::map(OM@Fleet[stocks], \(fleets) fleets[[fleet]])
+  FromFleet <- is.null(IndexObs@Selectivity)
+  InWeight  <- Units == 'Biomass' && Basis != 'Stock'
+  YearsAll  <- Years(OM)
+  Areas     <- seq_len(nArea(OM))
+  object    <- methods::new('hist')
+  object@OM <- OM
+
+  Scale <- list()
+  if (FromFleet && Basis == 'Retained')
+    Scale$Retention <- purrr::map(Fleets, \(fleet) .ArraySubsetYear(.IndexRetainedFleet(fleet)@Retention@MeanAtAge, YearsAll))
+  if (InWeight)
+    Scale$Weight <- purrr::map2(.IndexWeightAtAge(object, stocks, fleet, IndexObs, type), OM@Stock[stocks], \(weight, stock) {
+      Ratio <- ArrayDivide(.ArraySubsetYear(weight, YearsAll), .ArraySubsetYear(stock@Weight@MeanAtAge, YearsAll))
+      Ratio[!is.finite(Ratio)] <- 0
+      AddDimension(Ratio, 'Area') |> ExtendAreas(Areas)
+    })
+  Scale <- purrr::discard(Scale, \(x) all(abs(unlist(x) - 1) < 1e-8))
+
+  if (FromFleet)
+    IndexObs@Selectivity <- purrr::map(Fleets, \(fleet) fleet@Selectivity@MeanAtAge) |>
+      stats::setNames(StockNames(OM)[stocks])
+  if (!length(Scale)) return(IndexObs)
+
+  Sel <- .ResolveIndexSelectivity(object, stocks, fleet, IndexObs, YearsAll)
+  for (x in Scale)
+    Sel <- purrr::map2(Sel, x, ArrayMultiply)
+  IndexObs@Selectivity <- stats::setNames(Sel, StockNames(OM)[stocks])
+  IndexObs
 }
 
 

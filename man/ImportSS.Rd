@@ -192,6 +192,11 @@ when the SEs are not available.
 \code{SRR@AC} is the lag-1 autocorrelation of the recruitment deviations in
 the years with full bias adjustment. Shrinkage can inflate this
 autocorrelation.
+\item The selectivity of a survey is its SS3 age selectivity (\code{Asel2}). For a
+survey in biomass sampled at mid-season, it also includes the body
+weight-at-age of the fish the survey selects (\code{bodywt}, reported by SS3
+at mid-season) relative to the weight-at-age of the stock. Surveys
+sampled at other times use the weight-at-age of the stock.
 \item The CVs of the imported data (\code{Data@Landings@CV}, \code{Data@Discards@CV},
 \code{Data@CPUE@CV}, \code{Data@Survey@CV}) are calculated from the error SS3 uses
 in the fit. A log-scale SE is converted to a CV with

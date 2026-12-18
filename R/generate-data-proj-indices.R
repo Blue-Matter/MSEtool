@@ -97,6 +97,7 @@
         stocks           = stocks,
         fleet            = IndexData1@Name[fl],
         IndexObs         = IndexObs,
+        type             = type,
         Years            = DataYear,
         sim              = x,
         timing           = timing,

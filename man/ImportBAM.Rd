@@ -63,9 +63,9 @@ names to alternative retention selectivity series.}
 
 \item{incData}{Logical. Include \code{Data} in the input? Default = \code{TRUE}}
 
-\item{SurveyNames}{A character vector of user-facing names for survey
-indices detected in \code{BAMdata}. Must have the same length as the number of
-survey indices found (i.e. indices not matched to any fleet name). Use
+\item{SurveyNames}{A character vector of user-facing names for the indices
+in \code{BAMdata} that do not match a fleet name. Must have the same length as
+the number of these indices. Use
 this to override the default names derived from column names.
 Used by \code{\link[=ImportBAMData]{ImportBAMData()}}.}
 

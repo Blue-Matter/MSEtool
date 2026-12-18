@@ -228,6 +228,20 @@ test_that("data held by only some fleets of a group is dropped", {
   matrix(x, length(Years), length(Names), dimnames = list(Year = Years, Fleet = Names))
 }
 
+# selectivity of an index in weight of the retained (or selected) fish: fleet weight-at-age relative to the stock
+.RetainedWeightSel <- function(om, f, Retained = TRUE) {
+  Fleet <- om@Fleet[[1]][[f]]
+  Years <- Years(om)
+  Weight <- if (Retained) Fleet@WeightFleetRetained else Fleet@WeightFleetSelected
+  Ratio <- ArrayDivide(.ArraySubsetYear(Weight, Years),
+                       .ArraySubsetYear(om@Stock[[1]]@Weight@MeanAtAge, Years)) |>
+    AddDimension("Area") |>
+    ExtendAreas(seq_len(nArea(om)))
+  Sel <- .ArraySubsetYear(Fleet@Selectivity@MeanAtAge, Years)
+  if (Retained) Sel <- ArrayMultiply(Sel, .ArraySubsetYear(Fleet@Retention@MeanAtAge, Years))
+  ArrayMultiply(Sel, Ratio)
+}
+
 test_that("CPUE of combined fleets stays CPUE with its fleet's selectivity from before combining", {
   om <- .CombineSettingsOM() |> Populate(silent = TRUE)
   fl <- FleetNames(om)
@@ -250,8 +264,9 @@ test_that("CPUE of combined fleets stays CPUE with its fleet's selectivity from 
   expect_equal(dc@Survey@Name, "Acoustic")
   expect_equal(names(omc@Obs[[1]]), c("Combined", fl))
   for (f in fl) {
-    expect_equal(omc@Obs[[1]][[f]]@CPUE@Selectivity[[1]],
-                 om@Fleet[[1]][[f]]@Selectivity@MeanAtAge)
+    Expected <- if (f == fl[1]) .RetainedWeightSel(om, f) else om@Fleet[[1]][[f]]@Selectivity@MeanAtAge
+    Actual   <- omc@Obs[[1]][[f]]@CPUE@Selectivity[[1]]
+    expect_lt(max(abs(ArraySubtract(Actual, Expected))), 1e-8)
     expect_true(EmptyObject(omc@Obs[[1]][[f]]@Survey))
   }
   # the combined fleet does not also carry the moved CPUE
@@ -293,9 +308,11 @@ test_that("fleet-named Survey indices are kept; index selectivity and fleets not
   expect_equal(names(omc@Obs[[1]]), c("AB", "Third", fl[2], fl[1], paste(fl[2], "CPUE")))
 
   fleet_sel <- om@Fleet[[1]][[fl[2]]]@Selectivity@MeanAtAge
-  expect_equal(omc@Obs[[1]][[fl[2]]]@Survey@Selectivity[[1]], fleet_sel)
+  expect_lt(max(abs(ArraySubtract(omc@Obs[[1]][[fl[2]]]@Survey@Selectivity[[1]],
+                                  .RetainedWeightSel(om, fl[2], Retained = FALSE)))), 1e-8)
   expect_equal(omc@Obs[[1]][[fl[1]]]@CPUE@Selectivity, "SBiomass")
-  expect_equal(omc@Obs[[1]][[paste(fl[2], "CPUE")]]@CPUE@Selectivity[[1]], fleet_sel)
+  expect_lt(max(abs(ArraySubtract(omc@Obs[[1]][[paste(fl[2], "CPUE")]]@CPUE@Selectivity[[1]],
+                                  .RetainedWeightSel(om, fl[2])))), 1e-8)
 })
 
 test_that("moved fleet CPUE conditions as it did before combining", {
