@@ -54,6 +54,8 @@ ReduceDims <- function(array,
     }
     
     for (sl in slotNames(array)) {
+      if (!methods::.hasSlot(array, sl))
+        next
       if (debug)
         cli::cli_alert('Slot {sl}')
       slot(array, sl) <- Recall(slot(array, sl),IncSim, IncAge, IncYear)

@@ -16,7 +16,8 @@
   TSIndex = NULL,
   apply_timing = TRUE,
   Units = NULL,
-  recruitment_years = NULL
+  recruitment_years = NULL,
+  type = "CPUE"
 )
 }
 \arguments{
@@ -48,6 +49,8 @@ population arrays. When \code{NULL}, matched from array dimnames.}
 
 \item{recruitment_years}{Optional calendar years for seasonal recruitment
 indexing (see \code{\link[=.ApplyIndexUnits]{.ApplyIndexUnits()}}).}
+
+\item{type}{\code{"CPUE"} or \code{"Survey"}.}
 }
 \value{
 Numeric matrix (\verb{nSim x nYear}) when \code{sim} is \code{NULL}; numeric vector

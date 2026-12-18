@@ -41,8 +41,9 @@ columns. Years must be in \code{Years(OM, "Historical")}; missing years are
 
 \item{Name}{\code{character(1)}. Name of the index. For \code{AddIndex()}, defaults
 to the column name of a one-column matrix \code{Value}. A CPUE index named
-after a fleet in \code{OM@Fleet} uses that fleet's selectivity unless
-\code{Selectivity} is given.}
+after a fleet in \code{OM@Fleet} uses that fleet's selectivity and retention
+unless \code{Selectivity} is given (see "Selectivity and Weight Notes" in
+\code{\link[=IndicesObs]{IndicesObs()}}).}
 
 \item{CV}{\code{NULL}, a scalar, or values matching \code{Value}. Coefficient of
 variation of each observation. Default \code{NULL}.}

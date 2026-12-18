@@ -47,6 +47,11 @@
 #'   `SRR@AC` is the lag-1 autocorrelation of the recruitment deviations in
 #'   the years with full bias adjustment. Shrinkage can inflate this
 #'   autocorrelation.
+#' * The selectivity of a survey is its SS3 age selectivity (`Asel2`). For a
+#'   survey in biomass sampled at mid-season, it also includes the body
+#'   weight-at-age of the fish the survey selects (`bodywt`, reported by SS3
+#'   at mid-season) relative to the weight-at-age of the stock. Surveys
+#'   sampled at other times use the weight-at-age of the stock.
 #' * The CVs of the imported data (`Data@Landings@CV`, `Data@Discards@CV`,
 #'   `Data@CPUE@CV`, `Data@Survey@CV`) are calculated from the error SS3 uses
 #'   in the fit. A log-scale SE is converted to a CV with
@@ -1798,7 +1803,7 @@ ImportSS <- function(SSDir,
 }
 
 
-.GetSSSelectivityAtAge <- function(st, fl, replist, YearsList, Stock) {
+.GetSSSelectivityAtAge <- function(st, fl, replist, YearsList, Stock, Type = "Asel2", Scale = TRUE) {
   
   Factor <- NULL # CRAN checks
   
@@ -1814,7 +1819,7 @@ ImportSS <- function(SSDir,
     dplyr::filter(
       Fleet == fl,
       Sex %in% st,
-      Factor == "Asel2",
+      Factor == Type,
       Yr %in% YearsHist
     )
   
@@ -1826,6 +1831,7 @@ ImportSS <- function(SSDir,
       t()
     
     dimnames(AgeSelect) <- list(Age = AgeClasses, Year = YearsHist)
+    if (!Scale) return(AgeSelect)
     col_max <- apply(AgeSelect, 2, max)
     return(sweep(AgeSelect, 2, col_max, "/"))
   }
@@ -1880,6 +1886,7 @@ ImportSS <- function(SSDir,
   }
 
   MeanAtAge[is.na(MeanAtAge)] <- 0
+  if (!Scale) return(MeanAtAge)
 
   col_max <- apply(MeanAtAge, 2, max, na.rm = TRUE)
   col_max[col_max == 0] <- 1
@@ -2013,18 +2020,54 @@ ImportSS <- function(SSDir,
   SSUnits <- as.character(RepList[[1]]$survey_units[SSFleets])
   SSUnits[!SurveyNames %in% OM@Data[[1]]@Survey@Name] <- NA
 
+  Units <- OM@Data[[1]]@Survey@Units[match(SurveyNames, OM@Data[[1]]@Survey@Name)]
+
   for (i in seq_along(SurveyNames)) {
     # SS3 special survey types do not use the fleet's selectivity
     OM@Obs[[1]][[SurveyNames[i]]]@Survey@Selectivity <- switch(
       SSUnits[i] %||NA% "",
       "30" = "SBiomass",
       "33" = "Biomass",
-      purrr::map(seq_len(nStock(OM)), \(st)
-        .SS2Selectivity(st, SSFleets[i], RepList, YearsList, Stock = OM@Stock[[st]])@MeanAtAge
-      ) |> stats::setNames(StockNames(OM))
+      purrr::map(seq_len(nStock(OM)), \(st) {
+        Sel <- .SS2Selectivity(st, SSFleets[i], RepList, YearsList, Stock = OM@Stock[[st]])@MeanAtAge
+        Ratio <- if (identical(Units[i] %||NA% "Biomass", "Biomass"))
+          .SSSurveyWeightRatio(st, SSFleets[i], RepList, YearsList, OM@Stock[[st]])
+        if (is.null(Ratio)) Sel else ArrayMultiply(Sel, Ratio)
+      }) |> stats::setNames(StockNames(OM))
     )
   }
   OM
+}
+
+# weight-at-age of the fish selected by an SS3 survey relative to the weight-at-age of the stock.
+# SS3 reports the body weight of the selected fish (`bodywt`) at mid-season, so only a survey at
+# mid-season uses it; NULL otherwise or when SS3 does not report it
+.SSSurveyWeightRatio <- function(st, fl, RepList, YearsList, Stock) {
+  Reported <- vapply(RepList, \(replist)
+    any(replist$ageselex$Factor == "bodywt" & replist$ageselex$Fleet == fl & replist$ageselex$Sex == st) &&
+      .SSMidSeasonSurvey(fl, replist),
+    logical(1))
+  if (!all(Reported)) return(NULL)
+
+  Weight <- purrr::map(RepList, \(replist)
+    .GetSSSelectivityAtAge(st, fl, replist, YearsList, Stock, Type = "bodywt", Scale = FALSE)) |>
+    List2Array("Sim", pos = 1)
+  Reference <- .ArraySubsetYear(Stock@Weight@MeanAtAge, YearsList$YearsHist)
+  if (!"Sim" %in% names(dimnames(Reference)))
+    Reference <- AddDimension(Reference, "Sim", pos = 1)
+  Ratio <- ArrayDivide(Weight, Reference)
+  Ratio[!is.finite(Ratio)] <- 0
+  Ratio
+}
+
+# are all observations of SS3 survey `fl` at mid-season?
+.SSMidSeasonSurvey <- function(fl, replist) {
+  Obs <- replist$cpue[replist$cpue$Fleet == fl, , drop = FALSE]
+  if (!nrow(Obs)) return(FALSE)
+  Duration <- replist$seasdurations %||% 1
+  Start    <- c(0, cumsum(Duration))[Obs$Seas]
+  Frac     <- (Obs$Time - floor(Obs$Time) - Start) / Duration[Obs$Seas]
+  all(abs(Frac - 0.5) < 0.1)
 }
 
 

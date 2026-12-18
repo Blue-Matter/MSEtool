@@ -143,3 +143,87 @@ test_that("fleet arguments that are not in the BAM output give an error", {
   expect_error(.ImportQuiet("VermilionSnapper", DiscFleets = c(rGN = "F.X.D")), "not in the BAM output")
   expect_error(.ImportQuiet("VermilionSnapper", DiscSelFleets = c(rGN = "sel.m.X")), "not in the BAM output")
 })
+
+# mid-year numbers, two selectivity series and the predicted indices of a BAM model
+.MockBAMIndices <- function() {
+  Years <- 2001:2010
+  Dn    <- list(Years, 1:6)
+  set.seed(1)
+  N     <- matrix(runif(60, 1, 10), 10, 6, dimnames = Dn)
+  Curve <- \(a50) matrix(1 / (1 + exp(-(1:6 - a50))), 10, 6, byrow = TRUE, dimnames = Dn)
+  Sel   <- list(sel.m.cHL = Curve(2), sel.m.rGN = Curve(4), sel.v.sTV = Curve(1)[1, ], sel.v.wgted.L = Curve(3)[1, ])
+  Wt    <- (1:6)^3
+  ts <- data.frame(year = Years)
+  ts$U.cHL.pr <- 0.1 * colSums(t(N * Sel$sel.m.cHL) * Wt)
+  ts$q.rHB    <- seq(0.1, 0.2, length.out = 10)
+  ts$U.rHB.pr <- ts$q.rHB * rowSums(N * Sel$sel.m.rGN)
+  ts$U.sTV.pr <- 0.1 * rowSums(N * Curve(1))
+  ts$U.sVD.pr <- 0.1 * rowSums(N)
+  ts$U.YOY.pr <- 0.1 * N[, 1]
+  ts$U.sXX.pr <- runif(10)
+  ts$U.sTV.pr[1:3] <- -99999
+  list(t.series = ts, N.age.mdyr = N, sel.age = Sel, a.series = list(wgt.mt = Wt))
+}
+
+test_that("units and selectivity of an index are found from its predicted values", {
+  BAMdata <- .MockBAMIndices()
+  Model <- \(nm) .BAMIndexModel(paste0("U.", nm, ".ob"), BAMdata, 2001:2010)
+  Sel   <- \(x) unname(x$Selectivity[1, , 1])
+
+  x <- Model("cHL")
+  expect_equal(x[c("Units", "Timing")], list(Units = "Biomass", Timing = 0.5))
+  expect_equal(Sel(x), unname(BAMdata$sel.age$sel.m.cHL[1, ]))
+  # no selectivity of its own name, and a trend in catchability
+  x <- Model("rHB")
+  expect_equal(x$Units, "Number")
+  expect_equal(Sel(x), unname(BAMdata$sel.age$sel.m.rGN[1, ]))
+  expect_equal(Sel(Model("sTV")), unname(BAMdata$sel.age$sel.v.sTV))
+  expect_equal(Model("sVD"), list(Selectivity = "Biomass", Units = "Number", Timing = 0.5))
+  expect_equal(Model("YOY"), list(Selectivity = "Biomass", Units = "Recruitment", Timing = 0.5))
+
+  expect_message(x <- Model("sXX"), "could not be reproduced")
+  expect_equal(x$Selectivity, "Biomass")
+  BAMdata$N.age.mdyr <- NULL
+  expect_message(x <- Model("cHL"), "sel.m.cHL")
+  expect_equal(x$Units, "Biomass")
+})
+
+# range of the log ratio of the index predicted by BAM and by the OM
+.IndexRange <- function(Hist, Stock, Name, BAMName, Type) {
+  Data  <- slot(Hist@OM@Data[[1]], Type)
+  k     <- match(Name, Data@Name)
+  Years <- Years(Hist@OM, "H")
+  OM <- .CalcNomIndex(Hist@Number[1], Hist, 1, Name, slot(Hist@OM@Obs[[1]][[Name]], Type), Years,
+                      timing = Data@Timing[k], Units = Data@Units[k])[1, ]
+  Series <- GetBAMOutput(Stock)$t.series
+  Pred <- Series[[paste0("U.", BAMName, ".pr")]] / (Series[[paste0("q.", BAMName)]] %||% 1)
+  Pred <- Pred[match(Years, Series$year)]
+  diff(range(log(Pred / OM)[is.finite(Pred) & Pred > 0]))
+}
+
+test_that("indices match the BAM predictions", {
+  skip_on_cran()
+  skip_if_not_installed("bamExtras")
+
+  # headboat index with no headboat fleet, and a survey of all ages
+  OM <- .ImportQuiet("GreaterAmberjack")$OM
+  expect_false("rHB" %in% FleetNames(OM))
+  expect_equal(OM@Data[[1]]@Survey@Name, "sVD")
+  expect_equal(OM@Data[[1]]@CPUE@Name, c(FleetNames(OM), "rHB"))
+  Hist <- Simulate(OM, silent = TRUE)
+  for (nm in c("cHL", "rHB")) expect_lt(.IndexRange(Hist, "GreaterAmberjack", nm, nm, "CPUE"), 0.02)
+  expect_lt(.IndexRange(Hist, "GreaterAmberjack", "sVD", "sVD", "Survey"), 1e-4)
+  MSE <- Project(Hist, MPs = "CurrentEffort", silent = TRUE)
+  expect_true(all(is.finite(MSE@PPD[[1]][[1]][[1]]@CPUE@Value[nrow(MSE@PPD[[1]][[1]][[1]]@CPUE@Value), c("cHL", "rHB")])))
+
+  OM <- .ImportQuiet("GreaterAmberjack", SurveyNames = c("Headboat", "Video"))$OM
+  expect_true("Headboat" %in% OM@Data[[1]]@CPUE@Name)
+  expect_equal(OM@Data[[1]]@Survey@Name, "Video")
+  expect_error(.ImportQuiet("GreaterAmberjack", SurveyNames = "Video"), "must equal the number")
+
+  # fleets with discards; CPUE in weight and in numbers
+  Hist <- Simulate(.ImportQuiet("RedGrouper")$OM, silent = TRUE)
+  expect_equal(Hist@OM@Data[[1]]@CPUE@Units[match(c("cHL", "rHB"), Hist@OM@Data[[1]]@CPUE@Name)],
+               c("Biomass", "Number"), ignore_attr = TRUE)
+  for (nm in c("cHL", "rHB")) expect_lt(.IndexRange(Hist, "RedGrouper", nm, nm, "CPUE"), 1e-4)
+})

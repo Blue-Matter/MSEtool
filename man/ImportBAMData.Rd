@@ -19,11 +19,11 @@ ImportBAMData(
 \item{BAMdata}{A named list returned by \code{\link[=GetBAMOutput]{GetBAMOutput()}} or directly
 from the \code{bamExtras} pacakge.}
 
-\item{SurveyNames}{A character vector of user-facing names for survey
-indices detected in \code{BAMdata} (i.e. \verb{U.*} columns not matched to any
-fleet name, excluding discard indices). Must have the same length as the
-number of such surveys detected. If \code{NULL}, names are derived from the
-BAM column names directly.}
+\item{SurveyNames}{A character vector of user-facing names for the indices
+in \code{BAMdata} that do not match a fleet (i.e. \verb{U.*} columns not matched to
+any fleet name, excluding discard indices). Must have the same length as
+the number of such indices. If \code{NULL}, names are derived from the BAM
+column names directly.}
 
 \item{UnitsLandings}{Optional named character vector or list mapping fleet
 names to unit strings. Names must be a subset of \code{\link[=FleetNames]{FleetNames()}}. Supported
@@ -57,19 +57,17 @@ The \code{OM} object with two slots updated:
 \itemize{
 \item \code{OM@Data[[1]]}: a \link[=data-class]{data} object containing:
 \itemize{
-\item \verb{@CPUE}: an \link[=indicesdata-class]{indicesdata} object with fleet-matched CPUE
+\item \verb{@CPUE}: an \link[=indicesdata-class]{indicesdata} object with the fishery CPUE
 indices and CVs.
-\item \verb{@Survey}: an \link[=indicesdata-class]{indicesdata} object with unmatched (non-fleet)
-survey indices and CVs.
+\item \verb{@Survey}: an \link[=indicesdata-class]{indicesdata} object with the survey indices
+and CVs.
 \item \verb{@Landings}: a \link[=catchdata-class]{catchdata} object with landings by fleet,
 converted to metric units where specified.
 \item \verb{@Discards}: a \link[=catchdata-class]{catchdata} object with discards by fleet,
 converted to metric units where specified.
 }
-\item \code{OM@Obs[[1]]}: updated with a named \link[=obs-class]{obs} entry for each survey,
-containing the selectivity-at-age schedule matched from \code{BAMdata$sel.age}.
-If no matching selectivity is found for a survey, full selection across
-all age classes is assumed and a warning is issued.
+\item \code{OM@Obs[[1]]}: the selectivity-at-age of each index, with a named
+\link[=obs-class]{obs} entry added for each index that does not match a fleet.
 }
 }
 \description{
@@ -81,12 +79,26 @@ stored in the corresponding \link[=obs-class]{obs} objects so that the data obje
 the observed values and the obs object records how those data were generated.
 }
 \details{
-\subsection{Fleet matching}{
+\subsection{Indices}{
 
-Fleet CPUE columns are identified by searching \verb{U.*} column names in
-\code{BAMdata$t.series} for strings matching \code{\link[=FleetNames]{FleetNames()}}. Matched columns are
-stored in \verb{@CPUE}; unmatched \verb{U.*} columns (excluding those containing
-\code{.D.}, which are discard CPUE) are stored in \verb{@Survey}.
+The \verb{U.*} columns of \code{BAMdata$t.series} that match \code{\link[=FleetNames]{FleetNames()}} are stored
+in \verb{@CPUE}, together with other fishery indices: those with a BAM name
+starting with \code{c} (commercial) or \code{r} (recreational), e.g., a headboat index
+\code{rHB} in a model with no headboat fleet. All other indices are stored in
+\verb{@Survey}. Discard indices (names containing \code{.D.}) are not imported.
+
+The units (biomass, number, or recruitment) and selectivity of each index are
+those that reproduce the predicted index (\code{U.*.pr}) from the mid-year
+numbers-at-age in \code{BAMdata}. If the predicted index is not reproduced, the
+selectivity with the name of the index is used, or full selection of all age
+classes if there is none, with a warning.
+
+The index of a fleet has the selectivity of the landings in BAM, which does
+not include discards and does not change in the projections if an MP changes
+the selectivity of the fleet. Set it to \code{NULL} with \code{\link[=IndexSelectivity]{IndexSelectivity()}} to use
+the selectivity and retention of the fleet in the OM. The index of a fleet in
+weight uses the weight-at-age of the landings (see "Selectivity and Weight
+Notes" in \code{\link[=IndicesObs]{IndicesObs()}}).
 }
 
 \subsection{Unit conversion}{

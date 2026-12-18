@@ -17,6 +17,7 @@
 #' @keywords internal
 .ExtendOM <- function(OM, Years = NULL, nSim = NULL, silent=FALSE, id=NULL) {
   show <- .MsgShowProgress(silent)
+  OM <- UpdateObject(OM)
   
   nStock <- nStock(OM)
   nFleet <- nFleet(OM)

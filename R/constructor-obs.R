@@ -710,7 +710,8 @@ ExploitationObs <- function(Selectivity      = list(),
 #' @param Selectivity Selectivity-at-age of this index, multiplied by
 #'   numbers-at-age before they are summed into the index. Accepted forms:
 #'   - `NULL` (default): selectivity of the fleet in `OM@Fleet` with the same
-#'     name as the index. Indices that are not fleets must set `Selectivity`.
+#'     name as the index, multiplied by its retention for a CPUE index.
+#'     Indices that are not fleets must set `Selectivity`.
 #'   - `"Biomass"`: flat selectivity of 1 for all age classes.
 #'   - `"SBiomass"`: maturity-at-age.
 #'   - Numeric vector named by age, e.g. `c('3' = 1, '4' = 1, '5' = 1)`.
@@ -862,13 +863,24 @@ ExploitationObs <- function(Selectivity      = list(),
 #' recorded as user-supplied in `Misc$UserSupplied` when the object is
 #' populated.
 #'
-#' ## Selectivity Notes
+#' ## Selectivity and Weight Notes
 #'
 #' Index selectivity is set only on the [indicesobs-class] object, and is used
 #' both when conditioning on real index data and when generating simulated
-#' index data. CPUE indices named after a fleet use that fleet's selectivity
-#' when `Selectivity` is `NULL`. Survey indices must set `Selectivity` with one
-#' of the forms described under the `Selectivity` parameter.
+#' index data. Indices that are not named after a fleet must set `Selectivity`
+#' with one of the forms described under the `Selectivity` parameter.
+#'
+#' The selectivity and weight-at-age of an index in `"Biomass"` units are:
+#' - CPUE named after a fleet: the retained catch of the fleet. Selectivity
+#'   multiplied by retention (or `Selectivity` if set), and the weight-at-age
+#'   of the retained fish ([WeightFleetRetained()]). In a simulation and year
+#'   in which the fleet retains no fish, its selectivity and the weight-at-age
+#'   of the selected fish ([WeightFleetSelected()]) are used. Changes to the
+#'   selectivity or retention of the fleet by an MP are included.
+#' - Survey named after a fleet with `Selectivity = NULL`: the selectivity of
+#'   the fleet and the weight-at-age of the selected fish.
+#' - All other indices, and `Selectivity` `"Biomass"` or `"SBiomass"`:
+#'   `Selectivity` and the weight-at-age of the stock.
 #'
 #' ## Attaching to an Obs Object
 #'

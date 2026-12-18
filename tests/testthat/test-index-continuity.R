@@ -11,7 +11,12 @@ skip_on_cran()
   if (is.list(spec)) spec <- spec[[StockName]]
   Key <- paste(Type, Name)
   if (!is.null(Gen[[Key]])) return(Gen[[Key]](StockName, Ages, y))
-  if (is.null(spec)) return(.AtYear(mse@OM@Fleet[[st]][[Name]]@Selectivity@MeanAtAge, x, y))
+  if (is.null(spec)) {
+    Fleet <- mse@OM@Fleet[[st]][[Name]]
+    Sel <- .AtYear(Fleet@Selectivity@MeanAtAge, x, y)
+    if (Type == "CPUE") Sel <- Sel * .AtYear(Fleet@Retention@MeanAtAge, x, y)
+    return(Sel)
+  }
   if (identical(spec, "Biomass")) return(rep(1, length(Ages)))
   if (identical(spec, "SBiomass")) return(.AtYear(mse@OM@Stock[[st]]@Maturity@MeanAtAge, x, y))
   if (!is.null(dimnames(spec)$Year)) stop("no selectivity generator for index ", Name)
@@ -50,9 +55,18 @@ skip_on_cran()
       a <- RecAge[[st]][x]
       return(sum(Sel[a, ] * N[a, ]))
     }
-    W <- if (Units == "Biomass") .ByArea(.AtYear(mse@OM@Stock[[st]]@Weight@MeanAtAge, x, y), Areas) else 1
+    W <- if (Units == "Biomass") .ByArea(.AtYear(.RefWeight(mse, st, Name, Type, io), x, y), Areas) else 1
     sum(Sel * W * N)
   }, numeric(1)))
+}
+
+# weight-at-age of the fish represented by an index: retained catch for a fleet CPUE, selected catch for
+# a survey with the selectivity of its fleet, otherwise the stock
+.RefWeight <- function(mse, st, Name, Type, io) {
+  Fleet <- mse@OM@Fleet[[st]][[Name]]
+  if (is.null(Fleet) || is.character(io@Selectivity) || (Type == "Survey" && !is.null(io@Selectivity)))
+    return(mse@OM@Stock[[st]]@Weight@MeanAtAge)
+  if (Type == "CPUE") Fleet@WeightFleetRetained else Fleet@WeightFleetSelected
 }
 
 # first age class with fish in the observed historical time steps, per stock and sim

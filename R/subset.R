@@ -56,6 +56,8 @@ Subset <- function(object,
                    Stocks = NULL,
                    Impute = TRUE) {
 
+  if (inherits(object, c("om", "hist", "mse"))) object <- UpdateObject(object)
+
   if (!is.null(Sims)) {
     # populating names every array's Sim dimension and fixes the per-sim draws
     if (inherits(object, "om")) object <- Populate(object, silent = TRUE)
@@ -278,7 +280,7 @@ Subset <- function(object,
   identical(rlang::obj_address(a), rlang::obj_address(b))
 }
 
-.MiscSelRet  <- c("Selectivity", "Retention", "DiscardMortality")
+.MiscSelRet  <- c("Selectivity", "Retention", "DiscardMortality", "FleetWeight")
 .MiscByYear  <- c("Advice", "TACAttainment", "BagLimit", "MaxF", "EffortAttainment", .MiscSelRet)
 .MiscByAge   <- c("Advice", .MiscSelRet, "InitialAtAge")
 .MiscByMP    <- c("Advice", "TACAttainment", "BagLimit", "MaxF", "EffortAttainment", "Interval", .MiscSelRet)

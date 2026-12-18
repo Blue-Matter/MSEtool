@@ -226,6 +226,7 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
   P <- Hist(MSE)
   for (sl in setdiff(methods::slotNames('timeseries'), 'Misc'))
     methods::slot(P, sl) <- .CondDropMP(methods::slot(MSE, sl), mp)
+  P@OM@Fleet <- .MPFleetOM(MSE, mp)@Fleet
   P
 }
 
@@ -328,7 +329,7 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
   timing <- if (length(D@Timing) >= Col) D@Timing[Col] else NA_real_
   if (is.null(O@Areas)) O@Areas <- seq_len(nArea(P))
   Nom <- .CalcNomIndex(P@Number[stocks], P, stocks, s$Fleet, O, Years, timing = timing,
-                       Units = O@Units %||NA% 'Biomass')
+                       Units = O@Units %||NA% 'Biomass', type = s$Type)
   Nom <- ExtendSims(Nom, nSim)
   True <- Nom^.SimValues(O@Beta %||NA% 1, nSim) * .SimValues(O@Efficiency, nSim)
   if (!is.null(O@qInc)) {

@@ -93,7 +93,8 @@ Default \code{NULL} (treated as \code{"Biomass"}).
 numbers-at-age before they are summed into the index. Accepted forms:
 \itemize{
 \item \code{NULL} (default): selectivity of the fleet in \code{OM@Fleet} with the same
-name as the index. Indices that are not fleets must set \code{Selectivity}.
+name as the index, multiplied by its retention for a CPUE index.
+Indices that are not fleets must set \code{Selectivity}.
 \item \code{"Biomass"}: flat selectivity of 1 for all age classes.
 \item \code{"SBiomass"}: maturity-at-age.
 \item Numeric vector named by age, e.g. \code{c('3' = 1, '4' = 1, '5' = 1)}.
@@ -287,13 +288,26 @@ recorded as user-supplied in \code{Misc$UserSupplied} when the object is
 populated.
 }
 
-\subsection{Selectivity Notes}{
+\subsection{Selectivity and Weight Notes}{
 
 Index selectivity is set only on the \link[=indicesobs-class]{indicesobs} object, and is used
 both when conditioning on real index data and when generating simulated
-index data. CPUE indices named after a fleet use that fleet's selectivity
-when \code{Selectivity} is \code{NULL}. Survey indices must set \code{Selectivity} with one
-of the forms described under the \code{Selectivity} parameter.
+index data. Indices that are not named after a fleet must set \code{Selectivity}
+with one of the forms described under the \code{Selectivity} parameter.
+
+The selectivity and weight-at-age of an index in \code{"Biomass"} units are:
+\itemize{
+\item CPUE named after a fleet: the retained catch of the fleet. Selectivity
+multiplied by retention (or \code{Selectivity} if set), and the weight-at-age
+of the retained fish (\code{\link[=WeightFleetRetained]{WeightFleetRetained()}}). In a simulation and year
+in which the fleet retains no fish, its selectivity and the weight-at-age
+of the selected fish (\code{\link[=WeightFleetSelected]{WeightFleetSelected()}}) are used. Changes to the
+selectivity or retention of the fleet by an MP are included.
+\item Survey named after a fleet with \code{Selectivity = NULL}: the selectivity of
+the fleet and the weight-at-age of the selected fish.
+\item All other indices, and \code{Selectivity} \code{"Biomass"} or \code{"SBiomass"}:
+\code{Selectivity} and the weight-at-age of the stock.
+}
 }
 
 \subsection{Attaching to an Obs Object}{

@@ -37,3 +37,21 @@ test_that("bias-adjustment breakpoints are read when r4ss shifts the columns", {
   expect_equal(out$plateau, 1990:2026)
   expect_length(out$trailing_unsupported, 0)
 })
+
+test_that("an SS3 survey in biomass at mid-season has the weight-at-age of the fish it selects", {
+  Rows <- \(Factor, v) data.frame(Factor = Factor, Fleet = 2, Yr = 2000:2001, Seas = 1, Sex = 1,
+                                  `1` = v[1], `2` = v[2], check.names = FALSE)
+  Replist <- \(Time) list(nseasons = 1, seasdurations = 1,
+                          natage = data.frame(Yr = 2000, `1` = 10, `2` = 5, check.names = FALSE),
+                          ageselex = rbind(Rows("Asel2", c(0.5, 1)), Rows("bodywt", c(2, 9))),
+                          cpue = data.frame(Fleet = 2, Seas = 1, Time = 2000:2001 + Time))
+  YearsList <- list(YearsHist = 2000:2001, Seasons = 1)
+  Stock <- Stock(Ages = Ages(MaxAge = 2, MinAge = 1, Units = "year"))
+  Stock@Weight <- Weight(MeanAtAge = array(c(1, 6), c(2, 1), dimnames = list(Age = 1:2, Year = 2000)))
+
+  Ratio <- .SSSurveyWeightRatio(1, 2, list(Replist(0.5)), YearsList, Stock)
+  expect_equal(unname(Ratio[1, , "2001"]), c(2, 1.5))
+  # at other times: the weight of the stock
+  expect_null(.SSSurveyWeightRatio(1, 2, list(Replist(0)), YearsList, Stock))
+  expect_null(.SSSurveyWeightRatio(1, 3, list(Replist(0.5)), YearsList, Stock))
+})

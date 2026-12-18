@@ -444,7 +444,7 @@ test_that("PlotIndexFit() scales every simulation's True series by its own fitte
   for (s in unique(df$Sim[df$Series == 'True'])) {
     sub <- df[df$Sim == s & df$Period == 'Historical' & df$Series == 'True' & df$Year %in% subYears, ]
     NomIndex_s <- .CalcNomIndex(Number_List = hist_c@Number[1], object = hist_c, stocks = 1,
-                                fleet = fl, IndexObs = IndicesObs(), Years = subYears, sim = s)
+                                fleet = fl, IndexObs = obsC, Years = subYears, sim = s)
     expected <- Efficiency[s] * as.numeric(NomIndex_s) ^ Beta[s]
     expect_equal(sub$Value[order(sub$Year)], expected,
                 tolerance = 1e-8, label = paste0("sim ", s, " True series"))

@@ -25,6 +25,7 @@
 #' @param nArea Number of spatial areas. Defaults to [nArea()] of `object`.
 #' @param StockNames Optional character vector of stock names (defaults to
 #'   [StockNames()] for `stocks`).
+#' @param type `"CPUE"` or `"Survey"`.
 #'
 #' @return A list of selectivity arrays, one element per stock in `stocks`.
 #' @keywords internal
@@ -35,7 +36,8 @@
                                      Years,
                                      sim = NULL,
                                      nArea = NULL,
-                                     StockNames = NULL) {
+                                     StockNames = NULL,
+                                     type = 'CPUE') {
 
   if (is.null(nArea)) nArea <- nArea(object)
   Areas <- seq_len(nArea)
@@ -130,17 +132,41 @@
   if (!fleet %in% names(object@OM@Fleet[[stocks[1]]]))
     cli::cli_abort(.MsgIndexNotFleet(fleet, names(object@OM@Fleet[[stocks[1]]])))
 
+  .fleet_schedule <- function(x) {
+    if (is.null(sim)) return(x |> .subset_years() |> ReduceDims())
+    x[min(dim(x)[1], sim), , , , drop = FALSE] |>
+      .subset_years() |>
+      abind::adrop(1)
+  }
+
+  Retained <- .IndexBasis(IndexObs, type, fleet, object@OM, stocks) == 'Retained'
   purrr::map(object@OM@Fleet[stocks], function(stock_fleets) {
-    sel <- stock_fleets[[fleet]]@Selectivity@MeanAtAge
-    if (is.null(sim)) {
-      sel |> .subset_years() |> ReduceDims()
-    } else {
-      dd <- dim(sel)
-      sel[min(dd[1], sim), , , , drop = FALSE] |>
-        .subset_years() |>
-        abind::adrop(1)
-    }
+    sel <- .fleet_schedule(stock_fleets[[fleet]]@Selectivity@MeanAtAge)
+    if (!Retained || is.null(stock_fleets[[fleet]]@Retention@MeanAtAge)) return(sel)
+    ArrayMultiply(sel, .fleet_schedule(.IndexRetainedFleet(stock_fleets[[fleet]])@Retention@MeanAtAge))
   })
+}
+
+# the fleet with the retention and retained weight-at-age of all selected fish in the sim-years
+# in which it retains no fish
+.IndexRetainedFleet <- function(Fleet) {
+  Retention <- Fleet@Retention@MeanAtAge
+  if (is.null(Retention) || !any(apply(Retention, c(1, 3), max) == 0)) return(Fleet)
+  None <- apply(Retention, c(1, 3), max) == 0
+  for (s in seq_len(nrow(None)))
+    Fleet@Retention@MeanAtAge[s, , None[s, ], ] <- 1
+
+  Retained <- Fleet@WeightFleetRetained
+  Selected <- Fleet@WeightFleetSelected
+  if (is.null(Retained) || is.null(Selected)) return(Fleet)
+  None <- apply(.ArraySubsetYear(Retention, dimnames(Retained)$Year), c(1, 3), max) == 0
+  Retained <- ExtendSims(Retained, nSim = max(dim(Retained)[1], nrow(None)))
+  for (s in seq_len(dim(Retained)[1])) {
+    Years <- None[min(s, nrow(None)), ]
+    Retained[s, , Years] <- Selected[min(s, dim(Selected)[1]), , Years, drop = FALSE]
+  }
+  Fleet@WeightFleetRetained <- Retained
+  Fleet
 }
 
 #' Coerce a user-supplied index selectivity to a named array
@@ -257,12 +283,38 @@
 }
 
 
+# Fish represented by an index: the retained catch for the CPUE of a fleet (selected if the fleet
+# retains nothing), the selected catch for a survey with the selectivity of a fleet, otherwise the stock
+.IndexBasis <- function(IndexObs, type, Name, OM, stocks) {
+  if (is.character(IndexObs@Selectivity) || !Name %in% FleetNames(OM)) return('Stock')
+  if (type == 'Survey') return(if (is.null(IndexObs@Selectivity)) 'Selected' else 'Stock')
+  Retained <- purrr::map_lgl(OM@Fleet[stocks], \(fleets) {
+    Retention <- fleets[[Name]]@Retention@MeanAtAge
+    is.null(Retention) || any(Retention > 0)
+  })
+  if (any(Retained)) 'Retained' else 'Selected'
+}
+
+# weight-at-age of the fish represented by an index, by stock
+.IndexWeightAtAge <- function(object, stocks, fleet, IndexObs, type) {
+  WeightSlot <- switch(.IndexBasis(IndexObs, type, fleet, object@OM, stocks),
+                       Retained = 'WeightFleetRetained',
+                       Selected = 'WeightFleetSelected')
+  purrr::map(stocks, \(st) {
+    Weight <- if (!is.null(WeightSlot)) slot(.IndexRetainedFleet(object@OM@Fleet[[st]][[fleet]]), WeightSlot)
+    Weight %||% object@OM@Stock[[st]]@Weight@MeanAtAge
+  })
+}
+
 #' Apply index unit conversion to selectivity-weighted numbers
 #'
 #' @param SimNumberSelectedList List of `[Sim x Age x Year x Area]` or
 #'   `[Age x Year x Area]` arrays (one per stock).
 #' @param object A `hist`-like object with an `@OM` slot.
 #' @param stocks Integer vector of stock indices.
+#' @param fleet Character fleet / index name.
+#' @param IndexObs An [indicesobs-class] object.
+#' @param type `"CPUE"` or `"Survey"`.
 #' @param Units One of `"Biomass"`, `"Number"`, or `"Recruitment"`.
 #' @param Years Calendar years.
 #' @param sim Optional simulation index.
@@ -280,6 +332,9 @@
 .ApplyIndexUnits <- function(SimNumberSelectedList,
                              object,
                              stocks,
+                             fleet,
+                             IndexObs,
+                             type,
                              Units,
                              Years,
                              sim = NULL,
@@ -293,8 +348,7 @@
   }
 
   if (Units == 'Biomass') {
-    WeightAtAgeList <- purrr::map(object@OM@Stock[stocks], function(stock) {
-      wght <- stock@Weight@MeanAtAge
+    WeightAtAgeList <- purrr::map(.IndexWeightAtAge(object, stocks, fleet, IndexObs, type), function(wght) {
       if (is.null(sim)) {
         wght |>
           .ArraySubsetYear(Years) |>
@@ -445,6 +499,7 @@
 #' @param Units Index units; defaults to `IndexObs@Units` or `"Biomass"`.
 #' @param recruitment_years Optional calendar years for seasonal recruitment
 #'   indexing (see [.ApplyIndexUnits()]).
+#' @param type `"CPUE"` or `"Survey"`.
 #'
 #' @return Numeric matrix (`nSim x nYear`) when `sim` is `NULL`; numeric vector
 #'   of length `nYear` (or scalar when `Years` is length 1) when `sim` is set.
@@ -460,19 +515,23 @@
                           TSIndex = NULL,
                           apply_timing = TRUE,
                           Units = NULL,
-                          recruitment_years = NULL) {
+                          recruitment_years = NULL,
+                          type = 'CPUE') {
 
   Years <- as.numeric(Years)
   Areas <- IndexObs@Areas %||NA% seq_len(nArea(object))
   if (is.null(Units)) Units <- IndexObs@Units %||NA% 'Biomass'
 
   SimNumberSelectedList <- .CalcSurveySelectedN(Number_List, object, stocks, fleet, IndexObs,
-                                                Years, sim, timing, TSIndex, apply_timing)
+                                                Years, sim, timing, TSIndex, apply_timing, type)
 
   SimulatedIndexList <- .ApplyIndexUnits(
     SimNumberSelectedList = SimNumberSelectedList,
     object                = object,
     stocks                = stocks,
+    fleet                 = fleet,
+    IndexObs              = IndexObs,
+    type                  = type,
     Units                 = Units,
     Years                 = Years,
     sim                   = sim,
@@ -488,7 +547,7 @@
 # subsetting `Years` (and `sim`)
 .CalcSurveySelectedN <- function(Number_List, object, stocks, fleet, IndexObs, Years,
                                  sim = NULL, timing = NA_real_, TSIndex = NULL,
-                                 apply_timing = TRUE) {
+                                 apply_timing = TRUE, type = 'CPUE') {
   Years <- as.numeric(Years)
   nArea_ <- nArea(object)
 
@@ -535,7 +594,8 @@
     IndexObs      = IndexObs,
     Years         = Years,
     sim           = sim,
-    nArea         = nArea_
+    nArea         = nArea_,
+    type          = type
   )
 
   purrr::map2(Number_List, SelectivityAtAgeList, function(num, sel) {

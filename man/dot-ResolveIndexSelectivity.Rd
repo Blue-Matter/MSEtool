@@ -12,7 +12,8 @@
   Years,
   sim = NULL,
   nArea = NULL,
-  StockNames = NULL
+  StockNames = NULL,
+  type = "CPUE"
 )
 }
 \arguments{
@@ -33,6 +34,8 @@ replicate and returned without a \code{Sim} dimension.}
 
 \item{StockNames}{Optional character vector of stock names (defaults to
 \code{\link[=StockNames]{StockNames()}} for \code{stocks}).}
+
+\item{type}{\code{"CPUE"} or \code{"Survey"}.}
 }
 \value{
 A list of selectivity arrays, one element per stock in \code{stocks}.

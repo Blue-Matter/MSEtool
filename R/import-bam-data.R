@@ -11,11 +11,11 @@
 #' @param BAMdata A named list returned by [GetBAMOutput()] or directly
 #' from the `bamExtras` pacakge.
 
-#' @param SurveyNames A character vector of user-facing names for survey
-#'   indices detected in `BAMdata` (i.e. `U.*` columns not matched to any
-#'   fleet name, excluding discard indices). Must have the same length as the
-#'   number of such surveys detected. If `NULL`, names are derived from the
-#'   BAM column names directly.
+#' @param SurveyNames A character vector of user-facing names for the indices
+#'   in `BAMdata` that do not match a fleet (i.e. `U.*` columns not matched to
+#'   any fleet name, excluding discard indices). Must have the same length as
+#'   the number of such indices. If `NULL`, names are derived from the BAM
+#'   column names directly.
 #' @param UnitsLandings Optional named character vector or list mapping fleet
 #'   names to unit strings. Names must be a subset of [FleetNames()]. Supported
 #'   unit strings:
@@ -41,26 +41,38 @@
 #'
 #' @return The `OM` object with two slots updated:
 #'   - `OM@Data[[1]]`: a [data-class] object containing:
-#'     - `@CPUE`: an [indicesdata-class] object with fleet-matched CPUE
+#'     - `@CPUE`: an [indicesdata-class] object with the fishery CPUE
 #'       indices and CVs.
-#'     - `@Survey`: an [indicesdata-class] object with unmatched (non-fleet)
-#'       survey indices and CVs.
+#'     - `@Survey`: an [indicesdata-class] object with the survey indices
+#'       and CVs.
 #'     - `@Landings`: a [catchdata-class] object with landings by fleet,
 #'       converted to metric units where specified.
 #'     - `@Discards`: a [catchdata-class] object with discards by fleet,
 #'       converted to metric units where specified.
-#'   - `OM@Obs[[1]]`: updated with a named [obs-class] entry for each survey,
-#'     containing the selectivity-at-age schedule matched from `BAMdata$sel.age`.
-#'     If no matching selectivity is found for a survey, full selection across
-#'     all age classes is assumed and a warning is issued.
+#'   - `OM@Obs[[1]]`: the selectivity-at-age of each index, with a named
+#'     [obs-class] entry added for each index that does not match a fleet.
 #'
 #' @details
 #' 
-#' ## Fleet matching
-#' Fleet CPUE columns are identified by searching `U.*` column names in
-#' `BAMdata$t.series` for strings matching [FleetNames()]. Matched columns are
-#' stored in `@CPUE`; unmatched `U.*` columns (excluding those containing
-#' `.D.`, which are discard CPUE) are stored in `@Survey`.
+#' ## Indices
+#' The `U.*` columns of `BAMdata$t.series` that match [FleetNames()] are stored
+#' in `@CPUE`, together with other fishery indices: those with a BAM name
+#' starting with `c` (commercial) or `r` (recreational), e.g., a headboat index
+#' `rHB` in a model with no headboat fleet. All other indices are stored in
+#' `@Survey`. Discard indices (names containing `.D.`) are not imported.
+#'
+#' The units (biomass, number, or recruitment) and selectivity of each index are
+#' those that reproduce the predicted index (`U.*.pr`) from the mid-year
+#' numbers-at-age in `BAMdata`. If the predicted index is not reproduced, the
+#' selectivity with the name of the index is used, or full selection of all age
+#' classes if there is none, with a warning.
+#'
+#' The index of a fleet has the selectivity of the landings in BAM, which does
+#' not include discards and does not change in the projections if an MP changes
+#' the selectivity of the fleet. Set it to `NULL` with [IndexSelectivity()] to use
+#' the selectivity and retention of the fleet in the OM. The index of a fleet in
+#' weight uses the weight-at-age of the landings (see "Selectivity and Weight
+#' Notes" in [IndicesObs()]).
 #'
 #' ## Unit conversion
 #' Conversion is applied fleet-by-fleet. Units given in `UnitsLandings` and
@@ -112,11 +124,8 @@ ImportBAMData <- function(OM,
   OM <- .ImportBAMCatch(OM, BAMdata, Units = UnitsLandings, type = 'Landings')
   OM <- .ImportBAMCatch(OM, BAMdata, Units = UnitsDiscards, type = 'Discards', DiscFleets = DiscFleets)
 
-  # CPUE
-  OM <- .ImportBAMCPUE(OM, BAMdata)
-  
-  # Surveys 
-  OM <- .ImportBAMSurvey(OM, BAMdata, SurveyNames)
+  # CPUE & Surveys
+  OM <- .ImportBAMIndices(OM, BAMdata, SurveyNames)
   
   # Composition
   # TODO: Age composition   — BAMdata$comp.mats$*age*
@@ -288,150 +297,119 @@ ImportBAMData <- function(OM,
   OM
 }
 
-.ImportBAMCPUE <- function(OM, BAMdata) {
-  
-  t.series  <- BAMdata$t.series
-  years     <- t.series$year
-  years     <- years[years %in% Years(OM, 'H')]
-  
-  fleet.names <- FleetNames(OM)
-  n.fleet     <- length(fleet.names)
-  n.year      <- length(years)
-  cnames      <- colnames(t.series)
-  obs.names   <- cnames[grepl("\\.ob", cnames)]
-  
-  indices.names <- obs.names[grepl("^U\\.", obs.names)]
-  
-  # Strip prefix/suffix to get plain data names for all indices
-  all.data.names <- gsub("\\.ob", "", gsub("^U\\.", "", indices.names))
-  
-  # Match to OM fleet names, excluding discard indices
-  fleet.ind             <- which(all.data.names %in% fleet.names & !grepl("\\.D\\.", indices.names))
-  cpue.names.matched    <- indices.names[fleet.ind]
-  cpue.data.names.matched <- all.data.names[fleet.ind]
-  n.cpue                <- length(cpue.names.matched)
-  
-  if (!n.cpue) return(OM)
-  
-  cpue.data.object <- IndicesData(Name = fleet.names)
-  cpue.data.object@Value <- array(NA, c(n.year, n.fleet),
-                                  dimnames = list(Year  = years,
-                                                  Fleet = fleet.names))
-  cpue.data.object@CV <- cpue.data.object@Value
-  
-  cpue.series <- as.matrix(t.series[seq_len(n.year), cpue.names.matched])
-  dimnames(cpue.series) <- list(Year  = years,
-                                Fleet = cpue.data.names.matched)
-  
-  cv.series <- as.matrix(.ExtractCv(t.series, cpue.names.matched)[seq_len(n.year), ])
-  dimnames(cv.series) <- list(Year  = years,
-                              Fleet = cpue.data.names.matched)
-  
-  ArrayFill(cpue.data.object@Value) <- cpue.series
-  ArrayFill(cpue.data.object@CV)    <- cv.series
-  
-  OM@Data[[1]]@CPUE <- cpue.data.object
+# Indices (`U.*` columns, except discard indices): CPUE for the fleets and other fishery
+# indices (BAM names starting with c or r), Survey for the rest
+.ImportBAMIndices <- function(OM, BAMdata, SurveyNames = NULL) {
+  Columns <- grep("^U[.].*[.]ob$", names(BAMdata$t.series), value = TRUE)
+  Columns <- Columns[!grepl(".D.", Columns, fixed = TRUE)]
+  Names   <- sub("^U[.](.*)[.]ob$", "\\1", Columns)
+  Fleets  <- FleetNames(OM)
+  isFleet <- Names %in% Fleets
+  isCPUE  <- isFleet | grepl("^[cr][A-Z]", Names)
+
+  if (!is.null(SurveyNames)) {
+    if (length(SurveyNames) != sum(!isFleet))
+      cli::cli_abort(c(
+        "x" = "`length(SurveyNames)` must equal the number of indices that do not match a fleet.",
+        "i" = "`SurveyNames` has length {length(SurveyNames)}.",
+        "i" = "Detected {sum(!isFleet)} ind{?ex/ices}: {.val {Columns[!isFleet]}}."
+      ))
+    Names[!isFleet] <- SurveyNames
+  }
+  if (!length(Columns)) return(OM)
+
+  HistYears <- intersect(BAMdata$t.series$year, Years(OM, "H"))
+  Models    <- lapply(Columns, .BAMIndexModel, BAMdata = BAMdata, Years = HistYears)
+
+  if (any(isCPUE))
+    OM@Data[[1]]@CPUE <- .BAMIndicesData(BAMdata, Columns[isCPUE], Names[isCPUE], Models[isCPUE], HistYears,
+                                         AllNames = union(if (any(isFleet)) Fleets, Names[isCPUE]))
+  if (any(!isCPUE))
+    OM@Data[[1]]@Survey <- .BAMIndicesData(BAMdata, Columns[!isCPUE], Names[!isCPUE], Models[!isCPUE], HistYears)
+
+  for (i in seq_along(Names))
+    OM <- .SetIndexObs(OM, Names[i], if (isCPUE[i]) "CPUE" else "Survey", 1, IndicesObs(), Models[[i]]$Selectivity)
   OM
 }
 
+.BAMIndicesData <- function(BAMdata, Columns, Names, Models, HistYears, AllNames = Names) {
+  Rows  <- match(HistYears, BAMdata$t.series$year)
+  Cols  <- match(Names, AllNames)
+  Blank <- matrix(NA_real_, length(HistYears), length(AllNames), dimnames = list(Year = HistYears, Fleet = AllNames))
 
-.ImportBAMSurvey <- function(OM, BAMdata, SurveyNames=NULL) {
-  
-  t.series <- BAMdata$t.series
-  years    <- t.series$year
-  years <- years[years %in% Years(OM,'H')]
-  
-  n.year   <- length(years)
-  cnames   <- colnames(t.series)
-  obs.names <- cnames[grepl("\\.ob", cnames)]
-  fleet.names <- FleetNames(OM)
-  indices.names <- obs.names[grepl("^U\\.", obs.names)]
-  
-  indices.fleet.names <- gsub('^U\\.', '', gsub('\\.ob', '', indices.names))
-  
-  # Survey (non-fleet-matched indices) 
-  survey.names.all <- indices.names[!indices.fleet.names %in% fleet.names]
-  
-  survey.names <- survey.names.all[!grepl("\\.D\\.", survey.names.all)]
-  
-  n.survey <- length(survey.names)
-  
-  if (!n.survey) return(OM)
-  
-  if (!is.null(SurveyNames)) {
-    if (length(SurveyNames) != n.survey)
-      cli::cli_abort(c(
-        "x" = "`length(SurveyNames)` must equal the number of surveys detected.",
-        "i" = "`SurveyNames` has length {length(SurveyNames)}.",
-        "i" = "Detected {n.survey} survey(s): {.val {survey.names}}."
-      ))
-    survey.data.names <- SurveyNames
+  Value <- Blank
+  Value[, Cols] <- as.matrix(BAMdata$t.series[Rows, Columns])
+  Value[Value <= -9999] <- NA
+  CV <- Blank
+  CV[, Cols] <- .ExtractCv(BAMdata$t.series, Columns)[Rows, ]
+
+  Units  <- rep(NA_character_, length(AllNames))
+  Timing <- rep(NA_real_, length(AllNames))
+  Units[Cols]  <- vapply(Models, \(x) x$Units, character(1))
+  Timing[Cols] <- vapply(Models, \(x) x$Timing, numeric(1))
+
+  IndicesData(Name = AllNames, Value = Value, CV = CV, Units = Units, Timing = Timing)
+}
+
+# The selectivity, units and timing that reproduce the predicted index in the BAM output:
+# catchability multiplied by the selected mid-year numbers or weight
+.BAMIndexModel <- function(Column, BAMdata, Years, Tol = 1e-3) {
+  Name   <- sub("^U[.](.*)[.]ob$", "\\1", Column)
+  Series <- BAMdata$t.series
+  Number <- BAMdata$N.age.mdyr
+  Pred   <- Series[[sub("[.]ob$", ".pr", Column)]]
+  q      <- Series[[paste0("q.", Name)]]
+  if (!is.null(q)) Pred <- Pred / q
+
+  Sel   <- .GetBAMSelectivity(BAMdata, Years, "^sel[.][mv][.](?!wgted)")
+  Stubs <- sub("^sel[.][mv][.]", "", names(Sel))
+  Sel   <- Sel[order(Stubs != Name, !startsWith(Stubs, Name))]
+  Own   <- names(Sel)[grepl(Name, names(Sel), fixed = TRUE)][1]
+
+  Use <- Years[Years %in% rownames(Number) & is.finite(Pred[match(Years, Series$year)])]
+  Use <- Use[Pred[match(Use, Series$year)] > 0]
+  Fit <- NULL
+  if (length(Use) > 2) {
+    Pred   <- Pred[match(Use, Series$year)]
+    Number <- Number[as.character(Use), , drop = FALSE]
+    Flat   <- Number^0
+    Try    <- c(lapply(Sel, \(x) if (all(Use %in% rownames(x))) x[as.character(Use), , drop = FALSE]),
+                list(All = Flat, First = Flat * (col(Flat) == 1)))
+    Try    <- Try[vapply(Try, \(x) identical(dim(x), dim(Number)), logical(1))]
+    Weight <- c(list(Number = Flat), .BAMWeights(BAMdata, Use, dim(Number)))
+    Fit    <- expand.grid(Weight = names(Weight), Sel = names(Try), stringsAsFactors = FALSE)
+    Fit$Error <- mapply(\(w, s) diff(range(log(Pred / rowSums(Number * Try[[s]] * Weight[[w]])))), Fit$Weight, Fit$Sel)
+    Fit$Units <- ifelse(Fit$Weight == "Number", "Number", "Biomass")
+  }
+
+  Best <- Fit[which(Fit$Error < Tol)[1], ]
+  if (is.null(Best) || is.na(Best$Sel)) {
+    Near <- Fit[Fit$Sel == (if (is.na(Own)) "All" else Own), ]
+    Best <- list(Sel = if (is.na(Own)) "All" else Own,
+                 Units = if (length(Near$Error) && any(is.finite(Near$Error))) Near$Units[which.min(Near$Error)] else "Biomass",
+                 Timing = NA_real_)
+    cli::cli_alert_warning("The predicted index {.val {Name}} could not be reproduced from the BAM output. Assuming units {.val {Best$Units}} and {if (is.na(Own)) 'all age classes fully selected' else paste('selectivity', Own)}.")
   } else {
-    survey.data.names <- gsub("\\.ob", "", survey.names)
-    survey.data.names <- gsub("^U\\.", "", survey.data.names)
+    Best$Timing <- 0.5
   }
-  
-  survey.data.object <- IndicesData(Name = survey.data.names)
-  
-  survey.data.object@Value <- array(NA, c(n.year, n.survey),
-                                    dimnames = list(Year  = years,
-                                                    Fleet = survey.data.names))
-  survey.data.object@CV      <- survey.data.object@Value
-  
-  survey.data.object@Value[] <- as.matrix(t.series[survey.names])[seq_len(n.year),,drop=FALSE]
-  survey.data.object@Value[ survey.data.object@Value<=-9999] <- NA
-  survey.data.object@CV[]    <- .ExtractCv(t.series, survey.names)[seq_len(n.year),,drop=FALSE]
-  
-  OM@Data[[1]]@Survey <- survey.data.object
-  
-  # Add Obs object for surveys
-  nms <- gsub("^U\\.", "", survey.names)
-  nms <- gsub("\\.ob", "", nms)
-  sel.names    <- names(BAMdata$sel.age)
-  select.names <- NULL
-  
-  for (i in seq_along(nms)) {
-    matched.sel <- sel.names[grepl(nms[i], sel.names)]
-    if (!length(matched.sel)) {
-      cli::cli_alert_warning("No matching selectivity schedule found for Survey: {.val {nms[i]}}")
-      cli::cli_alert('Assuming all age class fully selected')
 
-      SurveyObs <- Obs()
-      SurveyObs@Survey@Selectivity <- 'Biomass'
-
-      ObsList <- list(SurveyObs)
-      names(ObsList) <- survey.data.names[i]
-      OM@Obs[[1]] <- c(OM@Obs[[1]], ObsList)
-
-      next
-    } else {
-      if (length(matched.sel)>1)
-        matched.sel <- matched.sel[1]
-      survey.sel.age <- BAMdata$sel.age[[matched.sel]]
-      
-      if (is.array(survey.sel.age)) {
-        survey.years <- rownames(survey.sel.age)
-        survey.ages <- colnames(survey.sel.age)  
-      } else {
-        survey.ages <- names(survey.sel.age)
-        survey.sel.age <- matrix(survey.sel.age, length(survey.ages), 1)
-        survey.years <- rownames(OM@Data[[1]]@Survey@Value)
-      }
-      
-      SurveyObs <- Obs()
-      SurveyObs@Survey@Selectivity <- array(t(survey.sel.age), 
-                                            dim=c(length(survey.ages),
-                                                  length(survey.years)),
-                                            dimnames = list(
-                                              Age = survey.ages,
-                                              Year = survey.years
-                                            )) |> AddDimension('Sim', pos=1)
-      
-      ObsList <- list(SurveyObs)
-      names(ObsList) <- survey.data.names[i]
-      OM@Obs[[1]] <- c(OM@Obs[[1]], ObsList)
-    }
+  if (Best$Sel == "First")
+    Best$Units <- "Recruitment"
+  Selectivity <- if (Best$Sel %in% c("All", "First")) "Biomass" else {
+    x <- t(Sel[[Best$Sel]])
+    names(dimnames(x)) <- c("Age", "Year")
+    AddDimension(x, "Sim", pos = 1)
   }
-  
-  OM
+  list(Selectivity = Selectivity, Units = Best$Units, Timing = Best$Timing)
+}
+
+# Weight-at-age [Year, Age] of the fleets and the population in the BAM output
+.BAMWeights <- function(BAMdata, Years, Dim) {
+  Fishery <- BAMdata$size.age.fishery
+  Fishery <- Fishery[grepl("wgt", names(Fishery))]
+  Fishery <- lapply(Fishery, \(x) if (all(Years %in% rownames(x))) x[as.character(Years), , drop = FALSE])
+  Stock   <- BAMdata$a.series$wgt.mt
+  if (length(Stock) == Dim[2])
+    Fishery$Stock <- matrix(Stock, Dim[1], Dim[2], byrow = TRUE)
+  Fishery[vapply(Fishery, \(x) identical(dim(x), Dim), logical(1))]
 }
