@@ -172,7 +172,7 @@ CalcMSY <- function(Hist,
         type         = type,
         option       = 2
       ) |> .FlagFMSYAtMaxF(opt$minimum, logApicalFRange)
-    })
+    }) |> .WithSims(seq_len(nSim))
     
     for (sl in setdiff(slotNames(MSYRefPoints), 'Misc')) {
       arr <- slot(MSYRefPoints, sl)
@@ -223,7 +223,7 @@ CalcMSY <- function(Hist,
         type         = type,
         option       = 2
       ) |> .FlagFMSYAtMaxF(opt$minimum, logApicalFRange)
-    })
+    }) |> .WithSims(sim)
   }
 
   parallel <- CheckParallel(parallel)
