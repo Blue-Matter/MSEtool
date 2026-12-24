@@ -145,6 +145,24 @@ test_that('ImportAssess accepts a plain list and component objects in place of a
   expect_lt(.MaxError(CompareImport(OMObj, silent = TRUE)), 0.01)
 })
 
+test_that('Import passes an assessment-structure list with a data object to ImportAssess', {
+  skip_on_cran()
+  x <- .JJMInputs()
+  expect_identical(.DetectFramework(x), 'Assess')
+  expect_identical(.DetectFramework(unclass(x)), 'Assess')
+
+  OM <- ImportAssess(x, nSim = 2, pYear = 2, silent = TRUE)
+  D <- Simulate(OM, silent = TRUE)@Data[[1]][[1]]
+  expect_s4_class(D, 'data')
+
+  x$Data <- D
+  OMData <- Import(unclass(x), nSim = 2, pYear = 2, silent = TRUE)
+  expect_identical(OMData@Data[[1]], D)
+  expect_equal(.OMSlots(OMData), .OMSlots(OM))
+  expect_lt(.MaxError(CompareImport(OMData, silent = TRUE)), 0.01)
+  expect_s4_class(Simulate(OMData, silent = TRUE), 'hist')
+})
+
 test_that('ImportAssess uses supplied recruitment deviations and Efficiency as given', {
   skip_on_cran()
   x <- .JJMInputs()
@@ -200,23 +218,85 @@ test_that('ImportAssess requires supplied deviations when numbers are not in the
   expect_error(ImportAssess(y, nSim = 2, pYear = 2, silent = TRUE), 'cannot be calculated')
 })
 
-test_that('ImportAssess sets the spatial structure from Spatial arrays', {
+test_that('ImportAssess checks the names and years of the data', {
   skip_on_cran()
   x <- .JJMInputs()
-  Ages <- as.numeric(dimnames(x$Number[[1]])$Age)
+  Yr <- x$Years
+  L <- matrix(1, length(Yr), length(x$Fleets), dimnames = list(Year = Yr, Fleet = x$Fleets))
+  I <- matrix(1, length(Yr), 1, dimnames = list(Year = Yr, Index = 'A'))
+  Comp <- array(1, c(length(Yr), 1, 2), dimnames = list(Year = Yr, Fleet = 'A', Age = 1:2))
+  D <- Data(Name = 'Stock', Years = Yr)
+  Imp <- \(Data, populate = FALSE) ImportAssess(x, Data = Data, nSim = 2, pYear = 2, populate = populate, silent = TRUE)
+  Rows <- \(m, Names) {
+    rownames(m) <- Names
+    m
+  }
+
+  expect_error(Imp(list(Landing = L)), 'Unknown element.*Landing')
+  expect_error(Imp(list(Survey = list(Value = I, Val = I))), 'Unknown element.*Val')
+  expect_error(Imp(list(LandingsCV = L)), 'requires')
+  expect_error(Imp(5), 'named list')
+  expect_error(Imp(list(Foo = D)), 'must be stock names')
+  expect_error(Imp(list(D, D)), '2 <data> objects')
+  expect_error(Imp(list(list(Stock = D), list(Stock = D))), 'several simulations')
+  expect_error(Imp(methods::new('Data')), 'Convert')
+
+  expect_error(Imp(list(Landings = Rows(L, NULL))), 'must be years')
+  expect_error(Imp(list(Landings = Rows(L, Yr + 1))), 'not historical years.*2021')
+  expect_error(Imp(list(Survey = list(Value = I, CV = Rows(I, Yr - 1)))), 'not historical years')
+  expect_error(Imp(list(Landings = L, LandingsAtAge = Comp)), 'LandingsAtAge.*must be from')
+  expect_error(Imp(list(Survey = list(Value = I, Obs = list(B = IndicesObs())))), 'Obs.*must be from')
+  Late <- D
+  Late@Years <- Yr + 100
+  expect_error(Imp(Late, populate = TRUE), 'no historical years')
+
+  OM <- Imp(list(Landings = L[1:5, , drop = FALSE], Survey = list(Value = I), SurveyAtAge = Comp))
+  expect_equal(which(!is.na(OM@Data$Stock@Landings@Value[, 1])), 1:5, ignore_attr = TRUE)
+  expect_equal(OM@Data$Stock@SurveyAtAge@Value, Comp, ignore_attr = TRUE)
+  expect_identical(Imp(list(Stock = D))@Data$Stock, D)
+})
+
+test_that('ImportAssess stops for an assessment with more than one area', {
+  x <- .JJMInputs()
   Dist <- array(c(0.3, 0.7), c(1, 2), dimnames = list(Sim = 1, Area = 1:2))
+  Msg <- 'more than one area'
+
   y <- x
   y$Areas <- c('1', '2')
-  expect_error(ImportAssess(y, nSim = 2, pYear = 2, silent = TRUE), 'Spatial')
+  expect_error(ImportAssess(y, silent = TRUE), Msg)
+
+  y <- x
   y$Spatial <- list(Stock = list(UnfishedDist = Dist, ProbStaying = 0.9))
+  expect_error(ImportAssess(y, silent = TRUE), Msg)
+  y$Spatial <- list(Stock = Spatial(UnfishedDist = Dist, ProbStaying = 0.9))
+  expect_error(ImportAssess(y, silent = TRUE), Msg)
+
+  y <- x
   N <- y$Number[[1]]
   y$Number[[1]] <- abind::abind(N * 0.3, N * 0.7, along = 4)
   names(dimnames(y$Number[[1]])) <- c(names(dimnames(N)), 'Area')
-  OM <- ImportAssess(y, nSim = 2, pYear = 2, silent = TRUE)
-  expect_s4_class(OM@Stock[[1]]@Spatial, 'spatial')
-  expect_equal(nArea(OM@Stock[[1]]), 2)
-  expect_equal(OM@Misc$Assessment$Number[[1]], x$Number[[1]], ignore_attr = TRUE)
-  expect_s4_class(Simulate(OM, silent = TRUE), 'hist')
+  dimnames(y$Number[[1]])$Area <- 1:2
+  expect_error(ImportAssess(y, silent = TRUE), Msg)
+})
+
+test_that('ImportAssess accepts an assessment that names its single area', {
+  skip_on_cran()
+  x <- .JJMInputs()
+  OM <- ImportAssess(x, nSim = 2, pYear = 2, silent = TRUE)
+  x$Areas <- 1L
+  x$Spatial <- list(Stock = Spatial())
+  N <- x$Number[[1]]
+  x$Number[[1]] <- AddDimension(N, 'Area', 1)
+  expect_equal(.OMSlots(ImportAssess(x, nSim = 2, pYear = 2, silent = TRUE)), .OMSlots(OM))
+})
+
+test_that('CompareImport compares F over all areas', {
+  skip_on_cran()
+  OM <- ImportAssess(.JJMInputs(), nSim = 2, pYear = 2, populate = FALSE, silent = TRUE)
+  OM@Stock[[1]]@Spatial <- Spatial(UnfishedDist = 0.3, ProbStaying = 0.9, RelativeSize = 'EqualDensity')
+  Hist <- CompareImport(OM, silent = TRUE)
+  expect_equal(nArea(Hist), 2)
+  expect_lt(Hist@Misc$Compare[[1]]$Summary[['F']], 1)
 })
 
 test_that('ImportAssess keeps each stock F with effort common to the stocks', {
