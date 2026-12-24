@@ -339,6 +339,11 @@ PopulateOM <- function(OM,
 
 .CheckDataYearsComplete <- function(DataYears, HistYears, i) {
   if (!length(DataYears) || !length(HistYears)) return(invisible(TRUE))
+  if (min(DataYears) > max(HistYears) + 1e-8)
+    cli::cli_abort(c(
+      "x" = "{.code OM@Data[[{i}]]@Years} has no historical years.",
+      "i" = "The data are for {min(DataYears)} to {max(DataYears)}; the historical years are {min(HistYears)} to {max(HistYears)}."
+    ), call = NULL)
   Need    <- HistYears[HistYears >= min(DataYears) - 1e-8]
   Missing <- Need[!round(Need, 6) %in% round(DataYears, 6)]
   nMiss <- length(Missing)
