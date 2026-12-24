@@ -25,8 +25,8 @@ group's source stock(s) only; a dependent's own \code{Depletion@Final}/
 
 A fleet's final-year effort on a stock is its effort multiplied by the
 stock targeting weight. Fleets with no landings of the stock in the final
-year (zero effort, catchability or retention) keep the ratio of their input
-\code{Efficiency} to that of the first fleet with landings.
+year (zero effort, catchability or retention, or closed in every area) keep
+the ratio of their input \code{Efficiency} to that of the first fleet with landings.
 
 The function loops over all simulations (\code{nSim}) in \code{Hist} and performs
 numeric optimization to scale the initial catchability to achieve the

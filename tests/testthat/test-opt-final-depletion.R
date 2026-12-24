@@ -216,7 +216,7 @@ test_that("q is calibrated when all fleets have zero effort in the final histori
   Hist <- Simulate(om, silent = TRUE)
   expect_equal(.terminal_depletion(Hist), as.numeric(om@Stock[[1]]@Depletion@Final), tolerance = 1e-3)
   expect_equal(.terminal_q(Hist, 2)[2] / .terminal_q(Hist, 1)[2], 2, tolerance = 1e-8)
-  expect_true(any(grepl("zero in the final historical year", unlist(Hist@Log))))
+  expect_true(any(grepl("No landings in the final historical year", unlist(Hist@Log))))
 })
 
 test_that("a user-supplied per-sim CatchFrac is matched, including a zero share for a fleet with no final-year effort", {
@@ -294,7 +294,7 @@ test_that("q is calibrated when a fleet has zero effort for one stock only", {
     .expect_targets_met(Hist, om, paste("Effort 0 in", deparse(years)))
     expect_true(all(Hist@Landings[, 1, nYear, 1] == 0))
     expect_true(all(Hist@Landings[, 2, nYear, ] > 0))
-    expect_true(any(grepl("zero in the final historical year", unlist(Hist@Log))))
+    expect_true(any(grepl("No landings in the final historical year", unlist(Hist@Log))))
   }
 
   om@CatchFrac <- list(matrix(c(0.5, 0.5), 1, 2), NULL)
@@ -332,4 +332,23 @@ test_that("q is calibrated for one fleet with zero Efficiency in the first year"
   Hist <- Simulate(om, silent = TRUE)
   .expect_targets_met(Hist, om)
   expect_true(all(is.finite(Hist@OM@Fleet[[1]][[1]]@Catchability@Efficiency)))
+})
+
+test_that("q is calibrated when a fleet is closed in every area in the final year", {
+  om <- AddFleet(SeasonalSpatialOM, 'Second', SeasonalSpatialOM@Fleet[[1]][[1]]) |>
+    .StartUp(nSim = 2, silent = TRUE)
+  nYear <- length(Years(om, 'H'))
+  Closure <- ExtendYears(om@Fleet[[1]][[1]]@Closure, Years = Years(om))
+  Closure[, nYear, ] <- 0
+  om@Fleet[[1]][[1]]@Closure <- Closure
+  Hist <- Simulate(om, silent = TRUE)
+
+  Achieved <- as.numeric(Hist@SBiomass[, 1, nYear] / SB0(Hist, Reduce = FALSE)[, 1, nYear])
+  if (om@Stock[[1]]@Depletion@Reference == 'B0')
+    Achieved <- as.numeric(Hist@Biomass[, 1, nYear] / B0(Hist, Reduce = FALSE)[, 1, nYear])
+  expect_equal(Achieved, rep_len(as.numeric(om@Stock[[1]]@Depletion@Final), 2), tolerance = 1e-3)
+  expect_true(all(Hist@Landings[, 1, nYear, 1] == 0))
+  expect_true(all(Hist@Landings[, 1, nYear, 2] > 0))
+  expect_equal(.terminal_q(Hist, 1), .terminal_q(Hist, 2), tolerance = 1e-8)
+  expect_true(any(grepl("closed in every area", unlist(Hist@Log))))
 })

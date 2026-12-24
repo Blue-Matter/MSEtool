@@ -184,3 +184,30 @@ test_that("SS3 addtocomp is removed so observed zeros are zero", {
   One <- .SSCompRows(Props[1], 0.001)
   expect_equal(.RemoveSSAddToComp(One), One$Obs)
 })
+
+test_that("composition bins are used when fleets are named only by column", {
+  skip_on_cran()
+  OM <- TwoFleetOM
+  OM@nSim  <- 2
+  OM@pYear <- 2
+  Fleet   <- FleetNames(OM)
+  Years   <- Years(OM, "H")
+  Bins    <- seq(10, 100, by = 30)
+  Shift   <- c(0.1, 0.2, -0.1, -0.2)
+  Complex <- names(PopulateOM(OM, silent = TRUE)@Obs)[1]
+
+  Value <- array(rep(c(10, 40, 30, 20), each = length(Years) * 2), c(length(Years), 2, 4),
+                 dimnames = list(Year = Years, Fleet = Fleet, Class = Bins))
+  OM@Data <- Data(Years = Years, LandingsAtSize = CompData(Value = Value, Classes = Bins))
+  obs <- Obs()
+  obs@LandingsAtSize@ESS   <- 50
+  obs@LandingsAtSize@Shift <- Shift
+  OM@Obs <- stats::setNames(list(stats::setNames(list(obs, obs), Fleet)), Complex)
+
+  Pop <- PopulateOM(OM, silent = TRUE)
+  for (fl in Fleet) {
+    Out <- Pop@Obs[[Complex]][[fl]]@LandingsAtSize@Shift
+    expect_equal(as.numeric(dimnames(Out)[[3]]), Bins)
+    expect_equal(as.numeric(Out[1, 1, ]), Shift)
+  }
+})

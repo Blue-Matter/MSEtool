@@ -183,3 +183,26 @@ test_that("nMP and MPNames work for mse and pm objects", {
   expect_equal(nMP(pm), 2)
   expect_error(nMP(SingleStockOM), "must be class")
 })
+
+test_that("fleet and index names of a data object are taken from the column names", {
+  Names <- c("Trawl", "Line")
+  Years <- 2001:2005
+  Make  <- \(dn) {
+    d <- Data()
+    d@Landings@Value <- matrix(1, 5, 2, dimnames = dn)
+    d@CPUE@Value     <- matrix(1, 5, 2, dimnames = dn)
+    d
+  }
+  for (dn in list(list(Year = Years, Fleet = Names), list(Years, Names), list(Year = Years, Index = Names))) {
+    expect_equal(FleetNames(Make(dn)), Names)
+    expect_equal(IndexNames(Make(dn)), Names)
+  }
+  for (dn in list(NULL, list(Years, NULL)))
+    expect_equal(FleetNames(Make(dn)), c("Fleet 1", "Fleet 2"))
+
+  Mixed <- Make(list(Years, Names))
+  Mixed@Landings@Name <- Names
+  Mixed@Effort@Value  <- matrix(1, 5, 2, dimnames = list(Years, Names))
+  expect_equal(FleetNames(Mixed), Names)
+  expect_equal(nFleet(Mixed), 2)
+})

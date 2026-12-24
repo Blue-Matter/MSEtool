@@ -61,8 +61,10 @@ The current version of the `MSEtool` package is available for download from [CRA
 - OMs with a fleet closed in every area in some historical years can be
   projected.
 - Catchability is calibrated to `Depletion@Final` when a fleet has zero effort,
-  catchability or retention for a stock, and accounts for stock targeting
-  weights.
+  catchability or retention for a stock or is closed in every area, and accounts
+  for stock targeting weights.
+- Fleet and index names in a `data` object are taken from the column names of
+  `Value` when `Name` is not set.
 - `Simulate()` stops with an error if a stock with a `Depletion@Final` target is
   not fished.
 

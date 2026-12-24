@@ -21,8 +21,8 @@
 #'
 #' A fleet's final-year effort on a stock is its effort multiplied by the
 #' stock targeting weight. Fleets with no landings of the stock in the final
-#' year (zero effort, catchability or retention) keep the ratio of their input
-#' `Efficiency` to that of the first fleet with landings.
+#' year (zero effort, catchability or retention, or closed in every area) keep
+#' the ratio of their input `Efficiency` to that of the first fleet with landings.
 #' 
 #' The function loops over all simulations (`nSim`) in `Hist` and performs
 #' numeric optimization to scale the initial catchability to achieve the
@@ -187,13 +187,13 @@
 
   if (length(Bad))
     cli::cli_abort(c(
-      'x' = '`OM@CatchFrac` must be zero for fleets with no landings in the final historical year (zero effort, catchability or retention):',
+      'x' = '`OM@CatchFrac` must be zero for fleets with no landings in the final historical year (zero effort, catchability or retention, or closed in every area):',
       stats::setNames(Bad, rep('*', length(Bad)))
     ), call = NULL)
 
   if (length(NoCatch)) {
     Hist <- .CaptureLog(Hist,
-                        string = cli::format_inline("Effort, catchability or retention is zero in the final historical year for: {paste(NoCatch, collapse = '; ')}"),
+                        string = cli::format_inline("No landings in the final historical year (zero effort, catchability or retention, or closed in every area) for: {paste(NoCatch, collapse = '; ')}"),
                         name = 'Catchability',
                         type = 'assumption')
     Hist <- .CaptureLog(Hist,

@@ -625,7 +625,8 @@ DataLag <- function(x) {
 #' A `CatchFrac` of 0 for a fleet with effort means the fleet does not catch
 #' that stock: its catchability for the stock is set to 0. A fleet with no
 #' landings of the stock in the final historical year (zero effort,
-#' catchability or retention) must have a `CatchFrac` of 0.
+#' catchability or retention, or closed in every area) must have a `CatchFrac`
+#' of 0.
 #' If left unspecified for a stock, `CatchFrac` is instead derived from
 #' relative Effort (multiplied by any [StockTargeting()] weights) times
 #' Catchability in the final historical year, and used

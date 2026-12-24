@@ -1,6 +1,5 @@
 .ResolveFleetNames <- function(DataSlot) {
-  if (!is.null(DataSlot@Name)) return(DataSlot@Name)
-  paste("Fleet", seq_len(dim(DataSlot@Value)[2]))
+  DataSlot@Name %||% colnames(DataSlot@Value) %||% paste("Fleet", seq_len(NCOL(DataSlot@Value)))
 }
 
 .EmptyFleetArray <- function(DataYear, FleetNames) {
