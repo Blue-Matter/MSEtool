@@ -85,8 +85,9 @@ CalcAgeSizeKey <- function(MeanAtAge,
   Years <- YearsList[[ind]]
 
   if (!is.null(Years)) {
-    MeanAtAge <- MeanAtAge |> ExtendYears(Years)
-    SDatAge <- SDatAge |> ExtendYears(Years)
+    Years <- as.numeric(Years)
+    MeanAtAge <- MeanAtAge |> ExtendYears(Years, backfill = TRUE)
+    SDatAge <- SDatAge |> ExtendYears(Years, backfill = TRUE)
   }
 
   MeanAtAgeList <- MeanAtAge |> Array2List(pos = 1)
