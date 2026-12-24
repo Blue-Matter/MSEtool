@@ -219,6 +219,15 @@ Log <- function(object, type = NULL) {
   withCallingHandlers(expr, MSEtool_convergence = \(w) invokeRestart('muffleWarning'))
 }
 
+# `expr` labels its single simulation 1; its convergence warnings are logged for `Sims`
+.WithSims <- function(expr, Sims) {
+  withCallingHandlers(expr, MSEtool_convergence = \(w) {
+    w$log_sim <- Sims
+    warning(w)
+    invokeRestart('muffleWarning')
+  })
+}
+
 # simulation numbers of the first (Sim) dimension of `arr`
 .SimNumbers <- function(arr) {
   as.integer(dimnames(arr)[[1]] %||% seq_len(dim(arr)[1]))
