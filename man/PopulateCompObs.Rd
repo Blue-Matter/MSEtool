@@ -75,9 +75,11 @@ change-point years.
 \item Full \verb{[nSim x nYear x nBin]} array.
 }
 
-When conditioning on real data, \code{SampleSize}, \code{ESS}, and \code{Shift} are set
-internally. How the populated slots generate compositions is described in
-the Details of \code{\link[=CompObs]{CompObs()}}.
+When conditioning on real data, \code{\link[=Simulate]{Simulate()}} sets \code{SampleSize}, \code{ESS}, and
+\code{Shift} in historical years from the data. Projection years use the values
+supplied by the user, or else values estimated from the data. The estimation,
+and how the populated slots generate compositions, are described in the
+Details of \code{\link[=CompObs]{CompObs()}}.
 }
 \seealso{
 \code{\link[=CompObs]{CompObs()}}, \link[=compobs-class]{compobs}, \code{\link[=PopulateObs]{PopulateObs()}},
