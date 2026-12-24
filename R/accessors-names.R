@@ -99,12 +99,9 @@ FleetNames <- function(object, IncSurvey = FALSE) {
 .DataFleetNames <- function(DataSlot) {
   if (is.list(DataSlot))
     return(unique(unlist(lapply(DataSlot, .DataFleetNames))))
-  if (!is.null(DataSlot@Name))
-    return(DataSlot@Name)
-  Value <- DataSlot@Value
-  if (is.null(Value))
+  if (is.null(DataSlot@Name) && is.null(DataSlot@Value))
     return(NULL)
-  dimnames(Value)[["Fleet"]] %||% paste("Fleet", seq_len(NCOL(Value)))
+  .ResolveFleetNames(DataSlot)
 }
 
 #' @rdname Names

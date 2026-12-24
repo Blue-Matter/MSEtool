@@ -8,8 +8,9 @@
 #' have their own importer: with the estimates of an annual, single-stock
 #' assessment as matrices (`NAA`, `FAA`, ...), or with `x`, a named list of
 #' arrays (see *Assessment structure*) that can also describe several stocks,
-#' seasonal time steps, several areas, length-based selectivity and retention,
-#' and simulation-specific values.
+#' seasonal time steps, length-based selectivity and retention, and
+#' simulation-specific values. Assessments with more than one area are not
+#' supported.
 #'
 #' The OM is constructed so that the historical dynamics reproduce the
 #' assessment:
@@ -46,19 +47,17 @@
 #' An array with `Sim` longer than 1 gives one value per simulation and sets
 #' the number of simulations. Elements by stock are lists named by stock.
 #' Elements that describe a stock component may instead be the component
-#' object (e.g., [NaturalMortality()], [Length()], [SRR()], [Spatial()]),
+#' object (e.g., [NaturalMortality()], [Length()], [SRR()]),
 #' which is used as is.
 #'
 #' - `Years`, `Stocks`, `Fleets`: historical time steps, stock names, fleet
-#'   names. `Seasons`: time steps per year (default `1`). `Areas`: area names
-#'   (default `'1'`).
+#'   names. `Seasons`: time steps per year (default `1`).
 #' - `Name`, `Framework`, `Source`: metadata.
 #' - `Units`: list with `Weight` (default `'kg'`), `Fecundity` (default the
 #'   weight units), `Number` (scale of the numbers, default `1`), `Length`
 #'   (default `'cm'`).
 #' - `Ages`: by stock, an [Ages()] object. Default from the `Number` ages.
-#' - `Number`: by stock, numbers-at-age `[Sim, Age, Year]`, optionally with an
-#'   `Area` dimension (summed over areas).
+#' - `Number`: by stock, numbers-at-age `[Sim, Age, Year]`.
 #' - `NaturalMortality`, `Weight`, `Maturity`, `Fecundity`: by stock,
 #'   `[Sim, Age, Year]`. Default fecundity: weight x maturity.
 #' - `Length`: by stock, a list with `MeanAtAge` and `CVatAge`
@@ -89,9 +88,6 @@
 #'     key.
 #' - `Herm`: a list with one element per sex change: a list with `From` and
 #'   `To` (stock names) and `Frac` `[Sim, Age]`, or a [Herm()] object.
-#' - `Spatial`: by stock, a list of [Spatial()] arguments (e.g.,
-#'   `UnfishedDist`, `ProbStaying`, `Movement`). Required with more than one
-#'   area.
 #' - `ProcessError`: by stock, a list of [ProcessError()] arguments (e.g.,
 #'   `SD`, `AC`, `TruncSD`) or a [ProcessError()] object, for the process
 #'   error in the numbers-at-age. With `ProcError = "N"`, `NDevHist` is
@@ -221,12 +217,18 @@
 #' @param SBiomass,Recruits Optional numeric vectors by year of the spawning
 #'   output and recruitment reported by the assessment, used by
 #'   [CompareImport()]. Default calculated from `NAA`.
-#' @param Data Optional named list of observed data to add to `OM@Data`.
-#'   Elements:
+#' @param Data Optional observed data for `OM@Data`: a [data-class] object, a
+#'   list of them named by stock, or, for an assessment with one stock, a named
+#'   list with any of the elements below. The arrays need dimnames; the years
+#'   must be historical years of the assessment.
 #'   - `Landings`: matrix `[Year, Fleet]` of landings in biomass.
+#'   - `LandingsCV`: matrix `[Year, Fleet]` of the CVs of `Landings`.
+#'   - `LandingsAtAge`: array `[Year, Fleet, Age]` of the numbers sampled.
 #'   - `Survey`: list with elements `Value` and `CV` (matrices
-#'     `[Year, Index]`), and `Obs`, a named list of [IndicesObs()] objects (one
-#'     per index, e.g., setting the index `Selectivity`, `Units`, and `Beta`).
+#'     `[Year, Index]`), `Obs`, a named list of [IndicesObs()] objects (one
+#'     per index, e.g., setting the index `Selectivity`, `Units`, and `Beta`),
+#'     and `Units` and `Timing` (one value per index).
+#'   - `SurveyAtAge`: array `[Year, Index, Age]` of the numbers sampled.
 #' @param StockName Character. Name of the stock.
 #' @param FleetNames Optional character vector of fleet names. Defaults to the
 #'   `Fleet` dimnames of `FAA`, or `Fleet1`, `Fleet2`, ...
@@ -310,6 +312,8 @@ ImportAssess <- function(x = NULL,
                                RecDevYears = RecDevYears, SBiomass = SBiomass, Recruits = Recruits,
                                Data = Data, StockName = StockName, FleetNames = FleetNames,
                                Framework = Framework, Source = Source, Name = Name)
+    } else if (!is.null(Data)) {
+      x$Data <- Data
     }
     .CheckAssessOutput(x)
     .AssessSupported(x, ProcError)
@@ -822,8 +826,8 @@ ImportAssess <- function(x = NULL,
 # Features in the structure that ImportAssess() does not support yet
 .AssessSupported <- function(x, ProcError = 'none') {
   Msg <- character()
-  if (length(x$Areas) > 1 && !all(x$Stocks %in% names(x$Spatial)))
-    Msg <- c(Msg, 'more than one area without `Spatial` for each stock')
+  if (.AssessNArea(x) > 1)
+    Msg <- c(Msg, 'more than one area')
   if (ProcError %in% c('M', 'MF')) {
     if (length(x$Stocks) > 1) Msg <- c(Msg, 'process error with more than one stock')
     if (.AssessNSim(x) > 1) Msg <- c(Msg, 'process error with simulation-specific values')
@@ -831,6 +835,17 @@ ImportAssess <- function(x = NULL,
   if (length(Msg))
     cli::cli_abort(c('x' = '{.fn ImportAssess} does not currently support: {unique(Msg)}.'), call = NULL)
   invisible(TRUE)
+}
+
+.AssessNArea <- function(x) {
+  AreaDim <- function(a) {
+    if (isS4(a)) return(1L)
+    if (is.array(a)) return(length(dimnames(a)$Area))
+    if (is.list(a)) return(max(1L, vapply(a, AreaDim, integer(1))))
+    1L
+  }
+  Sp <- lapply(x$Spatial, \(s) if (isS4(s)) s else do.call(Spatial, s))
+  max(length(x$Areas), AreaDim(x$Number), AreaDim(x$Fleet), vapply(Sp, nArea, numeric(1)))
 }
 
 # Number of simulations in the assessment arrays
@@ -1180,10 +1195,6 @@ ImportAssess <- function(x = NULL,
   }
   stock@Ages <- AgesObj
 
-  Sp <- x$Spatial[[st]]
-  if (!is.null(Sp))
-    stock@Spatial <- if (isS4(Sp)) Sp else do.call(Spatial, Sp)
-
   PE <- x$ProcessError[[st]]
   if (!is.null(PE))
     stock@ProcessError <- if (isS4(PE)) PE else do.call(ProcessError, PE)
@@ -1511,6 +1522,51 @@ ImportAssess <- function(x = NULL,
   list(Sel = Sel, ApicalF = ApicalF)
 }
 
+# One element with another name is the data of a complex of all stocks
+.CheckAssessDataNames <- function(Data, Stocks) {
+  Names <- names(Data)
+  Positional <- is.null(Names) && length(Data) <= length(Stocks)
+  Complex <- length(Data) == 1 && length(Stocks) > 1
+  if (Positional || Complex)
+    return(invisible(TRUE))
+  if (is.null(Names))
+    cli::cli_abort('{.code Data} has {length(Data)} {.cls data} objects but the assessment has {length(Stocks)} stock{?s}: {.val {Stocks}}', call = NULL)
+  if (!all(Names %in% Stocks) || anyDuplicated(Names))
+    cli::cli_abort(c('x' = 'The names of {.code Data} must be stock names.',
+                     'i' = 'Names: {.val {Names}}; stocks: {.val {Stocks}}.'), call = NULL)
+  invisible(TRUE)
+}
+
+.CheckAssessDataElements <- function(x, Valid, Where) {
+  if (!is.list(x) || (length(x) && is.null(names(x))))
+    cli::cli_abort('{.code {Where}} must be a named list with elements from {.val {Valid}}', call = NULL)
+  Bad <- setdiff(names(x), Valid)
+  if (length(Bad))
+    cli::cli_abort(c('x' = 'Unknown {cli::qty(length(Bad))}element{?s} in {.code {Where}}: {.val {Bad}}.',
+                     'i' = 'Valid elements: {.val {Valid}}.'), call = NULL)
+  invisible(TRUE)
+}
+
+.CheckAssessDataLabels <- function(Names, Valid, Where) {
+  Bad <- setdiff(Names, Valid)
+  if (is.null(Names) || length(Bad))
+    cli::cli_abort(c('x' = 'The names in {.code {Where}} must be from {.val {Valid}}.',
+                     'i' = 'Names: {.val {Names}}.'), call = NULL)
+  invisible(TRUE)
+}
+
+# Rows of the historical years for the years in the first dimension of `x`
+.AssessDataYears <- function(x, HistYears, Where) {
+  Yrs <- suppressWarnings(as.numeric(dimnames(x)[[1]]))
+  if (!length(Yrs) || anyNA(Yrs))
+    cli::cli_abort('The row names of {.code {Where}} must be years', call = NULL)
+  Row <- match(round(Yrs, 6), round(HistYears, 6))
+  if (anyNA(Row))
+    cli::cli_abort(c('x' = '{.code {Where}} has years that are not historical years of the assessment: {.val {Yrs[is.na(Row)]}}.',
+                     'i' = 'The historical years are {min(HistYears)} to {max(HistYears)}.'), call = NULL)
+  Row
+}
+
 #' Add observed data to an imported operating model
 #'
 #' @param OM An [om-class] object with one stock.
@@ -1524,6 +1580,22 @@ ImportAssess <- function(x = NULL,
 #' @return The `OM` with `OM@Data` and `OM@Obs` updated.
 #' @keywords internal
 .AssessData <- function(OM, Data) {
+  if (.IsDataList(Data))
+    .CheckAssessDataNames(Data, StockNames(OM))
+  if (inherits(Data, 'data') || .IsDataList(Data)) {
+    OM@Data <- Data
+    return(OM)
+  }
+  if (inherits(Data, 'Data'))
+    cli::cli_abort('{.code Data} is a legacy {.cls Data} object. Convert it with {.fn Convert}.', call = NULL)
+  if (.IsSimDataList(Data))
+    cli::cli_abort('{.code Data} has data for several simulations. Use the data of one simulation, e.g., {.code Hist@Data[[1]]}.', call = NULL)
+  .CheckAssessDataElements(Data, c('Landings', 'LandingsCV', 'LandingsAtAge', 'Survey', 'SurveyAtAge'), 'Data')
+  if (nStock(OM) > 1)
+    cli::cli_abort('For an assessment with several stocks, {.code Data} must be a list of {.cls data} objects named by stock: {.val {StockNames(OM)}}', call = NULL)
+  if (!is.null(Data$LandingsCV) && is.null(Data[['Landings']]))
+    cli::cli_abort('{.code Data$LandingsCV} requires {.code Data$Landings}', call = NULL)
+
   StockName <- StockNames(OM)[1]
   HistYears <- Years(OM, 'H')
   fleet.names <- FleetNames(OM)
@@ -1532,57 +1604,60 @@ ImportAssess <- function(x = NULL,
   DataObj@Years <- HistYears
   DataObj@YearLH <- max(HistYears)
 
-  YearFill <- function(x, nms) {
+  YearFill <- function(x, nms, Where) {
     x <- as.matrix(x)
+    if (is.null(colnames(x)) && ncol(x) == length(nms)) colnames(x) <- nms
+    .CheckAssessDataLabels(nms, colnames(x), Where)
     out <- array(NA_real_, c(length(HistYears), length(nms)),
                  dimnames = list(Year = HistYears, Fleet = nms))
-    yr <- match(as.numeric(rownames(x)), HistYears)
-    ok <- !is.na(yr)
-    out[yr[ok], ] <- x[ok, nms, drop = FALSE]
+    out[.AssessDataYears(x, HistYears, Where), ] <- x[, nms, drop = FALSE]
     out
   }
 
   ObsList <- MakeNamedList(fleet.names, methods::new('obs'))
 
-  if (!is.null(Data$Landings)) {
-    L <- as.matrix(Data$Landings)
+  if (!is.null(Data[['Landings']])) {
+    L <- as.matrix(Data[['Landings']])
     if (is.null(colnames(L))) colnames(L) <- fleet.names[seq_len(ncol(L))]
     if (!all(colnames(L) %in% fleet.names))
       cli::cli_abort('{.code Data$Landings} column names must match the fleet names: {.val {fleet.names}}', call = NULL)
     catchData <- CatchData(Name = fleet.names)
     catchData@Value <- array(NA_real_, c(length(HistYears), length(fleet.names)),
                              dimnames = list(Year = HistYears, Fleet = fleet.names))
-    catchData@Value[, colnames(L)] <- YearFill(L, colnames(L))
+    catchData@Value[, colnames(L)] <- YearFill(L, colnames(L), 'Data$Landings')
     catchData@Units <- stats::setNames(rep('Biomass', length(fleet.names)), fleet.names)
     if (!is.null(Data$LandingsCV)) {
       catchData@CV <- catchData@Value * NA
-      catchData@CV[, colnames(L)] <- YearFill(Data$LandingsCV, colnames(L))
+      catchData@CV[, colnames(L)] <- YearFill(Data$LandingsCV, colnames(L), 'Data$LandingsCV')
     }
     DataObj@Landings <- catchData
   }
 
-  CompFill <- function(x) {
+  CompFill <- function(x, Names, Where) {
     nms <- dimnames(x)[[2]]
+    .CheckAssessDataLabels(nms, Names, Where)
     out <- array(NA_real_, c(length(HistYears), length(nms), dim(x)[3]),
                  dimnames = list(Year = HistYears, Fleet = nms, Age = dimnames(x)[[3]]))
-    yr <- match(as.numeric(dimnames(x)[[1]]), HistYears)
-    ok <- !is.na(yr)
-    out[yr[ok], , ] <- x[ok, , , drop = FALSE]
+    out[.AssessDataYears(x, HistYears, Where), , ] <- x
     CompData(Name = nms, Value = out, Classes = as.numeric(dimnames(x)[[3]]), Units = 'years')
   }
   if (!is.null(Data$LandingsAtAge))
-    DataObj@LandingsAtAge <- CompFill(Data$LandingsAtAge)
+    DataObj@LandingsAtAge <- CompFill(Data$LandingsAtAge, fleet.names, 'Data$LandingsAtAge')
   if (!is.null(Data$SurveyAtAge))
-    DataObj@SurveyAtAge <- CompFill(Data$SurveyAtAge)
+    DataObj@SurveyAtAge <- CompFill(Data$SurveyAtAge, colnames(Data[['Survey']]$Value) %||% dimnames(Data$SurveyAtAge)[[2]],
+                                    'Data$SurveyAtAge')
 
-  if (!is.null(Data$Survey)) {
-    S <- Data$Survey
+  if (!is.null(Data[['Survey']])) {
+    S <- Data[['Survey']]
+    .CheckAssessDataElements(S, c('Value', 'CV', 'Obs', 'Units', 'Timing'), 'Data$Survey')
     nms <- colnames(S$Value)
     if (is.null(nms))
       cli::cli_abort('{.code Data$Survey$Value} must have column names (index names)', call = NULL)
+    if (!is.null(S$Obs))
+      .CheckAssessDataLabels(names(S$Obs), nms, 'Data$Survey$Obs')
     survey <- IndicesData(Name = nms)
-    survey@Value <- YearFill(S$Value, nms)
-    survey@CV <- if (is.null(S$CV)) survey@Value * NA else YearFill(S$CV, nms)
+    survey@Value <- YearFill(S$Value, nms, 'Data$Survey$Value')
+    survey@CV <- if (is.null(S$CV)) survey@Value * NA else YearFill(S$CV, nms, 'Data$Survey$CV')
     survey@Value[survey@Value <= 0] <- NA
     if (!is.null(S$Units)) survey@Units <- stats::setNames(S$Units, nms)
     if (!is.null(S$Timing)) survey@Timing <- stats::setNames(S$Timing, nms)

@@ -48,9 +48,12 @@ catchability is calibrated during conditioning so that the modelled catch
 split across fleets in the final historical year reproduces \code{CatchFrac}.
 A \code{CatchFrac} of 0 for a fleet with effort means the fleet does not catch
 that stock: its catchability for the stock is set to 0. A fleet with no
-effort in the final historical year must have a \code{CatchFrac} of 0.
+landings of the stock in the final historical year (zero effort,
+catchability or retention, or closed in every area) must have a \code{CatchFrac}
+of 0.
 If left unspecified for a stock, \code{CatchFrac} is instead derived from
-relative Effort times Catchability in the final historical year, and used
+relative Effort (multiplied by any \code{\link[=StockTargeting]{StockTargeting()}} weights) times
+Catchability in the final historical year, and used
 as-is (no calibration target).
 }
 

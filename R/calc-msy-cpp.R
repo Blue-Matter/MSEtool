@@ -413,7 +413,7 @@
 
   MSYRefPoints <- Hist@Reference@MSY
 
-  RunOneSim <- function(StockList_sim, FleetList_sim, SPR0_List_sim, Phi0Ref_sim) {
+  RunOneSim <- function(StockList_sim, FleetList_sim, SPR0_List_sim, Phi0Ref_sim, Sims) {
     purrr::map(seq_along(Years), \(ts) {
       inputs <- .PrepPerRecruitInputs(StockList_sim, FleetList_sim,
                                       SPR0_List_sim, Years[ts],
@@ -439,7 +439,7 @@
         type         = type,
         option       = 2
       ) |> .FlagFMSYAtMaxF(opt$minimum, logApicalFRange)
-    })
+    }) |> .WithSims(Sims)
   }
 
   if (IdenticalHist) {
@@ -449,7 +449,8 @@
       Subset(StockList,      Sims = 1),
       Subset(FleetList,      Sims = 1),
       Subset(SPR0_Full_List, Sims = 1),
-      Subset(Phi0Ref,        Sims = 1)
+      Subset(Phi0Ref,        Sims = 1),
+      Sims = seq_len(nSim)
     )
 
     for (sl in setdiff(slotNames(MSYRefPoints), 'Misc')) {
@@ -474,7 +475,8 @@
       .SubsetSim(StockList,      Sims = sim),
       .SubsetSim(FleetList,      Sims = sim),
       .SubsetSim(SPR0_Full_List, Sims = sim),
-      .SubsetSim(Phi0Ref,        Sims = sim)
+      .SubsetSim(Phi0Ref,        Sims = sim),
+      Sims = sim
     )
   }
 

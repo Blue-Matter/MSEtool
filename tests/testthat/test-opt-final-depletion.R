@@ -216,7 +216,7 @@ test_that("q is calibrated when all fleets have zero effort in the final histori
   Hist <- Simulate(om, silent = TRUE)
   expect_equal(.terminal_depletion(Hist), as.numeric(om@Stock[[1]]@Depletion@Final), tolerance = 1e-3)
   expect_equal(.terminal_q(Hist, 2)[2] / .terminal_q(Hist, 1)[2], 2, tolerance = 1e-8)
-  expect_true(any(grepl("zero in the final historical year", unlist(Hist@Log))))
+  expect_true(any(grepl("No landings in the final historical year", unlist(Hist@Log))))
 })
 
 test_that("a user-supplied per-sim CatchFrac is matched, including a zero share for a fleet with no final-year effort", {
@@ -246,4 +246,109 @@ test_that("a zero CatchFrac for a fleet with effort sets its catchability to 0",
   expect_true(all(Hist@Landings[, 1, , 2] == 0))
   expect_true(all(Hist@Landings[, 1, nYear, 1] > 0))
   expect_equal(.terminal_depletion(Hist), as.numeric(om@Stock[[1]]@Depletion@Final), tolerance = 1e-3)
+})
+
+## ---- Fleets that do not catch a stock ----
+
+.zero_fleet_om <- function(om, slot, years = TRUE, st = 1, fl = 1, nSim = 2) {
+  om <- .StartUp(om, nSim = nSim, silent = TRUE)
+  if (slot == 'Effort')
+    om@Fleet[[st]][[fl]]@Effort@Effort[, years] <- 0
+  if (slot == 'Efficiency')
+    om@Fleet[[st]][[fl]]@Catchability@Efficiency[, years] <- 0
+  if (slot == 'Retention') {
+    om@Fleet[[st]][[fl]]@Retention@MeanAtAge[] <- 0
+    om@Fleet[[st]][[fl]]@Retention@MeanAtLength <- NULL
+  }
+  om
+}
+
+.expect_targets_met <- function(Hist, om, label = NULL) {
+  nYear <- length(Years(Hist, 'H'))
+  for (st in seq_len(nStock(om))) {
+    Achieved <- as.numeric(Hist@Biomass[, st, nYear] / B0(Hist, Reduce = FALSE)[, st, nYear])
+    expect_equal(Achieved, as.numeric(om@Stock[[st]]@Depletion@Final), tolerance = 1e-3,
+                 label = paste(label, "depletion, stock", st))
+  }
+}
+
+test_that("q is calibrated when a fleet has zero Efficiency", {
+  nYear <- length(Years(TwoFleetOM, 'H'))
+  for (years in list(TRUE, 1, nYear)) {
+    om <- .zero_fleet_om(TwoFleetOM, 'Efficiency', years)
+    Hist <- Simulate(om, silent = TRUE)
+    .expect_targets_met(Hist, om, paste("Efficiency 0 in", deparse(years)))
+    q <- Hist@OM@Fleet[[1]][[1]]@Catchability@Efficiency
+    expect_true(all(is.finite(q)))
+    expect_true(all(q[, years] == 0))
+    if (!isTRUE(years))
+      expect_true(all(q[, 2:(nYear - 1)] > 0))
+  }
+})
+
+test_that("q is calibrated when a fleet has zero effort for one stock only", {
+  nYear <- length(Years(MultiStockOM, 'H'))
+  for (years in list(TRUE, nYear)) {
+    om <- .zero_fleet_om(MultiStockOM, 'Effort', years)
+    Hist <- Simulate(om, silent = TRUE)
+    .expect_targets_met(Hist, om, paste("Effort 0 in", deparse(years)))
+    expect_true(all(Hist@Landings[, 1, nYear, 1] == 0))
+    expect_true(all(Hist@Landings[, 2, nYear, ] > 0))
+    expect_true(any(grepl("No landings in the final historical year", unlist(Hist@Log))))
+  }
+
+  om@CatchFrac <- list(matrix(c(0.5, 0.5), 1, 2), NULL)
+  expect_error(Simulate(om, silent = TRUE), "no landings in the final historical year")
+})
+
+test_that("the default catch split accounts for stock targeting weights", {
+  om <- .StartUp(MultiStockOM, nSim = 2, silent = TRUE)
+  om@Fleet[[1]][[1]]@Effort@Effort <- om@Fleet[[1]][[1]]@Effort@Effort * 4
+  Hist <- Simulate(om, silent = TRUE)
+  .expect_targets_met(Hist, om)
+  nYear <- length(Years(Hist, 'H'))
+  expect_equal(as.numeric(Hist@Landings[, 1, nYear, 1] / Hist@Landings[, 1, nYear, 2]), c(4, 4), tolerance = 0.02)
+})
+
+test_that("a fleet with zero retention keeps its input q ratio", {
+  om <- .zero_fleet_om(TwoFleetOM, 'Retention')
+  om@Fleet[[1]][[1]]@Catchability@Efficiency <- om@Fleet[[1]][[1]]@Catchability@Efficiency * 0.5
+  Hist <- Simulate(om, silent = TRUE)
+  .expect_targets_met(Hist, om)
+  nYear <- length(Years(Hist, 'H'))
+  expect_true(all(Hist@Landings[, 1, nYear, 1] == 0))
+  expect_equal(.terminal_q(Hist, 1) / .terminal_q(Hist, 2), c(0.5, 0.5), tolerance = 1e-8)
+})
+
+test_that("a depletion target for a stock that is never fished is an error", {
+  expect_error(Simulate(.zero_fleet_om(SingleStockOM, 'Efficiency'), silent = TRUE), "not fished by any fleet")
+
+  om <- .zero_fleet_om(MultiStockOM, 'Effort') |> .zero_fleet_om('Effort', fl = 2)
+  expect_error(Simulate(om, silent = TRUE), "not fished by any fleet")
+})
+
+test_that("q is calibrated for one fleet with zero Efficiency in the first year", {
+  om <- .zero_fleet_om(SingleStockOM, 'Efficiency', 1)
+  Hist <- Simulate(om, silent = TRUE)
+  .expect_targets_met(Hist, om)
+  expect_true(all(is.finite(Hist@OM@Fleet[[1]][[1]]@Catchability@Efficiency)))
+})
+
+test_that("q is calibrated when a fleet is closed in every area in the final year", {
+  om <- AddFleet(SeasonalSpatialOM, 'Second', SeasonalSpatialOM@Fleet[[1]][[1]]) |>
+    .StartUp(nSim = 2, silent = TRUE)
+  nYear <- length(Years(om, 'H'))
+  Closure <- ExtendYears(om@Fleet[[1]][[1]]@Closure, Years = Years(om))
+  Closure[, nYear, ] <- 0
+  om@Fleet[[1]][[1]]@Closure <- Closure
+  Hist <- Simulate(om, silent = TRUE)
+
+  Achieved <- as.numeric(Hist@SBiomass[, 1, nYear] / SB0(Hist, Reduce = FALSE)[, 1, nYear])
+  if (om@Stock[[1]]@Depletion@Reference == 'B0')
+    Achieved <- as.numeric(Hist@Biomass[, 1, nYear] / B0(Hist, Reduce = FALSE)[, 1, nYear])
+  expect_equal(Achieved, rep_len(as.numeric(om@Stock[[1]]@Depletion@Final), 2), tolerance = 1e-3)
+  expect_true(all(Hist@Landings[, 1, nYear, 1] == 0))
+  expect_true(all(Hist@Landings[, 1, nYear, 2] > 0))
+  expect_equal(.terminal_q(Hist, 1), .terminal_q(Hist, 2), tolerance = 1e-8)
+  expect_true(any(grepl("closed in every area", unlist(Hist@Log))))
 })

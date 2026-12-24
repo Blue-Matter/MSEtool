@@ -23,6 +23,11 @@ objective is evaluated once per group, against a target taken from the
 group's source stock(s) only; a dependent's own \code{Depletion@Final}/
 \code{Reference} (if set) has no effect.
 
+A fleet's final-year effort on a stock is its effort multiplied by the
+stock targeting weight. Fleets with no landings of the stock in the final
+year (zero effort, catchability or retention, or closed in every area) keep
+the ratio of their input \code{Efficiency} to that of the first fleet with landings.
+
 The function loops over all simulations (\code{nSim}) in \code{Hist} and performs
 numeric optimization to scale the initial catchability to achieve the
 desired final depletion specified in \code{Stock@Depletion@Final}.

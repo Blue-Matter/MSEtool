@@ -53,3 +53,46 @@ test_that("a converged HermOM simulation logs no solver warnings", {
   Hist <- Simulate(.HermLogOM(), silent = TRUE)
   expect_false(any(c('Equilibrium', 'HermPerRecruit') %in% .LogNames(Hist)))
 })
+
+.SPFromLogOM <- function(h) {
+  data(MultiStockOM, envir = environment())
+  om <- MultiStockOM
+  om@nSim  <- 2
+  om@pYear <- 2
+  om@Stock[[1]]@SRR@Pars$h <- h
+  om@Stock[[2]]@SRR@Pars$h <- 0.6
+  om@Stock[[2]]@SRR@SPFrom <- StockNames(om)[1]
+  om@Stock[[2]]@SRR@ShareSPFrom <- FALSE
+  om@Complexes <- list(Both = 1:2)
+  om@Imp <- om@Imp[1]
+  om@Obs <- om@Obs[1]
+  om
+}
+
+.OneSim <- function(Hist) {
+  n <- nSim(Hist)
+  Hist@OM <- .SubsetSim(Hist@OM, 1)
+  Hist@OM@nSim <- n
+  Hist@Reference@SPR0 <- .SubsetSim(Hist@Reference@SPR0, 1)
+  Hist@Unfished <- .SubsetSim(Hist@Unfished, 1)
+  Hist
+}
+
+test_that("MSY convergence warnings carry the simulations they apply to", {
+  skip_on_cran()
+  Hist <- Simulate(.SPFromLogOM(c(0.7, 0.85)), silent = TRUE)
+  Same <- .OneSim(Hist)
+  expect_equal(nSim(Same), 2)
+
+  Solve <- .SolveLinkedRelRecruits
+  local_mocked_bindings(.SolveLinkedRelRecruits = \(...) Solve(..., maxIter = 1))
+  for (Fun in list(CalcMSY, CalcMSYCpp)) {
+    Sims <- purrr::map(.CollectWarnings(Fun(Hist, silent = TRUE))$Entries, 'sim')
+    expect_setequal(unlist(Sims), 1:2)
+    expect_true(all(lengths(Sims) == 1))
+
+    Sims <- purrr::map(.CollectWarnings(Fun(Same, silent = TRUE))$Entries, 'sim')
+    expect_gt(length(Sims), 0)
+    expect_true(all(purrr::map_lgl(Sims, identical, 1:2)))
+  }
+})

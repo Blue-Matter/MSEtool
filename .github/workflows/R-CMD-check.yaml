@@ -54,10 +54,25 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: check
 
+      # .Rbuildignore keeps the tests out of the CRAN tarball
+      - name: Include tests in the build
+        shell: bash
+        run: |
+          sed -i.bak '/^\^tests\$/d' .Rbuildignore
+          rm .Rbuildignore.bak
+
       - uses: r-lib/actions/check-r-package@v2
         with:
           upload-snapshots: true
           build_args: 'c("--no-manual","--compact-vignettes=gs+qpdf")'
+
+      - name: Confirm the tests ran
+        shell: bash
+        run: |
+          if ! grep -rq --include=00check.log "checking tests" check; then
+            echo "::error::R CMD check did not run the tests"
+            exit 1
+          fi
 
       - name: Summarise NOTEs
         if: always()
