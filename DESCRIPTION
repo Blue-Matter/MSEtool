@@ -73,7 +73,8 @@ Suggests:
     testthat,
     tibble,
     TMB,
-    usethis
+    usethis,
+    withr
 LinkingTo: Rcpp, RcppArmadillo
 BugReports: https://github.com/Blue-Matter/MSEtool/issues
 Additional_repositories: https://r4ss.r-universe.dev, https://flr.r-universe.dev
