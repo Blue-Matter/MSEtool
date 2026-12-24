@@ -50,9 +50,11 @@
 #'   change-point years.
 #' * Full `[nSim x nYear x nBin]` array.
 #'
-#' When conditioning on real data, `SampleSize`, `ESS`, and `Shift` are set
-#' internally. How the populated slots generate compositions is described in
-#' the Details of [CompObs()].
+#' When conditioning on real data, [Simulate()] sets `SampleSize`, `ESS`, and
+#' `Shift` in historical years from the data. Projection years use the values
+#' supplied by the user, or else values estimated from the data. The estimation,
+#' and how the populated slots generate compositions, are described in the
+#' Details of [CompObs()].
 #'
 #' @return A populated [compobs-class] object.
 #'
