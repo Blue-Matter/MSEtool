@@ -60,6 +60,11 @@ The current version of the `MSEtool` package is available for download from [CRA
   weight-at-age of the fish they select.
 - OMs with a fleet closed in every area in some historical years can be
   projected.
+- Catchability is calibrated to `Depletion@Final` when a fleet has zero effort,
+  catchability or retention for a stock, and accounts for stock targeting
+  weights.
+- `Simulate()` stops with an error if a stock with a `Depletion@Final` target is
+  not fished.
 
 
 # MSEtool 4.0.0

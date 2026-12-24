@@ -18,6 +18,11 @@
 #' objective is evaluated once per group, against a target taken from the
 #' group's source stock(s) only; a dependent's own `Depletion@Final`/
 #' `Reference` (if set) has no effect.
+#'
+#' A fleet's final-year effort on a stock is its effort multiplied by the
+#' stock targeting weight. Fleets with no landings of the stock in the final
+#' year (zero effort, catchability or retention) keep the ratio of their input
+#' `Efficiency` to that of the first fleet with landings.
 #' 
 #' The function loops over all simulations (`nSim`) in `Hist` and performs
 #' numeric optimization to scale the initial catchability to achieve the
@@ -50,6 +55,8 @@
   nSim <- Hist@OM@nSim
   nArea <- nArea(Hist)
   YearsHist <- Years(Hist@OM, 'Historical')
+
+  .CheckDepletionFished(Hist, Groups)
 
   if (nFleet > 1)
     Hist <- .CheckTerminalEffort(Hist, nStock, nFleet, nSim)
@@ -100,25 +107,79 @@
 }
 
 
+# Effort x stock targeting weight, 0 where catchability is 0: [Sim, Stock, Year, Fleet]
+.FishingEffort <- function(Hist, Years) {
+  Effort    <- .ArraySubsetYear(Hist@Effort, Years) |> AddDimension('Stock', pos = 2)
+  Targeting <- .ArraySubsetYear(Hist@Misc$StockTargeting, Years) |>
+    .Aperm(c('Sim', 'Stock', 'Year', 'Fleet'))
+  Catches   <- (.ArraySubsetYear(Hist@Misc$Catchability, Years) > 0) * 1
+  ArrayMultiply(ArrayMultiply(Effort, Targeting), Catches) |> ExtendSims(nSim(Hist))
+}
+
+# TRUE where the fleet can land the stock in `Year`: retained at some age in an open area. [Sim, Stock, Fleet]
+.CanLand <- function(Hist, Year, nStock, nFleet, nArea) {
+  Out <- array(TRUE, c(nSim(Hist), nStock, nFleet))
+  for (st in seq_len(nStock)) {
+    Retained <- ArrayMultiply(.ArraySubsetYear(Hist@Misc$SelAgeList[[st]], Year),
+                              .ArraySubsetYear(Hist@Misc$RetAgeList[[st]], Year)) |>
+      apply(c('Sim', 'Fleet', 'Area'), max)
+    if (nArea > 1) {
+      Open <- .ArraySubsetYear(Hist@Misc$Closure, Year)[, st, 1, , , drop = FALSE] |>
+        DropDimension(c('Stock', 'Year'))
+      Retained <- ArrayMultiply(Retained, Open)
+    }
+    Out[, st, ] <- ExtendSims(apply(Retained, c('Sim', 'Fleet'), max), nSim(Hist)) > 0
+  }
+  Out
+}
+
+# Final historical year, [Sim, Stock, Fleet]
+.TerminalFishing <- function(Hist, nStock, nFleet, nArea) {
+  Year   <- utils::tail(Years(Hist@OM, 'Historical'), 1)
+  Dim    <- c(nSim(Hist), nStock, nFleet)
+  Effort <- array(.FishingEffort(Hist, Year), Dim)
+  q      <- array(ExtendSims(.ArraySubsetYear(Hist@Misc$Catchability, Year), nSim(Hist)), Dim)
+  list(Effort  = Effort,
+       q       = q,
+       Landing = Effort > 0 & .CanLand(Hist, Year, nStock, nFleet, nArea))
+}
+
+.CheckDepletionFished <- function(Hist, Groups) {
+  OM     <- Hist@OM
+  Effort <- .FishingEffort(Hist, Years(OM, 'Historical'))
+  Bad    <- character(0)
+  for (g in Groups) {
+    HasTarget <- purrr::map_lgl(g$sources, \(s) length(OM@Stock[[s]]@Depletion@Final) > 0)
+    if (!any(HasTarget)) next
+    Unfished <- which(apply(Effort[, g$members, , , drop = FALSE], 1, sum) == 0)
+    if (length(Unfished))
+      Bad <- c(Bad, cli::format_inline("{.val {StockNames(OM)[g$members]}}: {cli::qty(length(Unfished))}Sim{?s} {Unfished}"))
+  }
+  if (length(Bad))
+    cli::cli_abort(c(
+      'x' = '{.field Depletion@Final} is set for stocks that are not fished by any fleet in the historical years:',
+      stats::setNames(Bad, rep('*', length(Bad))),
+      'i' = 'Check the {.field Effort} and {.field Catchability@Efficiency} of the fleets, or remove {.field Depletion@Final}.'
+    ), call = NULL)
+  invisible(TRUE)
+}
+
 .CheckTerminalEffort <- function(Hist, nStock, nFleet, nSim) {
   FleetNames <- FleetNames(Hist@OM)
   StockNames <- StockNames(Hist@OM)
-  Bad <- NoEffort <- character(0)
+  Terminal   <- .TerminalFishing(Hist, nStock, nFleet, nArea(Hist))
+  Bad <- NoCatch <- character(0)
 
   for (st in 1:nStock) {
-    TermEffort <- vapply(1:nFleet, \(fl) {
-      Effort <- Hist@OM@Fleet[[st]][[fl]]@Effort@Effort
-      rep_len(Effort[, ncol(Effort)], nSim)
-    }, numeric(nSim)) |> matrix(nSim, nFleet)
-
     CF <- Hist@OM@CatchFrac[[st]]
     for (fl in 1:nFleet) {
-      Zero <- which(TermEffort[, fl] == 0)
-      if (length(Zero))
-        NoEffort <- c(NoEffort, cli::format_inline("{.val {FleetNames[fl]}} ({.val {StockNames[st]}}): {cli::qty(length(Zero))}Sim{?s} {Zero}"))
-      if (is.null(CF)) next
-      CFfl <- rep_len(CF[, fl], nSim)
-      Wrong <- which(CFfl > 0 & TermEffort[, fl] == 0)
+      None <- !Terminal$Landing[, st, fl]
+      CFfl <- if (is.null(CF)) rep(NA_real_, nSim) else rep_len(CF[, fl], nSim)
+      # a CatchFrac of 0 for a fleet that fishes sets q to 0
+      Kept <- which(None & !(CFfl %in% 0 & Terminal$Effort[, st, fl] > 0))
+      if (length(Kept))
+        NoCatch <- c(NoCatch, cli::format_inline("{.val {FleetNames[fl]}} ({.val {StockNames[st]}}): {cli::qty(length(Kept))}Sim{?s} {Kept}"))
+      Wrong <- which(None & CFfl > 0)
       if (length(Wrong))
         Bad <- c(Bad, cli::format_inline("{.val {FleetNames[fl]}} ({.val {StockNames[st]}}): {cli::qty(length(Wrong))}Sim{?s} {Wrong}"))
     }
@@ -126,17 +187,17 @@
 
   if (length(Bad))
     cli::cli_abort(c(
-      'x' = '`OM@CatchFrac` must be zero for fleets with zero effort in the final historical year:',
+      'x' = '`OM@CatchFrac` must be zero for fleets with no landings in the final historical year (zero effort, catchability or retention):',
       stats::setNames(Bad, rep('*', length(Bad)))
     ), call = NULL)
 
-  if (length(NoEffort)) {
+  if (length(NoCatch)) {
     Hist <- .CaptureLog(Hist,
-                        string = cli::format_inline("Effort is zero in the final historical year for: {paste(NoEffort, collapse = '; ')}"),
+                        string = cli::format_inline("Effort, catchability or retention is zero in the final historical year for: {paste(NoCatch, collapse = '; ')}"),
                         name = 'Catchability',
                         type = 'assumption')
     Hist <- .CaptureLog(Hist,
-                        string = "Catchability of these fleets is set relative to the first fleet with final-year effort, by the ratio of their `Catchability@Efficiency`",
+                        string = "Catchability of these fleets is set relative to the first fleet with final-year landings, by the ratio of their `Catchability@Efficiency`",
                         type = 'assumption')
   }
   Hist
@@ -207,34 +268,35 @@
 }
 
 
-.TerminalEffortFleet <- function(OM, nStock, nFleet) {
-  EffortFleet <- matrix(NA_real_, nStock, nFleet)
-  for (st in 1:nStock)
-    for (fl in 1:nFleet) {
-      Effort <- OM@Fleet[[st]][[fl]]@Effort@Effort
-      EffortFleet[st, fl] <- Effort[1, ncol(Effort)]
-    }
-  EffortFleet
+# First positive value, 0 if there are none
+.FirstPositive <- function(x) c(x[x > 0], 0)[1]
+
+.RelativeEfficiency <- function(Efficiency) {
+  Ref <- .FirstPositive(Efficiency)
+  if (Ref == 0) return(Efficiency)
+  Efficiency / Ref
 }
 
-# Which fleet q-shares are estimated, and fixed log-offsets for fleets with no terminal effort; CatchFrac 0 fixes q at 0
-.QFleetMap <- function(HistSim, nStock, nFleet, ActiveInfo) {
-  Active <- .TerminalEffortFleet(HistSim@OM, nStock, nFleet) > 0
-  Zero   <- .ZeroCatchFrac(HistSim@OM, nStock, nFleet) & Active
-  Active[Zero] <- FALSE
+# Which fleet q-shares are estimated, and fixed log-offsets for fleets with no terminal landings; CatchFrac 0 fixes q at 0
+.QFleetMap <- function(HistSim, nStock, nFleet, nArea, ActiveInfo) {
+  Terminal <- .TerminalFishing(HistSim, nStock, nFleet, nArea) |>
+    purrr::map(\(x) matrix(x, nStock, nFleet))
+  Zero   <- .ZeroCatchFrac(HistSim@OM, nStock, nFleet) & Terminal$Effort > 0
+  Active <- Terminal$Landing & !Zero
   Est    <- matrix(FALSE, nStock, nFleet)
   Offset <- matrix(0, nStock, nFleet)
-  Ref    <- rep(1L, nStock)
   for (st in ActiveInfo$stocks) {
-    Ref[st] <- which(Active[st, ])[1] %||NA% 1L
+    Eff1 <- vapply(1:nFleet, \(fl) .FirstPositive(HistSim@OM@Fleet[[st]][[fl]]@Catchability@Efficiency), numeric(1))
+    Ref  <- c(which(Active[st, ]), which(Eff1 > 0 & !Zero[st, ]))[1]
+    # no fleet catches the stock: every q stays at 0
+    if (is.na(Ref)) next
     Est[st, ] <- Active[st, ]
-    Est[st, Ref[st]] <- FALSE
-    Eff1 <- vapply(1:nFleet, \(fl) HistSim@OM@Fleet[[st]][[fl]]@Catchability@Efficiency[1], numeric(1))
+    Est[st, Ref] <- FALSE
     Fixed <- !Active[st, ]
-    Offset[st, Fixed] <- log(Eff1[Fixed] / Eff1[Ref[st]])
+    Offset[st, Fixed] <- log(Eff1[Fixed] / Eff1[Ref])
     Offset[st, Zero[st, ]] <- -Inf
   }
-  list(Active = Active, Est = Est, Offset = Offset, Ref = Ref)
+  list(Active = Active, Est = Est, Offset = Offset, Terminal = Terminal)
 }
 
 # [nStock x nFleet] TRUE where the first-sim CatchFrac is 0
@@ -268,7 +330,7 @@
   if (!length(ActiveInfo$sources))
     return(HistSim@OM@Fleet)
 
-  QMap <- .QFleetMap(HistSim, nStock, nFleet, ActiveInfo)
+  QMap <- .QFleetMap(HistSim, nStock, nFleet, nArea, ActiveInfo)
 
   if (nStock > 1 || nFleet > 1) {
     pars <- .OptimizeCatchabilityMulti(HistSim, nStock, nFleet,
@@ -287,8 +349,7 @@
 
   for (st in ActiveInfo$stocks) {
     for (fl in 1:nFleet) {
-      StCatchability <- HistSim@OM@Fleet[[st]][[fl]]@Catchability@Efficiency
-      StCatchability <- StCatchability/StCatchability[1]
+      StCatchability <- .RelativeEfficiency(HistSim@OM@Fleet[[st]][[fl]]@Catchability@Efficiency)
       HistSim@OM@Fleet[[st]][[fl]]@Catchability@Efficiency <- StCatchability * qStock[st] * qFleet[st,fl]
     }
   }
@@ -340,8 +401,7 @@
 
   for (st in ActiveInfo$stocks) {
     for (fl in 1:nFleet) {
-      StCatchability <- HistSim@OM@Fleet[[st]][[fl]]@Catchability@Efficiency
-      StCatchability <- StCatchability/StCatchability[1]
+      StCatchability <- .RelativeEfficiency(HistSim@OM@Fleet[[st]][[fl]]@Catchability@Efficiency)
 
       # update Misc used in C++
       HistSim@Misc$Catchability[1,st,,fl] <- StCatchability * qStock[st] * qFleet[st,fl]
@@ -393,7 +453,7 @@
   total[total==0] <- tiny
   predCatchFrac <- predCatchFrac/total
 
-  # fleets with no terminal effort carry no information on the catch split
+  # fleets with no terminal landings carry no information on the catch split
   Use  <- QMap$Active
   cOBJ <- sum(log(CatchFrac[Use]/predCatchFrac[Use])^2)
   depOBJ <- depOBJ+cOBJ
@@ -406,9 +466,9 @@
 .OptimizeCatchabilityMulti <- function(HistSim, nStock, nFleet, nArea,
                                        YearsHist, bounds, tol, silent, ActiveInfo, QMap, debug=FALSE) {
 
-  EffortFleet <- .TerminalEffortFleet(HistSim@OM, nStock, nFleet)
+  Terminal <- QMap$Terminal
 
-  # Catch divided by effort (q proxy) where CatchFrac is not specified
+  # effort x targeting x q where CatchFrac is not specified
   CatchFrac <- matrix(NA_real_, nStock, nFleet)
   for (st in 1:nStock) {
     CF <- HistSim@OM@CatchFrac[[st]]
@@ -416,14 +476,11 @@
       CatchFrac[st, ] <- if (is.matrix(CF)) CF[1, ] else CF
       next
     }
-    relF <- vapply(1:nFleet, \(fl) {
-      q <- HistSim@OM@Fleet[[st]][[fl]]@Catchability@Efficiency
-      EffortFleet[st, fl] * q[1, ncol(q)]
-    }, numeric(1))
+    relF <- Terminal$Effort[st, ] * Terminal$q[st, ] * Terminal$Landing[st, ]
     CatchFrac[st, ] <- if (sum(relF) > 0) relF/sum(relF) else 0
   }
 
-  FDist <- CatchFrac/EffortFleet
+  FDist <- CatchFrac/Terminal$Effort
   FDist[!is.finite(FDist)] <- tiny
   FDist <- FDist/apply(FDist[, , drop = FALSE], 1, sum)    # q ratio proxy (real space)
 
