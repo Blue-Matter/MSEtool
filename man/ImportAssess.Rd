@@ -96,13 +96,19 @@ Default all historical years after the first.}
 output and recruitment reported by the assessment, used by
 \code{\link[=CompareImport]{CompareImport()}}. Default calculated from \code{NAA}.}
 
-\item{Data}{Optional named list of observed data to add to \code{OM@Data}.
-Elements:
+\item{Data}{Optional observed data for \code{OM@Data}: a \link[=data-class]{data} object, a
+list of them named by stock, or, for an assessment with one stock, a named
+list with any of the elements below. The arrays need dimnames; the years
+must be historical years of the assessment.
 \itemize{
 \item \code{Landings}: matrix \verb{[Year, Fleet]} of landings in biomass.
+\item \code{LandingsCV}: matrix \verb{[Year, Fleet]} of the CVs of \code{Landings}.
+\item \code{LandingsAtAge}: array \verb{[Year, Fleet, Age]} of the numbers sampled.
 \item \code{Survey}: list with elements \code{Value} and \code{CV} (matrices
-\verb{[Year, Index]}), and \code{Obs}, a named list of \code{\link[=IndicesObs]{IndicesObs()}} objects (one
-per index, e.g., setting the index \code{Selectivity}, \code{Units}, and \code{Beta}).
+\verb{[Year, Index]}), \code{Obs}, a named list of \code{\link[=IndicesObs]{IndicesObs()}} objects (one
+per index, e.g., setting the index \code{Selectivity}, \code{Units}, and \code{Beta}),
+and \code{Units} and \code{Timing} (one value per index).
+\item \code{SurveyAtAge}: array \verb{[Year, Index, Age]} of the numbers sampled.
 }}
 
 \item{StockName}{Character. Name of the stock.}
@@ -159,8 +165,9 @@ stock assessment. The framework importers (\code{\link[=ImportSS]{ImportSS()}}, 
 have their own importer: with the estimates of an annual, single-stock
 assessment as matrices (\code{NAA}, \code{FAA}, ...), or with \code{x}, a named list of
 arrays (see \emph{Assessment structure}) that can also describe several stocks,
-seasonal time steps, several areas, length-based selectivity and retention,
-and simulation-specific values.
+seasonal time steps, length-based selectivity and retention, and
+simulation-specific values. Assessments with more than one area are not
+supported.
 }
 \details{
 The OM is constructed so that the historical dynamics reproduce the
@@ -198,19 +205,17 @@ models). A dimension of length 1 applies to all values of that dimension.
 An array with \code{Sim} longer than 1 gives one value per simulation and sets
 the number of simulations. Elements by stock are lists named by stock.
 Elements that describe a stock component may instead be the component
-object (e.g., \code{\link[=NaturalMortality]{NaturalMortality()}}, \code{\link[=Length]{Length()}}, \code{\link[=SRR]{SRR()}}, \code{\link[=Spatial]{Spatial()}}),
+object (e.g., \code{\link[=NaturalMortality]{NaturalMortality()}}, \code{\link[=Length]{Length()}}, \code{\link[=SRR]{SRR()}}),
 which is used as is.
 \itemize{
 \item \code{Years}, \code{Stocks}, \code{Fleets}: historical time steps, stock names, fleet
-names. \code{Seasons}: time steps per year (default \code{1}). \code{Areas}: area names
-(default \code{'1'}).
+names. \code{Seasons}: time steps per year (default \code{1}).
 \item \code{Name}, \code{Framework}, \code{Source}: metadata.
 \item \code{Units}: list with \code{Weight} (default \code{'kg'}), \code{Fecundity} (default the
 weight units), \code{Number} (scale of the numbers, default \code{1}), \code{Length}
 (default \code{'cm'}).
 \item \code{Ages}: by stock, an \code{\link[=Ages]{Ages()}} object. Default from the \code{Number} ages.
-\item \code{Number}: by stock, numbers-at-age \verb{[Sim, Age, Year]}, optionally with an
-\code{Area} dimension (summed over areas).
+\item \code{Number}: by stock, numbers-at-age \verb{[Sim, Age, Year]}.
 \item \code{NaturalMortality}, \code{Weight}, \code{Maturity}, \code{Fecundity}: by stock,
 \verb{[Sim, Age, Year]}. Default fecundity: weight x maturity.
 \item \code{Length}: by stock, a list with \code{MeanAtAge} and \code{CVatAge}
@@ -243,9 +248,6 @@ key.
 }
 \item \code{Herm}: a list with one element per sex change: a list with \code{From} and
 \code{To} (stock names) and \code{Frac} \verb{[Sim, Age]}, or a \code{\link[=Herm]{Herm()}} object.
-\item \code{Spatial}: by stock, a list of \code{\link[=Spatial]{Spatial()}} arguments (e.g.,
-\code{UnfishedDist}, \code{ProbStaying}, \code{Movement}). Required with more than one
-area.
 \item \code{ProcessError}: by stock, a list of \code{\link[=ProcessError]{ProcessError()}} arguments (e.g.,
 \code{SD}, \code{AC}, \code{TruncSD}) or a \code{\link[=ProcessError]{ProcessError()}} object, for the process
 error in the numbers-at-age. With \code{ProcError = "N"}, \code{NDevHist} is
