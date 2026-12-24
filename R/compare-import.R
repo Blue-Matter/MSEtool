@@ -238,13 +238,8 @@ CompareImport <- function(x, sim = 1, plot = FALSE, thresh = 1,
     FD <- .AssessFDead(.AssessStockInputs(Assess, st))
     apply(apply(FD, 1:2, sum), 2, max)
   }
-  if (!is.null(FA)) {
-    f <- OMAll(FDead(Hist), 'Age', Gen = 'None')
-    f <- stats::aggregate(Value ~ Sim + Year, data = f, FUN = max)
-    f$Group <- ''
-    f$Generated <- 0
-    Out$F <- Compare(OMVal(f), FA)
-  }
+  if (!is.null(FA))
+    Out$F <- Series(FDead(Hist, byAge = FALSE), FA, 'None')
 
   Out
 }
