@@ -11,6 +11,7 @@
 #' | Fitted `frasam` object, a list of them, or an `.rda`/`.RData`/`.rds` file containing one | frasam | [ImportFRASAM()] |
 #' | Name of a stock in the `bamExtras` package, the object returned by [GetBAMOutput()], or a list with elements `rdat` and `dat` | Beaufort Assessment Model (BAM) | [ImportBAM()] |
 #' | Fitted WHAM model (the list returned by `wham::fit_wham()`), or an `.rds`/`.rda`/`.RData` file containing one | Woods Hole Assessment Model (WHAM) | [ImportWHAM()] |
+#' | Named list in the assessment structure of [ImportAssess()] (with elements `Number` and `Fleet`) | Age-structured assessment | [ImportAssess()] |
 #'
 #' If an importer cannot build the OM, it stops with an error that names the
 #' importer and the assessment, and gives the cause.
@@ -31,7 +32,8 @@ Import <- function(x, ...) {
          JJM = ImportJJM(x, ...),
          frasam = ImportFRASAM(x, ...),
          BAM = ImportBAM(x, ...),
-         WHAM = ImportWHAM(x, ...))
+         WHAM = ImportWHAM(x, ...),
+         Assess = ImportAssess(x, ...))
 }
 
 # an error in an importer names the importer and the assessment, with the original error as its cause
@@ -73,6 +75,7 @@ Import <- function(x, ...) {
     cli::cli_abort(c('x' = '{.val {x}} is not a file, a directory, or a {.pkg bamExtras} stock.'), call = NULL)
   }
 
+  if (.IsAssessList(x)) return('Assess')
   if (inherits(x, 'JJMrep')) return('JJM')
   if (inherits(x, 'BAMdata') || (is.list(x) && all(c('rdat', 'dat') %in% names(x)))) return('BAM')
   if (.IsFRASAMList(x)) return('frasam')
@@ -81,6 +84,11 @@ Import <- function(x, ...) {
     return('SS3')
   if (.IsWHAMFit(x)) return('WHAM')
   cli::cli_abort('Could not identify the assessment framework of {.arg x}.', call = NULL)
+}
+
+.IsAssessList <- function(x) {
+  inherits(x, 'AssessOutput') ||
+    (is.list(x) && !isS4(x) && !is.data.frame(x) && all(c('Number', 'Fleet') %in% names(x)))
 }
 
 .IsFRASAMList <- function(x) {
