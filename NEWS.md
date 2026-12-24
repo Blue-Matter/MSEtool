@@ -6,12 +6,21 @@ The current version of the `MSEtool` package is available for download from [CRA
 
 - `PM_Biomass()` calculates the mean projected biomass or spawning biomass, or
   the probability that it is above a given value (#253).
+- `Import()` accepts an assessment as a named list of arrays, as described in
+  `ImportAssess()`.
+- The `Data` argument of `ImportAssess()` accepts a `data` object, or a list of
+  them by stock.
 
 ## Fixes
 
 - The `Import*()` functions stop with an error that names the importer and the
   assessment when they cannot build the OM. `ImportBAM()` lists every feature of
   the BAM output it does not support (e.g., Atlantic Menhaden).
+- `ImportAssess()` stops with an error for assessments with more than one area.
+- `ImportAssess()` stops with an error if `Data` has unknown elements, stocks,
+  fleets or indices, or years outside the historical period.
+- Data with no historical years are an error when an OM is populated.
+- `CompareImport()` compares the overall F for OMs with more than one area.
 - `PM_*` functions stop with an error if `Stocks` includes an unknown stock, or
   if the catches of stocks with different units would be summed.
 - Observation and implementation error settings changed after an OM is imported
