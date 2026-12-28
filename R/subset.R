@@ -76,13 +76,13 @@ Subset <- function(object,
       if (!is.null(OM) && !inherits(object, "om")) object@OM <- .KeepRecDevHistYears(object@OM, OM, Years, Impute)
     }
   }
-  if (!is.null(Ages))   object <- .SubsetAge(object, Ages)
+  if (!is.null(Ages))   object <- .SubsetDim(object, 'Age', Ages)
   if (!is.null(MPs)) {
     MPs <- .SubsetMPNames(object, MPs)
     if (inherits(object, "mse")) object <- .SubsetMPPPD(object, MPs)
     object <- .SubsetMP(object, MPs)
   }
-  if (!is.null(Fleets)) object <- .SubsetFleet(object, Fleets)
+  if (!is.null(Fleets)) object <- .SubsetDim(object, 'Fleet', Fleets)
   if (!is.null(Stocks)) {
     OM <- .SimOM(object)
     object <- if (is.null(OM)) .SubsetStock(object, Stocks) else .SubsetStockOM(object, OM, Stocks)
@@ -621,67 +621,93 @@ Subset <- function(object,
                  list(drop = FALSE)))
 }
 
-.SubsetAge <- function(object, Ages, debug = FALSE) {
-  
-  if (debug) cli::cli_alert('Class {.val {class(object)}}')
-  
+.MiscByDim <- list(Age = .MiscByAge, Fleet = .MiscByFleet)
+
+# Subsets every array, named list and character vector in `object` along `Dim`: 'Stock', 'Fleet', 'MP' or 'Age'
+.SubsetDim <- function(object, Dim, Values = NULL) {
   if (isS4(object)) {
-    if (debug) cli::cli_alert("S4 Object")
-    slots <- setdiff(slotNames(object), 'Misc')
+    slots <- methods::slotNames(object)
+    if (Dim != 'Stock') slots <- setdiff(slots, 'Misc')
     for (s in slots) {
-      if (debug) cli::cli_alert("Slot {.val {s}}")
-      val <- slot(object, s)
+      val <- methods::slot(object, s)
       if (!is.null(val))
-        slot(object, s) <- Recall(val, Ages, debug)
+        methods::slot(object, s) <- .SubsetDim(val, Dim, Values)
     }
-    return(.SubsetMiscEntries(object, .MiscByAge, .SubsetAge, Ages))
+    if (Dim == 'Stock') return(object)
+    if (Dim == 'MP') return(.SubsetMiscEntries(object, .MiscByMP, .KeepMPKeys, Values))
+    return(.SubsetMiscEntries(object, .MiscByDim[[Dim]], .SubsetDim, Dim, Values))
   }
-  
+
   if (is.list(object)) {
-    n <- length(object)
-    if (n == 0) return(object)
-    for (i in seq_len(n)) {
+    nms <- names(object)
+    if (Dim != 'Age' && !is.null(nms)) {
+      if (Dim == 'MP' && is.numeric(Values)) return(.KeepMPKeys(object, Values))
+      if (any(Values %in% nms)) return(object[Values[Values %in% nms]])
+    }
+    for (i in seq_along(object)) {
       el <- object[[i]]
       if (!is.null(el))
-        object[[i]] <- Recall(el, Ages, debug)
+        object[[i]] <- .SubsetDim(el, Dim, Values)
     }
     return(object)
   }
-  
+
   if (is.array(object)) {
-    dnames <- dimnames(object)
-    if (!is.null(dnames) && "Age" %in% names(dnames))
-      object <- .ArraySubsetAge(object, Ages)
+    if (Dim %in% names(dimnames(object)))
+      object <- .ArraySubsetDim(object, Dim, Values)
     return(object)
+  }
+
+  if (Dim != 'Age' && is.character(object)) {
+    ind <- object %in% Values
+    if (any(ind)) return(object[ind])
   }
 
   object
 }
 
-.ArraySubsetAge <- function(array, Ages=NULL) {
-  
-  if (is.null(Ages))return(array)
-  
-  Ages <-  as.numeric(Ages) 
+.SubsetStock <- function(object, Stocks = NULL) .SubsetDim(object, 'Stock', Stocks)
+
+.SubsetMP <- function(object, MPs = NULL) .SubsetDim(object, 'MP', MPs)
+
+# Retained elements keep their order in the array. Fleets that are not in the array are ignored
+.ArraySubsetDim <- function(array, Dim, Values = NULL) {
+  if (is.null(Values)) return(array)
+
   DN <- dimnames(array)
   if (is.null(DN)) return(array)
-  
-  AgeInd <- match("Age", names(DN))
-  if (is.na(AgeInd)) 
-    cli::cli_abort("`Age` dimension not found in this array", .internal = TRUE)
-  
-    
-  AgeVals <- as.numeric(DN[[AgeInd]])
-  
-  if (max(Ages) > max(AgeVals) && length(AgeVals)>1) 
-    cli::cli_abort("`Ages` greater than ages in this array")
-  
-  sel <- AgeVals %in% Ages
-  if (all(sel)) return(array)
-  do.call(`[`, c(list(array), .MakeDimIndex(sel, array, AgeInd),
-                 list(drop = FALSE)))
 
+  Along <- match(Dim, names(DN))
+  if (is.na(Along))
+    cli::cli_abort("`{Dim}` dimension not found in this array", .internal = TRUE)
+
+  if (Dim == 'Age') {
+    Values  <- as.numeric(Values)
+    AgeVals <- as.numeric(DN[[Along]])
+    if (max(Values) > max(AgeVals) && length(AgeVals) > 1)
+      cli::cli_abort("`Ages` greater than ages in this array")
+    sel <- AgeVals %in% Values
+  } else if (is.numeric(Values)) {
+    sel <- seq_along(DN[[Along]]) %in% as.integer(Values)
+  } else if (is.character(Values)) {
+    bad <- setdiff(Values, DN[[Along]])
+    if (length(bad) && Dim != 'Fleet')
+      cli::cli_abort("{Dim}(s) {.val {bad}} not found in this array")
+    sel <- DN[[Along]] %in% Values
+  } else {
+    cli::cli_abort("`{Dim}s` must be numeric or character, not {.cls {class(Values)}}")
+  }
+
+  if (all(sel)) return(array)
+  do.call(`[`, c(list(array), .MakeDimIndex(sel, array, Along),
+                 list(drop = FALSE)))
 }
+
+.ArraySubsetStock <- function(array, Stocks = NULL) .ArraySubsetDim(array, 'Stock', Stocks)
+
+.ArraySubsetMP <- function(array, MPs = NULL) .ArraySubsetDim(array, 'MP', MPs)
+
+.ArraySubsetAge <- function(array, Ages = NULL) .ArraySubsetDim(array, 'Age', Ages)
 
 # MP names in the object's order, so named lists and MP arrays are subset alike
 .SubsetMPNames <- function(object, MPs) {
@@ -713,266 +739,4 @@ Subset <- function(object,
   HistData <- .SubsetYear(MSE@PPD[[1]], Years = Years(MSE, 'H'))
   MSE@PPD[[First]] <- JoinYear(HistData, MSE@PPD[[First]]) |> .SetPPDMisc(MSE@PPD[[First]])
   MSE
-}
-
-.SubsetMP <- function(object, MPs=NULL, debug = FALSE) {
-  
-  if (debug) cli::cli_alert('Class {.val {class(object)}}')
-  
-  if (isS4(object)) {
-    if (debug) cli::cli_alert("S4 Object")
-    slots <- setdiff(slotNames(object), 'Misc')
-    for (s in slots) {
-      if (debug) cli::cli_alert("Slot {.val {s}}")
-      val <- slot(object, s)
-      if (!is.null(val))
-        slot(object, s) <- Recall(val, MPs, debug)
-    }
-    return(.SubsetMiscEntries(object, .MiscByMP, .KeepMPKeys, MPs))
-  }
-  
-  if (is.list(object)) {
-    n <- length(object)
-    if (n == 0) return(object)
-
-    if (!is.null(names(object))) {
-      if (is.numeric(MPs)) {
-        idx <- as.integer(MPs)
-        idx <- idx[idx %in% seq_len(n)]
-        return(object[idx])
-      }
-      if (is.character(MPs) && any(MPs %in% names(object))) {
-        MPs <- MPs[MPs %in% names(object)]
-        return(object[MPs])
-      }
-    }
-
-    for (i in seq_len(n)) {
-      el <- object[[i]]
-      if (!is.null(el))
-        object[[i]] <- Recall(el, MPs, debug)
-    }
-    return(object)
-  }
-
-  if (is.array(object)) {
-    dnames <- dimnames(object)
-    if (!is.null(dnames) && "MP" %in% names(dnames))
-      object <- .ArraySubsetMP(object, MPs)
-    return(object)
-  }
-  
-  if (is.character(object) && !is.null(MPs)) {
-    ind <- object %in% MPs
-    if (any(ind))
-      return(object[ind])
-    return(object)
-  }
-  
-  
-  object
-}
-
-.ArraySubsetMP <- function(array, MPs=NULL) {
-  
-  if (is.null(MPs)) return(array)
-  
-  DN <- dimnames(array)
-  if (is.null(DN)) return(array)
-  
-  MPInd <- match("MP", names(DN))
-  if (is.na(MPInd))
-    cli::cli_abort("`MP` dimension not found in this array", .internal = TRUE)
-  
-  
-  MPNames <- DN[[MPInd]]
-  
-  if (is.numeric(MPs)) {
-    MPVals <- as.integer(MPs)
-  } else if (is.character(MPs)) {
-    MPVals <- match(MPs, MPNames)
-    if (any(is.na(MPVals))) {
-      bad <- MPs[is.na(MPVals)]
-      cli::cli_abort("MP(s) {.val {bad}} not found in this array")
-    }
-  } else {
-    cli::cli_abort("`MPs` must be numeric or character, not {.cls {class(MPs)}}")
-  }
-  
- 
-  MPVals <- MPVals[MPVals %in% seq_along(MPNames)]
-  sel <- seq_along(MPNames) %in% MPVals
-
-  if (all(sel)) return(array)
-  do.call(`[`, c(list(array), .MakeDimIndex(sel, array, MPInd),
-                 list(drop = FALSE)))
-
-}
-
-.SubsetFleet <- function(object, Fleets=NULL, debug = FALSE) {
-  
-  if (debug) cli::cli_alert('Class {.val {class(object)}}')
-  
-  if (isS4(object)) {
-    if (debug) cli::cli_alert("S4 Object")
-    slots <- setdiff(slotNames(object), 'Misc')
-    for (s in slots) {
-      if (debug) cli::cli_alert("Slot {.val {s}}")
-      val <- slot(object, s)
-      if (!is.null(val))
-        slot(object, s) <- Recall(val, Fleets, debug)
-    }
-    return(.SubsetMiscEntries(object, .MiscByFleet, .SubsetFleet, Fleets))
-  }
-  
-  if (is.list(object)) {
-    n <- length(object)
-    if (n == 0) return(object)
-    
-    if (!is.null(names(object)) && any(Fleets %in% names(object))) {
-      Fleets <- Fleets[Fleets %in% names(object)]
-      return(object[Fleets])
-    }
-    
-    for (i in seq_len(n)) {
-      el <- object[[i]]
-      if (!is.null(el))
-        object[[i]] <- Recall(el, Fleets, debug)
-    }
-    return(object)
-  }
-  
-  if (is.array(object)) {
-    dnames <- dimnames(object)
-    if (!is.null(dnames) && "Fleet" %in% names(dnames))
-      object <- .ArraySubsetFleet(object, Fleets)
-    return(object)
-  }
-  
-  if (is.character(object) && !is.null(Fleets)) {
-    ind <- object %in% Fleets
-    if (any(ind))
-      return(object[ind])
-    return(object)
-  }
-    
-  
-  object
-}
-
-.ArraySubsetFleet <- function(array, Fleets=NULL) {
-  
-  if (is.null(Fleets)) return(array)
-  
-  DN <- dimnames(array)
-  if (is.null(DN)) return(array)
-  
-  FleetInd <- match("Fleet", names(DN))
-  
-  if (is.na(FleetInd)) 
-    cli::cli_abort("`Fleet` dimension not found in this array", .internal = TRUE)
-  
-  FleetNames <- DN[[FleetInd]]
-  
-  if (is.numeric(Fleets)) {
-    FleetVals <- as.integer(Fleets)
-  } else if (is.character(Fleets)) {
-    FleetVals <- match(Fleets, FleetNames)
-    if (any(is.na(FleetVals))) 
-      FleetVals <- FleetVals[!is.na(FleetVals)]
-  } else {
-    cli::cli_abort("`Fleets` must be numeric or character, not {.cls {class(Fleets)}}")
-  }
-  
-
-  FleetVals <- FleetVals[FleetVals %in% seq_along(FleetNames)]
-  sel <- seq_along(FleetNames) %in% FleetVals
-
-  if (all(sel)) return(array)
-  do.call(`[`, c(list(array), .MakeDimIndex(sel, array, FleetInd),
-                 list(drop = FALSE)))
-
-}
-
-.SubsetStock <- function(object, Stocks=NULL, debug=FALSE) {
-  
-  if (debug) cli::cli_alert('Class {.val {class(object)}}')
-  
-  if (isS4(object)) {
-    if (debug) cli::cli_alert("S4 Object")
-    slots <- slotNames(object)
-    for (s in slots) {
-      if (debug) cli::cli_alert("Slot {.val {s}}")
-      val <- slot(object, s)
-      if (!is.null(val))
-        slot(object, s) <- Recall(val, Stocks, debug)
-    }
-    return(object)
-  }
-  
-  if (is.list(object)) {
-    n <- length(object)
-    if (n == 0) return(object)
-    
-    if (!is.null(names(object)) && any(Stocks %in% names(object))) {
-      Stocks <- Stocks[Stocks %in% names(object)]
-      return(object[Stocks])
-    }
-    
-    for (i in seq_len(n)) {
-      el <- object[[i]]
-      if (!is.null(el))
-        object[[i]] <- Recall(el, Stocks, debug)
-    }
-    return(object)
-  }
-  
-  if (is.array(object)) {
-    dnames <- dimnames(object)
-    if (!is.null(dnames) && "Stock" %in% names(dnames))
-      object <- .ArraySubsetStock(object, Stocks)
-    return(object)
-  }
-  
-  if (is.character(object) && !is.null(Stocks)) {
-    ind <- object %in% Stocks
-    if (any(ind))
-      return(object[ind])
-    return(object)
-  }
-  
-  object
-}
-
-.ArraySubsetStock <- function(array, Stocks=NULL) {
-  
-  if (is.null(Stocks)) return(array)
-  
-  DN <- dimnames(array)
-  if (is.null(DN)) return(array)
-  
-  StockInd <- match("Stock", names(DN))
-  if (is.na(StockInd))
-    cli::cli_abort("`Stock` dimension not found in this array", .internal = TRUE)
-  
-  StockNames <- DN[[StockInd]]
-  
-  if (is.numeric(Stocks)) {
-    StockVals <- as.integer(Stocks)
-  } else if (is.character(Stocks)) {
-    StockVals <- match(Stocks, StockNames)
-    if (any(is.na(StockVals))) {
-      bad <- Stocks[is.na(StockVals)]
-      cli::cli_abort("Stock(s) {.val {bad}} not found in this array")
-    }
-  } else {
-    cli::cli_abort("`Stocks` must be numeric or character, not {.cls {class(Stocks)}}")
-  }
-  
-  StockVals <- StockVals[StockVals %in% seq_along(StockNames)]
-  sel <- seq_along(StockNames) %in% StockVals
-
-  if (all(sel)) return(array)
-  do.call(`[`, c(list(array), .MakeDimIndex(sel, array, StockInd),
-                 list(drop = FALSE)))
 }
