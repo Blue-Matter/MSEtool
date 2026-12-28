@@ -33,18 +33,7 @@
 #'
 #' Each object was generated from an operating model with one simulation. The
 #' stock was unfished at the start of 1986. The life history and selectivity in
-#' the data are those of the operating model, without error. The other values of
-#' the operating model are:
-#'
-#' | | `DataRichExData` | `TwoFleetExData` | `DataLimitedExData` |
-#' |---|---|---|---|
-#' | Unfished recruitment (thousands) | 5000 | 2000 | 8000 |
-#' | `SB0` (t) | 31900 | 16800 | 2790 |
-#' | `SB/SB0` in 2025 | 0.35 | 0.30 | 0.30 |
-#' | `SB/SBMSY` in 2025 | 1.28 | 0.98 | 1.01 |
-#' | `F/FMSY` in 2025 | 0.48 | 1.05 | 0.95 |
-#' | `FMSY` | 0.235 | 0.135 | 0.517 |
-#' | `MSY` (t) | 2850 | 749 | 412 |
+#' the data are those of the operating model, without error.
 #'
 #' The stocks and fisheries are for illustration only and do not represent real
 #' populations.
@@ -64,7 +53,7 @@
 #' IndexTarget(DataLimitedExData)
 #'
 #' \donttest{
-#' PlotData(TwoFleetExData)
+#' plot(TwoFleetExData)
 #' SurplusProduction(DataRichExData)
 #' }
 #'
@@ -74,10 +63,13 @@
 NULL
 
 #' @rdname ExampleData
+#' @format NULL
 "DataRichExData"
 
 #' @rdname ExampleData
+#' @format NULL
 "TwoFleetExData"
 
 #' @rdname ExampleData
+#' @format NULL
 "DataLimitedExData"
