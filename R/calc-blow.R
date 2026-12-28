@@ -51,8 +51,8 @@ CalcBLow <- function(Hist, HZN = 2, Bfrac = 0.5, silent = FALSE) {
     DropDimension('Year', warn = FALSE)
   SBMSY_ <- SBMSY(Hist) |> Extend(nSim = nSim(Hist)) |>
     DropDimension('Year', warn = FALSE)
-  MGT    <- .BroadcastStockDim(MGT,    SBMSY_)
-  SBMSY_ <- .BroadcastStockDim(SBMSY_, MGT)
+  MGT    <- .BroadcastTo(MGT,    SBMSY_)
+  SBMSY_ <- .BroadcastTo(SBMSY_, MGT)
 
   MGThorizon <- array(pmax(1, round(HZN * MGT)), dim = dim(MGT), dimnames = dimnames(MGT))
 
@@ -90,12 +90,6 @@ CalcBLow <- function(Hist, HZN = 2, Bfrac = 0.5, silent = FALSE) {
   Hist@Reference@BLow <- ReduceDims(BLow)
 
   Hist
-}
-
-.BroadcastStockDim <- function(x, template) {
-  if (!is.null(dim(x)) && 'Stock' %in% names(dimnames(x))) return(x)
-  x <- AddDimension(x, 'Stock', dimnames(template)[['Stock']][1], pos = 2)
-  .ExtendAlongDim(x, 2, dimnames(template)[['Stock']])
 }
 
 .CalcBlowSimStock <- function(HistSim, st, LastYearInd, horizon, sbmsy_target, Bfrac, current_ssb) {

@@ -183,8 +183,6 @@
   x
 }
 
-.HasSlot <- function(object, name) name %in% methods::slotNames(object)
-
 .ObsParNames <- function(Obj) {
   if (!.HasSlot(Obj, "Pars") || .ParsEmpty(Obj@Pars)) return(character(0))
   Nms <- names(Obj@Pars)

@@ -93,6 +93,7 @@ Other data:
 \code{\link[=CatchData]{CatchData()}},
 \code{\link[=CompData]{CompData()}},
 \code{\link[=EffortData]{EffortData()}},
+\code{\link{ExampleData}},
 \code{\link{catchdata-class}},
 \code{\link{compdata-class}},
 \code{\link{effortdata-class}},

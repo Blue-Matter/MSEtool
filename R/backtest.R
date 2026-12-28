@@ -173,7 +173,7 @@ RealisedMP <- function(Hist) {
 # original final historical time step and the realised effort of the moved time steps
 .RecordBacktest <- function(Hist, LastStep, OrigLast) {
   Prev   <- Hist@OM@Misc$Backtest
-  Moved  <- .KeepYearsAfter(Hist@Effort, LastStep)
+  Moved  <- .DropYearsAfter(Hist@Effort, -Inf, Until = LastStep + 1e-8)
   Effort <- Moved
   if (!is.null(Prev$Effort)) {
     n <- max(dim(Moved)[1], dim(Prev$Effort)[1])
@@ -185,19 +185,13 @@ RealisedMP <- function(Hist) {
   Hist
 }
 
-.KeepYearsAfter <- function(array, LastYear) {
-  TSind <- match("Year", names(dimnames(array)))
-  idx <- as.numeric(dimnames(array)[[TSind]]) > LastYear + 1e-8
-  do.call(`[`, c(list(array), .MakeDimIndex(idx, array, TSind), list(drop = FALSE)))
-}
-
 # realised recruitment deviations of the moved time steps go before the projection deviations
 .BacktestRecDevs <- function(SRR, LastStep, OrigLast) {
   Hist <- .DropDataYearsAfter(SRR@RecDevHist, OrigLast)
   Proj <- SRR@RecDevProj
   n    <- max(dim(Hist)[1], dim(Proj)[1])
   Hist <- ExtendSims(Hist, n)
-  Moved <- .KeepYearsAfter(Hist, LastStep)
+  Moved <- .DropYearsAfter(Hist, -Inf, Until = LastStep + 1e-8)
   SRR@RecDevHist <- .DropDataYearsAfter(Hist, LastStep)
   SRR@RecDevProj <- if (is.null(Proj)) Moved else
     abind::abind(Moved, ExtendSims(Proj, n), along = 2, use.dnns = TRUE)
@@ -211,7 +205,7 @@ RealisedMP <- function(Hist) {
   Proj <- PE@NDevProj
   n    <- max(dim(Hist)[1], dim(Proj)[1])
   Hist <- ExtendSims(Hist, n)
-  Moved <- .KeepYearsAfter(Hist, LastStep)
+  Moved <- .DropYearsAfter(Hist, -Inf, Until = LastStep + 1e-8)
   PE@NDevHist <- .DropDataYearsAfter(Hist, LastStep)
   PE@NDevProj <- if (is.null(Proj)) Moved else
     abind::abind(Moved, ExtendSims(Proj, n), along = 3, use.dnns = TRUE)

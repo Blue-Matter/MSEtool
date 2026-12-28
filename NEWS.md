@@ -4,8 +4,12 @@ The current version of the `MSEtool` package is available for download from [CRA
 
 ## New additions
 
+- New example `data` objects: `DataRichExData`, `TwoFleetExData`, and
+  `DataLimitedExData`.
 - `PM_Biomass()` calculates the mean projected biomass or spawning biomass, or
   the probability that it is above a given value (#253).
+- `Beta` in `IndicesObs()` can be zero or negative, for an index that is
+  unrelated to the population or moves in the opposite direction.
 - `Import()` accepts an assessment as a named list of arrays, as described in
   `ImportAssess()`.
 - The `Data` argument of `ImportAssess()` accepts a `data` object, or a list of
@@ -88,7 +92,8 @@ engine alongside the existing one:
   real fishery data, so MPs can be applied directly to observed data.
 - Operating models and data can be imported from Stock Synthesis 3
   (`ImportSS()`), BAM (`ImportBAM()`), WHAM (`ImportWHAM()`), JJM
-  (`ImportJJM()`), and frasam (`ImportFRASAM()`), and from the output of any
+  (`ImportJJM()`), and frasam (`ImportFRASAM()`), from models conditioned with
+  `SAMtool::Condition()` (`ImportCondition()`), and from the output of any
   age-structured assessment with `ImportAssess()`.
 - New performance metric functions, and export of MSE results to Slick
   (`MSE2Slick()`).

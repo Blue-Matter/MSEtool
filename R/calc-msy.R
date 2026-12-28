@@ -69,6 +69,12 @@ CalcMSY <- function(Hist,
                     silent = FALSE) {
 
   type <- match.arg(type)
+  .CalcMSY(Hist, Years, type, parallel, silent)
+}
+
+# Cpp: per-recruit calculation in C++; joint Herm per-recruit is implemented in R only
+.CalcMSY <- function(Hist, Years = NULL, type = 'Removals', parallel = FALSE,
+                     silent = FALSE, Cpp = FALSE) {
   .CheckClass(Hist, c('om', 'hist'))
 
   .MsgStep("Calculating MSY reference points", "Calculated MSY reference points", silent)
@@ -77,7 +83,8 @@ CalcMSY <- function(Hist,
     Hist <- .OM2Hist(Hist, silent=TRUE)
 
   .CheckClass(Hist, 'hist', 'Hist')
-  
+  Cpp <- Cpp && !length(Hist@OM@Herm)
+
   nSeason        <- Hist@OM@Seasons
   RefSeason      <- Hist@OM@RefSeason
   RefEffortYears <- Hist@OM@RefEffortYears
@@ -105,7 +112,8 @@ CalcMSY <- function(Hist,
                                parallel       = parallel,
                                silent         = silent,
                                RefSeason      = RefSeason,
-                               RefEffortYears = RefEffortYears)
+                               RefEffortYears = RefEffortYears,
+                               Cpp            = Cpp)
   }
 
   # reduced only after every complex is filled: filling a reduced array leaves NA
@@ -116,7 +124,8 @@ CalcMSY <- function(Hist,
 
 .CalcRefMSYComplex <- function(Hist, complex_stocks, complex_name, Years,
                                type, parallel = FALSE, silent = FALSE,
-                               RefSeason = NULL, RefEffortYears = NULL) {
+                               RefSeason = NULL, RefEffortYears = NULL,
+                               Cpp = FALSE) {
   
   StockList <- Hist@OM@Stock[complex_stocks]
   FleetList <- Hist@OM@Fleet[complex_stocks]
@@ -141,71 +150,23 @@ CalcMSY <- function(Hist,
 
   MSYRefPoints <- Hist@Reference@MSY
 
-  if (IdenticalHist) {
-    .MsgStatus("Calculating MSY reference points for {.complex {complex_name}}", silent)
-
-    StockList_sim <- Subset(StockList,      Sims = 1)
-    FleetList_sim <- Subset(FleetList,      Sims = 1)
-    SPR0_List_sim <- Subset(SPR0_Full_List, Sims = 1)
-
-    results_sim1 <- purrr::map(seq_along(Years), \(ts) {
-
-      inputs <- .PrepPerRecruitInputs(StockList_sim, FleetList_sim,
-                                     SPR0_List_sim, Years[ts],
-                                     EffortYears = RefEffortYears, RefSeason = RefSeason,
-                                     Herm = .HermSubsetSim(HermComplex, 1),
-                                     Phi0Ref = Subset(Phi0Ref, Sims = 1))
-
-      opt <- .MuffleConvergence(optimize(
-        .OptCalcRefMSYSims,
-        logApicalFRange,
-        inputs       = inputs,
-        complex_name = complex_name,
-        type         = type,
-        option       = 1
-      ))
-      
-      .OptCalcRefMSYSims(
-        logApicalF   = opt$minimum,
-        inputs       = inputs,
-        complex_name = complex_name,
-        type         = type,
-        option       = 2
-      ) |> .FlagFMSYAtMaxF(opt$minimum, logApicalFRange)
-    }) |> .WithSims(seq_len(nSim))
-    
-    for (sl in setdiff(slotNames(MSYRefPoints), 'Misc')) {
-      arr <- slot(MSYRefPoints, sl)
-      if (is.null(arr)) next
-      arr <- .ArraySubsetSim(arr, 1, keep_sim_name = TRUE)
-      for (ts in seq_along(Years)) {
-        val <- slot(results_sim1[[ts]], sl)
-        if (!is.null(val))
-          ArrayFill(arr) <- val
-      }
-      slot(MSYRefPoints, sl) <- arr
-    }
-    MSYRefPoints <- .AddFMSYAtMaxF(MSYRefPoints, list(results_sim1), complex_name, Years, nSim)
-
-    Hist@Reference@MSY <- MSYRefPoints
-    return(Hist)
-  }
-  
-  CalcRefMSY_Sim <- function(sim) {
-    StockList_sim  <- .SubsetSim(StockList,      Sims = sim)
-    FleetList_sim  <- .SubsetSim(FleetList,      Sims = sim)
-    SPR0_List_sim  <- .SubsetSim(SPR0_Full_List, Sims = sim)
+  CalcRefMSY_Sim <- function(sim, Sims = sim) {
+    StockList_sim <- .SubsetSim(StockList,      Sims = sim)
+    FleetList_sim <- .SubsetSim(FleetList,      Sims = sim)
+    SPR0_List_sim <- .SubsetSim(SPR0_Full_List, Sims = sim)
+    Phi0Ref_sim   <- .SubsetSim(Phi0Ref,        Sims = sim)
+    Herm_sim      <- .HermSubsetSim(HermComplex, sim)
 
     purrr::map(seq_along(Years), \(ts) {
-
       inputs <- .PrepPerRecruitInputs(StockList   = StockList_sim,
                                       FleetList   = FleetList_sim,
                                       SPR0List    = SPR0_List_sim,
                                       Years       = Years[ts],
                                       EffortYears = RefEffortYears,
                                       RefSeason   = RefSeason,
-                                      Herm        = .HermSubsetSim(HermComplex, sim),
-                                      Phi0Ref     = .SubsetSim(Phi0Ref, Sims = sim))
+                                      Herm        = Herm_sim,
+                                      Phi0Ref     = Phi0Ref_sim)
+      flat <- if (Cpp) .FlattenPerRecruitInputsForCpp(inputs)
 
       opt <- .MuffleConvergence(optimize(
         .OptCalcRefMSYSims,
@@ -213,7 +174,8 @@ CalcMSY <- function(Hist,
         inputs       = inputs,
         complex_name = complex_name,
         type         = type,
-        option       = 1
+        option       = 1,
+        flat         = flat
       ))
 
       .OptCalcRefMSYSims(
@@ -221,9 +183,17 @@ CalcMSY <- function(Hist,
         inputs       = inputs,
         complex_name = complex_name,
         type         = type,
-        option       = 2
+        option       = 2,
+        flat         = flat
       ) |> .FlagFMSYAtMaxF(opt$minimum, logApicalFRange)
-    }) |> .WithSims(sim)
+    }) |> .WithSims(Sims)
+  }
+
+  if (IdenticalHist) {
+    .MsgStatus("Calculating MSY reference points for {.complex {complex_name}}", silent)
+    results <- list(CalcRefMSY_Sim(1, Sims = seq_len(nSim)))
+    Hist@Reference@MSY <- .FillMSYRefPoints(MSYRefPoints, results, complex_name, Years, nSim)
+    return(Hist)
   }
 
   parallel <- CheckParallel(parallel)
@@ -251,32 +221,36 @@ CalcMSY <- function(Hist,
       .options = furrr::furrr_options(
         globals  = c('StockList', 'FleetList', 'SPR0_Full_List', 'Years',
                      'complex_name', 'type', 'logApicalFRange',
-                     'RefSeason', 'RefEffortYears', 'HermComplex', 'Phi0Ref'),
+                     'RefSeason', 'RefEffortYears', 'HermComplex', 'Phi0Ref',
+                     'Cpp'),
         packages = "MSEtool",
         seed     = 101
       )
     )
   }
 
+  Hist@Reference@MSY <- .FillMSYRefPoints(MSYRefPoints, results_by_sim, complex_name, Years, nSim)
+  Hist
+}
+
+# results: list over sims (length 1 when sims are identical) of lists over Years
+.FillMSYRefPoints <- function(MSYRefPoints, results, complex_name, Years, nSim) {
   for (sl in setdiff(slotNames(MSYRefPoints), 'Misc')) {
     arr <- slot(MSYRefPoints, sl)
     if (is.null(arr)) next
-    
-    for (sim in seq_len(nSim)) {
+    if (length(results) == 1) arr <- .ArraySubsetSim(arr, 1, keep_sim_name = TRUE)
+
+    for (sim in seq_along(results)) {
       for (ts in seq_along(Years)) {
-        val <- slot(results_by_sim[[sim]][[ts]], sl)
+        val <- slot(results[[sim]][[ts]], sl)
         # each sim's result is labelled Sim 1
         if (!is.null(val))
           ArrayFill(arr) <- .ArraySubsetSim(val, sim, keep_sim_name = TRUE)
       }
     }
-      
     slot(MSYRefPoints, sl) <- arr
   }
-  MSYRefPoints <- .AddFMSYAtMaxF(MSYRefPoints, results_by_sim, complex_name, Years, nSim)
-
-  Hist@Reference@MSY <- MSYRefPoints
-  Hist
+  .AddFMSYAtMaxF(MSYRefPoints, results, complex_name, Years, nSim)
 }
 
 # log-scale distance from maxF within which FMSY is at the upper search bound
@@ -318,9 +292,10 @@ CalcMSY <- function(Hist,
   Hist
 }
 
+# flat: inputs from .FlattenPerRecruitInputsForCpp() for the C++ per-recruit calculation, or NULL for R
 .OptCalcRefMSYSims <- function(logApicalF, inputs, complex_name,
                                type = c('Removals', 'Landings'),
-                               option = 1) {
+                               option = 1, flat = NULL) {
   type <- match.arg(type)
   
   if (length(logApicalF) > 1) {
@@ -330,35 +305,38 @@ CalcMSY <- function(Hist,
   }
   apicalF <- exp(logApicalF)
   
-  PerRecruit <- .CalcPerRecruitF(
-    apicalF                   = apicalF,
-    StockFleetAllocation      = inputs$StockFleetAllocation,
-    NaturalMortalityList      = inputs$NaturalMortalityList,
-    PlusGroupList             = inputs$PlusGroupList,
-    MaturityList              = inputs$MaturityList,
-    SemelparousList           = inputs$SemelparousList,
-    WeightList                = inputs$WeightList,
-    SpawnTimeFracList         = inputs$SpawnTimeFracList,
-    SPFrom                    = inputs$SPFrom,
-    SPR0List                  = inputs$SPR0List,
-    FecundityList             = inputs$FecundityList,
-    WeightFleetRetainedList   = inputs$WeightFleetRetainedList,
-    WeightFleetSelectedList   = inputs$WeightFleetSelectedList,
-    SelectivityFleetList      = inputs$SelectivityFleetList,
-    RetentionFleetList        = inputs$RetentionFleetList,
-    DiscardMortalityFleetList = inputs$DiscardMortalityFleetList,
-    FleetNames                = inputs$FleetNames,
-    Years                     = inputs$Years,
-    nSeason                   = inputs$nSeason,
-    SeasonalWeightsList       = inputs$SeasonalWeightsList,
-    CalendarYears             = inputs$CalendarYears,
-    RefSeason                 = inputs$RefSeason,
-    NPR0List                  = inputs$NPR0List,
-    NPR0_SPList               = inputs$NPR0_SPList,
-    Herm                      = inputs$Herm,
-    R0                        = inputs$R0
-  )
-
+  PerRecruit <- if (!is.null(flat)) {
+    .CalcPerRecruitFCpp(apicalF, inputs, flat)
+  } else {
+    .CalcPerRecruitF(
+      apicalF                   = apicalF,
+      StockFleetAllocation      = inputs$StockFleetAllocation,
+      NaturalMortalityList      = inputs$NaturalMortalityList,
+      PlusGroupList             = inputs$PlusGroupList,
+      MaturityList              = inputs$MaturityList,
+      SemelparousList           = inputs$SemelparousList,
+      WeightList                = inputs$WeightList,
+      SpawnTimeFracList         = inputs$SpawnTimeFracList,
+      SPFrom                    = inputs$SPFrom,
+      SPR0List                  = inputs$SPR0List,
+      FecundityList             = inputs$FecundityList,
+      WeightFleetRetainedList   = inputs$WeightFleetRetainedList,
+      WeightFleetSelectedList   = inputs$WeightFleetSelectedList,
+      SelectivityFleetList      = inputs$SelectivityFleetList,
+      RetentionFleetList        = inputs$RetentionFleetList,
+      DiscardMortalityFleetList = inputs$DiscardMortalityFleetList,
+      FleetNames                = inputs$FleetNames,
+      Years                     = inputs$Years,
+      nSeason                   = inputs$nSeason,
+      SeasonalWeightsList       = inputs$SeasonalWeightsList,
+      CalendarYears             = inputs$CalendarYears,
+      RefSeason                 = inputs$RefSeason,
+      NPR0List                  = inputs$NPR0List,
+      NPR0_SPList               = inputs$NPR0_SPList,
+      Herm                      = inputs$Herm,
+      R0                        = inputs$R0
+    )
+  }
 
   if (option == 1) {
     Eq <- .CalcEquilibriumInternal(PerRecruit, inputs)

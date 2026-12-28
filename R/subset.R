@@ -445,6 +445,12 @@ Subset <- function(object,
   out
 }
 
+# One sim of an array with `Sim` first, without the `Sim` dimension; the last sim if there are fewer
+.TakeSim <- function(x, sim) {
+  if (is.null(dim(x))) return(x)
+  abind::adrop(abind::asub(x, min(sim, dim(x)[1]), 1, drop = FALSE), 1)
+}
+
 .ArraySubsetSim <- function(array, Sims = NULL, keep_sim_name = FALSE) {
   .CheckClass(array, 'array', 'array')
   .CheckClass(Sims, c('numeric', 'integer'), 'Sims')

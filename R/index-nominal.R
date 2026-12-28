@@ -54,16 +54,6 @@
     }
   }
 
-  .slice_sim <- function(arr) {
-    if (is.null(sim)) return(arr)
-    dd <- dim(arr)
-    if (length(dd) >= 1L && !is.null(dimnames(arr)[['Sim']])) {
-      abind::asub(arr, min(sim, dd[1]), 1, drop = FALSE) |> abind::adrop(1)
-    } else {
-      arr
-    }
-  }
-
   .subset_years <- function(arr) {
     if (is.null(dimnames(arr)[['Year']])) return(arr)
     arr |> .ArraySubsetYear(Years)
@@ -96,7 +86,8 @@
       .subset_years() |>
       AddDimension('Year', val = Years[1])
     if (is.null(sim)) arr <- AddDimension(arr, 'Sim', pos = 1)
-    arr <- arr |> .slice_sim() |> AddDimension('Area') |> ExtendAreas(Areas)
+    if (!is.null(sim) && 'Sim' %in% names(dimnames(arr))) arr <- .TakeSim(arr, sim)
+    arr <- arr |> AddDimension('Area') |> ExtendAreas(Areas)
     arr <- base::aperm(arr, intersect(c('Sim', 'Age', 'Year', 'Area'), names(dimnames(arr))))
     if (is.null(sim)) ReduceDims(arr) else arr
   }
@@ -540,6 +531,13 @@
   )
 
   .AggregateNomIndex(SimulatedIndexList, Areas = Areas, sim = sim)
+}
+
+# `NomIndex^Beta`, `NA` where undefined (zero nominal index with negative `Beta`)
+.NomIndexPower <- function(NomIndex, Beta) {
+  Value <- NomIndex^Beta
+  Value[is.infinite(Value)] <- NA
+  Value
 }
 
 # numbers-at-age selected by an index: decayed to `timing` and multiplied by the

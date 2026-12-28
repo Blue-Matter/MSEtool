@@ -249,7 +249,7 @@ CollapseSeasons <- function(OM, silent = FALSE) {
   out
 }
 
-.CollapseYearSum <- function(arr, IndexMap) {
+.CollapseYear <- function(arr, IndexMap, FUN = rowSums) {
 
   arr <- .CollapseEnsureFullYears(arr, IndexMap)
   nSim <- dim(arr)[1]
@@ -264,7 +264,7 @@ CollapseSeasons <- function(OM, silent = FALSE) {
   )
   for (bi in seq_along(uBlocks)) {
     ts_idx <- which(blockAll == uBlocks[bi])
-    out[, bi] <- rowSums(arr[, ts_idx, drop = FALSE])
+    out[, bi] <- FUN(arr[, ts_idx, drop = FALSE])
   }
   out
 }
@@ -272,33 +272,13 @@ CollapseSeasons <- function(OM, silent = FALSE) {
 # replace seasonal weights with `fill` within years where they sum to zero; NULL fills equal weights
 .FillZeroYearWeights <- function(weight, IndexMap, fill = NULL) {
   weight <- .CollapseEnsureFullYears(weight, IndexMap)
-  zero   <- .CollapseYearSum(weight, IndexMap) == 0
+  zero   <- .CollapseYear(weight, IndexMap) == 0
   if (!any(zero, na.rm = TRUE)) return(weight)
   block <- IndexMap$YearBlock[match(as.numeric(dimnames(weight)$Year), IndexMap$SeasonalYears)]
   zero  <- zero[, as.character(IndexMap$AnnualYears[block]), drop = FALSE]
   dimnames(zero) <- dimnames(weight)
   if (is.null(fill)) fill <- zero
   ArraySum(ArrayMultiply(weight, !zero), ArrayMultiply(fill, zero))
-}
-
-.CollapseYearMean <- function(arr, IndexMap) {
-
-  arr <- .CollapseEnsureFullYears(arr, IndexMap)
-  nSim <- dim(arr)[1]
-  arrYears <- as.numeric(dimnames(arr)$Year)
-  yearIdx  <- match(arrYears, IndexMap$SeasonalYears)
-  blockAll <- IndexMap$YearBlock[yearIdx]
-  uBlocks  <- sort(unique(blockAll))
-
-  out <- matrix(
-    0, nrow = nSim, ncol = length(uBlocks),
-    dimnames = list(Sim = dimnames(arr)$Sim, Year = IndexMap$AnnualYears[uBlocks])
-  )
-  for (bi in seq_along(uBlocks)) {
-    ts_idx <- which(blockAll == uBlocks[bi])
-    out[, bi] <- rowMeans(arr[, ts_idx, drop = FALSE])
-  }
-  out
 }
 
 .CollapseRecDevWeighted <- function(RecDev, R0, IndexMap) {
@@ -311,8 +291,8 @@ CollapseSeasons <- function(OM, silent = FALSE) {
   RecDev <- .CollapseEnsureFullYears(RecDev, IndexMap)
   R0     <- .CollapseEnsureFullYears(R0, IndexMap)
 
-  WeightedSum <- .CollapseYearSum(ArrayMultiply(RecDev, R0), IndexMap)
-  R0Sum       <- .CollapseYearSum(R0, IndexMap)
+  WeightedSum <- .CollapseYear(ArrayMultiply(RecDev, R0), IndexMap)
+  R0Sum       <- .CollapseYear(R0, IndexMap)
 
   keep <- as.numeric(dimnames(WeightedSum)$Year) %in% IndexMap$AnnualYears[origBlocks]
   WeightedSum <- WeightedSum[, keep, drop = FALSE]
@@ -386,7 +366,7 @@ CollapseSeasons <- function(OM, silent = FALSE) {
   Mat_annual <- .CollapseCohortPathPick(Stock@Maturity@MeanAtAge, AgeMap, IndexMap)
 
   R0_seasonal_adj <- .ApplyPreRecruitSurvival(Stock@SRR@R0, Stock@NaturalMortality@MeanAtAge, AgeMap, IndexMap)
-  R0_annual <- .CollapseYearSum(R0_seasonal_adj, IndexMap)
+  R0_annual <- .CollapseYear(R0_seasonal_adj, IndexMap)
 
   NewStock <- Stock
   NewStock@Ages    <- AgeMap$AnnualAgesObj
@@ -505,7 +485,7 @@ CollapseSeasons <- function(OM, silent = FALSE) {
   }
   apicalF_a_hist <- apicalF_a[, as.character(HistBlockYears), drop = FALSE]
 
-  Efficiency_a <- .CollapseYearMean(Efficiency_s, IndexMap)
+  Efficiency_a <- .CollapseYear(Efficiency_s, IndexMap, rowMeans)
   Efficiency_a_hist <- Efficiency_a[, as.character(HistBlockYears), drop = FALSE]
   Effort_a     <- ArrayDivide(apicalF_a_hist, Efficiency_a_hist)
 

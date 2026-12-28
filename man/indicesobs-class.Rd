@@ -23,7 +23,9 @@ estimated from real data during \code{\link[=Simulate]{Simulate()}}. See \code{\
 
 \item{\code{Beta}}{\code{numeric} array or \code{NULL}. Hyperstability/hyperdepletion
 parameter: \code{Observed_t = Efficiency * NomIndex_t^Beta * Error_t}. \code{NULL}
-(default) is \code{Beta = 1} (proportional); otherwise estimated per
+(default) is \code{Beta = 1} (proportional). Any finite value is accepted; \code{0}
+is an index unrelated to the population, and negative values an index that
+moves in the opposite direction. Otherwise estimated per
 simulation when conditioned on real data and
 \code{SimControl(EstimateBeta = TRUE)}, unless already supplied. See
 \code{\link[=IndicesObs]{IndicesObs()}}.}
