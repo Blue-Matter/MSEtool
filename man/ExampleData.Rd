@@ -38,12 +38,6 @@ from 1999 (\code{CV = 0.2}).
 \item \code{Exploitation}: the selectivity of \code{"Handline"}.
 }
 }
-
-An object of class \code{data} of length 1.
-
-An object of class \code{data} of length 1.
-
-An object of class \code{data} of length 1.
 }
 \usage{
 DataRichExData
@@ -63,18 +57,7 @@ observations are \code{NA}.
 
 Each object was generated from an operating model with one simulation. The
 stock was unfished at the start of 1986. The life history and selectivity in
-the data are those of the operating model, without error. The other values of
-the operating model are:\tabular{llll}{
-    \tab \code{DataRichExData} \tab \code{TwoFleetExData} \tab \code{DataLimitedExData} \cr
-   Unfished recruitment (thousands) \tab 5000 \tab 2000 \tab 8000 \cr
-   \code{SB0} (t) \tab 31900 \tab 16800 \tab 2790 \cr
-   \code{SB/SB0} in 2025 \tab 0.35 \tab 0.30 \tab 0.30 \cr
-   \code{SB/SBMSY} in 2025 \tab 1.28 \tab 0.98 \tab 1.01 \cr
-   \code{F/FMSY} in 2025 \tab 0.48 \tab 1.05 \tab 0.95 \cr
-   \code{FMSY} \tab 0.235 \tab 0.135 \tab 0.517 \cr
-   \code{MSY} (t) \tab 2850 \tab 749 \tab 412 \cr
-}
-
+the data are those of the operating model, without error.
 
 The stocks and fisheries are for illustration only and do not represent real
 populations.
@@ -88,7 +71,7 @@ IndexRate(DataRichExData)
 IndexTarget(DataLimitedExData)
 
 \donttest{
-PlotData(TwoFleetExData)
+plot(TwoFleetExData)
 SurplusProduction(DataRichExData)
 }
 
