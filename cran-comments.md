@@ -22,6 +22,16 @@ Fixed issues from the CRAN checks of 4.0.0
 
 ## R CMD check results
 
+0 ERRORs | 0 WARNINGs | 1 NOTE
+
+```
+Suggests or Enhances not in mainstream repositories:
+  spict
+Availability using Additional_repositories specification:
+  spict   yes   https://flr.r-universe.dev
+  ?         ?   https://r4ss.r-universe.dev
+```
+
 * `spict` is not on CRAN. It is in Suggests, is available from
   https://flr.r-universe.dev (listed in Additional_repositories), and is only
   used conditionally: the optional SPiCT model checks for the package and stops
