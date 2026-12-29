@@ -4,8 +4,6 @@ The current version of the `MSEtool` package is available for download from [CRA
 
 ## New additions
 
-- `ImportCondition()` imports an operating model conditioned on data with
-  `SAMtool::Condition()`.
 - `PM_Biomass()` calculates the mean projected biomass or spawning biomass, or
   the probability that it is above a given value (#253).
 - New example `data` objects: `DataRichExData`, `TwoFleetExData`, and
@@ -295,7 +293,7 @@ See the documentation at <https://docs.openMSE.com> for details.
 
 ## New additions
 - added `Awatea2OM` to import MCMC output from an Awatea assessment model to openMSE
-- reference points are now calculated assuming constant stock-recruit alpha and beta parameters. Previously, constant R0 and steepness was assumed. See [documentation](https://openmse.com/tutorial-reference-points/) for more details.
+- reference points are now calculated assuming constant stock-recruit alpha and beta parameters. Previously, constant R0 and steepness was assumed. See [documentation](https://legacy.openmse.com/tutorial-reference-points/) for more details.
 
 ## Fixes
 - fix minor bug in calculating SSB in first year when using OMs imported from SS3
