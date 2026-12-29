@@ -225,9 +225,31 @@ test_that("OMs with different seeds have the same history as their own OM", {
     Hist <- Simulate(CombineOMs(OMs, silent = TRUE), silent = TRUE)
     expect_equal(unname(Hist@Biomass[, 1, ]), unname(HA@Biomass[, 1, ]), tolerance = 1e-3)
     expect_equal(unname(Hist@Biomass[, 2, ]), unname(HB@Biomass[, 1, ]), tolerance = 1e-3)
-    for (sl in c("Landings", "LandingsAtAge"))
-      expect_equal(unname(slot(Hist@Data[[2]][[2]], sl)@Value), unname(slot(HB@Data[[2]][[1]], sl)@Value),
-                   tolerance = 1e-2)
+    expect_equal(unname(Hist@Data[[2]][[2]]@Landings@Value), unname(HB@Data[[2]][[1]]@Landings@Value),
+                 tolerance = 1e-2)
+  }
+})
+
+test_that("OMs with different seeds have the same composition data as their own OM", {
+  # seeded counts only match when the dynamics do: one area and no fitted catchability
+  Exact <- function(Stock, Seed) {
+    Stock@Depletion@Final <- NULL
+    Stock@Spatial <- Spatial()
+    OM <- .SmallOM(Stock)
+    OM@Seed <- Seed
+    OM
+  }
+  A1 <- Exact(SingleStockOM@Stock[[1]], A@Seed)
+  B7 <- Exact(ButterfishExStock, 7)
+  HB <- Simulate(B7, silent = TRUE)
+  for (OMs in list(list(A = A1, B = B7), list(A = Populate(A1, silent = TRUE), B = Populate(B7, silent = TRUE)))) {
+    Hist <- Simulate(CombineOMs(OMs, silent = TRUE), silent = TRUE)
+    expect_equal(unname(Hist@Biomass[, 2, ]), unname(HB@Biomass[, 1, ]), tolerance = 1e-10)
+    for (sim in 1:2) {
+      Value <- unname(HB@Data[[sim]][[1]]@LandingsAtAge@Value)
+      expect_gt(sum(Value), 0)
+      expect_equal(unname(Hist@Data[[sim]][[2]]@LandingsAtAge@Value), Value)
+    }
   }
 })
 
