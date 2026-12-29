@@ -41,7 +41,9 @@ Historical values are not imputed for years after the historical period.}
 \item{MPs}{Integer or character vector of MPs to retain. \code{NULL} skips.
 Retained MPs keep their order in the object.}
 
-\item{Fleets}{Character vector of fleets to retain. \code{NULL} skips.}
+\item{Fleets}{Character vector of fleet names, or numeric vector of fleet
+indices, to retain. \code{NULL} skips. Retained fleets keep their order in the object.
+Survey names can be included to retain their data.}
 
 \item{Stocks}{Character vector of stock names, or numeric vector of stock
 indices, to retain. For \code{om}, \code{hist}, and \code{mse} objects the retained

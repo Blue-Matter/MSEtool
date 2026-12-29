@@ -23,7 +23,9 @@
 #' @param Ages   Numeric vector of age classes to retain. `NULL` skips.
 #' @param MPs    Integer or character vector of MPs to retain. `NULL` skips.
 #'   Retained MPs keep their order in the object.
-#' @param Fleets Character vector of fleets to retain. `NULL` skips.
+#' @param Fleets Character vector of fleet names, or numeric vector of fleet
+#'   indices, to retain. `NULL` skips. Retained fleets keep their order in the object.
+#'   Survey names can be included to retain their data.
 #' @param Stocks Character vector of stock names, or numeric vector of stock
 #'   indices, to retain. For `om`, `hist`, and `mse` objects the retained
 #'   stocks must form whole complexes. `NULL` skips.
@@ -82,7 +84,7 @@ Subset <- function(object,
     if (inherits(object, "mse")) object <- .SubsetMPPPD(object, MPs)
     object <- .SubsetMP(object, MPs)
   }
-  if (!is.null(Fleets)) object <- .SubsetDim(object, 'Fleet', Fleets)
+  if (!is.null(Fleets)) object <- .SubsetDim(object, 'Fleet', .SubsetFleetNames(object, Fleets))
   if (!is.null(Stocks)) {
     OM <- .SimOM(object)
     object <- if (is.null(OM)) .SubsetStock(object, Stocks) else .SubsetStockOM(object, OM, Stocks)
@@ -642,7 +644,9 @@ Subset <- function(object,
     nms <- names(object)
     if (Dim != 'Age' && !is.null(nms)) {
       if (Dim == 'MP' && is.numeric(Values)) return(.KeepMPKeys(object, Values))
-      if (any(Values %in% nms)) return(object[Values[Values %in% nms]])
+      # fleets keep the object's order, as in arrays; stocks and MPs are returned in the order given
+      if (any(Values %in% nms))
+        return(if (Dim == 'Fleet') object[nms %in% Values] else object[Values[Values %in% nms]])
     }
     for (i in seq_along(object)) {
       el <- object[[i]]
@@ -708,6 +712,36 @@ Subset <- function(object,
 .ArraySubsetMP <- function(array, MPs = NULL) .ArraySubsetDim(array, 'MP', MPs)
 
 .ArraySubsetAge <- function(array, Ages = NULL) .ArraySubsetDim(array, 'Age', Ages)
+
+# Names of the fleets in `Fleets`. Survey names are allowed alongside at least one fleet
+.SubsetFleetNames <- function(object, Fleets) {
+  OM <- .SimOM(object)
+  IsData <- inherits(object, "data") || .IsDataList(object)
+  if (!is.null(OM)) {
+    AllFleets <- FleetNames(OM)
+  } else if (IsData) {
+    AllFleets <- FleetNames(object)
+  } else if (is.array(object)) {
+    AllFleets <- dimnames(object)$Fleet
+  } else {
+    return(Fleets)
+  }
+  if (!length(AllFleets)) return(Fleets)
+
+  if (is.numeric(Fleets)) {
+    bad <- Fleets[!Fleets %in% seq_along(AllFleets)]
+    if (length(bad))
+      cli::cli_abort("Fleet index {.val {bad}} out of range: the object has {length(AllFleets)} fleet{?s}")
+    return(AllFleets[Fleets])
+  }
+
+  Indices <- if (!is.null(OM) || IsData) IndexNames(object)
+  bad <- setdiff(Fleets, c(AllFleets, Indices))
+  if (!any(Fleets %in% AllFleets)) bad <- Fleets
+  if (length(bad))
+    cli::cli_abort(c("Fleet{?s} {.val {bad}} not found", "i" = "Fleets are {.val {AllFleets}}"))
+  Fleets
+}
 
 # MP names in the object's order, so named lists and MP arrays are subset alike
 .SubsetMPNames <- function(object, MPs) {
