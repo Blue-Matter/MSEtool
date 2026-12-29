@@ -1055,10 +1055,6 @@ ImportAssess <- function(x = NULL,
   SRR <- x$SRR[[st]]
   if (isS4(SRR)) SRR <- list()
   Rep <- x$Reported[[st]]
-  Sim <- function(a) {
-    if (is.null(a) || is.null(dim(a))) return(a)
-    abind::adrop(abind::asub(a, min(sim, dim(a)[1]), 1, drop = FALSE), 1)
-  }
 
   list(Ages = Ages,
        Years = Years,
@@ -1079,9 +1075,9 @@ ImportAssess <- function(x = NULL,
        SpawnTimeFrac = if (is.null(SRR$SpawnTimeFrac)) 0 else SRR$SpawnTimeFrac,
        SRR = c(list(Model = SRR$Model), SRR$Pars, list(R0 = SRR$R0, SD = SRR$SD, AC = SRR$AC)),
        RecDevYears = SRR$RecDevYears,
-       RecDevHist = Sim(SRR$RecDevHist),
-       RecDevInit = Sim(SRR$RecDevInit),
-       InitialAtAge = Sim(SRR$InitialAtAge),
+       RecDevHist = .TakeSim(SRR$RecDevHist, sim),
+       RecDevInit = .TakeSim(SRR$RecDevInit, sim),
+       InitialAtAge = .TakeSim(SRR$InitialAtAge, sim),
        WeightUnits = x$Units$Weight,
        FecundityUnits = if (is.null(x$Units$Fecundity)) x$Units$Weight else x$Units$Fecundity,
        NumberUnits = x$Units$Number)

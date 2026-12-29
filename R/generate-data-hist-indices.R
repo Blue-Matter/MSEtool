@@ -131,7 +131,7 @@
     )
     
     Beta <- if (is.null(IndexObs@Beta)) 1 else IndexObs@Beta[min(sim, length(IndexObs@Beta))]
-    BetaIndex <- real_nom_index^Beta
+    BetaIndex <- .NomIndexPower(real_nom_index, Beta)
 
     # add error
     SimulatedIndexError <- BetaIndex *  .ArraySubsetYear(IndexObs@Error, HistYears)[min(sim, nrow(IndexObs@Error)),]

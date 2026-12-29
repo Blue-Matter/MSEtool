@@ -330,7 +330,7 @@ IndexFitTable <- function(object,
 .ApplyObsCalibration <- function(df, Beta, Efficiency) {
   sim  <- pmin(df$Sim, length(Beta))
   simE <- pmin(df$Sim, length(Efficiency))
-  df$Value <- Efficiency[simE] * df$Value ^ Beta[sim]
+  df$Value <- Efficiency[simE] * .NomIndexPower(df$Value, Beta[sim])
   df
 }
 

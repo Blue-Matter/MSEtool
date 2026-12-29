@@ -240,7 +240,9 @@ setValidity("catchobs", function(object) {
 #'   estimated from real data during [Simulate()]. See [IndicesObs()].
 #' @slot Beta `numeric` array or `NULL`. Hyperstability/hyperdepletion
 #'   parameter: `Observed_t = Efficiency * NomIndex_t^Beta * Error_t`. `NULL`
-#'   (default) is `Beta = 1` (proportional); otherwise estimated per
+#'   (default) is `Beta = 1` (proportional). Any finite value is accepted; `0`
+#'   is an index unrelated to the population, and negative values an index that
+#'   moves in the opposite direction. Otherwise estimated per
 #'   simulation when conditioned on real data and
 #'   `SimControl(EstimateBeta = TRUE)`, unless already supplied. See
 #'   [IndicesObs()].
@@ -336,8 +338,8 @@ setValidity("indicesobs", function(object) {
   if (!is.null(object@TruncSD) && object@TruncSD <= 0)
     errors <- c(errors, "`TruncSD` must be positive")
 
-  if (!is.null(object@Beta) && any(object@Beta <= 0, na.rm = TRUE))
-    errors <- c(errors, "`Beta` must be positive")
+  if (!is.null(object@Beta) && any(is.infinite(object@Beta)))
+    errors <- c(errors, "`Beta` must be finite")
 
   if (!is.null(object@qInc) && any(object@qInc <= -100, na.rm = TRUE))
     errors <- c(errors, "`qInc` must be greater than -100")

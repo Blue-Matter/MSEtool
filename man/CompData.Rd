@@ -135,6 +135,7 @@ openMSE Technical Manual: \href{https://docs.openmse.com/mp-data-object.html}{Th
 Other data:
 \code{\link[=CatchData]{CatchData()}},
 \code{\link[=EffortData]{EffortData()}},
+\code{\link{ExampleData}},
 \code{\link[=IndicesData]{IndicesData()}},
 \code{\link{catchdata-class}},
 \code{\link{compdata-class}},

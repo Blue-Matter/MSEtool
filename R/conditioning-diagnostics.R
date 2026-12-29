@@ -331,7 +331,7 @@ ConditioningTable <- function(object, type = NULL, Fleets = NULL, Complex = NULL
   Nom <- .CalcNomIndex(P@Number[stocks], P, stocks, s$Fleet, O, Years, timing = timing,
                        Units = O@Units %||NA% 'Biomass', type = s$Type)
   Nom <- ExtendSims(Nom, nSim)
-  True <- Nom^.SimValues(O@Beta %||NA% 1, nSim) * .SimValues(O@Efficiency, nSim)
+  True <- .NomIndexPower(Nom, .SimValues(O@Beta %||NA% 1, nSim)) * .SimValues(O@Efficiency, nSim)
   if (!is.null(O@qInc)) {
     Elapsed <- matrix(Years - max(Years(P@OM, 'Historical')), nSim, length(Years), byrow = TRUE)
     True <- True * .qIncMultiplier(.SimValues(O@qInc, nSim), Elapsed)

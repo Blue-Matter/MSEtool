@@ -50,7 +50,7 @@
 #' The names of the list should be of the form "H_p'_p" where p and p' are integers that identify the stock. Arrays can also be used (nsim x maxage + 1 x nyears + proyears) for time-varying values.
 #' \item \code{share_par} Optional. Logical to indicate whether stock-recruit, depletion, and observation/implementation parameters are mirrored between stocks. By default, TRUE.
 #' }
-#' @seealso Article on \code{MOM} and \code{multiMSE}: \url{https://openmse.com/features-multimse/}
+#' @seealso Article on \code{MOM} and \code{multiMSE}: \url{https://legacy.openmse.com/features-multimse/}
 #' @author T. Carruthers and A. Hordyk
 #' @export
 #' @keywords classes

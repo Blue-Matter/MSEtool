@@ -763,7 +763,7 @@
   Sel <- object@Selectivity
   c(.CheckNum(object@CV, 'CV', 0, na = 'all'),
     .CheckNum(object@Error, 'Error', 0, lowerOpen = TRUE, na = 'any'),
-    .CheckNum(object@Beta, 'Beta', 0, lowerOpen = TRUE, na = 'all'),
+    .CheckNum(object@Beta, 'Beta', na = 'all'),
     .CheckNum(object@AC, 'AC', -1, 1, TRUE, TRUE, na = 'all'),
     .CheckNum(object@Ref, 'Ref', 0, na = 'all'),
     .CheckNum(object@Efficiency, 'Efficiency', 0, lowerOpen = TRUE, na = 'all'),

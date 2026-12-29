@@ -125,10 +125,6 @@ CompareImport <- function(x, sim = 1, plot = FALSE, thresh = 1,
   StockOM <- Hist@OM@Stock[[st]]@Name
   OM <- Hist@OM
 
-  ASim <- function(a) {
-    if (is.null(a)) return(NULL)
-    abind::adrop(abind::asub(a, min(sim, dim(a)[1]), 1, drop = FALSE), 1)
-  }
   AYear <- function(a) {
     if (is.null(a)) return(NULL)
     as.numeric(a[min(sim, dim(a)[1]), ])
@@ -189,7 +185,7 @@ CompareImport <- function(x, sim = 1, plot = FALSE, thresh = 1,
       n <- OMAll(Fun(Hist, byFleet = TRUE, byAge = TRUE), 'Fleet', AllStocks)
       om <- rbind(om[!om$Group %in% NumFleets, ], n[n$Group %in% NumFleets, ])
     }
-    Compare(OMVal(om), ASim(as), dimnames(as)$Fleet, ASim(attr(as, 'Tolerance')))
+    Compare(OMVal(om), .TakeSim(as, sim), dimnames(as)$Fleet, .TakeSim(attr(as, 'Tolerance'), sim))
   }
 
   Out <- list(Stock = st)
@@ -203,13 +199,13 @@ CompareImport <- function(x, sim = 1, plot = FALSE, thresh = 1,
   n$Age <- paste('Age', AgeMap[match(round(as.numeric(as.character(n$Age)), 6), round(as.numeric(OMAges), 6))])
   n <- OMAll(n, 'Age')
   # numerical zeros (e.g. a plus group emptied by sex change) are not compared
-  NTol <- 1e-8 * max(ASim(N), na.rm = TRUE)
-  Out$Number <- Compare(OMVal(n), t(ASim(N)), paste('Age', Ages), NTol)
+  NTol <- 1e-8 * max(.TakeSim(N, sim), na.rm = TRUE)
+  Out$Number <- Compare(OMVal(n), t(.TakeSim(N, sim)), paste('Age', Ages), NTol)
 
   ## ---- Spawning output, recruitment, biomass ----
   if (!is.null(Rep$SBiomass))
     Out$SBiomass <- Series(SBiomass(Hist, df = TRUE), AYear(Rep$SBiomass))
-  Rec <- if (!is.null(Rep$Recruits)) AYear(Rep$Recruits) else ASim(N)[1, ]
+  Rec <- if (!is.null(Rep$Recruits)) AYear(Rep$Recruits) else .TakeSim(N, sim)[1, ]
   Out$Recruits <- Series(Recruits(Hist), Rec, 'In')
   if (!is.null(Rep$Biomass))
     Out$Biomass <- Series(Biomass(Hist, df = TRUE), AYear(Rep$Biomass))
@@ -223,7 +219,7 @@ CompareImport <- function(x, sim = 1, plot = FALSE, thresh = 1,
   } else if (!is.null(Rep$CatchAtAge) && is.array(Assess$Fleet[[st]]$WeightRetained)) {
     W <- Assess$Fleet[[st]]$WeightRetained
     W <- Extend(W, AgeClasses = Ages, Years = Years) |> .ArraySubsetYear(Years)
-    L <- apply(ASim(Rep$CatchAtAge) * ASim(W), 2:3, sum)
+    L <- apply(.TakeSim(Rep$CatchAtAge, sim) * .TakeSim(W, sim), 2:3, sum)
     array(L, c(1, dim(L)), dimnames = c(list(Sim = 1), dimnames(L)))
   }
   if (!is.null(Land))

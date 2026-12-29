@@ -107,7 +107,7 @@
 
       Beta <- if (is.null(IndexObs@Beta)) 1 else IndexObs@Beta[min(x, length(IndexObs@Beta))]
 
-      NewValueAll[x, fl] <- real_nom_index^Beta *
+      NewValueAll[x, fl] <- .NomIndexPower(real_nom_index, Beta) *
         .ArraySubsetYear(IndexObs@Error, DataYear)[min(x, nrow(IndexObs@Error))] *
         IndexObs@Efficiency[min(x, length(IndexObs@Efficiency))]
       if (!is.null(IndexObs@qInc))

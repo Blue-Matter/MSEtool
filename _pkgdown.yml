@@ -187,6 +187,7 @@ reference:
 - subtitle: WHAM
   contents:
   - ImportWHAM
+  - ImportCondition
 
 - subtitle: frasam
   contents:
@@ -510,6 +511,10 @@ reference:
   - FullComplianceImp
   - OverageImp
   - UnderageImp
+
+- subtitle: Data
+  contents:
+  - ExampleData
 
 - subtitle: Operating Models
   contents:

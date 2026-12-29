@@ -159,7 +159,7 @@ test_that("ConditioningReport writes an HTML report", {
   expect_true(file.exists(f))
   Html <- paste(readLines(f, warn = FALSE), collapse = '')
   expect_match(Html, 'LandingsAtAge')
-  expect_equal(lengths(regmatches(Html, gregexpr('data:image/png;base64', Html))),
+  expect_equal(lengths(regmatches(Html, gregexpr('<img[^>]*src="data:image/png;base64', Html))),
                nrow(.CondSeries(fx$MSE@OM)))
   expect_equal(.CondFigHeights(data.frame(Type = c('Landings', 'LandingsAtAge')), FALSE), c(7.6, 4.3))
 })

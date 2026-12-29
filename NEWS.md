@@ -6,67 +6,26 @@ The current version of the `MSEtool` package is available for download from [CRA
 
 - `PM_Biomass()` calculates the mean projected biomass or spawning biomass, or
   the probability that it is above a given value (#253).
-- `Import()` accepts an assessment as a named list of arrays, as described in
-  `ImportAssess()`.
-- The `Data` argument of `ImportAssess()` accepts a `data` object, or a list of
-  them by stock.
+- New example `data` objects: `DataRichExData`, `TwoFleetExData`, and
+  `DataLimitedExData`.
+- `Import()` accepts an assessment as a named list of arrays, and
+  `ImportAssess()` accepts `data` objects.
 
 ## Fixes
 
-- The `Import*()` functions stop with an error that names the importer and the
-  assessment when they cannot build the OM. `ImportBAM()` lists every feature of
-  the BAM output it does not support (e.g., Atlantic Menhaden).
-- `ImportAssess()` stops with an error for assessments with more than one area.
-- `ImportAssess()` stops with an error if `Data` has unknown elements, stocks,
-  fleets or indices, or years outside the historical period.
-- Data with no historical years are an error when an OM is populated.
-- `CompareImport()` compares the overall F for OMs with more than one area.
-- `PM_*` functions stop with an error if `Stocks` includes an unknown stock, or
-  if the catches of stocks with different units would be summed.
-- Observation and implementation error settings changed after an OM is imported
-  or populated (e.g., the `CV` of an index) are used.
-- Catch and effort `Bias` is not redrawn when a populated OM is simulated.
-- Stock targeting weights are preserved when a multi-stock OM is modified,
-  subset, or combined.
-- `CombineFleets()` works for multi-stock OMs.
-- `CombineFleets()` and `CollapseSeasons()` preserve dead discards.
+- Fixes to `AddFleet()`, `CombineFleets()`, `CombineOMs()`, `Reorder()`, and
+  `Subset()`, mainly for OMs with several stocks, fleets, or surveys.
+- `ImportBAM()` supports more models, and imports indices with their BAM units,
+  timing, and selectivity.
+- The `Import*()` functions give clearer errors for assessments that are not
+  supported.
+- Simulated CPUE and survey indices in biomass use the weight-at-age of the fish
+  that are caught or selected.
+- Calibration to `Depletion@Final` accounts for stock targeting and for fleets
+  that do not fish a stock.
+- Changes to the observation and implementation error settings of an imported or
+  populated OM are used in the simulations.
 - `refFMSY` MPs fish at `FMSY` after `CalcMSY()` and for any `RefYears`.
-- `Data()` and `Simulate()` check that a `data` object holds one simulation.
-- A stock can be replaced in a populated OM with different years.
-- `PlotStock()` and `PlotDepletion()` work for stocks with no depletion.
-- `CheckCatch()` accepts `om` and `hist` objects.
-- `AddFleet()` works for OMs with several stocks or surveys, and data are
-  generated for the new OM.
-- `AddFleet()`, `Rename()` and `CombineFleets()` work when a survey has the name
-  of the new fleet.
-- `CombineOMs()` works for OMs with no data, stock complexes, seasons, or
-  different historical years, and keeps `Imp` and the allocation settings.
-- Stocks keep their generated values in `CombineOMs()` and `Reorder()`, and
-  `Reorder()` keeps stock complexes matched to their stocks.
-- `Reorder()` keeps the units and timing of data matched to their fleets.
-- `OM@Data` can be given for only some stock complexes.
-- The length key is recalculated when `Length` parameters of a populated OM are
-  changed.
-- `ImportBAM()` imports models with fleet names that do not match: unmatched
-  discards are kept as a separate fleet, with a warning and a suggested fix.
-- `ImportBAM()` warns if the fishing mortality of the fleets does not sum to the
-  BAM total mortality.
-- `ImportBAM()` imports indices with their BAM units, timing and selectivity, and
-  fishery indices with no matching fleet as CPUE.
-- The CPUE of a fleet is calculated from the retained fish and their
-  weight-at-age, and a survey with the selectivity of a fleet from the
-  weight-at-age of the selected fish.
-- `ImportSS()` surveys in biomass sampled at mid-season use the body
-  weight-at-age of the fish they select.
-- OMs with a fleet closed in every area in some historical years can be
-  projected.
-- Catchability is calibrated to `Depletion@Final` when a fleet has zero effort,
-  catchability or retention for a stock or is closed in every area, and accounts
-  for stock targeting weights.
-- Fleet and index names in a `data` object are taken from the column names of
-  `Value` when `Name` is not set.
-- `Simulate()` stops with an error if a stock with a `Depletion@Final` target is
-  not fished.
 
 
 # MSEtool 4.0.0
@@ -334,7 +293,7 @@ See the documentation at <https://docs.openMSE.com> for details.
 
 ## New additions
 - added `Awatea2OM` to import MCMC output from an Awatea assessment model to openMSE
-- reference points are now calculated assuming constant stock-recruit alpha and beta parameters. Previously, constant R0 and steepness was assumed. See [documentation](https://openmse.com/tutorial-reference-points/) for more details.
+- reference points are now calculated assuming constant stock-recruit alpha and beta parameters. Previously, constant R0 and steepness was assumed. See [documentation](https://legacy.openmse.com/tutorial-reference-points/) for more details.
 
 ## Fixes
 - fix minor bug in calculating SSB in first year when using OMs imported from SS3
