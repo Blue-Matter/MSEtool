@@ -1,4 +1,4 @@
-# MSEtool (development version)
+# MSEtool 4.0.1
 
 The current version of the `MSEtool` package is available for download from [CRAN](https://CRAN.R-project.org/package=MSEtool).
 
