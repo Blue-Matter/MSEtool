@@ -86,7 +86,7 @@ The names of the list should be of the form "H_p'_p" where p and p' are integers
 }
 
 \seealso{
-Article on \code{MOM} and \code{multiMSE}: \url{https://openmse.com/features-multimse/}
+Article on \code{MOM} and \code{multiMSE}: \url{https://legacy.openmse.com/features-multimse/}
 }
 \author{
 T. Carruthers and A. Hordyk
